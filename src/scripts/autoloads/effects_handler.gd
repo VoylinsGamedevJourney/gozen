@@ -200,6 +200,8 @@ func sync_project_effects(clips: Dictionary, files: Dictionary) -> void:
 			new_effect.is_enabled = old_effect.is_enabled
 			new_effect.set_default_keyframe()
 			file.text_effect = new_effect
+			if FileLogic.data.has(file.id):
+				FileLogic.data[file.id] = new_effect
 
 
 func _apply_param_exceptions(effect: Effect) -> void:
