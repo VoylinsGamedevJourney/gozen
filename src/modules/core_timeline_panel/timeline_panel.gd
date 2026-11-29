@@ -7,6 +7,7 @@ enum PopupAction {
 	CLIP_SPLIT, CLIP_SPLIT_AT_PLAYHEAD, CLIP_REPLACE_AUDIO, CLIP_AUTO_CUT,
 	CLIP_CHANGE_SPEED, CLIP_RESET_SPEED,
 	CLIP_TOGGLE_VISIBLE, CLIP_TOGGLE_MUTE,
+	CLIP_GROUP, CLIP_UNGROUP,
 	# Track options.
 	REMOVE_EMPTY_SPACE, REMOVE_EMPTY_SPACE_ALL_TRACKS, TRACK_ADD, TRACK_REMOVE, TRACK_TOGGLE_VISIBLE,
 	TRACK_TOGGLE_MUTE, TRACK_TOGGLE_LOCK }
@@ -1033,6 +1034,31 @@ func _add_popup_menu_items_clip(popup: PopupMenu) -> void:
 	popup.add_icon_item(load(Library.ICON_TIMELINE_MODE_SPLIT) as Icon, tr("Split clip on playhead"), PopupAction.CLIP_SPLIT_AT_PLAYHEAD)
 	_set_popup_shortcut(popup, PopupAction.CLIP_SPLIT_AT_PLAYHEAD, "split_clips_at_playhead")
 
+	var can_group: bool = false
+	var can_ungroup: bool = false
+	if ClipLogic.active_clips.size() > 1:
+		var first_group: int = -1 if ClipLogic.active_clips[0].groups.is_empty() else ClipLogic.active_clips[0].groups[-1]
+		if first_group == -1:
+			can_group = true
+		else:
+			for selected_clip: ClipData in ClipLogic.active_clips:
+				if selected_clip.groups.is_empty() or selected_clip.groups[-1] != first_group:
+					can_group = true
+					break
+	for selected_clip: ClipData in ClipLogic.active_clips:
+		if not selected_clip.groups.is_empty():
+			can_ungroup = true
+			break
+
+	if can_group or can_ungroup:
+		popup.add_separator()
+		if can_group:
+			popup.add_icon_item(load(Library.ICON_LINK_ON) as Icon, tr("Group clips"), PopupAction.CLIP_GROUP)
+			_set_popup_shortcut(popup, PopupAction.CLIP_GROUP, "group_clips")
+		if can_ungroup:
+			popup.add_icon_item(load(Library.ICON_LINK_OFF) as Icon, tr("Ungroup clips"), PopupAction.CLIP_UNGROUP)
+			_set_popup_shortcut(popup, PopupAction.CLIP_UNGROUP, "ungroup_clips")
+
 	popup.add_separator()
 	if right_click_clip.type & Type.GROUP_VISUAL:
 		popup.add_check_item(tr("Hide clip"), PopupAction.CLIP_TOGGLE_VISIBLE)
@@ -1080,8 +1106,9 @@ func _set_popup_shortcut(popup: PopupMenu, action_id: int, action_name: String) 
 	var events: Array[InputEvent] = Settings.get_events_for_action(action_name)
 	if events.size() > 0 and events[0] is InputEventKey:
 		var key_event: InputEventKey = events[0] as InputEventKey
-		var keycode: Key = key_event.keycode | key_event.get_modifiers_mask() as Key
-		if keycode != KEY_NONE:
+		var base_key: Key = key_event.keycode if key_event.keycode != KEY_NONE else key_event.physical_keycode
+		var keycode: Key = (base_key | key_event.get_modifiers_mask()) as Key
+		if base_key != KEY_NONE:
 			popup.set_item_accelerator(popup.get_item_index(action_id), keycode)
 
 
@@ -1100,6 +1127,8 @@ func _on_popup_menu_id_pressed(id: PopupAction) -> void:
 			ClipLogic.toggle_clip_visible(right_click_clip, not right_click_clip.effects.is_showing)
 		PopupAction.CLIP_TOGGLE_MUTE:
 			ClipLogic.toggle_clip_mute(right_click_clip, not right_click_clip.effects.is_muted)
+		PopupAction.CLIP_GROUP: ClipLogic.group_clips(ClipLogic.active_clips)
+		PopupAction.CLIP_UNGROUP: ClipLogic.ungroup_clips(ClipLogic.active_clips)
 		PopupAction.REMOVE_EMPTY_SPACE: _on_popup_action_remove_empty_space()
 		PopupAction.REMOVE_EMPTY_SPACE_ALL_TRACKS: _on_popup_action_remove_empty_space_all_tracks()
 		PopupAction.TRACK_ADD: _on_popup_action_track_add()
