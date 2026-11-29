@@ -88,11 +88,11 @@ func _input(event: InputEvent) -> void:
 				return
 
 			Settings.set_shortcut_event_at_index(listening_action, 0, event)
-			listening_line_edit.text = _get_event_text(event)
+			listening_line_edit.text = Utils.get_event_text(event)
 			_stop_listening()
 		elif event is InputEventMouseButton and event.is_pressed():
 			Settings.set_shortcut_event_at_index(listening_action, 0, event)
-			listening_line_edit.text = _get_event_text(event)
+			listening_line_edit.text = Utils.get_event_text(event)
 			_stop_listening()
 	elif event.is_action_pressed("ui_cancel", false, true):
 		_on_close_button_pressed()
@@ -121,21 +121,9 @@ func _stop_listening() -> void:
 		listening_line_edit.release_focus()
 
 		var events: Array[InputEvent] = Settings.get_events_for_action(listening_action)
-		listening_line_edit.text = _get_event_text(events[0]) if events.size() > 0 else "None"
+		listening_line_edit.text = Utils.get_event_text(events[0]) if events.size() > 0 else ""
 	listening_line_edit = null
 	listening_action = ""
-
-
-func _get_event_text(event: InputEvent) -> String:
-	if event == null:
-		return "None"
-	elif event is not InputEventKey:
-		return event.as_text()
-
-	var event_key: InputEventKey = event
-	if event_key.physical_keycode != 0:
-		return event_key.as_text_physical_keycode()
-	return event_key.as_text_keycode()
 
 
 func _setup_welcome_tab() -> void:
@@ -182,7 +170,7 @@ func _setup_basics_tab() -> void:
 
 func _bind_shortcut(line_edit: LineEdit, action: String) -> void:
 	var events: Array[InputEvent] = Settings.get_events_for_action(action)
-	line_edit.text = _get_event_text(events[0]) if events.size() > 0 else "None"
+	line_edit.text = Utils.get_event_text(events[0]) if events.size() > 0 else ""
 	line_edit.focus_entered.connect(func() -> void:
 			listening_line_edit = line_edit
 			listening_action = action

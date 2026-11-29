@@ -678,7 +678,7 @@ func playback_speed_increase() -> void:
 	for speed: float in PLAYBACK_SPEEDS:
 		if speed > playback_speed and not is_equal_approx(speed, playback_speed):
 			playback_speed = speed
-		return
+			return
 
 
 func playback_speed_decrease() -> void:

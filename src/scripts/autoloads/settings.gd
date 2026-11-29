@@ -212,6 +212,13 @@ func get_theme() -> Theme:  return get_tree().root.theme if is_node_ready() else
 func get_theme_path() -> String: return data.theme
 
 
+func get_theme_accent_color() -> Color:
+	if get_tree().root.has_theme_color("color", "accent"):
+		return get_tree().root.get_theme_color("color", "accent")
+	var fallback_accent: Color = Library.COLOR_GOZEN_ACCENT # Has alpha by default.
+	return Color(fallback_accent.r, fallback_accent.g, fallback_accent.b, 1.0)
+
+
 func get_themes() -> Dictionary[String, String]:
 	var themes: Dictionary[String, String] = {
 		"Default": Library.THEME_DEFAULT,
@@ -554,6 +561,21 @@ func load_new_shortcuts(reset: bool = false) -> void:
 			data.shortcuts[action] = InputMap.action_get_events(action)
 
 
+func _create_clean_key_event(event_key: InputEventKey) -> InputEventKey:
+	var clean_event: InputEventKey = InputEventKey.new()
+	if event_key.physical_keycode != KEY_NONE:
+		clean_event.physical_keycode = event_key.physical_keycode
+	elif event_key.keycode != KEY_NONE:
+		clean_event.keycode = event_key.keycode
+	elif event_key.key_label != KEY_NONE:
+		clean_event.key_label = event_key.key_label
+	clean_event.ctrl_pressed = event_key.ctrl_pressed
+	clean_event.alt_pressed = event_key.alt_pressed
+	clean_event.shift_pressed = event_key.shift_pressed
+	clean_event.meta_pressed = event_key.meta_pressed
+	return clean_event
+
+
 func apply_shortcuts() -> void:
 	for action: String in data.shortcuts:
 		if !InputMap.has_action(action):
@@ -563,16 +585,7 @@ func apply_shortcuts() -> void:
 			if event == null:
 				continue
 			if event is InputEventKey:
-				var event_key: InputEventKey = event
-				var clean_event: InputEventKey = InputEventKey.new()
-				clean_event.keycode = event_key.keycode
-				clean_event.physical_keycode = event_key.physical_keycode
-				clean_event.key_label = event_key.key_label
-				clean_event.ctrl_pressed = event_key.ctrl_pressed
-				clean_event.alt_pressed = event_key.alt_pressed
-				clean_event.shift_pressed = event_key.shift_pressed
-				clean_event.meta_pressed = event_key.meta_pressed
-				InputMap.action_add_event(action, clean_event)
+				InputMap.action_add_event(action, _create_clean_key_event(event as InputEventKey))
 			else:
 				InputMap.action_add_event(action, event)
 
@@ -586,10 +599,15 @@ func reset_shortcuts_to_default() -> void:
 func set_shortcut(action: String, events: Array[InputEvent]) -> void:
 	if !data.shortcuts.has(action):
 		return
-	data.shortcuts[action] = events
+	var cleaned_events: Array[InputEvent] = []
 	InputMap.action_erase_events(action)
 	for event: InputEvent in events:
-		InputMap.action_add_event(action, event)
+		if event == null:
+			continue
+		var normalized_event: InputEvent = _create_clean_key_event(event as InputEventKey) if event is InputEventKey else event
+		cleaned_events.append(normalized_event)
+		InputMap.action_add_event(action, normalized_event)
+	data.shortcuts[action] = cleaned_events
 
 
 func set_shortcut_event_at_index(action: String, index: int, event: InputEvent) -> void:

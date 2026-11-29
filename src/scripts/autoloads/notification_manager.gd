@@ -169,4 +169,4 @@ func _get_accent_color(type: String) -> Color:
 	var main_button_style: StyleBox = notifications_vbox.get_theme_stylebox("normal", "main_button")
 	if main_button_style is StyleBoxFlat:
 		return (main_button_style as StyleBoxFlat).bg_color
-	return Library.COLOR_GOZEN_ACCENT
+	return Settings.get_theme_accent_color()

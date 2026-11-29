@@ -1107,7 +1107,11 @@ func _set_popup_shortcut(popup: PopupMenu, action_id: int, action_name: String) 
 	var events: Array[InputEvent] = Settings.get_events_for_action(action_name)
 	if events.size() > 0 and events[0] is InputEventKey:
 		var key_event: InputEventKey = events[0] as InputEventKey
-		var base_key: Key = key_event.keycode if key_event.keycode != KEY_NONE else key_event.physical_keycode
+		var base_key: Key = key_event.keycode
+		if base_key == KEY_NONE and key_event.physical_keycode != KEY_NONE:
+			base_key = DisplayServer.keyboard_get_keycode_from_physical(key_event.physical_keycode)
+		if base_key == KEY_NONE:
+			base_key = key_event.physical_keycode
 		var keycode: Key = (base_key | key_event.get_modifiers_mask()) as Key
 		if base_key != KEY_NONE:
 			popup.set_item_accelerator(popup.get_item_index(action_id), keycode)

@@ -143,16 +143,29 @@ func _on_playback_speed_button_pressed() -> void:
 		4.0: EditorCore.playback_speed = 2.0 if shift_pressed else 1.0
 		_: EditorCore.playback_speed = 1.0
 	button_playback_speed.text = "x%s" % EditorCore.playback_speed
+	if EditorCore.playback_speed == 1.0:
+		button_playback_speed.modulate = Color.WHITE
+	else:
+		button_playback_speed.modulate = Settings.get_theme_accent_color()
 
 
 func _on_playback_speed_changed() -> void:
 	button_playback_speed.text = "x%s" % EditorCore.playback_speed
+	if EditorCore.playback_speed == 1.0:
+		button_playback_speed.modulate = Color.WHITE
+	else:
+		button_playback_speed.modulate = Settings.get_theme_accent_color()
 
 
 func _on_zoom_spinbox_value_changed(zoom_percentage: float) -> void:
 	if zoom_spinbox.get_line_edit().has_focus():
 		zoom_spinbox.get_line_edit().release_focus()
 	project_view.call("set_zoom", zoom_percentage / 100.0)
+	if zoom_percentage == 100.0:
+		zoom_spinbox.modulate = Color.WHITE
+	else:
+		print(zoom_percentage)
+		zoom_spinbox.modulate = Settings.get_theme_accent_color()
 
 
 func _on_zoom_spinbox_line_edit_gui_input(event: InputEvent) -> void:
@@ -172,6 +185,10 @@ func _on_zoom_spinbox_line_edit_gui_input(event: InputEvent) -> void:
 
 func _on_project_view_zoom_changed(new_zoom: float) -> void:
 	zoom_spinbox.set_value_no_signal(roundf(new_zoom * 100.0))
+	if new_zoom * 100.0 == 100.0:
+		zoom_spinbox.modulate = Color.WHITE
+	else:
+		zoom_spinbox.modulate = Settings.get_theme_accent_color()
 
 
 #--- Extra's ---

@@ -425,6 +425,7 @@ VSeparator/styles/separator = SubResource("StyleBoxLine_rmx4m")
 VisibilityButton/base_type = &"TextureButton"
 VisibilityButton/colors/hidden_modulate = Color(1, 0, 0, 1)
 VisibilityButton/colors/visible_modulate = Color(1, 1, 1, 1)
+accent/colors/color = Color(0.6509804, 0.101960786, 0.9490196, 1)
 background/base_type = &"PanelContainer"
 background/colors/blur = Color(0, 0, 0, 1)
 background/styles/panel = SubResource("StyleBoxFlat_oqxky")

@@ -48,9 +48,11 @@ func _input(event: InputEvent) -> void:
 				return
 
 			Settings.set_shortcut_event_at_index(listening_action, listening_index, event)
+			listening_button.text = Utils.get_event_text(event)
 			_stop_listening()
 		elif event is InputEventMouseButton and event.is_pressed():
 			Settings.set_shortcut_event_at_index(listening_action, listening_index, event)
+			listening_button.text = Utils.get_event_text(event)
 			_stop_listening()
 	elif event.is_action_pressed("ui_cancel"):
 		_on_close_button_pressed()
@@ -962,7 +964,7 @@ func create_shortcut_buttons(action: String) -> HBoxContainer:
 		button.toggle_mode = true
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		button.tooltip_text = tr("Left-click to assign shortcut.\nRight-click to clear.\nEsc to cancel the input.")
-		button.text = _get_event_text(events[i])
+		button.text = Utils.get_event_text(events[i])
 		button.pressed.connect(_on_shortcut_button_pressed.bind(button, action, i))
 		button.gui_input.connect(_on_shortcut_button_gui_input.bind(button, action, i))
 		hbox.add_child(button)
@@ -1061,10 +1063,7 @@ func _on_shortcut_button_pressed(button: Button, action: String, index: int) -> 
 
 
 func _on_shortcut_button_gui_input(event: InputEvent, button: Button, action: String, index: int) -> void:
-	if listening_active:
-		return
-
-	if event is InputEventMouseButton:
+	if !listening_active and event is InputEventMouseButton:
 		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
 		if mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_RIGHT:
 			Settings.set_shortcut_event_at_index(action, index, null)
@@ -1076,7 +1075,7 @@ func _refresh_shortcut_row(hbox: HBoxContainer, action: String) -> void:
 	var events: Array[InputEvent] = Settings.get_events_for_action(action)
 	for button_index: int in mini(2, hbox.get_child_count()):
 		var shortcut_button: Button = hbox.get_child(button_index) as Button
-		shortcut_button.text = _get_event_text(events[button_index])
+		shortcut_button.text = Utils.get_event_text(events[button_index])
 
 
 func _stop_listening() -> void:
@@ -1087,18 +1086,6 @@ func _stop_listening() -> void:
 	listening_button = null
 	listening_action = ""
 	listening_index = -1
-
-
-func _get_event_text(event: InputEvent) -> String:
-	if event == null:
-		return ""
-	elif event is not InputEventKey:
-		return event.as_text()
-
-	var event_key: InputEventKey = event
-	if event_key.physical_keycode != 0:
-		return event_key.as_text_physical_keycode()
-	return event_key.as_text_keycode()
 
 
 func _on_search_line_edit_text_changed(new_text: String) -> void:

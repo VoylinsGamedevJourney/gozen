@@ -527,6 +527,7 @@ VSeparator/styles/separator = SubResource("StyleBoxLine_rmx4m")
 VisibilityButton/base_type = &"TextureButton"
 VisibilityButton/colors/hidden_modulate = Color(0.8, 0, 0, 1)
 VisibilityButton/colors/visible_modulate = Color(1, 1, 1, 1)
+accent/colors/color = Color(0.6509804, 0.101960786, 0.9490196, 1)
 LockButton/base_type = &"TextureButton"
 LockButton/colors/locked_modulate = Color(0.8, 0.8, 0.8, 1)
 LockButton/colors/unlocked_modulate = Color(1, 1, 1, 1)

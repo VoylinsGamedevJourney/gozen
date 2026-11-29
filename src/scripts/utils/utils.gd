@@ -108,3 +108,34 @@ static func get_fuzzy_score(query: String, text: String) -> int:
 		text_index += 1
 
 	return score if query_index == query.length() else 0
+
+
+static func get_event_key(event_key: InputEventKey) -> Key:
+	if event_key == null:
+		return KEY_NONE
+	if event_key.keycode != KEY_NONE:
+		return event_key.keycode
+	if event_key.physical_keycode != KEY_NONE:
+		var layout_keycode: Key = DisplayServer.keyboard_get_keycode_from_physical(event_key.physical_keycode)
+		if layout_keycode != KEY_NONE:
+			return layout_keycode
+		return event_key.physical_keycode
+	if event_key.key_label != KEY_NONE:
+		return event_key.key_label
+	return KEY_NONE
+
+
+static func get_event_text(event: InputEvent) -> String:
+	if event == null:
+		return ""
+	elif event is not InputEventKey:
+		return event.as_text()
+
+	var event_key: InputEventKey = event as InputEventKey
+	if event_key.keycode != KEY_NONE:
+		return event_key.as_text_keycode()
+
+	var base_key: Key = get_event_key(event_key)
+	if base_key != KEY_NONE:
+		return OS.get_keycode_string((base_key | event_key.get_modifiers_mask()) as Key)
+	return ""
