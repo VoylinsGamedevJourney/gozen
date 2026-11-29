@@ -707,6 +707,7 @@ func ungroup_clips(clips_to_ungroup: Array[ClipData]) -> void:
 			groups_to_remove.append(out_group)
 
 	if !groups_to_remove.is_empty():
+		var ungrouped_clips: Array[ClipData] = []
 		UndoManager.create_action("Ungroup clips")
 		for clip: ClipData in clips.values():
 			if not clip.groups.is_empty() and clip.groups[-1] in groups_to_remove:
@@ -714,7 +715,17 @@ func ungroup_clips(clips_to_ungroup: Array[ClipData]) -> void:
 				new_groups.pop_back()
 				UndoManager.add_do(_set_clip_groups.bind(clip, new_groups))
 				UndoManager.add_undo(_set_clip_groups.bind(clip, clip.groups))
+				ungrouped_clips.append(clip)
 		UndoManager.commit_action()
+
+		if not ungrouped_clips.is_empty():
+			ungrouped_clips.sort_custom(func(clip_a: ClipData, clip_b: ClipData) -> bool:
+					if clip_a.start != clip_b.start:
+						return clip_a.start < clip_b.start
+					return clip_a.track < clip_b.track)
+			var first_clip: ClipData = ungrouped_clips[0]
+			active_clips = [first_clip]
+			selected.emit(first_clip)
 
 
 func _set_clip_groups(clip: ClipData, new_groups: Array[int]) -> void:

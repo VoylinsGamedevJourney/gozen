@@ -409,8 +409,11 @@ func _create_fade_ui(parent: Control, label_text: String, node_name: String, is_
 	title_hbox.add_child(label)
 	title_hbox.add_child(reset_button)
 
-	spinbox.max_value = 10000
-	spinbox.value = value
+	var current_fade: Vector2i = active_clip.effects.fade_visual if is_visual else active_clip.effects.fade_audio
+	var opposite_fade: int = current_fade.y if is_left else current_fade.x
+	spinbox.min_value = 0
+	spinbox.max_value = maxi(0, active_clip.duration - opposite_fade)
+	spinbox.value = clampi(value, 0, int(spinbox.max_value))
 	spinbox.value_changed.connect(_on_fade_value_changed.bind(is_visual, is_left, spinbox))
 
 	hbox.add_child(title_hbox)
@@ -1342,13 +1345,15 @@ func _update_ui_values() -> void:
 				return
 
 	for fade_data: Array in [
-			[ "FadeVisualIn",  active_clip.effects.fade_visual.x ],
-			[ "FadeVisualOut", active_clip.effects.fade_visual.y ],
-			[ "FadeAudioIn",   active_clip.effects.fade_audio.x  ],
-			[ "FadeAudioOut",  active_clip.effects.fade_audio.y  ]]:
-		var spinbox: SpinBox = transition_vbox.find_child(fade_data[0] as String, true, false)
+			[ "FadeVisualIn",  active_clip.effects.fade_visual.x, active_clip.effects.fade_visual.y ],
+			[ "FadeVisualOut", active_clip.effects.fade_visual.y, active_clip.effects.fade_visual.x ],
+			[ "FadeAudioIn",   active_clip.effects.fade_audio.x,  active_clip.effects.fade_audio.y  ],
+			[ "FadeAudioOut",  active_clip.effects.fade_audio.y,  active_clip.effects.fade_audio.x  ]]:
+		var spinbox: SpinBox = transition_vbox.find_child(fade_data[0] as String, true, false) as SpinBox
 		if spinbox:
-			var value: int = fade_data[1]
+			var value: int = fade_data[1] as int
+			var opposite_fade: int = fade_data[2] as int
+			spinbox.max_value = maxi(0, active_clip.duration - opposite_fade)
 			spinbox.set_value_no_signal(value)
 			if spinbox.get_parent().has_node("TitleHBox/ResetButton"):
 				(spinbox.get_parent().get_node("TitleHBox/ResetButton") as Control).visible = (value != 0)
@@ -2049,11 +2054,16 @@ func _fold_all(value: bool) -> void:
 #---- Transition spinbox stuff ----
 
 func _on_fade_value_changed(value: float, is_visual: bool, is_left: bool, spinbox: SpinBox) -> void:
-	if spinbox.get_parent().has_node("TitleHBox/ResetButton"):
-		(spinbox.get_parent().get_node("TitleHBox/ResetButton") as Control).visible = (value != 0)
-
 	var current_fade: Vector2i = active_clip.effects.fade_visual if is_visual else active_clip.effects.fade_audio
-	var new_fade: Vector2i = Vector2i(int(value), current_fade.y) if is_left else Vector2i(current_fade.x, int(value))
+	var opposite_fade: int = current_fade.y if is_left else current_fade.x
+	var clamped_value: int = clampi(int(value), 0, maxi(0, active_clip.duration - opposite_fade))
+	if clamped_value != int(value):
+		spinbox.set_value_no_signal(clamped_value)
+
+	if spinbox.get_parent().has_node("TitleHBox/ResetButton"):
+		(spinbox.get_parent().get_node("TitleHBox/ResetButton") as Control).visible = (clamped_value != 0)
+
+	var new_fade: Vector2i = Vector2i(clamped_value, current_fade.y) if is_left else Vector2i(current_fade.x, clamped_value)
 	EffectsHandler.set_fade(active_clip, is_visual, new_fade)
 
 

@@ -38,10 +38,10 @@ func _input(event: InputEvent) -> void:
 		EditorCore.frame_nr = Project.data.timeline_end
 		Timeline.focus_on_playhead()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("playback_speed_increase", false, true):
+	elif event.is_action_pressed("speed_up_playback", false, true):
 		EditorCore.playback_speed_increase()
 		get_viewport().set_input_as_handled()
-	elif event.is_action_pressed("playback_speed_decrease", false, true):
+	elif event.is_action_pressed("speed_down_playback", false, true):
 		EditorCore.playback_speed_decrease()
 		get_viewport().set_input_as_handled()
 
