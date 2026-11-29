@@ -8,6 +8,9 @@ signal is_prefetching_before_play
 signal done_prefetching_before_play
 
 
+const PLAYBACK_SPEEDS: Array[float] = [0.25, 0.5, 1.0, 1.5, 2.0, 4.0]
+
+
 var viewport: SubViewport
 var track_viewports: Array[SubViewport]
 
@@ -669,6 +672,20 @@ func set_playback_speed(value: float) -> void:
 		if player.clip: player.player.pitch_scale = playback_speed * player.clip.speed
 	pitch_shift_effect.pitch_scale = 1.0 / playback_speed
 	playback_speed_changed.emit()
+
+
+func playback_speed_increase() -> void:
+	for speed: float in PLAYBACK_SPEEDS:
+		if speed > playback_speed and not is_equal_approx(speed, playback_speed):
+			playback_speed = speed
+		return
+
+
+func playback_speed_decrease() -> void:
+	for index: int in range(PLAYBACK_SPEEDS.size() - 1, -1, -1):
+		if PLAYBACK_SPEEDS[index] < playback_speed and not is_equal_approx(PLAYBACK_SPEEDS[index], playback_speed):
+			playback_speed = PLAYBACK_SPEEDS[index]
+			return
 
 
 func set_background_color(color: Color) -> void:

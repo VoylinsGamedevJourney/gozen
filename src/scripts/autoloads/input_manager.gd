@@ -127,6 +127,12 @@ func _strict_input_check(event: InputEvent) -> bool:
 	elif event.is_action_pressed("toggle_fullscreen", false, true):
 		PopupManager.open(PopupManager.FULLSCREEN_PREVIEW)
 		return true
+	elif event.is_action_pressed("speed_up_playback", false, true):
+		EditorCore.playback_speed_increase()
+		return true
+	elif event.is_action_pressed("speed_down_playback", false, true):
+		EditorCore.playback_speed_decrease()
+		return true
 	return false
 
 

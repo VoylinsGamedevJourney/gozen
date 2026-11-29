@@ -73,6 +73,9 @@ func _ready() -> void:
 	register(Command.new("Redo", UndoManager.redo, "ui_redo"))
 	register(Command.new("Undo/redo history", UndoManager.open_history, ""))
 
+	register(Command.new("Increase playback speed", EditorCore.playback_speed_increase, "playback_speed_increase"))
+	register(Command.new("Decrease playback speed", EditorCore.playback_speed_decrease, "playback_speed_decrease"))
+
 	register(Command.new("Open marker popup", PopupManager.open.bind(PopupManager.MARKER), "open_marker_popup"))
 	register(Command.new("About GoZen", PopupManager.open.bind(PopupManager.CREDITS), "help"))
 
