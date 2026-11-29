@@ -2,11 +2,14 @@ class_name SettingsPanel
 extends Control
 
 enum Mode { EDITOR_SETTINGS, PROJECT_SETTINGS }
+enum ExtraAction { EXPORT_SETTINGS, IMPORT_SETTINGS, RESET_SETTINGS }
 
 
 @export var side_bar_vbox: VBoxContainer
 @export var search_line_edit: LineEdit
 @export var settings_vbox: VBoxContainer
+@export var extra_button: Button
+@export var close_button: Button
 
 
 var sections: Dictionary[String, GridContainer] = {}
@@ -19,6 +22,7 @@ var listening_index: int = -1
 var listening_button: Button = null
 
 var _editor_settings: bool = false
+var _active_dialog: Window = null
 
 
 
@@ -26,7 +30,45 @@ func _ready() -> void:
 	Settings.on_localization_updated.connect(_rebuild_ui)
 
 
+func _input(event: InputEvent) -> void:
+	if _active_dialog != null:
+		return
+
+	if listening_active and listening_button != null:
+		get_viewport().set_input_as_handled()
+		if event.is_action_pressed("ui_cancel"):
+			_stop_listening()
+			return
+
+		if event is InputEventKey and event.is_pressed():
+			var key_event: InputEventKey = event
+			if key_event.keycode in [KEY_CTRL, KEY_SHIFT, KEY_ALT, KEY_META]:
+				return
+			elif key_event.physical_keycode in [KEY_CTRL, KEY_SHIFT, KEY_ALT, KEY_META]:
+				return
+
+			Settings.set_shortcut_event_at_index(listening_action, listening_index, event)
+			_stop_listening()
+		elif event is InputEventMouseButton and event.is_pressed():
+			Settings.set_shortcut_event_at_index(listening_action, listening_index, event)
+			_stop_listening()
+	elif event.is_action_pressed("ui_cancel"):
+		_on_close_button_pressed()
+
+
+func _gui_input(event: InputEvent) -> void:
+	if _active_dialog != null:
+		return
+
+	if event is InputEventMouseButton:
+		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
+		if mouse_event.pressed and mouse_event.button_index == MouseButton.MOUSE_BUTTON_LEFT:
+			_on_close_button_pressed()
+
+
 func _rebuild_ui() -> void:
+	_stop_listening()
+
 	var active_section_index: int = 0
 	for i: int in side_bar_vbox.get_child_count():
 		var button: Button = side_bar_vbox.get_child(i) as Button
@@ -45,50 +87,15 @@ func _rebuild_ui() -> void:
 	module_sections.clear()
 	side_bar_button_group = ButtonGroup.new()
 	search_line_edit.placeholder_text = tr("Search settings ...")
-
-	var close_button: Button = search_line_edit.get_parent().get_node_or_null("CloseButton")
-	if close_button:
-		close_button.text = tr("Close settings")
+	close_button.text = tr("Close settings")
 
 	set_mode(Mode.EDITOR_SETTINGS if _editor_settings else Mode.PROJECT_SETTINGS)
 
 	if active_section_index >= 0 and active_section_index < side_bar_vbox.get_child_count():
 		var button: Button = side_bar_vbox.get_child(active_section_index) as Button
 		if button:
-			button.set_pressed_no_signal(true)
+			button.button_pressed = true
 			_show_section(button.get_meta("section_name") as String)
-
-
-func _input(event: InputEvent) -> void:
-	if listening_active and listening_button != null:
-		get_viewport().set_input_as_handled()
-		if event.is_action_pressed("ui_cancel"):
-			_stop_listening()
-			return
-
-		if event is InputEventKey and event.is_pressed():
-			var key_event: InputEventKey = event
-			if key_event.keycode in [KEY_CTRL, KEY_SHIFT, KEY_ALT, KEY_META]:
-				return
-			elif key_event.physical_keycode in [KEY_CTRL, KEY_SHIFT, KEY_ALT, KEY_META]:
-				return
-
-			Settings.set_shortcut_event_at_index(listening_action, listening_index, event)
-			listening_button.text = _get_event_text(event)
-			_stop_listening()
-		elif event is InputEventMouseButton and event.is_pressed():
-			Settings.set_shortcut_event_at_index(listening_action, listening_index, event)
-			listening_button.text = _get_event_text(event)
-			_stop_listening()
-	elif event.is_action_pressed("ui_cancel"):
-		_on_close_button_pressed()
-
-
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
-		if mouse_event.pressed and mouse_event.button_index == MouseButton.MOUSE_BUTTON_LEFT:
-			_on_close_button_pressed()
 
 
 func _on_close_button_pressed() -> void:
@@ -107,12 +114,14 @@ func set_mode(mode: Mode) -> void:
 		Mode.PROJECT_SETTINGS:
 			menu_options = get_project_settings_menu_options()
 			_editor_settings = false
+	extra_button.visible = _editor_settings
 
 	if _editor_settings:
 		_add_side_bar_header(tr("Editor"))
 	else:
 		_add_side_bar_header(tr("Project settings"))
 
+	var shortcuts_section_name: String = tr("Shortcuts")
 	for section_name: String in menu_options:
 		if section_name == "core_modules_header":
 			_add_side_bar_header(tr("Core modules"))
@@ -121,7 +130,9 @@ func set_mode(mode: Mode) -> void:
 			_add_side_bar_header(tr("User modules"))
 			continue
 
-		var section_grid: Node = _create_section(section_name)
+		var section_grid: GridContainer = _create_section(section_name)
+		if section_name == shortcuts_section_name:
+			section_grid.columns = 1
 		for node: Node in menu_options[section_name]:
 			if !node.get_parent():
 				section_grid.add_child(node)
@@ -196,17 +207,7 @@ func get_settings_menu_options() -> Dictionary: ## { String: Array }
 		marker_nodes.append(create_label(marker_texts[i]))
 		marker_nodes.append(create_marker_setting(i))
 
-	# Creating the shortcut nodes.
-	var shortcut_nodes: Array = []
-	var action_keys: PackedStringArray = Settings.data.shortcuts.keys()
-	shortcut_nodes.append(create_header(tr("Shortcuts")))
-	shortcut_nodes.append(Control.new())
-	action_keys.sort()
-
-	for action: String in action_keys:
-		shortcut_nodes.append(create_label(action.capitalize()))
-		shortcut_nodes.append(create_shortcut_buttons(action))
-
+	var shortcut_nodes: Array = _create_shortcut_nodes()
 	var appearance_options: Array = [
 		create_header(tr("Display")), Control.new(),
 		create_label(tr("Language")),
@@ -811,6 +812,142 @@ func create_marker_setting(index: int) -> HBoxContainer:
 	return hbox
 
 
+func _get_shortcut_groups() -> Array[Dictionary]:
+	return [
+		{
+			"title": tr("Project & Workspace"),
+			"actions": [
+				"open_project",
+				"save_project",
+				"save_project_as",
+				"import_files",
+				"open_settings",
+				"open_project_settings",
+				"switch_workspace",
+				"open_command_bar",
+				"toggle_fullscreen",
+				"help",
+			],
+		},
+		{
+			"title": tr("Playback & Navigation"),
+			"actions": [
+				"timeline_play_pause",
+				"next_frame",
+				"prev_frame",
+				"go_to_first_frame",
+				"go_to_last_frame",
+				"speed_up_playback",
+				"speed_down_playback",
+				"focus_on_playhead",
+			],
+		},
+		{
+			"title": tr("Timeline & View"),
+			"actions": [
+				"timeline_mode_select",
+				"timeline_mode_split",
+				"timeline_zoom_in",
+				"timeline_zoom_out",
+				"timeline_zoom_full",
+				"scroll_left",
+				"scroll_right",
+				"scroll_up",
+				"scroll_down",
+				"open_marker_popup",
+				"render_region_in",
+				"render_region_out",
+			],
+		},
+		{
+			"title": tr("Clips & Editing"),
+			"actions": [
+				"split_clips_at_playhead",
+				"split_clips_at_mouse",
+				"delete_clips",
+				"ripple_delete_clips",
+				"ripple_delete_clips_all_tracks",
+				"duplicate_selected_clips",
+				"group_clips",
+				"ungroup_clips",
+				"trim_to_clip_start",
+				"trim_to_clip_end",
+				"ripple_trim_to_clip_start",
+				"ripple_trim_to_clip_end",
+				"slip_clip_left",
+				"slip_clip_right",
+				"remove_empty_space",
+				"remove_empty_space_all_tracks",
+			],
+		},
+		{
+			"title": tr("Files & Effects"),
+			"actions": [
+				"delete_file",
+				"rename_file",
+				"add_effect",
+			],
+		},
+		{
+			"title": tr("Debug"),
+			"actions": [
+				"breakpoint",
+				"print_debug",
+			],
+		},
+	]
+
+
+func _create_shortcut_nodes() -> Array:
+	var shortcut_nodes: Array = []
+	var assigned_actions: Dictionary[String, bool] = {}
+
+	for group_data: Dictionary in _get_shortcut_groups():
+		var group_actions: Array[String] = []
+		for raw_action: Variant in (group_data["actions"] as Array):
+			var action_name: String = str(raw_action)
+			if Settings.data.shortcuts.has(action_name) and not assigned_actions.has(action_name):
+				assigned_actions[action_name] = true
+				group_actions.append(action_name)
+
+		if not group_actions.is_empty():
+			shortcut_nodes.append(_create_shortcut_group_container(group_data["title"] as String, group_actions))
+
+	var uncategorized_actions: Array[String] = []
+	for action_variant: Variant in Settings.data.shortcuts.keys():
+		var action_name: String = str(action_variant)
+		if not assigned_actions.has(action_name):
+			uncategorized_actions.append(action_name)
+	uncategorized_actions.sort()
+
+	if not uncategorized_actions.is_empty():
+		shortcut_nodes.append(_create_shortcut_group_container(tr("Other"), uncategorized_actions))
+
+	return shortcut_nodes
+
+
+func _create_shortcut_group_container(group_title: String, actions: Array[String]) -> FoldableContainer:
+	var foldable_container: FoldableContainer = FoldableContainer.new()
+	foldable_container.title = group_title
+	foldable_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	foldable_container.folded = false
+
+	var margin_container: MarginContainer = MarginContainer.new()
+	margin_container.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	var group_grid: GridContainer = GridContainer.new()
+	group_grid.columns = 2
+	group_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	for action: String in actions:
+		group_grid.add_child(create_label(tr(action.capitalize())))
+		group_grid.add_child(create_shortcut_buttons(action))
+
+	margin_container.add_child(group_grid)
+	foldable_container.add_child(margin_container)
+	return foldable_container
+
+
 func create_shortcut_buttons(action: String) -> HBoxContainer:
 	var events: Array[InputEvent] = Settings.get_events_for_action(action)
 	var hbox: HBoxContainer = HBoxContainer.new()
@@ -819,9 +956,15 @@ func create_shortcut_buttons(action: String) -> HBoxContainer:
 	for i: int in 2:
 		var button: Button = Button.new()
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
+		button.custom_minimum_size.y = 26.0
+		button.clip_text = true
+		button.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		button.toggle_mode = true
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button.tooltip_text = tr("Left-click to assign shortcut.\nRight-click to clear.\nEsc to cancel the input.")
 		button.text = _get_event_text(events[i])
 		button.pressed.connect(_on_shortcut_button_pressed.bind(button, action, i))
+		button.gui_input.connect(_on_shortcut_button_gui_input.bind(button, action, i))
 		hbox.add_child(button)
 	return hbox
 
@@ -901,23 +1044,45 @@ func _clear_proxies() -> void:
 
 
 func _on_shortcut_button_pressed(button: Button, action: String, index: int) -> void:
-	# We should only be able to listen to one button each
-	if listening_active and listening_button != null and listening_button != button:
+	if listening_active and listening_button == button and not button.button_pressed:
+		_stop_listening()
+		return
+
+	# We should only be able to listen to one button each.
+	if listening_active and listening_button != button:
 		listening_button.button_pressed = false
-		listening_button.text = _get_event_text(Settings.get_events_for_action(listening_action)[listening_index])
+		_refresh_shortcut_row(listening_button.get_parent() as HBoxContainer, listening_action)
 
 	listening_active = true
 	listening_action = action
 	listening_index = index
 	listening_button = button
-	listening_button.text = "Press any key..."
+	listening_button.text = tr("Press any key...")
+
+
+func _on_shortcut_button_gui_input(event: InputEvent, button: Button, action: String, index: int) -> void:
+	if listening_active:
+		return
+
+	if event is InputEventMouseButton:
+		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
+		if mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_RIGHT:
+			Settings.set_shortcut_event_at_index(action, index, null)
+			_refresh_shortcut_row(button.get_parent() as HBoxContainer, action)
+			button.accept_event()
+
+
+func _refresh_shortcut_row(hbox: HBoxContainer, action: String) -> void:
+	var events: Array[InputEvent] = Settings.get_events_for_action(action)
+	for button_index: int in mini(2, hbox.get_child_count()):
+		var shortcut_button: Button = hbox.get_child(button_index) as Button
+		shortcut_button.text = _get_event_text(events[button_index])
 
 
 func _stop_listening() -> void:
-	if listening_button != null:
-		var events: Array[InputEvent] = Settings.get_events_for_action(listening_action)
+	if is_instance_valid(listening_button):
 		listening_button.button_pressed = false
-		listening_button.text = _get_event_text(events[listening_index])
+		_refresh_shortcut_row(listening_button.get_parent() as HBoxContainer, listening_action)
 	listening_active = false
 	listening_button = null
 	listening_action = ""
@@ -926,7 +1091,7 @@ func _stop_listening() -> void:
 
 func _get_event_text(event: InputEvent) -> String:
 	if event == null:
-		return "None"
+		return ""
 	elif event is not InputEventKey:
 		return event.as_text()
 
@@ -937,28 +1102,194 @@ func _get_event_text(event: InputEvent) -> String:
 
 
 func _on_search_line_edit_text_changed(new_text: String) -> void:
-	var search: String = new_text.to_lower()
+	var search: String = new_text.strip_edges().to_lower()
 	for section: String in sections:
 		var grid: GridContainer = sections[section]
 		if !grid.visible:
 			continue
 
-		var children: Array[Node] = grid.get_children()
-		var i: int = 0
-		while i < children.size():
-			var node: Control = children[i]
-			if node is Label and node.theme_type_variation == "title_label":
-				node.visible = true
-				if i + 1 < children.size():
-					(children[i+1] as Control).visible = true
-				i += 2
-			elif node is Label:
-				var label: Label = node
-				var setting_control: Control = children[i+1] if i + 1 < children.size() else null
-				var match_found: bool = search.is_empty() or label.text.to_lower().contains(search)
-				node.visible = match_found
-				if setting_control:
-					setting_control.visible = match_found
-				i += 2
+		if grid.columns == 1:
+			_filter_shortcut_groups(grid, search)
+		else:
+			_filter_standard_grid(grid, search)
+
+
+func _filter_shortcut_groups(grid: GridContainer, search: String) -> void:
+	for child: Node in grid.get_children():
+		if not (child is FoldableContainer):
+			continue
+
+		var foldable_container: FoldableContainer = child as FoldableContainer
+		var margin_container: MarginContainer = foldable_container.get_child(0) as MarginContainer
+		var group_grid: GridContainer = margin_container.get_child(0) as GridContainer
+		var group_title_matches: bool = not search.is_empty() and foldable_container.title.to_lower().contains(search)
+		var has_visible_item: bool = false
+
+		var group_children: Array[Node] = group_grid.get_children()
+		var index: int = 0
+		while index < group_children.size():
+			var label: Label = group_children[index] as Label
+			var shortcut_control: Control = group_children[index + 1] as Control if index + 1 < group_children.size() else null
+			var match_found: bool = search.is_empty() or group_title_matches or label.text.to_lower().contains(search)
+			label.visible = match_found
+			if shortcut_control != null:
+				shortcut_control.visible = match_found
+			if match_found:
+				has_visible_item = true
+			index += 2
+
+		foldable_container.visible = search.is_empty() or has_visible_item
+		if not search.is_empty() and has_visible_item:
+			foldable_container.folded = false
+
+
+func _filter_standard_grid(grid: GridContainer, search: String) -> void:
+	var children: Array[Node] = grid.get_children()
+	var current_header: Label = null
+	var current_header_spacer: Control = null
+	var current_header_has_visible: bool = false
+
+	var index: int = 0
+	while index < children.size():
+		var node: Control = children[index] as Control
+		if node is Label and node.theme_type_variation == "title_label":
+			if current_header != null:
+				var show_previous_header: bool = search.is_empty() or current_header_has_visible
+				current_header.visible = show_previous_header
+				if current_header_spacer != null:
+					current_header_spacer.visible = show_previous_header
+			current_header = node as Label
+			current_header_spacer = children[index + 1] as Control if index + 1 < children.size() else null
+			current_header_has_visible = false
+			index += 2
+		elif node is Label:
+			var label: Label = node as Label
+			var setting_control: Control = children[index + 1] as Control if index + 1 < children.size() else null
+			var header_matches: bool = current_header != null and not search.is_empty() and current_header.text.to_lower().contains(search)
+			var match_found: bool = search.is_empty() or header_matches or label.text.to_lower().contains(search)
+			label.visible = match_found
+			if setting_control != null:
+				setting_control.visible = match_found
+			if match_found:
+				current_header_has_visible = true
+			index += 2
+		else:
+			index += 1
+
+	if current_header != null:
+		var show_last_header: bool = search.is_empty() or current_header_has_visible
+		current_header.visible = show_last_header
+		if current_header_spacer != null:
+			current_header_spacer.visible = show_last_header
+
+
+#--- Extra button menu ---
+
+func _on_extra_button_pressed() -> void:
+	var popup: PopupMenu = PopupManager.create_menu()
+	popup.add_icon_item(load(Library.ICON_SAVE) as Texture2D, tr("Export settings ..."), ExtraAction.EXPORT_SETTINGS)
+	popup.add_icon_item(load(Library.ICON_OPEN) as Texture2D, tr("Import settings ..."), ExtraAction.IMPORT_SETTINGS)
+	popup.add_separator()
+	popup.add_icon_item(load(Library.ICON_REFRESH) as Texture2D, tr("Reset all settings"), ExtraAction.RESET_SETTINGS)
+	popup.id_pressed.connect(_on_extra_menu_id_pressed)
+	PopupManager.show_menu(popup)
+
+
+func _on_extra_menu_id_pressed(action_id: int) -> void:
+	match action_id:
+		ExtraAction.EXPORT_SETTINGS:
+			_open_export_settings_dialog()
+		ExtraAction.IMPORT_SETTINGS:
+			_open_import_settings_dialog()
+		ExtraAction.RESET_SETTINGS:
+			_open_reset_settings_dialog()
+
+
+func _open_export_settings_dialog() -> void:
+	if _active_dialog != null:
+		return
+
+	var dialog: FileDialog = PopupManager.create_file_dialog(
+			tr("Export settings ..."),
+			FileDialog.FILE_MODE_SAVE_FILE,
+			["*.gzsettings;" + tr("GoZen settings file")])
+	dialog.current_dir = Project.get_picker_path(OS.SYSTEM_DIR_DOCUMENTS)
+	dialog.current_file = "settings.gzsettings"
+	_active_dialog = dialog
+
+	dialog.file_selected.connect(func(selected_path: String) -> void:
+			_clear_active_dialog.call_deferred(dialog)
+			if Settings.export_settings(selected_path) == OK:
+				NotificationManager.info(tr("Settings exported successfully!"))
 			else:
-				i += 1
+				NotificationManager.error(tr("Failed to export settings!")))
+	dialog.canceled.connect(_clear_active_dialog.bind(dialog), CONNECT_DEFERRED)
+	dialog.visibility_changed.connect(func() -> void:
+			if not dialog.visible:
+				_clear_active_dialog.call_deferred(dialog))
+
+	add_child(dialog)
+	dialog.popup_centered()
+
+
+func _open_import_settings_dialog() -> void:
+	if _active_dialog != null:
+		return
+
+	var dialog: FileDialog = PopupManager.create_file_dialog(
+			tr("Import settings ..."),
+			FileDialog.FILE_MODE_OPEN_FILE,
+			["*.gzsettings;" + tr("GoZen settings file")])
+	dialog.current_dir = Project.get_picker_path(OS.SYSTEM_DIR_DOCUMENTS)
+	_active_dialog = dialog
+
+	dialog.file_selected.connect(func(selected_path: String) -> void:
+			_clear_active_dialog.call_deferred(dialog)
+			var previous_language: String = Settings.get_language()
+			if Settings.import_settings(selected_path) == OK:
+				if previous_language == Settings.get_language():
+					_rebuild_ui()
+				NotificationManager.info(tr("Settings imported successfully!"))
+			else:
+				NotificationManager.error(tr("Failed to import settings!")))
+	dialog.canceled.connect(_clear_active_dialog.bind(dialog), CONNECT_DEFERRED)
+	dialog.visibility_changed.connect(func() -> void:
+			if not dialog.visible:
+				_clear_active_dialog.call_deferred(dialog))
+
+	add_child(dialog)
+	dialog.popup_centered()
+
+
+func _open_reset_settings_dialog() -> void:
+	if _active_dialog != null:
+		return
+
+	var dialog: ConfirmationDialog = ConfirmationDialog.new()
+	dialog.title = tr("Reset all settings")
+	dialog.dialog_text = tr("Are you sure you want to reset all editor settings to their default values?")
+	dialog.ok_button_text = tr("Reset")
+	_active_dialog = dialog
+
+	dialog.confirmed.connect(func() -> void:
+			_clear_active_dialog.call_deferred(dialog)
+			var previous_language: String = Settings.get_language()
+			Settings.reset_all_settings()
+			if previous_language == Settings.get_language():
+				_rebuild_ui()
+			NotificationManager.info(tr("All settings reset to default!"))
+			dialog.queue_free.call_deferred())
+	dialog.canceled.connect(func() -> void:
+			_clear_active_dialog.call_deferred(dialog)
+			dialog.queue_free.call_deferred())
+	dialog.close_requested.connect(func() -> void:
+			_clear_active_dialog.call_deferred(dialog)
+			dialog.queue_free.call_deferred())
+
+	add_child(dialog)
+	dialog.popup_centered()
+
+
+func _clear_active_dialog(dialog: Window) -> void:
+	if _active_dialog == dialog:
+		_active_dialog = null

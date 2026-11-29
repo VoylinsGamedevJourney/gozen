@@ -3,8 +3,9 @@
 [ext_resource type="Script" uid="uid://c3kvea2ql7tqn" path="res://scenes/settings_menu/settings_menu.gd" id="1_26ncd"]
 [ext_resource type="Material" uid="uid://c6u824txgwrdc" path="res://shaders/background_shader.tres" id="1_vlvk0"]
 [ext_resource type="Texture2D" uid="uid://dmqhsyh4vjsnp" path="res://assets/icons/search.tres" id="2_p28av"]
+[ext_resource type="Texture2D" uid="uid://diadjef0vgd1o" path="res://assets/icons/arrow_down.tres" id="4_j2s20"]
 
-[node name="Settings" type="PanelContainer" unique_id=1297610038 node_paths=PackedStringArray("side_bar_vbox", "search_line_edit", "settings_vbox")]
+[node name="Settings" type="PanelContainer" unique_id=1297610038 node_paths=PackedStringArray("side_bar_vbox", "search_line_edit", "settings_vbox", "extra_button", "close_button")]
 material = ExtResource("1_vlvk0")
 anchors_preset = 15
 anchor_right = 1.0
@@ -16,6 +17,8 @@ script = ExtResource("1_26ncd")
 side_bar_vbox = NodePath("Control/SettingsPanel/Margin/HBox/VBoxContainer/ScrollContainer/SideBarVBox")
 search_line_edit = NodePath("Control/SettingsPanel/Margin/HBox/VBoxContainer/SearchLineEdit")
 settings_vbox = NodePath("Control/SettingsPanel/Margin/HBox/VBox/Scroll/SettingsOptionsPanel/Margin/SettingsVBox")
+extra_button = NodePath("Control/SettingsPanel/Margin/HBox/VBoxContainer/HBoxContainer/ExtraButton")
+close_button = NodePath("Control/SettingsPanel/Margin/HBox/VBoxContainer/HBoxContainer/CloseButton")
 
 [node name="Control" type="Control" parent="." unique_id=2082373348]
 layout_mode = 2
@@ -70,12 +73,24 @@ custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="CloseButton" type="Button" parent="Control/SettingsPanel/Margin/HBox/VBoxContainer" unique_id=899518087]
-custom_minimum_size = Vector2(0, 30)
+[node name="HSeparator" type="HSeparator" parent="Control/SettingsPanel/Margin/HBox/VBoxContainer" unique_id=1150645417]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="Control/SettingsPanel/Margin/HBox/VBoxContainer" unique_id=1047060849]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="ExtraButton" type="Button" parent="Control/SettingsPanel/Margin/HBox/VBoxContainer/HBoxContainer" unique_id=865194182]
+custom_minimum_size = Vector2(30, 0)
+layout_mode = 2
+icon = ExtResource("4_j2s20")
+expand_icon = true
+
+[node name="CloseButton" type="Button" parent="Control/SettingsPanel/Margin/HBox/VBoxContainer/HBoxContainer" unique_id=899518087]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_default_cursor_shape = 2
-theme_type_variation = &"side_bar_button"
+theme_type_variation = &"main_button"
 text = "Close settings"
 
 [node name="Spacer2" type="Control" parent="Control/SettingsPanel/Margin/HBox/VBoxContainer" unique_id=866554171]
@@ -104,4 +119,5 @@ layout_mode = 2
 layout_mode = 2
 
 [connection signal="text_changed" from="Control/SettingsPanel/Margin/HBox/VBoxContainer/SearchLineEdit" to="." method="_on_search_line_edit_text_changed"]
-[connection signal="pressed" from="Control/SettingsPanel/Margin/HBox/VBoxContainer/CloseButton" to="." method="_on_close_button_pressed"]
+[connection signal="pressed" from="Control/SettingsPanel/Margin/HBox/VBoxContainer/HBoxContainer/ExtraButton" to="." method="_on_extra_button_pressed"]
+[connection signal="pressed" from="Control/SettingsPanel/Margin/HBox/VBoxContainer/HBoxContainer/CloseButton" to="." method="_on_close_button_pressed"]

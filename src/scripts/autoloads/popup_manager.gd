@@ -142,6 +142,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if _open_popups.has(RENDER_PROFILE_SAVE_CUSTOM) and _open_popups[RENDER_PROFILE_SAVE_CUSTOM].get("_active_file_dialog") != null:
 			return
+		if _open_popups.has(EDITOR_SETTINGS) and _open_popups[EDITOR_SETTINGS].get("_active_dialog") != null:
+			return
 		close_all()
 		get_viewport().set_input_as_handled()
 

@@ -539,13 +539,16 @@ func get_auto_save() -> bool:
 #--- Input set/get ---
 
 func load_new_shortcuts(reset: bool = false) -> void:
-	# Add new (or all) shortcuts to the Settings data
+	if reset:
+		data.shortcuts.clear()
+
+	# Add new (or all) shortcuts to the Settings data.
 	for action: StringName in InputMap.get_actions():
-		if reset:
+		if action.begins_with("ui_") or action.begins_with("_"):
+			continue
+		elif reset:
 			data.shortcuts[action] = InputMap.action_get_events(action)
 		elif data.shortcuts.has(action):
-			continue
-		elif action.begins_with("ui_") or action.begins_with("_"):
 			continue
 		else:
 			data.shortcuts[action] = InputMap.action_get_events(action)
@@ -603,7 +606,11 @@ func set_shortcut_event_at_index(action: String, index: int, event: InputEvent) 
 
 
 func get_events_for_action(action: String) -> Array[InputEvent]:
-	var events: Array[InputEvent] = data.shortcuts[action]
+	var stored_events: Array = data.shortcuts.get(action, []) as Array
+	var events: Array[InputEvent] = []
+	for stored_event: Variant in stored_events:
+		if stored_event is InputEvent:
+			events.append(stored_event as InputEvent)
 
 	# We need to make certain we have exactly 2.
 	if events.size() > 2:
@@ -612,5 +619,107 @@ func get_events_for_action(action: String) -> Array[InputEvent]:
 
 	while events.size() < 2:
 		events.append(null)
-
 	return events
+
+
+func reset_all_settings() -> void:
+	var previous_threads: int = data.video_decoder_threads
+	var previous_use_proxies: bool = data.use_proxies
+	var previous_language: String = data.language
+	var previous_waveform_style: int = data.audio_waveform_style
+	data = SettingsData.new()
+	data.is_first_time = false
+
+	InputMap.load_from_project_settings()
+	load_new_shortcuts(true)
+	apply_shortcuts()
+
+	_apply_all_settings(previous_threads, previous_use_proxies, previous_language, previous_waveform_style)
+	save()
+
+
+func export_settings(path: String) -> int:
+	if path.get_extension().to_lower() != "gzsettings":
+		return DataManager.save_data(path + ".gzsettings", data)
+	return DataManager.save_data(path, data)
+
+
+func import_settings(path: String) -> int:
+	var file: FileAccess = FileAccess.open(path, FileAccess.READ)
+	var parsed: Variant = str_to_var(file.get_as_text())
+	file.close()
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return ERR_FILE_CORRUPT
+
+	var parsed_dict: Dictionary = parsed as Dictionary
+	if not parsed_dict.has("version") or not parsed_dict.has("shortcuts"):
+		return ERR_FILE_CORRUPT
+
+	var imported_data: SettingsData = SettingsData.new()
+	var properties: Dictionary[String, bool] = {}
+	for property_info: Dictionary in imported_data.get_property_list():
+		var property_name: String = property_info["name"] as String
+		if not property_name.begins_with("_") and (property_info["usage"] as int) in [4096, 4102, 69632]:
+			properties[property_name] = true
+
+	for key: Variant in parsed_dict.keys():
+		var key_name: String = str(key)
+		if properties.has(key_name):
+			imported_data.set(key_name, parsed_dict[key])
+	imported_data.check_version()
+
+	var previous_threads: int = data.video_decoder_threads
+	var previous_use_proxies: bool = data.use_proxies
+	var previous_language: String = data.language
+	var previous_waveform_style: int = data.audio_waveform_style
+	data = imported_data
+	data.is_first_time = false
+
+	InputMap.load_from_project_settings()
+	load_new_shortcuts(false)
+	apply_shortcuts()
+
+	_apply_all_settings(previous_threads, previous_use_proxies, previous_language, previous_waveform_style)
+	save()
+	return OK
+
+
+func _apply_all_settings(prev_threads: int, prev_use_proxies: bool, prev_language: String, prev_waveform_style: int) -> void:
+	apply_language()
+	if prev_language != data.language:
+		on_localization_updated.emit()
+
+	apply_display_scale()
+	apply_theme()
+	on_theme_updated.emit()
+	on_show_menu_bar_changed.emit(data.show_menu_bar)
+	if prev_waveform_style != data.audio_waveform_style and Project.is_loaded:
+		FileLogic.update_audio_waves()
+	on_waveform_update.emit()
+
+	apply_panel_tabs_position()
+	on_panel_tabs_position_changed.emit(data.panel_tabs_position)
+	on_video_smart_seek_threshold.emit(data.video_smart_seek_threshold)
+	on_video_cache_size_changed.emit(data.video_cache_size)
+
+	apply_video_decoder_threads()
+	on_video_decoder_threads_changed.emit(data.video_decoder_threads)
+
+	if Project.is_loaded and (prev_threads != data.video_decoder_threads or prev_use_proxies != data.use_proxies):
+		for video_id: int in EditorCore.active_tasks:
+			if WorkerThreadPool.wait_for_task_completion(EditorCore.active_tasks[video_id] as int):
+				printerr("EditorCore: Something went wrong waiting for task completion!")
+		EditorCore.active_tasks.clear()
+		FileLogic.reload_videos()
+
+	if data.auto_save:
+		Project._auto_save()
+	elif Project.auto_save_timer != null:
+		Project.auto_save_timer.stop()
+
+	for module: GoZenModule in ModuleManager.loaded_gozen_modules:
+		if !module.settings.is_empty():
+			var folder_name: String = module.resource_path.get_base_dir().get_file()
+			for setting: GoZenModuleSetting in module.settings:
+				var module_value: Variant = get_module_setting(folder_name, setting.id, setting.default_value)
+				on_module_setting_changed.emit(folder_name, setting.id, module_value)
