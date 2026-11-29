@@ -129,6 +129,7 @@ func _ready() -> void:
 	control.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	control.top_level = true
 	_check_background()
+	Settings.on_theme_updated.connect(_on_theme_updated)
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -208,6 +209,9 @@ func create_menu(permanent: bool = false) -> PopupMenu:
 
 
 func show_menu(popup: PopupMenu) -> void:
+	if popup.get_parent() == null:
+		get_tree().root.add_child(popup)
+
 	var mouse_pos: Vector2
 	if !popup.is_embedded():
 		mouse_pos = DisplayServer.mouse_get_position()
@@ -215,7 +219,6 @@ func show_menu(popup: PopupMenu) -> void:
 		mouse_pos = get_viewport().get_mouse_position()
 	popup.position.x = int(mouse_pos.x)
 	popup.position.y = int(mouse_pos.y + (popup.size.y / 2.0))
-	add_child(popup)
 	popup.popup()
 
 
@@ -227,3 +230,7 @@ func _on_size_changed() -> void:
 
 func _check_background() -> void:
 	control.visible = !_open_popups.is_empty()
+
+
+func _on_theme_updated() -> void:
+	control.theme = Settings.get_theme()

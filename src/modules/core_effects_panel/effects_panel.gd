@@ -68,6 +68,7 @@ func _ready() -> void:
 
 	ClipLogic.deleted.connect(_on_clip_deleted)
 	ClipLogic.selected.connect(_on_clip_pressed)
+	ClipLogic.updated.connect(_update_ui_values)
 
 	EditorCore.visual_frame_changed.connect(_update_ui_values)
 
@@ -1293,8 +1294,13 @@ func _update_ui_values() -> void:
 		active_clip = null
 		return
 
-	clip_enable_visuals_button.set_pressed_no_signal(active_clip.effects.is_showing)
-	clip_enable_audio_button.set_pressed_no_signal(!active_clip.effects.is_muted)
+	if clip_enable_visuals_button.button_pressed != active_clip.effects.is_showing:
+		clip_enable_visuals_button.set_pressed_no_signal(active_clip.effects.is_showing)
+		section_visuals.folded = !active_clip.effects.is_showing
+	if clip_enable_audio_button.button_pressed != !active_clip.effects.is_muted:
+		clip_enable_audio_button.set_pressed_no_signal(!active_clip.effects.is_muted)
+		section_audio.folded = active_clip.effects.is_muted
+
 	var frame_nr: int = clampi(EditorCore.frame_nr - active_clip.start, 0, maxi(0, active_clip.duration - 1))
 	if section_text.visible and section_text.get_child_count() > 0:
 		var text_effect: Effect = active_file.text_effect
