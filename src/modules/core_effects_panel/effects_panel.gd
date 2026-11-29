@@ -19,6 +19,7 @@ const PRESETS_PATH: String = "user://presets/"
 
 @export var vbox_sections: VBoxContainer
 @export var section_text: FoldableContainer
+@export var section_color: FoldableContainer
 @export var section_module: FoldableContainer
 @export var section_transitions: FoldableContainer
 @export var section_visuals: FoldableContainer
@@ -255,6 +256,7 @@ func _on_clip_pressed(clip: ClipData) -> void:
 	active_file = FileLogic.get_data(active_clip.file)
 
 	section_text.visible = active_clip.type == Type.TEXT
+	section_color.visible = active_clip.type == Type.COLOR
 	section_module.visible = active_clip.type == Type.SCENE
 	section_visuals.visible = active_clip.type & Type.GROUP_VISUAL
 	section_audio.visible = active_clip.type & Type.GROUP_AUDIO
@@ -600,6 +602,9 @@ func _load_effects() -> void:
 		var text_effect: Effect = active_file.text_effect
 		var ui: FoldableContainer = _create_effect_ui(text_effect, true, true)
 		section_text.add_child(ui)
+
+	if section_color.visible and active_clip.type == Type.COLOR:
+		_create_color_ui(section_color)
 
 	for index: int in clip_effects.video.size(): # Add visual effects.
 		var effect: Effect = clip_effects.video[index]
@@ -1297,6 +1302,15 @@ func _update_ui_values() -> void:
 		if ui_container and ui_container.get_child_count() > 0:
 			_update_ui_values_for_container(text_effect, ui_container.get_child(0) as VBoxContainer, frame_nr)
 
+	if section_color.visible and section_color.get_child_count() > 0:
+		var color_value: Color = _get_active_color()
+		var color_picker: ColorPickerButton = section_color.find_child("ColorPicker", true, false) as ColorPickerButton
+		if color_picker and not color_picker.color.is_equal_approx(color_value):
+			color_picker.color = color_value
+		var reset_button: Control = section_color.find_child("ResetButton", true, false) as Control
+		if reset_button:
+			reset_button.visible = not color_value.is_equal_approx(Color.WHITE)
+
 	for i: int in active_clip.effects.video.size():
 		_update_ui_values_effect(active_clip.effects.video, i, frame_nr)
 
@@ -1977,6 +1991,7 @@ func _toggle_section(target: FoldableContainer) -> void:
 	if !Input.is_key_pressed(KEY_SHIFT):
 		if !target:
 			section_text.folded = true
+			section_color.folded = true
 			section_module.folded = true
 		elif section_transitions != target:
 			section_transitions.folded = true
@@ -1990,6 +2005,7 @@ func _toggle_section(target: FoldableContainer) -> void:
 		target.folded = !target.folded
 	else:
 		section_text.folded = !section_text.folded
+		section_color.folded = !section_color.folded
 		section_module.folded = !section_module.folded
 
 
@@ -2038,6 +2054,56 @@ func _on_fade_value_changed(value: float, is_visual: bool, is_left: bool, spinbo
 func _on_transition_style_item_selected(index: int, option_button: OptionButton, is_left: bool) -> void:
 	var transition_id: String = EffectsHandler.transitions[option_button.get_item_text(index)]
 	EffectsHandler.set_transition(active_clip, is_left, transition_id)
+
+
+#--- Color stuff ---
+
+func _create_color_ui(parent: FoldableContainer) -> void:
+	var margin: MarginContainer = MarginContainer.new()
+	var hbox: HBoxContainer = HBoxContainer.new()
+	var title_hbox: HBoxContainer = HBoxContainer.new()
+	var label: Label = Label.new()
+	var reset_button: TextureButton = _base_reset_button.duplicate() as TextureButton
+	var color_picker: ColorPickerButton = ColorPickerButton.new()
+
+	label.text = tr("Color")
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+
+	var current_color: Color = _get_active_color()
+	reset_button.name = "ResetButton"
+	reset_button.visible = not current_color.is_equal_approx(Color.WHITE)
+	reset_button.pressed.connect(func() -> void:
+			if active_file:
+				FileLogic.update_color(active_file, Color.WHITE))
+
+	title_hbox.name = "TitleHBox"
+	title_hbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title_hbox.size_flags_stretch_ratio = 0.4
+	title_hbox.add_child(label)
+	title_hbox.add_child(reset_button)
+
+	color_picker.name = "ColorPicker"
+	color_picker.custom_minimum_size.x = 40
+	color_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	color_picker.color = current_color
+	color_picker.color_changed.connect(func(new_color: Color) -> void:
+			if active_file:
+				FileLogic.update_color(active_file, new_color))
+
+	hbox.add_child(title_hbox)
+	hbox.add_child(color_picker)
+	margin.add_child(hbox)
+	parent.add_child(margin)
+
+
+func _get_active_color() -> Color:
+	if active_file:
+		var raw_data: Variant = FileLogic.data.get(active_file.id)
+		if raw_data is Color:
+			return raw_data as Color
+		return Color.from_string(active_file.path.get_slice("#", 1), Color.WHITE)
+	return Color.WHITE
+
 
 
 

@@ -2,6 +2,36 @@
 
 [ext_resource type="Script" uid="uid://cokjtiygfsxqk" path="res://modules/core_effects_panel/effects_panel.gd" id="1_yqe27"]
 
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yqe27"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0, 0.89537865, 0.9235276, 0.078431375)
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_0h2kq"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(1, 0.7120934, 0.5484123, 0.078431375)
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_d5cr3"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+bg_color = Color(0.88508344, 0.7045788, 1, 0.078431375)
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+corner_detail = 5
+
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_vdjnm"]
 content_margin_left = 4.0
 content_margin_top = 4.0
@@ -32,7 +62,7 @@ corner_radius_bottom_right = 3
 corner_radius_bottom_left = 3
 corner_detail = 5
 
-[node name="EffectsPanel" type="PanelContainer" unique_id=1266123162 node_paths=PackedStringArray("vbox_sections", "section_text", "section_module", "section_transitions", "section_visuals", "section_audio")]
+[node name="EffectsPanel" type="PanelContainer" unique_id=1266123162 node_paths=PackedStringArray("vbox_sections", "section_text", "section_color", "section_module", "section_transitions", "section_visuals", "section_audio")]
 custom_minimum_size = Vector2(300, 200)
 anchors_preset = 15
 anchor_right = 1.0
@@ -44,6 +74,7 @@ theme_type_variation = &"box"
 script = ExtResource("1_yqe27")
 vbox_sections = NodePath("Margin/MainScroll/Panel/Margin/VBox")
 section_text = NodePath("Margin/MainScroll/Panel/Margin/VBox/TextContainer")
+section_color = NodePath("Margin/MainScroll/Panel/Margin/VBox/ColorContainer")
 section_module = NodePath("Margin/MainScroll/Panel/Margin/VBox/ModulesContainer")
 section_transitions = NodePath("Margin/MainScroll/Panel/Margin/VBox/TransitionsContainer")
 section_visuals = NodePath("Margin/MainScroll/Panel/Margin/VBox/VisualsContainer")
@@ -76,13 +107,19 @@ layout_mode = 2
 [node name="TextContainer" type="FoldableContainer" parent="Margin/MainScroll/Panel/Margin/VBox" unique_id=901523623]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-theme_override_styles/panel = SubResource("StyleBoxFlat_vdjnm")
+theme_override_styles/panel = SubResource("StyleBoxFlat_yqe27")
 title = "Text"
+
+[node name="ColorContainer" type="FoldableContainer" parent="Margin/MainScroll/Panel/Margin/VBox" unique_id=587571623]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+theme_override_styles/panel = SubResource("StyleBoxFlat_0h2kq")
+title = "Color"
 
 [node name="ModulesContainer" type="FoldableContainer" parent="Margin/MainScroll/Panel/Margin/VBox" unique_id=882025339]
 layout_mode = 2
 theme_override_font_sizes/font_size = 12
-theme_override_styles/panel = SubResource("StyleBoxFlat_vdjnm")
+theme_override_styles/panel = SubResource("StyleBoxFlat_d5cr3")
 title = "Scene"
 
 [node name="TransitionsContainer" type="FoldableContainer" parent="Margin/MainScroll/Panel/Margin/VBox" unique_id=1507050130]

@@ -2,7 +2,7 @@ class_name ProjectData
 extends RefCounted
 
 
-const VERSION: int = 2
+const VERSION: int = 3
 
 
 var version: int = VERSION
@@ -137,6 +137,8 @@ func deserialize(data: Dictionary) -> void:
 
 	if version == 1:
 		_migrate_v1_to_v2()
+	if version == 2:
+		_migrate_v2_to_v3()
 
 	if version == VERSION:
 		return
@@ -168,5 +170,28 @@ func _migrate_v1_to_v2() -> void:
 		var clip: ClipData = clips[clip_id]
 		if type_map.has(clip.type):
 			clip.type = type_map[clip.type]
-
 	version = 2
+
+
+## TempFile class got removed in favor of having everything in a the same File
+## Data class, which gave some issues for users with colors in older projects
+## which were created before v0.21-beta. This is an issue pre v1.0 so yeah ...
+func _migrate_v2_to_v3() -> void:
+	for file_id: int in files:
+		var file: FileData = files[file_id]
+		if file.type == Type.COLOR and not file.path.begins_with("temp://color#"):
+			var color_hex: String = "ffffffff"
+			if file.path.contains("#"):
+				color_hex = file.path.get_slice("#", 1)
+			elif file.nickname.contains("#"):
+				color_hex = file.nickname.get_slice("#", 1)
+			if color_hex.is_empty():
+				color_hex = "ffffffff"
+			file.path = "temp://color#" + color_hex
+		elif file.type == Type.TEXT:
+			if not file.path.begins_with("temp://"):
+				file.path = "temp://text"
+			if not file.text_effect:
+				file.text_effect = (load(Library.EFFECT_TEXT) as Effect).deep_copy()
+				file.text_effect.set_default_keyframe()
+	version = 3

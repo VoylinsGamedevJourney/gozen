@@ -1252,6 +1252,40 @@ func _set_text_param(file: FileData, param_id: String, value: Variant) -> void:
 	EffectsHandler.effects_updated.emit()
 
 
+func update_color(file: FileData, new_color: Color) -> void:
+	var old_color: Color = Color.WHITE
+	var raw_data: Variant = data.get(file.id)
+	if raw_data is Color:
+		old_color = raw_data as Color
+	else:
+		old_color = Color.from_string(file.path.get_slice("#", 1), Color.WHITE)
+
+	if old_color.is_equal_approx(new_color):
+		return
+
+	var action_name: String = "Update color_%d" % file.id
+	UndoManager.create_action(action_name, UndoRedo.MERGE_ENDS)
+	UndoManager.add_do(_set_color.bind(file, new_color))
+	UndoManager.add_undo(_set_color.bind(file, old_color))
+	UndoManager.commit_action()
+
+
+func _set_color(file: FileData, new_color: Color) -> void:
+	var old_hex: String = file.path.get_slice("#", 1)
+	var new_hex: String = new_color.to_html()
+
+	data[file.id] = new_color
+	file.path = "temp://color#" + new_hex
+	Project.unsaved_changes = true
+
+	if file.nickname == "Color #" + old_hex or file.nickname.begins_with("Color #"):
+		file.nickname = "Color #" + new_hex
+		nickname_changed.emit(file)
+
+	path_updated.emit(file)
+	EffectsHandler.effects_updated.emit()
+
+
 func toggle_ato(file: FileData) -> void:
 	if file.ato_active:
 		UndoManager.create_action("Disable file 'replace audio'")

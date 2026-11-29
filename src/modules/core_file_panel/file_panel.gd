@@ -518,6 +518,10 @@ func _on_moved(file: FileData) -> void:
 
 func _on_path_updated(file: FileData) -> void:
 	_file_info_cache.erase(file.id)
+	if file.type == Type.COLOR and file_items.has(file.id):
+		var file_item: TreeItem = file_items[file.id]
+		if is_instance_valid(file_item):
+			file_item.set_icon(0, Thumbnailer.get_thumb(file))
 	_update_file_tooltip(file)
 
 
@@ -843,10 +847,9 @@ func _update_file_tooltip(file: FileData) -> void:
 		var video: Video = raw_data as Video
 		if not EditorCore.active_tasks.has(video.get_instance_id()):
 			_file_info_cache[file.id] = {
-				"resolution": video.get_resolution(),
-				"framerate": video.get_framerate(),
-				"codec": video.get_video_codec().to_upper(),
-			}
+					"resolution": video.get_resolution(),
+					"framerate": video.get_framerate(),
+					"codec": video.get_video_codec().to_upper() }
 
 		if _file_info_cache.has(file.id):
 			var info: Dictionary = _file_info_cache[file.id]
