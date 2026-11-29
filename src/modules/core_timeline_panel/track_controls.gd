@@ -38,7 +38,7 @@ func _rebuild() -> void:
 		remove_child(child)
 		child.queue_free()
 
-	var track_total_size: float = Settings.get_module_setting("core_timeline_panel", "track_height", 25.0) + 1 # For the track line width.
+	var track_total_size: float = Settings.get_module_setting("core_timeline_panel", "track_height", 34.0) + 1 # For the track line width.
 	for i: int in TrackLogic.tracks.size():
 		var track_data: TrackData = TrackLogic.tracks[i]
 		var panel: PanelContainer = PanelContainer.new()

@@ -20,7 +20,7 @@ var zoom: float = 1.0: set = set_zoom
 var scroll_x: float: set = set_scroll_x
 var scroll_y: float: set = set_scroll_y
 
-var track_height: float = 30.0
+var track_height: float = 34.0 ## Default minimum is 34.
 var track_total_size: float = track_height + TRACK_LINE_WIDTH
 
 var draggable: Draggable = null

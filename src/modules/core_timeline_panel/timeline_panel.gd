@@ -13,7 +13,7 @@ enum PopupAction {
 	TRACK_TOGGLE_MUTE, TRACK_TOGGLE_LOCK }
 
 
-const TRACK_HEIGHT_LIMIT: Vector2i = Vector2i(34, 100)
+const TRACK_HEIGHT_LIMIT: Vector2 = Vector2i(34, 100)
 
 const RESIZE_HANDLE_WIDTH: int = 5
 const RESIZE_CLIP_MIN_WIDTH: float = 14
@@ -116,7 +116,7 @@ func _enter_tree() -> void:
 
 func _sync_and_redraw() -> void:
 	if Project.is_loaded:
-		_update_track_height(Settings.get_module_setting("core_timeline_panel", "track_height", 25.0) as float)
+		_update_track_height(Settings.get_module_setting("core_timeline_panel", "track_height", TRACK_HEIGHT_LIMIT.x) as float)
 		draw_all()
 
 
@@ -218,14 +218,14 @@ func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 	_last_mouse_button = event.button_index
 	if event.ctrl_pressed and event.shift_pressed and event.pressed:
 		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_LEFT]:
-			var new_height: float = Settings.get_module_setting("core_timeline_panel", "track_height", 25.0) + 2.0
+			var new_height: float = Settings.get_module_setting("core_timeline_panel", "track_height", TRACK_HEIGHT_LIMIT.x) + 2.0
 			Settings.set_module_setting(
 					"core_timeline_panel",
 					"track_height",
 					clampf(new_height, TRACK_HEIGHT_LIMIT.x, TRACK_HEIGHT_LIMIT.y))
 			return accept_event()
 		elif event.button_index in [MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_RIGHT]:
-			var new_height: float = Settings.get_module_setting("core_timeline_panel", "track_height", 25.0) - 2.0
+			var new_height: float = Settings.get_module_setting("core_timeline_panel", "track_height", TRACK_HEIGHT_LIMIT.x) - 2.0
 			Settings.set_module_setting(
 					"core_timeline_panel",
 					"track_height",
@@ -453,7 +453,7 @@ func _on_gui_input_pan_gesture(event: InputEventPanGesture) -> void:
 		var height_steps: int = int(_pan_track_height_accumulator / PAN_TRACK_HEIGHT_THRESHOLD)
 		if height_steps != 0:
 			_pan_track_height_accumulator -= float(height_steps) * PAN_TRACK_HEIGHT_THRESHOLD
-			var current_height: float = Settings.get_module_setting("core_timeline_panel", "track_height", 25.0)
+			var current_height: float = Settings.get_module_setting("core_timeline_panel", "track_height", TRACK_HEIGHT_LIMIT.x)
 			var new_height: float = clampf(current_height + (float(height_steps) * 2.0), TRACK_HEIGHT_LIMIT.x, TRACK_HEIGHT_LIMIT.y)
 			Settings.set_module_setting("core_timeline_panel", "track_height", new_height)
 		accept_event()
@@ -595,7 +595,7 @@ func _get_fade_target(mouse_pos: Vector2 = get_local_mouse_position()) -> Timeli
 
 
 func _project_ready() -> void:
-	_update_track_height(Settings.get_module_setting("core_timeline_panel", "track_height", 25.0) as float)
+	_update_track_height(Settings.get_module_setting("core_timeline_panel", "track_height", TRACK_HEIGHT_LIMIT.x) as float)
 	draw_all()
 
 
@@ -1277,9 +1277,8 @@ func _on_state_changed(new_state: Timeline.State) -> void:
 
 
 func _update_track_height(new_height: float) -> void:
-	Timeline.track_height = new_height
+	Timeline.track_height = clampf(new_height, TRACK_HEIGHT_LIMIT.x, TRACK_HEIGHT_LIMIT.y)
 	Timeline.track_total_size = Timeline.track_height + Timeline.TRACK_LINE_WIDTH
-	_on_tracks_updated()
 
 
 func _on_clip_deleted(clip_id: int) -> void:
