@@ -65,6 +65,8 @@ const ICON_HELP: String = "uid://bhy4ufdg3b8nb"
 const ICON_REDO: String = "uid://f0pq06eq80kq"
 const ICON_UNDO: String = "uid://c07ikvoe6hgs8"
 const ICON_WELCOME: String = "uid://qwme1t1owuly"
+const ICON_LOCK: String = "uid://dgntjhlnd40dc"
+const ICON_LOCK_OPEN: String = "uid://b0vg0y3t325md"
 
 const SHADER_IMAGE_TO_YUV: String = "uid://bs1u3w6ry2hoa"
 const SHADER_YUV420P: String = "res://shaders/yuv420p_standard.glsl"

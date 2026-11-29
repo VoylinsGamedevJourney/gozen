@@ -13,6 +13,7 @@ func _ready() -> void:
 
 	Project.project_ready.connect(_rebuild)
 	TrackLogic.updated.connect(_rebuild)
+	Settings.on_theme_updated.connect(_rebuild)
 	Settings.on_module_setting_changed.connect(func(mod: String, id: String, _val: Variant) -> void:
 		if mod == "core_timeline_panel" and id == "track_height":
 			_on_track_height_changed(_val as float))
@@ -34,6 +35,7 @@ func _on_track_height_changed(_new_height: float) -> void:
 
 func _rebuild() -> void:
 	for child: Node in get_children():
+		remove_child(child)
 		child.queue_free()
 
 	var track_total_size: float = Settings.get_module_setting("core_timeline_panel", "track_height", 25.0) + 1 # For the track line width.
@@ -41,6 +43,7 @@ func _rebuild() -> void:
 		var track_data: TrackData = TrackLogic.tracks[i]
 		var panel: PanelContainer = PanelContainer.new()
 		panel.custom_minimum_size.y = track_total_size
+		panel.custom_maximum_size.y = track_total_size
 		panel.theme_type_variation = "TrackControlPanel"
 		var update_bg_color: Callable = func() -> void:
 			if track_data.is_muted or not track_data.is_visible:
@@ -50,9 +53,11 @@ func _rebuild() -> void:
 
 		update_bg_color.call()
 
-		var vbox: VBoxContainer = VBoxContainer.new()
-		vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-		vbox.add_theme_constant_override("separation", 5)
+		var controls_flow: VFlowContainer = VFlowContainer.new()
+		controls_flow.alignment = FlowContainer.ALIGNMENT_CENTER
+		controls_flow.add_theme_constant_override("h_separation", 2)
+		controls_flow.add_theme_constant_override("v_separation", 2)
+		controls_flow.size_flags_vertical = Control.SIZE_EXPAND_FILL
 
 		var button_visibility: TextureButton = TextureButton.new()
 		button_visibility.toggle_mode = true
@@ -63,6 +68,7 @@ func _rebuild() -> void:
 		button_visibility.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 		button_visibility.custom_minimum_size = Vector2(12, 12)
 		button_visibility.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button_visibility.focus_mode = Control.FOCUS_NONE
 		button_visibility.tooltip_text = tr("Toggle track visibility")
 
 		button_visibility.modulate = button_visibility.get_theme_color("hidden_modulate", "VisibilityButton") if !track_data.is_visible else button_visibility.get_theme_color("visible_modulate", "VisibilityButton")
@@ -82,6 +88,7 @@ func _rebuild() -> void:
 		button_mute.button_pressed = track_data.is_muted
 		button_mute.custom_minimum_size = Vector2(8, 8)
 		button_mute.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button_mute.focus_mode = Control.FOCUS_NONE
 		button_mute.tooltip_text = tr("Mute track")
 
 		button_mute.toggled.connect(func(toggled: bool) -> void:
@@ -91,9 +98,34 @@ func _rebuild() -> void:
 				Project.unsaved_changes = true
 				ClipLogic.updated.emit())
 
-		vbox.add_child(button_visibility)
-		vbox.add_child(button_mute)
-		panel.add_child(vbox)
+		controls_flow.add_child(button_visibility)
+		controls_flow.add_child(button_mute)
+
+		if not OS.has_feature("lite"):
+			var button_lock: TextureButton = TextureButton.new()
+			button_lock.toggle_mode = true
+			button_lock.texture_normal = load(Library.ICON_LOCK_OPEN)
+			button_lock.texture_pressed = load(Library.ICON_LOCK)
+			button_lock.button_pressed = track_data.is_locked
+			button_lock.ignore_texture_size = true
+			button_lock.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+			button_lock.custom_minimum_size = Vector2(12, 12)
+			button_lock.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			button_lock.focus_mode = Control.FOCUS_NONE
+			button_lock.tooltip_text = tr("Toggle track visibility")
+
+			button_lock.modulate = button_lock.get_theme_color("locked_modulate", "LockButton") if !track_data.is_visible else button_lock.get_theme_color("unlocked_modulate", "LockButton")
+			button_lock.toggled.connect(func(toggled: bool) -> void:
+					track_data.is_locked = toggled
+					button_lock.modulate = button_lock.get_theme_color("locked_modulate", "LockButton") if toggled else button_lock.get_theme_color("unlocked_modulate", "LockButton")
+					update_bg_color.call()
+					EditorCore.set_frame_nr(EditorCore.frame_nr)
+					Project.unsaved_changes = true
+					ClipLogic.updated.emit())
+
+			controls_flow.add_child(button_lock)
+
+		panel.add_child(controls_flow)
 		add_child(panel)
 
 	# We need a spacer for the scrollbar.
