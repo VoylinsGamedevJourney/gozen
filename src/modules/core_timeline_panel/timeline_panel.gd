@@ -1067,10 +1067,13 @@ func _add_popup_menu_items_clip(popup: PopupMenu) -> void:
 		popup.add_check_item(tr("Mute clip"), PopupAction.CLIP_TOGGLE_MUTE)
 		popup.set_item_checked(popup.get_item_index(PopupAction.CLIP_TOGGLE_MUTE), right_click_clip.effects.is_muted)
 
-	if right_click_clip.type & (Type.VIDEO | Type.AUDIO):
+	if right_click_clip.type & Type.GROUP_AUDIO:
 		popup.add_icon_item(load(Library.ICON_SPEED) as Icon, tr("Change speed"), PopupAction.CLIP_CHANGE_SPEED)
 		if right_click_clip.speed != 1.0:
 			popup.add_icon_item(load(Library.ICON_SPEED_RESET) as Icon, tr("Reset speed"), PopupAction.CLIP_RESET_SPEED)
+		if not OS.has_feature("lite"):
+			popup.add_icon_item(load(Library.ICON_TIMELINE_MODE_SPLIT) as Texture2D,
+					tr("Auto-cut silence"), PopupAction.CLIP_AUTO_CUT)
 
 	if right_click_clip.type == Type.VIDEO:
 		var file: FileData = FileLogic.get_data(right_click_clip.file)
@@ -1081,8 +1084,6 @@ func _add_popup_menu_items_clip(popup: PopupMenu) -> void:
 
 		if not is_lite:
 			popup.add_item(tr("Clip replace audio"), PopupAction.CLIP_REPLACE_AUDIO)
-			popup.add_icon_item(load(Library.ICON_TIMELINE_MODE_SPLIT) as Texture2D,
-					tr("Auto-cut silence"), PopupAction.CLIP_AUTO_CUT)
 
 		if audio_streams_size > 1:
 			var audio_submenu: PopupMenu = PopupMenu.new()

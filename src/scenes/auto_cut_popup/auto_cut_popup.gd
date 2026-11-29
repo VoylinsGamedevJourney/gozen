@@ -29,7 +29,7 @@ func _on_wave_zoom_requested(new_duration: float) -> void:
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
-		PopupManager.close_all()
+		_on_cancel_pressed()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("timeline_play_pause"):
 		if !audio_player.playing:
@@ -90,6 +90,8 @@ func load_data(id: int) -> void:
 
 	var target_file: FileData = FileLogic.get_data(target_file_id)
 	var stream_index: int = clip.effects.audio_stream_index
+	if (clip.effects.ato_active and clip.effects.ato_file != -1) or (file.ato_active and file.ato_file != -1):
+		stream_index = -1
 	wave_preview.set("audio_stream_index", stream_index)
 	audio_player.stream = FileLogic.get_audio_stream(target_file, 0, stream_index)
 
@@ -101,7 +103,7 @@ func _calculate_silences() -> void:
 	var silences_sec: Array[Vector2] = []
 
 	var wave_streams: Dictionary = FileLogic.audio_wave.get(target_file_id, {})
-	var stream_index: int = ClipLogic.get_data(current_clip_id).effects.audio_stream_index
+	var stream_index: int = wave_preview.get("audio_stream_index") as int
 	var wave_dict: Dictionary = {}
 	if wave_streams.has(stream_index):
 		wave_dict = wave_streams[stream_index]

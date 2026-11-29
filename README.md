@@ -9,7 +9,7 @@
 *The Minimalist Video Editor*
 
 
-![screenshot of GoZen startup UI](./assets/screenshots/alpha_01.jpg)
+![screenshot of GoZen startup UI](./assets/screenshots/start_screen.png)
 
 ## What is GoZen?
 GoZen is a modern, lightweight, stable, minimalistic, and performant open-source video editor with simplicity in mind. Built using the Godot game engine for everyday creators, hobbyists, and semi-professionals in mind. GoZen aims to provide a focused video editing experience without the complexity that comes with other traditional NLE's (Non-Linear Editors). It is primarily developed for Linux, but includes support for Windows and MacOS.
