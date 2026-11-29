@@ -54,6 +54,7 @@ enum {
 	COLOR_PICKER,
 	SAVE_ON_EXIT,
 	FULLSCREEN_PREVIEW,
+	UNDO_REDO_HISTORY,
 }
 
 
@@ -114,6 +115,7 @@ var _popup_uids: Dictionary [int, String] = {
 	COLOR_PICKER: "uid://brbxvynl0y3ha",
 	SAVE_ON_EXIT: "uid://rlb3fkoeyc6s",
 	FULLSCREEN_PREVIEW: "uid://dop4nk01jpy6o",
+	UNDO_REDO_HISTORY: "uid://bmb2l7cweuao3",
 }
 
 

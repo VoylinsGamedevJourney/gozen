@@ -71,6 +71,7 @@ func _ready() -> void:
 
 	register(Command.new("Undo", UndoManager.undo, "ui_undo"))
 	register(Command.new("Redo", UndoManager.redo, "ui_redo"))
+	register(Command.new("Undo/redo history", UndoManager.open_history, ""))
 
 	register(Command.new("Open marker popup", PopupManager.open.bind(PopupManager.MARKER), "open_marker_popup"))
 	register(Command.new("About GoZen", PopupManager.open.bind(PopupManager.CREDITS), "help"))

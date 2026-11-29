@@ -147,15 +147,16 @@ func _tree_item_clicked(_mouse_pos: Vector2, button_index: int, empty: bool = fa
 	elif button_index != MOUSE_BUTTON_RIGHT:
 		return
 
-	var selected_items: Array[TreeItem] = _get_selected_items() if not empty else []
-	if not empty and selected_items.size() > 1:
-		var multi_popup: PopupMenu = PopupManager.create_menu()
-		multi_popup.add_item(tr("Delete (%d)") % selected_items.size(), PopupAction.DELETE)
-		multi_popup.add_separator(tr("Folder options"))
-		multi_popup.add_item(tr("Create folder"), PopupAction.FOLDER_CREATE)
-		multi_popup.id_pressed.connect(_on_popup_option_pressed)
-		PopupManager.show_menu(multi_popup)
-		return
+	if not empty:
+		var selected_items: Array[TreeItem] = _get_selected_items()
+		if selected_items.size() > 1:
+			var multi_popup: PopupMenu = PopupManager.create_menu()
+			multi_popup.add_item(tr("Delete (%d)") % selected_items.size(), PopupAction.DELETE)
+			multi_popup.add_separator(tr("Folder options"))
+			multi_popup.add_item(tr("Create folder"), PopupAction.FOLDER_CREATE)
+			multi_popup.id_pressed.connect(_on_popup_option_pressed)
+			PopupManager.show_menu(multi_popup)
+			return
 
 	var file_item: TreeItem = folder_items["/"] if empty else tree.get_selected()
 	var metadata: Variant = file_item.get_metadata(0)

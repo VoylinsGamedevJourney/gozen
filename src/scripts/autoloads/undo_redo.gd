@@ -26,9 +26,24 @@ func commit_action(execute: bool = true) -> void: _data.commit_action(execute)
 
 func clear_history() -> void: _data.clear_history()
 
+func get_history_count() -> int: return _data.get_history_count()
+func get_current_action() -> int: return _data.get_current_action()
+func get_action_name(action_index: int) -> String: return _data.get_action_name(action_index)
 
-#--- History stuff ---
+
+func jump_to_action(target_index: int) -> void:
+	var history_count: int = _data.get_history_count()
+	var clamped_target: int = clampi(target_index, -1, history_count - 1)
+	while _data.get_current_action() > clamped_target:
+		if not _data.undo():
+			break
+	while _data.get_current_action() < clamped_target:
+		if not _data.redo():
+			break
+
+
+#--- History popup ---
 
 func open_history() -> void:
-	# TODO: Create a popup to show and select the history. (Should have a button to clear the history as well)
-	pass
+	var popup: Control = PopupManager.get_popup(PopupManager.UNDO_REDO_HISTORY)
+	popup.call("set_data")

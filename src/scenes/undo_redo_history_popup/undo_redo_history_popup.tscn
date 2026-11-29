@@ -1,0 +1,76 @@
+[gd_scene format=3 uid="uid://bmb2l7cweuao3"]
+
+[ext_resource type="Material" uid="uid://c6u824txgwrdc" path="res://shaders/background_shader.tres" id="1_75uxc"]
+[ext_resource type="Script" uid="uid://cs234wjiton3v" path="res://scenes/undo_redo_history_popup/undo_redo_history_popup.gd" id="2_ycnd4"]
+
+[node name="UndoRedoHistory" type="PanelContainer" unique_id=830041705 node_paths=PackedStringArray("scroll_container", "history_vbox")]
+material = ExtResource("1_75uxc")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"overlay_background"
+script = ExtResource("2_ycnd4")
+scroll_container = NodePath("Panel/Margin/Panel/Margin/VBox/Scroll")
+history_vbox = NodePath("Panel/Margin/Panel/Margin/VBox/Scroll/Panel/VBox")
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=1213813620]
+custom_minimum_size = Vector2(500, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_type_variation = &"box"
+
+[node name="Margin" type="MarginContainer" parent="Panel" unique_id=229609296]
+layout_mode = 2
+
+[node name="Panel" type="PanelContainer" parent="Panel/Margin" unique_id=399454871]
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Panel/Margin/Panel" unique_id=251620140]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin/Panel/Margin" unique_id=306206666]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="Panel/Margin/Panel/Margin/VBox" unique_id=944685048]
+layout_mode = 2
+theme_type_variation = &"title_label"
+text = "Undo/redo history"
+
+[node name="Scroll" type="ScrollContainer" parent="Panel/Margin/Panel/Margin/VBox" unique_id=1540840464]
+custom_minimum_size = Vector2(0, 300)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Panel" type="PanelContainer" parent="Panel/Margin/Panel/Margin/VBox/Scroll" unique_id=748324480]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_type_variation = &"box"
+
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin/Panel/Margin/VBox/Scroll/Panel" unique_id=917892531]
+layout_mode = 2
+
+[node name="ButtonsHBox" type="HBoxContainer" parent="Panel/Margin/Panel/Margin/VBox" unique_id=550264097]
+layout_mode = 2
+
+[node name="ClearHistory" type="Button" parent="Panel/Margin/Panel/Margin/VBox/ButtonsHBox" unique_id=15264211]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+text = "Clear history"
+
+[node name="CloseButton" type="Button" parent="Panel/Margin/Panel/Margin/VBox/ButtonsHBox" unique_id=2147131319]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+theme_type_variation = &"main_button"
+text = "Close"
+
+[connection signal="pressed" from="Panel/Margin/Panel/Margin/VBox/ButtonsHBox/ClearHistory" to="." method="_on_clear_history_pressed"]
+[connection signal="pressed" from="Panel/Margin/Panel/Margin/VBox/ButtonsHBox/CloseButton" to="." method="_on_close_button_pressed"]
