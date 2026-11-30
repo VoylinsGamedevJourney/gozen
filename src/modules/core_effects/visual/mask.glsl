@@ -49,7 +49,8 @@ void main() {
 
 	vec4 color = texelFetch(source_image, id, 0);
 
-	if (params.point_count < 3) { // Not enough points to form a polygon.
+	int point_count = min(params.point_count, 64);
+	if (point_count < 3) { // Not enough points to form a polygon.
 		if (params.invert > 0) color.a = 0.0;
 		imageStore(output_image, id, color);
 		return;
@@ -58,14 +59,14 @@ void main() {
 	vec2 uv = vec2(id) / vec2(out_size);
 	float aspect = float(out_size.x) / float(out_size.y);
 
-	bool inside = is_inside(uv, params.point_count);
+	bool inside = is_inside(uv, point_count);
 	float alpha = inside ? 1.0 : 0.0;
 
 	if (params.softness > 0.0) { // Apply Feathering / Softness using SDF distance.
 		float min_distance = 100000.0;
 		vec2 aspect_p = uv * vec2(aspect, 1.0);
 
-		for (int i = 0, j = params.point_count - 1; i < params.point_count; j = i++) {
+		for (int i = 0, j = point_count - 1; i < point_count; j = i++) {
 			vec2 vector_i = params.points[i].xy * vec2(aspect, 1.0);
 			vec2 vector_j = params.points[j].xy * vec2(aspect, 1.0);
 			min_distance = min(min_distance, dist_to_segment(aspect_p, vector_i, vector_j));

@@ -491,6 +491,9 @@ func _update_fade_buffer(fade: float, transition: Effect, buffer: RID) -> void:
 
 
 func _apply_transition(compute_list: int, transition: Effect, _progress: float, progress_buffer: RID) -> void:
+	if not transition.is_enabled or not effect_buffers.has(transition.get_instance_id()):
+		return
+
 	var cache: EffectCache = _get_effect_pipeline(transition.shader_path, transition)
 	if not cache:
 		return
