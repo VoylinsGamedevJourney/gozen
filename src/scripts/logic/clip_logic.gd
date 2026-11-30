@@ -109,35 +109,53 @@ func _delete(clip: ClipData) -> void:
 
 func ripple_delete_selected_clips() -> void: ripple_delete(active_clips)
 func ripple_delete(clips_to_delete: Array[ClipData]) -> void:
-	if clips_to_delete.is_empty(): return
-	# Store min start and total duration per track.
-	var ranges_by_track: Dictionary[int, Vector2i] = {}
-
+	var unlocked_clips: Array[ClipData] = []
 	for clip: ClipData in clips_to_delete:
-		if not ranges_by_track.has(clip.track):
-			ranges_by_track[clip.track] = Vector2i(clip.start, clip.end)
-		else:
-			ranges_by_track[clip.track].x = mini(ranges_by_track[clip.track].x, clip.start)
-			ranges_by_track[clip.track].y = maxi(ranges_by_track[clip.track].y, clip.end)
+		if not TrackLogic.tracks[clip.track].is_locked:
+			unlocked_clips.append(clip)
+	if unlocked_clips.is_empty(): return
+
+	# Group deleted clip ranges per track and merge contiguous/overlapping gaps.
+	var clips_by_track: Dictionary[int, Array] = {}
+	for clip: ClipData in unlocked_clips:
+		if not clips_by_track.has(clip.track):
+			clips_by_track[clip.track] = []
+		clips_by_track[clip.track].append(clip)
+
+	var gaps_by_track: Dictionary[int, Array] = {}
+	var leftmost_frame: int = Utils.INT_32_MAX
+	for track: int in clips_by_track:
+		var track_deleted: Array = clips_by_track[track]
+		track_deleted.sort_custom(func(a: ClipData, b: ClipData) -> bool: return a.start < b.start)
+		var merged_gaps: Array[Vector2i] = []
+		for clip: ClipData in track_deleted:
+			leftmost_frame = mini(leftmost_frame, clip.start)
+			if merged_gaps.is_empty() or clip.start > merged_gaps[-1].y:
+				merged_gaps.append(Vector2i(clip.start, clip.end))
+			else:
+				merged_gaps[-1].y = maxi(merged_gaps[-1].y, clip.end)
+		gaps_by_track[track] = merged_gaps
 
 	UndoManager.create_action("Ripple delete clip_data(s)")
-	for clip: ClipData in clips_to_delete: # First delete the clips.
+	for clip: ClipData in unlocked_clips: # First delete the clips.
 		UndoManager.add_do(_delete.bind(clip))
 		UndoManager.add_undo(_restore_clip.bind(clip))
 
-	for track: int in ranges_by_track: # Move remaining clips to fill the gap.
-		var gap_range: Vector2i = ranges_by_track[track]
-		var gap_start: int = gap_range.x
-		var gap_size: int = gap_range.y - gap_range.x
+	for track: int in gaps_by_track: # Move remaining clips left by the sum of preceding gaps.
+		var gaps: Array = gaps_by_track[track]
+		var first_gap_start: int = (gaps[0] as Vector2i).x
+		for move_clip: ClipData in TrackLogic.get_clips_after(track, first_gap_start):
+			if move_clip in unlocked_clips: continue
+			var shift: int = 0
+			for gap: Vector2i in gaps:
+				if gap.x < move_clip.start:
+					shift += gap.y - gap.x
+			if shift > 0:
+				UndoManager.add_do(_move.bind(
+						move_clip, track, maxi(0, move_clip.start - shift)))
+				UndoManager.add_undo(_move.bind(
+						move_clip, track, move_clip.start))
 
-		for move_clip: ClipData in TrackLogic.get_clips_after(track, gap_start):
-			if move_clip in clips_to_delete: continue
-			UndoManager.add_do(_move.bind(
-					move_clip, track, move_clip.start - gap_size))
-			UndoManager.add_undo(_move.bind(
-					move_clip, track, move_clip.start))
-
-	var leftmost_frame: int = ranges_by_track.values().map(func(vec: Vector2i) -> int: return vec.x).min()
 	if !EditorCore.is_playing:
 		UndoManager.add_do(
 				EditorCore.scrub_to_frame.bind(leftmost_frame))
@@ -985,7 +1003,7 @@ func _change_speed_restore(clip: ClipData, start: int, duration: int, speed: flo
 #--- Setters ---
 
 func switch_ato_active(clip: ClipData) -> void:
-	set_ato_active(clip, clip.effects.ato_active)
+	set_ato_active(clip, !clip.effects.ato_active)
 
 
 func set_ato_active(clip: ClipData, value: bool) -> void:
@@ -1001,6 +1019,7 @@ func set_ato_active(clip: ClipData, value: bool) -> void:
 func _set_ato_active(effects: ClipEffects, value: bool) -> void:
 	effects.ato_active = value
 	Project.unsaved_changes = true
+	updated.emit()
 
 
 func toggle_clip_visible(clip: ClipData, visible: bool) -> void:
