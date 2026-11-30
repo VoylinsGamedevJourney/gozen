@@ -98,14 +98,17 @@ func load_data(file_id: int) -> void:
 			label_scanning.text = "Interlaced" if video.get_interlaced() else "Progressive"
 
 			var audio: AudioStream = video.get_audio()
-			label_audio_codec.text = audio.get_audio_codec().to_upper()
-			var audio_bitrate: int = audio.get_audio_bitrate()
-			if audio_bitrate > 0:
-				label_audio_bitrate.text = String.humanize_size(audio_bitrate) + "/s"
+			if audio != null:
+				label_audio_codec.text = audio.get_audio_codec().to_upper()
+				var audio_bitrate: int = audio.get_audio_bitrate()
+				if audio_bitrate > 0:
+					label_audio_bitrate.text = String.humanize_size(audio_bitrate) + "/s"
+				else:
+					label_audio_bitrate.text = "Unknown"
+				label_audio_duration.text = Format.time_str(file.duration / Project.data.framerate, false)
+				label_audio_streams.text = str(maxi(1, file.audio_streams.size()))
 			else:
-				label_audio_bitrate.text = "Unknown"
-			label_audio_duration.text = Format.time_str(file.duration / Project.data.framerate, false)
-			label_audio_streams.text = str(maxi(1, file.audio_streams.size()))
+				grid_audio.visible = false
 			video.close()
 	elif file.type == Type.AUDIO:
 		grid_audio.visible = true
