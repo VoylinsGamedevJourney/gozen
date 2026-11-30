@@ -82,6 +82,13 @@ size_flags_horizontal = 3
 size_flags_vertical = 8
 text = "Open rendered file"
 
+[node name="OpenFolderButton" type="Button" parent="Panel/Margin/Panel/Margin/VBox/ButtonHBox" unique_id=498569328]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+text = "Open folder"
+
 [node name="CloseButton" type="Button" parent="Panel/Margin/Panel/Margin/VBox/ButtonHBox" unique_id=1888846888]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
@@ -91,4 +98,5 @@ theme_type_variation = &"main_button"
 text = "Close"
 
 [connection signal="pressed" from="Panel/Margin/Panel/Margin/VBox/ButtonHBox/OpenVideoButton" to="." method="_on_open_video_button_pressed"]
+[connection signal="pressed" from="Panel/Margin/Panel/Margin/VBox/ButtonHBox/OpenFolderButton" to="." method="_on_open_folder_button_pressed"]
 [connection signal="pressed" from="Panel/Margin/Panel/Margin/VBox/ButtonHBox/CloseButton" to="." method="_on_close_button_pressed"]

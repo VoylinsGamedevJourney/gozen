@@ -16,7 +16,7 @@ grow_vertical = 2
 theme_type_variation = &"overlay_background"
 script = ExtResource("1_rcm8h")
 search_line_edit = NodePath("Panel/Margin/VBox/SearchBox")
-effect_buttons = NodePath("Panel/Margin/VBox/AddEffectsPanel/Margin/Scroll/AddEffectsVBox")
+effect_buttons = NodePath("Panel/Margin/VBox/AddEffectsPanel/Margin/Scroll/MarginContainer/AddEffectsVBox")
 
 [node name="Panel" type="PanelContainer" parent="." unique_id=483563730]
 custom_minimum_size = Vector2(350, 400)
@@ -52,7 +52,16 @@ layout_mode = 2
 [node name="Scroll" type="ScrollContainer" parent="Panel/Margin/VBox/AddEffectsPanel/Margin" unique_id=1033694491]
 layout_mode = 2
 
-[node name="AddEffectsVBox" type="VBoxContainer" parent="Panel/Margin/VBox/AddEffectsPanel/Margin/Scroll" unique_id=1855124781]
+[node name="MarginContainer" type="MarginContainer" parent="Panel/Margin/VBox/AddEffectsPanel/Margin/Scroll" unique_id=1937456330]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 4
+
+[node name="AddEffectsVBox" type="VBoxContainer" parent="Panel/Margin/VBox/AddEffectsPanel/Margin/Scroll/MarginContainer" unique_id=1855124781]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3

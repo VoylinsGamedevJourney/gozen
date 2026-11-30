@@ -1,14 +1,15 @@
 [gd_resource type="Theme" format=3 uid="uid://b33p7i1vkymt5"]
 
+[ext_resource type="StyleBox" uid="uid://4jknp5bfx38s" path="res://theming/timeline_box_invalid.tres" id="7_qi3no"]
 [ext_resource type="StyleBox" uid="uid://dxu1itu4lip5q" path="res://theming/timeline_box_audio_focus.tres" id="TimelineBoxAudioFocus"]
 [ext_resource type="StyleBox" uid="uid://b4hr3qnksucav" path="res://theming/timeline_box_audio_normal.tres" id="TimelineBoxAudioNormal"]
 [ext_resource type="StyleBox" uid="uid://cwxo126dikkbh" path="res://theming/timeline_box_color_focus.tres" id="TimelineBoxColorFocus"]
 [ext_resource type="StyleBox" uid="uid://df0jxk11tracv" path="res://theming/timeline_box_color_normal.tres" id="TimelineBoxColorNormal"]
 [ext_resource type="StyleBox" uid="uid://bwnfn42mtulgg" path="res://theming/timeline_box_image_focus.tres" id="TimelineBoxImageFocus"]
 [ext_resource type="StyleBox" uid="uid://dlxa6tecfxvwa" path="res://theming/timeline_box_image_normal.tres" id="TimelineBoxImageNormal"]
+[ext_resource type="StyleBox" uid="uid://dx2v44643hfvy" path="res://theming/timeline_box_preview.tres" id="TimelineBoxPreview"]
 [ext_resource type="StyleBox" uid="uid://cbbl73i1eow1v" path="res://theming/timeline_box_scene_focus.tres" id="TimelineBoxSceneFocus"]
 [ext_resource type="StyleBox" uid="uid://d4imyv73ke52c" path="res://theming/timeline_box_scene_normal.tres" id="TimelineBoxSceneNormal"]
-[ext_resource type="StyleBox" uid="uid://dx2v44643hfvy" path="res://theming/timeline_box_preview.tres" id="TimelineBoxPreview"]
 [ext_resource type="StyleBox" uid="uid://vtif6uw34cqe" path="res://theming/timeline_box_text_focus.tres" id="TimelineBoxTextFocus"]
 [ext_resource type="StyleBox" uid="uid://c8iincian78e3" path="res://theming/timeline_box_text_normal.tres" id="TimelineBoxTextNormal"]
 [ext_resource type="StyleBox" uid="uid://wied1chri6pt" path="res://theming/timeline_box_video_focus.tres" id="TimelineBoxVideoFocus"]
@@ -435,6 +436,9 @@ LineEdit/colors/font_color = Color(0.103743516, 0.10374353, 0.103743516, 1)
 LineEdit/colors/font_placeholder_color = Color(0.00566115, 0.005661152, 0.005661148, 0.5019608)
 LineEdit/colors/font_uneditable_color = Color(0, 0, 0, 0.5019608)
 LineEdit/styles/normal = SubResource("StyleBoxFlat_fulk4")
+LockButton/base_type = &"TextureButton"
+LockButton/colors/locked_modulate = Color(0.8, 0.8, 0.8, 1)
+LockButton/colors/unlocked_modulate = Color(1, 1, 1, 1)
 MarginContainer/constants/margin_bottom = 7
 MarginContainer/constants/margin_left = 7
 MarginContainer/constants/margin_right = 7
@@ -506,9 +510,10 @@ Timeline/styles/ClipColorFocus = ExtResource("TimelineBoxColorFocus")
 Timeline/styles/ClipColorNormal = ExtResource("TimelineBoxColorNormal")
 Timeline/styles/ClipImageFocus = ExtResource("TimelineBoxImageFocus")
 Timeline/styles/ClipImageNormal = ExtResource("TimelineBoxImageNormal")
+Timeline/styles/ClipInvalid = ExtResource("7_qi3no")
+Timeline/styles/ClipPreview = ExtResource("TimelineBoxPreview")
 Timeline/styles/ClipSceneFocus = ExtResource("TimelineBoxSceneFocus")
 Timeline/styles/ClipSceneNormal = ExtResource("TimelineBoxSceneNormal")
-Timeline/styles/ClipPreview = ExtResource("TimelineBoxPreview")
 Timeline/styles/ClipTextFocus = ExtResource("TimelineBoxTextFocus")
 Timeline/styles/ClipTextNormal = ExtResource("TimelineBoxTextNormal")
 Timeline/styles/ClipVideoFocus = ExtResource("TimelineBoxVideoFocus")
@@ -528,9 +533,6 @@ VisibilityButton/base_type = &"TextureButton"
 VisibilityButton/colors/hidden_modulate = Color(0.8, 0, 0, 1)
 VisibilityButton/colors/visible_modulate = Color(1, 1, 1, 1)
 accent/colors/color = Color(0.6509804, 0.101960786, 0.9490196, 1)
-LockButton/base_type = &"TextureButton"
-LockButton/colors/locked_modulate = Color(0.8, 0.8, 0.8, 1)
-LockButton/colors/unlocked_modulate = Color(1, 1, 1, 1)
 background/base_type = &"PanelContainer"
 background/styles/panel = SubResource("StyleBoxFlat_oqxky")
 box/base_type = &"PanelContainer"

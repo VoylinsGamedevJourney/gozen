@@ -1,6 +1,10 @@
 extends VBoxContainer
 
 
+const BUTTON_SIZE_ICON: Vector2i = Vector2i(15, 15)
+const BUTTON_SIZE_FONT: int = 10 # For mute button.
+
+
 @export var timeline_scroll: ScrollContainer
 @onready var scroll: ScrollContainer = get_parent()
 
@@ -66,7 +70,7 @@ func _rebuild() -> void:
 		button_visibility.button_pressed = !track_data.is_visible
 		button_visibility.ignore_texture_size = true
 		button_visibility.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-		button_visibility.custom_minimum_size = Vector2(12, 12)
+		button_visibility.custom_minimum_size = BUTTON_SIZE_ICON
 		button_visibility.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		button_visibility.focus_mode = Control.FOCUS_NONE
 		button_visibility.tooltip_text = tr("Toggle track visibility")
@@ -85,8 +89,9 @@ func _rebuild() -> void:
 		button_mute.toggle_mode = true
 		button_mute.flat = true
 		button_mute.text = "M" # NO_TRANSLATE
+		button_mute.add_theme_font_size_override("font_size", BUTTON_SIZE_FONT)
 		button_mute.button_pressed = track_data.is_muted
-		button_mute.custom_minimum_size = Vector2(8, 8)
+		button_mute.custom_minimum_size = BUTTON_SIZE_ICON
 		button_mute.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		button_mute.focus_mode = Control.FOCUS_NONE
 		button_mute.tooltip_text = tr("Mute track")
@@ -109,7 +114,7 @@ func _rebuild() -> void:
 			button_lock.button_pressed = track_data.is_locked
 			button_lock.ignore_texture_size = true
 			button_lock.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
-			button_lock.custom_minimum_size = Vector2(12, 12)
+			button_lock.custom_minimum_size = BUTTON_SIZE_ICON
 			button_lock.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			button_lock.focus_mode = Control.FOCUS_NONE
 			button_lock.tooltip_text = tr("Toggle track visibility")

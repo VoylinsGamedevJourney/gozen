@@ -101,8 +101,6 @@ func find_snap_offset(edges: Array[int], threshold: int, ignores: Array[int] = [
 
 func can_drop_new_clips(track: int, frame: int, safe_zone: int, split_audio: bool = false, split_extra_audio: bool = false) -> bool:
 	draggable.track_offset = track
-	if track < TrackLogic.tracks.size() and TrackLogic.tracks[draggable.track_offset].is_locked:
-		return false
 
 	var max_track_needed: int = track
 	if split_audio or split_extra_audio:
@@ -123,6 +121,10 @@ func can_drop_new_clips(track: int, frame: int, safe_zone: int, split_audio: boo
 	if target_frame < 0:
 		target_end += abs(target_frame)
 		target_frame = 0
+
+	if track < TrackLogic.tracks.size() and TrackLogic.tracks[draggable.track_offset].is_locked:
+		draggable.frame_offset = target_frame
+		return false
 
 	var clip_at_pos: ClipData = TrackLogic.get_clip_at_overlap(draggable.track_offset, target_frame) if track < TrackLogic.tracks.size() else null
 	var clip_at_end: ClipData = TrackLogic.get_clip_at_overlap(draggable.track_offset, target_end) if track < TrackLogic.tracks.size() else null
@@ -149,6 +151,7 @@ func can_drop_new_clips(track: int, frame: int, safe_zone: int, split_audio: boo
 				found_offset = true
 
 	if not found_offset:
+		draggable.frame_offset = target_frame
 		return false # Not possible to find space.
 
 	if split_audio or split_extra_audio:
@@ -175,18 +178,23 @@ func can_move_clips(track: int, frame: int, safe_zone: int) -> bool:
 	ignore_ids.assign(draggable.ids)
 
 	var edges: Array[int] = []
+	var minimum_clip_start: int = Utils.INT_32_MAX
 	for clip_id: int in draggable.ids:
-		var c: ClipData = ClipLogic.get_data(clip_id)
-		edges.append(c.start + frame_difference)
-		edges.append(c.end + frame_difference)
+		var clip: ClipData = ClipLogic.get_data(clip_id)
+		edges.append(clip.start + frame_difference)
+		edges.append(clip.end + frame_difference)
+		minimum_clip_start = mini(minimum_clip_start, clip.start)
 	var snap_delta: int = find_snap_offset(edges, maxi(1, int(10.0 / zoom)), ignore_ids)
 	frame_difference += snap_delta
+	var fallback_frame_difference: int = maxi(frame_difference, -minimum_clip_start)
 
 	var candidates: Array[int] = [frame_difference]
 	for clip_id: int in draggable.ids:
 		var clip: ClipData = ClipLogic.get_data(clip_id)
 		var new_track: int = clip.track + track_difference
 		if new_track < 0 or new_track >= TrackLogic.tracks.size() or TrackLogic.tracks[new_track].is_locked:
+			draggable.track_offset = track_difference
+			draggable.frame_offset = fallback_frame_difference
 			return false
 
 		candidates.append(0 - clip.start)
@@ -224,6 +232,8 @@ func can_move_clips(track: int, frame: int, safe_zone: int) -> bool:
 				best_frame_difference = difference
 				valid_found = true
 	if not valid_found:
+		draggable.track_offset = track_difference
+		draggable.frame_offset = fallback_frame_difference
 		return false
 	draggable.track_offset = track_difference
 	draggable.frame_offset = best_frame_difference

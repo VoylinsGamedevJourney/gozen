@@ -25,6 +25,10 @@ const ZOOM_STEP: float = 1.1
 const SAFE_ZONE: int = 200
 const DRAG_START_THRESHOLD_PX: float = 10.0 ## How many px does the mouse need to move to treat it as a drag?
 
+const EDGE_SCROLL_MARGIN: float = 40.0
+const EDGE_SCROLL_MIN_SPEED: float = 80.0
+const EDGE_SCROLL_MAX_SPEED: float = 350.0
+
 # Trackpad stuff.
 const PAN_TRACK_HEIGHT_THRESHOLD: float = 0.5
 const PAN_ZOOM_DELTA_CLAMP: float = 3.0
@@ -63,7 +67,8 @@ var _last_mouse_button: int = MOUSE_BUTTON_NONE
 var _drop_track_idx: int = -1
 var _drop_frame_nr: int = -1
 
-var _pan_track_height_accumulator: float = 0.0
+var _pan_track_height_speed: float = 0.0
+var _edge_scroll_speed: float = 0.0
 
 
 
@@ -107,6 +112,74 @@ func _notification(what: int) -> void:
 		Timeline.current_state = Timeline.State.SELECT
 		Timeline.draggable = null
 		draw_clips.queue_redraw()
+		draw_preview.queue_redraw()
+
+
+func _process(delta: float) -> void:
+	if !Project.is_loaded or !is_visible_in_tree():
+		_edge_scroll_speed = 0.0
+		return
+	elif Timeline.current_state not in [Timeline.State.MOVING, Timeline.State.RESIZING, Timeline.State.SPEEDING]:
+		if Timeline.current_state != Timeline.State.DROPPING:
+			_edge_scroll_speed = 0.0
+			return
+
+	var viewport_mouse: Vector2 = scroll_timeline.get_local_mouse_position()
+	var viewport_width: float = scroll_timeline.size.x
+	var viewport_height: float = scroll_timeline.size.y
+	if Timeline.current_state == Timeline.State.DROPPING:
+		if !Rect2(Vector2.ZERO, scroll_timeline.size).has_point(viewport_mouse):
+			_edge_scroll_speed = 0.0
+			return
+	elif viewport_mouse.y < -30.0 or viewport_mouse.y > viewport_height + 30.0:
+		_edge_scroll_speed = 0.0
+		return
+
+	var scroll_velocity: float = 0.0
+	if viewport_mouse.x < EDGE_SCROLL_MARGIN:
+		scroll_velocity = -lerpf(
+				EDGE_SCROLL_MIN_SPEED,
+				EDGE_SCROLL_MAX_SPEED,
+				clampf((EDGE_SCROLL_MARGIN - viewport_mouse.x) / EDGE_SCROLL_MARGIN, 0.0, 1.0))
+	elif viewport_mouse.x > viewport_width - EDGE_SCROLL_MARGIN:
+		scroll_velocity = lerpf(
+				EDGE_SCROLL_MIN_SPEED,
+				EDGE_SCROLL_MAX_SPEED,
+				clampf((viewport_mouse.x - (viewport_width - EDGE_SCROLL_MARGIN)) / EDGE_SCROLL_MARGIN, 0.0, 1.0))
+
+	if is_zero_approx(scroll_velocity):
+		_edge_scroll_speed = 0.0
+		return
+
+	_edge_scroll_speed += scroll_velocity * delta
+	var scroll_step: int = int(_edge_scroll_speed)
+	if scroll_step == 0:
+		return
+	_edge_scroll_speed -= float(scroll_step)
+
+	var max_scroll: int = maxi(0, int(size.x - viewport_width))
+	var new_scroll_horizontal: int = clampi(scroll_timeline.scroll_horizontal + scroll_step, 0, max_scroll)
+	if new_scroll_horizontal == scroll_timeline.scroll_horizontal:
+		return
+
+	scroll_timeline.scroll_horizontal = new_scroll_horizontal
+	scroll_timestamp.scroll_horizontal = new_scroll_horizontal
+	Timeline.scroll_x = new_scroll_horizontal
+	if Timeline.current_state == Timeline.State.MOVING and Timeline.draggable != null:
+		Timeline.drop_valid = Timeline.can_move_clips(get_track_from_mouse(), get_frame_from_mouse(), SAFE_ZONE)
+		draw_clips.queue_redraw()
+		draw_preview.queue_redraw()
+	elif Timeline.current_state == Timeline.State.DROPPING and Timeline.draggable != null:
+		var default_split: bool = Settings.get_module_setting("core_timeline_panel", "video_drag_default_split", false)
+		var split_audio: bool = Input.is_key_pressed(KEY_SHIFT)
+		if default_split:
+			split_audio = not split_audio
+		var split_extra_audio: bool = Input.is_key_pressed(KEY_CTRL) and not split_audio
+		Timeline.drop_valid = Timeline.can_drop_new_clips(get_track_from_mouse(), get_frame_from_mouse(), SAFE_ZONE, split_audio, split_extra_audio)
+		draw_clips.queue_redraw()
+		draw_preview.queue_redraw()
+	elif Timeline.current_state in [Timeline.State.RESIZING, Timeline.State.SPEEDING] and Timeline.resize_target != null:
+		_handle_resize_motion(get_local_mouse_position())
 		draw_preview.queue_redraw()
 
 
@@ -449,10 +522,10 @@ func _on_gui_input_pan_gesture(event: InputEventPanGesture) -> void:
 
 	var pan_delta: float = event.delta.y if absf(event.delta.y) >= absf(event.delta.x) else event.delta.x
 	if event.shift_pressed:
-		_pan_track_height_accumulator -= pan_delta
-		var height_steps: int = int(_pan_track_height_accumulator / PAN_TRACK_HEIGHT_THRESHOLD)
+		_pan_track_height_speed -= pan_delta
+		var height_steps: int = int(_pan_track_height_speed / PAN_TRACK_HEIGHT_THRESHOLD)
 		if height_steps != 0:
-			_pan_track_height_accumulator -= float(height_steps) * PAN_TRACK_HEIGHT_THRESHOLD
+			_pan_track_height_speed -= float(height_steps) * PAN_TRACK_HEIGHT_THRESHOLD
 			var current_height: float = Settings.get_module_setting("core_timeline_panel", "track_height", TRACK_HEIGHT_LIMIT.x)
 			var new_height: float = clampf(current_height + (float(height_steps) * 2.0), TRACK_HEIGHT_LIMIT.x, TRACK_HEIGHT_LIMIT.y)
 			Settings.set_module_setting("core_timeline_panel", "track_height", new_height)

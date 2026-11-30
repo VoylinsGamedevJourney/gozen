@@ -40,6 +40,7 @@ var _drag_start_pos: Vector2 = Vector2.ZERO
 var _region_rects: Dictionary[RenderRegion, Rect2] = {}
 var _region_hover: RenderRegion = RenderRegion.NONE
 var _region_drag_mode: RenderRegion = RenderRegion.NONE
+var _region_drag_start: Vector2i = Vector2i.ZERO
 var _region_drag_offset: float = 0.0
 var _region_drag_duration: int = 0
 var _region_bar_dragged: bool = false
@@ -81,6 +82,7 @@ func _gui_input_mouse_button_left(event: InputEventMouseButton) -> void:
 
 		if _region_hover in [RenderRegion.IN, RenderRegion.OUT]:
 			_region_drag_mode = _region_hover
+			_region_drag_start = Project.data.render_region
 			var handle_frame: int = Project.data.render_region.x if _region_hover == RenderRegion.IN else Project.data.render_region.y
 			_region_drag_offset = (handle_frame * Timeline.zoom) - event.position.x
 			scrubbing = false
@@ -93,6 +95,7 @@ func _gui_input_mouse_button_left(event: InputEventMouseButton) -> void:
 			queue_redraw()
 		elif _region_hover == RenderRegion.BAR:
 			_region_drag_mode = RenderRegion.BAR
+			_region_drag_start = Project.data.render_region
 			_region_drag_offset = (Project.data.render_region.x * Timeline.zoom) - event.position.x
 			_region_drag_duration = Project.data.render_region.y - Project.data.render_region.x
 			_region_bar_dragged = false
@@ -108,6 +111,8 @@ func _gui_input_mouse_button_left(event: InputEventMouseButton) -> void:
 		if _region_drag_mode == RenderRegion.BAR:
 			if not _region_bar_dragged and event.position.distance_to(_drag_start_pos) <= MARKER_DRAG_THRESHOLD:
 				Project.set_render_toggle(!Project.data.use_render_region)
+			else:
+				_commit_region_drag()
 			_region_drag_mode = RenderRegion.NONE
 			_region_bar_dragged = false
 			_update_hover_state(event.position)
@@ -116,6 +121,7 @@ func _gui_input_mouse_button_left(event: InputEventMouseButton) -> void:
 			accept_event()
 			return
 		elif _region_drag_mode in [RenderRegion.IN, RenderRegion.OUT]:
+			_commit_region_drag()
 			_region_drag_mode = RenderRegion.NONE
 			_update_hover_state(event.position)
 			_update_tooltip()
@@ -163,12 +169,13 @@ func _gui_input_mouse_motion(event: InputEventMouseMotion) -> void:
 
 			if _region_drag_mode == RenderRegion.IN:
 				target_frame = clampi(target_frame, 0, Project.data.render_region.y - 1)
-				Project.set_render_region_in(target_frame)
+				Project._set_render_region(Vector2i(target_frame, Project.data.render_region.y))
 			else:
 				target_frame = maxi(target_frame, Project.data.render_region.x + 1)
-				Project.set_render_region_out(target_frame)
+				Project._set_render_region(Vector2i(Project.data.render_region.x, target_frame))
 			_update_tooltip()
 		else:
+			_commit_region_drag()
 			_region_drag_mode = RenderRegion.NONE
 			_update_hover_state(event.position)
 			queue_redraw()
@@ -183,9 +190,10 @@ func _gui_input_mouse_motion(event: InputEventMouseMotion) -> void:
 				var new_end: int = new_start + _region_drag_duration
 				var snap_delta: int = Timeline.find_snap_offset([new_start, new_end], maxi(1, int(10.0 / Timeline.zoom)))
 				new_start = maxi(0, new_start + snap_delta)
-				Project.set_render_region(Vector2i(new_start, new_start + _region_drag_duration))
+				Project._set_render_region(Vector2i(new_start, new_start + _region_drag_duration))
 				_update_tooltip()
 		else:
+			_commit_region_drag()
 			_region_drag_mode = RenderRegion.NONE
 			_region_bar_dragged = false
 			_update_hover_state(event.position)
@@ -451,3 +459,12 @@ func _update_hover_state(mouse_pos: Vector2 = get_local_mouse_position()) -> voi
 func update_stamps() -> void:
 	# Helper function as called `queue_redraw` from a connect fails sometimes.
 	queue_redraw()
+
+
+func _commit_region_drag() -> void:
+	var final_region: Vector2i = Project.data.render_region
+	if final_region != _region_drag_start:
+		UndoManager.create_action("Set render region")
+		UndoManager.add_do(Project._set_render_region.bind(final_region))
+		UndoManager.add_undo(Project._set_render_region.bind(_region_drag_start))
+		UndoManager.commit_action()

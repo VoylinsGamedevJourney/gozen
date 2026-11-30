@@ -607,6 +607,15 @@ func set_background_color(color: Color) -> void:
 
 
 func set_render_toggle(value: bool) -> void:
+	if data.use_render_region != value:
+		var previous_value: bool = data.use_render_region
+		UndoManager.create_action("Toggle render region")
+		UndoManager.add_do(_set_render_toggle.bind(value))
+		UndoManager.add_undo(_set_render_toggle.bind(previous_value))
+		UndoManager.commit_action()
+
+
+func _set_render_toggle(value: bool) -> void:
 	data.use_render_region = value
 	unsaved_changes = true
 	render_region_updated.emit()
@@ -620,10 +629,15 @@ func set_render_region_in(new_in: int = EditorCore.frame_nr) -> void:
 
 func set_render_region_out(new_out: int = EditorCore.frame_nr) -> void:
 	if new_out == data.render_region.x:
-		data.render_region = Vector2i.ZERO
-		data.use_render_region = false
-		unsaved_changes = true
-		render_region_updated.emit()
+		if data.render_region == Vector2i.ZERO and !data.use_render_region:
+			return
+
+		var previous_region: Vector2i = data.render_region
+		var previous_use_region: bool = data.use_render_region
+		UndoManager.create_action("Clear render region")
+		UndoManager.add_do(_set_render_state.bind(Vector2i.ZERO, false))
+		UndoManager.add_undo(_set_render_state.bind(previous_region, previous_use_region))
+		UndoManager.commit_action()
 	else:
 		var region: Vector2i = data.render_region
 		region.y = new_out
@@ -633,6 +647,22 @@ func set_render_region_out(new_out: int = EditorCore.frame_nr) -> void:
 func set_render_region(region: Vector2i) -> void:
 	if region != Vector2i.ZERO and region.x >= region.y: # Invalid region.
 		region.y = region.x + int(data.framerate)
+	if data.render_region != region:
+		var previous_region: Vector2i = data.render_region
+		UndoManager.create_action("Set render region")
+		UndoManager.add_do(_set_render_region.bind(region))
+		UndoManager.add_undo(_set_render_region.bind(previous_region))
+		UndoManager.commit_action()
+
+
+func _set_render_region(region: Vector2i) -> void:
 	data.render_region = region
+	unsaved_changes = true
+	render_region_updated.emit()
+
+
+func _set_render_state(region: Vector2i, use_region: bool) -> void:
+	data.render_region = region
+	data.use_render_region = use_region
 	unsaved_changes = true
 	render_region_updated.emit()

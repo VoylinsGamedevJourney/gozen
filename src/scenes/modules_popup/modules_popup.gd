@@ -96,6 +96,17 @@ func _on_install_pressed() -> void:
 			tr("Install Module"),
 			FileDialog.FILE_MODE_OPEN_FILE,
 			["*.gzmodule; GoZen Module"])
+	var folder_executable: String = OS.get_executable_path().get_base_dir()
+	var folder_downloads: String = OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS)
+	var folder_documents: String = OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
+	if !folder_executable.begins_with("/tmp"):
+		dialog.current_dir = folder_executable
+	elif DirAccess.dir_exists_absolute(folder_downloads):
+		dialog.current_dir = folder_downloads
+	elif DirAccess.dir_exists_absolute(folder_documents):
+		dialog.current_dir = folder_documents
+	else:
+		dialog.current_dir = OS.get_environment("USERPROFILE") if OS.has_feature("windows") else OS.get_environment("HOME")
 	dialog.file_selected.connect(_on_file_selected)
 	add_child(dialog)
 	dialog.popup_centered()

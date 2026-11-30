@@ -132,7 +132,6 @@ func _create_file(path: String) -> FileData:
 		# This is the same function for all actual files, so we put it once here.
 		file.modified_time = FileAccess.get_modified_time(path)
 	else:
-		var temp_nickname: String = path.trim_prefix("temp://").capitalize()
 		var time_dict: Dictionary = Time.get_datetime_dict_from_system()
 		if path == "temp://text":
 			file.type = Type.TEXT
@@ -149,7 +148,7 @@ func _create_file(path: String) -> FileData:
 		elif path.begins_with("temp://color"):
 			file.type = Type.COLOR
 			file.duration = Settings.get_color_duration()
-			file.nickname = temp_nickname.replace("#", " #")
+			file.nickname = "Color #" + path.get_slice("#", 1)
 	return null if file.type == Type.EMPTY else file
 
 

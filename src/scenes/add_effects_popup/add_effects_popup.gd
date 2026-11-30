@@ -5,7 +5,7 @@ extends PanelContainer
 @export var effect_buttons: VBoxContainer
 
 
-@onready var scroll: ScrollContainer = effect_buttons.get_parent()
+@onready var scroll: ScrollContainer = effect_buttons.get_parent().get_parent()
 
 
 var current_clips: Array[ClipData] = []
@@ -27,13 +27,13 @@ func _input(event: InputEvent) -> void:
 	elif event.is_action_pressed("ui_up"):
 		if shown_buttons.size() > 0:
 			selected_button = maxi(0, selected_button - 1)
-			shown_buttons[selected_button].button_pressed = true
+			_update_selected_button()
 			scroll.ensure_control_visible(shown_buttons[selected_button])
 			get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_down"):
 		if shown_buttons.size() > 0:
 			selected_button = mini(shown_buttons.size() - 1, selected_button + 1)
-			shown_buttons[selected_button].button_pressed = true
+			_update_selected_button()
 			scroll.ensure_control_visible(shown_buttons[selected_button])
 			get_viewport().set_input_as_handled()
 
@@ -44,8 +44,6 @@ func _gui_input(event: InputEvent) -> void:
 		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
 		if mouse_event.pressed and mouse_event.button_index == MouseButton.MOUSE_BUTTON_LEFT:
 			_on_close_button_pressed()
-
-
 
 
 func load_effects(effect_type: int, clips: Array[ClipData]) -> void:
@@ -74,22 +72,19 @@ func load_effects(effect_type: int, clips: Array[ClipData]) -> void:
 func _add_effects(effects_data: Dictionary[String, String], is_visual: bool) -> void:
 	for effect_option: String in effects_data:
 		var button: Button = Button.new()
-
 		button.theme_type_variation = "EffectVisualButton" if is_visual else "EffectAudioButton"
 		button.text = tr(effect_option)
 		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		button.toggle_mode = true
 		button.button_group = button_group
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-
+		button.offset_transform_enabled = true
 		if button.pressed.connect(_on_effect_clicked.bind(effects_data[effect_option], is_visual)):
 			printerr("AddEffectsPopup: Couldn't connect 'pressed' on '%s' button!" % tr(effect_option))
-
 		shown_buttons.append(button)
 		effect_buttons.add_child(button)
-
-	if shown_buttons.size() > 0:
-		shown_buttons[0].button_pressed = true
+	selected_button = 0
+	_update_selected_button()
 	_on_search_box_text_changed("")
 
 
@@ -108,14 +103,12 @@ func _on_search_box_text_changed(effect_text: String) -> void:
 		effect_buttons.move_child(button, i)
 		if button.visible:
 			shown_buttons.append(button)
-
-	if shown_buttons.size() > 0:
-		shown_buttons[0].button_pressed = true
+	selected_button = 0
+	_update_selected_button()
 
 
 func _on_search_box_text_submitted(_effect_text: String) -> void:
-	if shown_buttons.size() != 0:
-		shown_buttons[selected_button].pressed.emit()
+	_update_selected_button()
 
 
 func _on_effect_clicked(effect_id: String, is_visual: bool) -> void:
@@ -130,6 +123,13 @@ func _on_effect_clicked(effect_id: String, is_visual: bool) -> void:
 func _on_close_button_pressed() -> void:
 	PopupManager.close(PopupManager.ADD_EFFECTS)
 
+
+func _update_selected_button() -> void:
+	if shown_buttons.size() != 0:
+		for button_index: int in shown_buttons.size():
+			shown_buttons[button_index].offset_transform_scale = Vector2(1.0, 1.0)
+		shown_buttons[selected_button].button_pressed = true
+		shown_buttons[selected_button].offset_transform_scale = Vector2(1.04, 1.04)
 
 
 class ButtonScore:

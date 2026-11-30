@@ -86,7 +86,6 @@ func _ready() -> void:
 	_setup_codec_option_buttons()
 	_add_default_profiles()
 
-	option_button_render_profiles.add_separator("Custom render profiles")
 	if DirAccess.dir_exists_absolute(get_user_profiles_path()):
 		# Dir existed so there might be profiles inside. We go over the files
 		# alphabetically and check if they are valid RenderProfile classes.
@@ -234,8 +233,9 @@ func apply_profile_by_name(profile_name: String) -> void:
 
 func _delete_custom_profile(index: int) -> void:
 	var path: String = option_button_render_profiles.get_item_metadata(index)
-
 	option_button_render_profiles.remove_item(index)
+	if option_button_render_profiles.item_count == custom_profile_id_start + 1 and option_button_render_profiles.is_item_separator(custom_profile_id_start):
+		option_button_render_profiles.remove_item(custom_profile_id_start)
 	if path != "" and FileAccess.file_exists(path) and DirAccess.remove_absolute(path):
 		printerr("RenderScreen: Couldn't remove directory '%s'!" % path)
 	_on_render_settings_changed()
@@ -243,15 +243,16 @@ func _delete_custom_profile(index: int) -> void:
 
 func add_profile(profile: RenderProfile, save_path: String = "") -> void:
 	var tooltip: String = "Profile: %s" % profile.profile_name
+	if !save_path.is_empty() and option_button_render_profiles.item_count == custom_profile_id_start:
+		option_button_render_profiles.add_separator("Custom render profiles")
 	option_button_render_profiles.add_item(profile.profile_name)
-	var item_index: int = option_button_render_profiles.item_count - 1
 
-	if !save_path.is_empty(): # Custom
+	var item_index: int = option_button_render_profiles.item_count - 1
+	if !save_path.is_empty(): # Custom profile.
 		tooltip += "\n\nShift click to delete."
 		option_button_render_profiles.set_item_metadata(item_index, save_path)
 	else:
 		option_button_render_profiles.set_item_metadata(item_index, profile.resource_path)
-
 	option_button_render_profiles.set_item_tooltip(item_index, tooltip)
 	option_button_render_profiles.set_item_icon(item_index, profile.icon)
 

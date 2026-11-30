@@ -1,5 +1,6 @@
 [gd_resource type="Theme" format=3 uid="uid://715mkakin2bb"]
 
+[ext_resource type="StyleBox" uid="uid://4jknp5bfx38s" path="res://theming/timeline_box_invalid.tres" id="7_kkqjr"]
 [ext_resource type="StyleBox" uid="uid://dxu1itu4lip5q" path="res://theming/timeline_box_audio_focus.tres" id="TimelineBoxAudioFocus"]
 [ext_resource type="StyleBox" uid="uid://b4hr3qnksucav" path="res://theming/timeline_box_audio_normal.tres" id="TimelineBoxAudioNormal"]
 [ext_resource type="StyleBox" uid="uid://cwxo126dikkbh" path="res://theming/timeline_box_color_focus.tres" id="TimelineBoxColorFocus"]
@@ -407,6 +408,7 @@ Timeline/styles/ClipColorFocus = ExtResource("TimelineBoxColorFocus")
 Timeline/styles/ClipColorNormal = ExtResource("TimelineBoxColorNormal")
 Timeline/styles/ClipImageFocus = ExtResource("TimelineBoxImageFocus")
 Timeline/styles/ClipImageNormal = ExtResource("TimelineBoxImageNormal")
+Timeline/styles/ClipInvalid = ExtResource("7_kkqjr")
 Timeline/styles/ClipPreview = ExtResource("TimelineBoxPreview")
 Timeline/styles/ClipSceneFocus = ExtResource("TimelineBoxSceneFocus")
 Timeline/styles/ClipSceneNormal = ExtResource("TimelineBoxSceneNormal")

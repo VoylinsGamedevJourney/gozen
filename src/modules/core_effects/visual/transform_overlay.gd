@@ -130,7 +130,9 @@ func _input_mouse_motion(event: InputEventMouseMotion, control: Control) -> void
 		drag_accumulated_rot += angle_delta
 
 		var new_rotation: float = drag_accumulated_rot
-		if event.shift_pressed:
+		if event.ctrl_pressed:
+			new_rotation = snappedf(new_rotation, 90.0)
+		elif event.shift_pressed:
 			new_rotation = snappedf(new_rotation, 15.0)
 		_set_keyframe_raw(frame, "rotation", new_rotation)
 	control.queue_redraw()

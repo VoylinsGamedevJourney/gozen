@@ -638,7 +638,7 @@ func _create_effect_ui(effect: Effect, is_visual: bool, is_file_effect: bool = f
 	container.tooltip_text = effect.tooltip
 	container.theme_type_variation = "EffectContainer"
 
-	if not is_file_effect:
+	if !is_file_effect:
 		var button_visible: TextureButton = TextureButton.new()
 		var button_preset: TextureButton = TextureButton.new()
 		button_visible.name = "VisibleButton"
@@ -656,21 +656,27 @@ func _create_effect_ui(effect: Effect, is_visual: bool, is_file_effect: bool = f
 		button_keyframe_all.texture_normal = load(Library.ICON_EFFECTS_KEYFRAME_EMPTY_SMOOTH if default_transition == 1 else Library.ICON_EFFECTS_KEYFRAME_EMPTY)
 		button_keyframe_all.tooltip_text = tr("Keyframe all parameters.")
 
+		var button_delete: TextureButton = TextureButton.new()
+		button_delete.name = "DeleteButton"
+		button_delete.texture_normal = load(Library.ICON_DELETE)
+		button_delete.tooltip_text = tr("Delete effect")
+
 		button_visible.pressed.connect(_on_switch_enabled.bind(effect, is_visual))
 		button_preset.pressed.connect(func() -> void:
 				_show_preset_popup(false, is_visual, effect, button_preset))
 		button_keyframe_all.pressed.connect(_on_keyframe_all_pressed.bind(effect, is_visual))
+		button_delete.pressed.connect(_on_remove_effect.bind(effect, is_visual))
 
-		for button: TextureButton in [button_preset, button_visible, button_keyframe_all]:
+		for button: TextureButton in [button_preset, button_visible, button_keyframe_all, button_delete]:
 			button.ignore_texture_size = true
 			button.custom_minimum_size = SIZE_EFFECT_HEADER_ICON
 			button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 			button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			button.focus_mode = Control.FOCUS_NONE
-
+		container.add_title_bar_control(button_keyframe_all)
 		container.add_title_bar_control(button_preset)
 		container.add_title_bar_control(button_visible)
-		container.add_title_bar_control(button_keyframe_all)
+		container.add_title_bar_control(button_delete)
 	else:
 		var button_keyframe_all: TextureButton = TextureButton.new()
 		button_keyframe_all.name = "KeyframeAllButton"
@@ -1737,18 +1743,6 @@ func _show_preset_popup(is_section: bool, is_visual: bool, effect: Effect, butto
 				_on_reset_effect(effect, is_visual)
 				popup.queue_free())
 		vbox.add_child(button_reset)
-
-		var button_delete: Button = Button.new()
-		button_delete.text = tr("Delete effect")
-		button_delete.icon = load(Library.ICON_DELETE)
-		button_delete.expand_icon = true
-		button_delete.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		button_delete.flat = true
-
-		button_delete.pressed.connect(func() -> void:
-				_on_remove_effect(effect, is_visual)
-				popup.queue_free())
-		vbox.add_child(button_delete)
 		vbox.add_child(HSeparator.new())
 
 	var button_save: Button = Button.new()
