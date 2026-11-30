@@ -468,10 +468,12 @@ func dropped(dropped_file_paths: Array[String]) -> void:
 					final_dropped_files.append(file)
 				else:
 					progress.update_file(file.path, -1)
+					error_occured = true
 				dropped_files.erase(file)
 				break
-			elif !Threader.check_tasks(file):
+			elif !Threader.check_tasks(file) and not _video_load_queue.has(file):
 				progress.update_file(file.path, -1)
+				error_occured = true
 				dropped_files.erase(file)
 				break
 	Project.unsaved_changes = true
@@ -1241,10 +1243,11 @@ func _set_text_param(file: FileData, param_id: String, value: Variant) -> void:
 	if param_id == "text_data":
 		var text_str: String = str(value).strip_edges().replace("\n", " ")
 		if text_str == "":
-			text_str = "Text: Empty text"
+			text_str = "Empty text"
 
-		if file.nickname != text_str:
-			file.nickname = "Text: " + text_str
+		var new_nickname: String = "Text: " + text_str
+		if file.nickname != new_nickname:
+			file.nickname = new_nickname
 			ClipLogic.updated.emit()
 			nickname_changed.emit(file)
 	Project.unsaved_changes = true
