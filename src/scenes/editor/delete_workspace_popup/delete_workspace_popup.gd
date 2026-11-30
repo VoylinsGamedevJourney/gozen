@@ -4,6 +4,14 @@ extends Control
 signal confirmed
 
 
+@onready var message_label: Label = $Panel/Margin/Panel/Margin/VBox/Label
+
+
+
+func set_data(workspace_name: String) -> void:
+	message_label.text = tr("Are you sure you want to delete the workspace '%s'?") % workspace_name
+
+
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel", false, true):
