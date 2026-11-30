@@ -91,6 +91,10 @@ func _input(event: InputEvent) -> void:
 			listening_line_edit.text = Utils.get_event_text(event)
 			_stop_listening()
 		elif event is InputEventMouseButton and event.is_pressed():
+			var mouse_event: InputEventMouseButton = event as InputEventMouseButton
+			if mouse_event.button_index == MOUSE_BUTTON_LEFT:
+				_stop_listening()
+				return
 			Settings.set_shortcut_event_at_index(listening_action, 0, event)
 			listening_line_edit.text = Utils.get_event_text(event)
 			_stop_listening()

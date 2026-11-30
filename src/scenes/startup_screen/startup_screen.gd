@@ -605,8 +605,8 @@ func _scan_folder_for_projects(folder_path: String) -> void:
 			added_count += 1
 
 	if added_count > 0:
-		if FileAccess.file_exists(Project.RECENT_PROJECTS_FILE):
-			file = FileAccess.open(Project.RECENT_PROJECTS_FILE, FileAccess.WRITE)
+		file = FileAccess.open(Project.RECENT_PROJECTS_FILE, FileAccess.WRITE)
+		if file != null:
 			for project_path: String in paths:
 				file.store_line(project_path)
 			file.close()

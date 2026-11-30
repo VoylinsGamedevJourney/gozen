@@ -51,6 +51,10 @@ func _input(event: InputEvent) -> void:
 			listening_button.text = Utils.get_event_text(event)
 			_stop_listening()
 		elif event is InputEventMouseButton and event.is_pressed():
+			var mouse_event: InputEventMouseButton = event as InputEventMouseButton
+			if mouse_event.button_index == MOUSE_BUTTON_LEFT:
+				_stop_listening()
+				return
 			Settings.set_shortcut_event_at_index(listening_action, listening_index, event)
 			listening_button.text = Utils.get_event_text(event)
 			_stop_listening()
@@ -1090,18 +1094,27 @@ func _stop_listening() -> void:
 
 func _on_search_line_edit_text_changed(new_text: String) -> void:
 	var search: String = new_text.strip_edges().to_lower()
+	var active_section: String = ""
+	var pressed_button: BaseButton = side_bar_button_group.get_pressed_button()
+	if pressed_button != null and pressed_button.has_meta("section_name"):
+		active_section = pressed_button.get_meta("section_name") as String
+
 	for section: String in sections:
 		var grid: GridContainer = sections[section]
-		if !grid.visible:
-			continue
-
+		var has_match: bool = false
 		if grid.columns == 1:
-			_filter_shortcut_groups(grid, search)
+			has_match = _filter_shortcut_groups(grid, search)
 		else:
-			_filter_standard_grid(grid, search)
+			has_match = _filter_standard_grid(grid, search)
+
+		if search.is_empty():
+			grid.visible = section == active_section
+		else:
+			grid.visible = has_match
 
 
-func _filter_shortcut_groups(grid: GridContainer, search: String) -> void:
+func _filter_shortcut_groups(grid: GridContainer, search: String) -> bool:
+	var any_match: bool = false
 	for child: Node in grid.get_children():
 		if not (child is FoldableContainer):
 			continue
@@ -1128,13 +1141,17 @@ func _filter_shortcut_groups(grid: GridContainer, search: String) -> void:
 		foldable_container.visible = search.is_empty() or has_visible_item
 		if not search.is_empty() and has_visible_item:
 			foldable_container.folded = false
+		if has_visible_item:
+			any_match = true
+	return any_match
 
 
-func _filter_standard_grid(grid: GridContainer, search: String) -> void:
+func _filter_standard_grid(grid: GridContainer, search: String) -> bool:
 	var children: Array[Node] = grid.get_children()
 	var current_header: Label = null
 	var current_header_spacer: Control = null
 	var current_header_has_visible: bool = false
+	var any_match: bool = false
 
 	var index: int = 0
 	while index < children.size():
@@ -1159,6 +1176,7 @@ func _filter_standard_grid(grid: GridContainer, search: String) -> void:
 				setting_control.visible = match_found
 			if match_found:
 				current_header_has_visible = true
+				any_match = true
 			index += 2
 		else:
 			index += 1
@@ -1168,6 +1186,7 @@ func _filter_standard_grid(grid: GridContainer, search: String) -> void:
 		current_header.visible = show_last_header
 		if current_header_spacer != null:
 			current_header_spacer.visible = show_last_header
+	return any_match
 
 
 #--- Extra button menu ---
