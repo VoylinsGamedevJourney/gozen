@@ -49,6 +49,8 @@ func _ready() -> void:
 
 	load_new_shortcuts()
 
+	get_tree().node_added.connect(_scale_color_popups)
+
 
 func get_settings_path() -> String:
 	return Utils.get_config_dir().path_join("settings")
@@ -189,6 +191,16 @@ func get_display_scale() -> float:
 
 func get_display_scale_int() -> int:
 	return int(data.display_scale * 100)
+
+
+## Scaling for
+func _scale_color_popups(node: Node) -> void:
+	if node is ColorPickerButton:
+		var color_picker: ColorPickerButton = node as ColorPickerButton
+		color_picker.picker_created.connect(func() -> void:
+				var popup: PopupPanel = color_picker.get_popup()
+				popup.content_scale_factor = data.display_scale
+				popup.reset_size())
 
 
 func set_theme_path(new_path: String) -> void:

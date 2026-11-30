@@ -364,7 +364,7 @@ content_margin_left = 7.0
 content_margin_top = 2.0
 content_margin_right = 7.0
 content_margin_bottom = 2.0
-bg_color = Color(0.8, 0.8, 0.8, 1)
+bg_color = Color(0.65, 0.1, 0.95, 1)
 
 [resource]
 default_font_size = 14
@@ -570,9 +570,9 @@ warning_label/colors/font_color = Color(0.8, 0, 0, 1)
 workspace_button/base_type = &"Button"
 workspace_button/colors/font_color = Color(0.15, 0.15, 0.15, 1)
 workspace_button/colors/font_focus_color = Color(0.15, 0.15, 0.15, 1)
-workspace_button/colors/font_hover_color = Color(0.654902, 0.0941176, 0.945098, 1)
-workspace_button/colors/font_hover_pressed_color = Color(0.654902, 0.0941176, 0.945098, 1)
-workspace_button/colors/font_pressed_color = Color(0.654902, 0.0941176, 0.945098, 1)
+workspace_button/colors/font_hover_color = Color(0.65, 0.1, 0.95, 1)
+workspace_button/colors/font_hover_pressed_color = Color(1, 1, 1, 1)
+workspace_button/colors/font_pressed_color = Color(1, 1, 1, 1)
 workspace_button/styles/focus = SubResource("StyleBoxEmpty_by48d")
 workspace_button/styles/hover = SubResource("StyleBoxFlat_07bah")
 workspace_button/styles/normal = SubResource("StyleBoxFlat_3k2yc")
