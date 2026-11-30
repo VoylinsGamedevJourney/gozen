@@ -232,3 +232,135 @@ jobs:
             ${{ env.PATH_EXPORT }}/GoZen_lite.dmg
             ${{ env.PATH_EXPORT }}/README_MACOS.txt
 # End lite build
+#
+# Start full portable build
+  export-gozen-portable:
+    name: Export macos portable
+    needs: build-gde
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - uses: ./.github/actions/setup-godot
+        with:
+          godot-version: ${{ inputs.godot_version }}
+          os: macos
+
+      - name: Fetch GDE libs (debug)
+        uses: actions/download-artifact@v8
+        with:
+          name: macos_gde_template_debug_arm64
+          path: ${{ env.PATH_EXPORT }}
+          merge-multiple: true
+
+      - name: Fetch GDE libs (release)
+        uses: actions/download-artifact@v8
+        with:
+          name: macos_gde_template_release_arm64
+          path: ${{ env.PATH_EXPORT }}
+          merge-multiple: true
+
+      - name: Prepare & export
+        working-directory: ./src
+        run: |
+          sed -i '' 's|^config/version\s*=.*|config/version="${{ inputs.version }}"|' project.godot
+
+          mkdir -p ../${{ env.PATH_EXPORT }}
+          Godot --import project.godot --headless --quit || true
+          Godot --headless --export-release "macOS" ../${{ env.PATH_EXPORT }}/GoZen${{ inputs.lite && '_lite' || '' }}.app
+
+      # This entire part is only here because of MacOS's ~~money hungry~~ "security" system.
+      - name: Create MacOS README
+        run: |
+          cat > "${{ env.PATH_EXPORT }}/README_MACOS.txt" <<'EOF'
+          GoZen for macOS
+          ================
+          GoZen is currently an unsigned application and MacOS may prevent it
+          from opening because it cannot verify the developer.
+
+          If MacOS blocks GoZen, extract the application and run this command
+          in the Terminal, replacing the path with the location of `GoZen.app`:
+
+          xattr -dr com.apple.quarantine "/path/to/GoZen.app"
+
+          Alternatively, right-click GoZen.app and select Open.
+          Only do this if you downloaded GoZen from an official source
+          and trust the application of course.
+          EOF
+
+      - name: Upload raw MacOS export
+        uses: actions/upload-artifact@v6
+        with:
+          name: GoZen_MacOS_Portable
+          path: |
+            ${{ env.PATH_EXPORT }}/GoZen.app
+            ${{ env.PATH_EXPORT }}/README_MACOS.txt
+# End full build
+
+# Start lite portable build
+  export-gozen-lite-portable:
+    name: Export macos lite portable
+    needs: build-gde
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
+      - uses: ./.github/actions/setup-godot
+        with:
+          godot-version: ${{ inputs.godot_version }}
+          os: macos
+
+      - name: Fetch GDE libs (debug)
+        uses: actions/download-artifact@v8
+        with:
+          name: macos_gde_template_debug_arm64
+          path: ${{ env.PATH_EXPORT }}
+          merge-multiple: true
+
+      - name: Fetch GDE libs (release)
+        uses: actions/download-artifact@v8
+        with:
+          name: macos_gde_template_release_arm64
+          path: ${{ env.PATH_EXPORT }}
+          merge-multiple: true
+
+      - name: Prepare & export
+        working-directory: ./src
+        run: |
+          sed -i '' 's|^config/version\s*=.*|config/version="${{ inputs.version }}"|' project.godot
+
+          mkdir -p ../${{ env.PATH_EXPORT }}
+          Godot --import project.godot --headless --quit || true
+          Godot --headless --export-release "macOS_LITE" ../${{ env.PATH_EXPORT }}/GoZen_lite.app
+
+      # This entire part is only here because of MacOS's ~~money hungry~~ "security" system.
+      - name: Create MacOS README
+        run: |
+          cat > "${{ env.PATH_EXPORT }}/README_MACOS.txt" <<'EOF'
+          GoZen for macOS
+          ================
+          GoZen is currently an unsigned application and MacOS may prevent it
+          from opening because it cannot verify the developer.
+
+          If MacOS blocks GoZen, extract the application and run this command
+          in the Terminal, replacing the path with the location of `GoZen.app`:
+
+          xattr -dr com.apple.quarantine "/path/to/GoZen.app"
+
+          Alternatively, right-click GoZen.app and select Open.
+          Only do this if you downloaded GoZen from an official source
+          and trust the application of course.
+          EOF
+
+      - name: Upload raw MacOS export
+        uses: actions/upload-artifact@v6
+        with:
+          name: GoZen_MacOS_Portable_lite
+          path: |
+            ${{ env.PATH_EXPORT }}/GoZen_lite.app
+            ${{ env.PATH_EXPORT }}/README_MACOS.txt
+# End lite build

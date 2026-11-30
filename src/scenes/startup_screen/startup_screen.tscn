@@ -276,7 +276,7 @@ layout_mode = 2
 [node name="WelcomeButton" type="Button" parent="Margin/Control/Panel/VBox/StartupTabContainer/MainMenu/MenuVBox" unique_id=202061525]
 layout_mode = 2
 size_flags_horizontal = 3
-tooltip_text = "External link to the GoZen website."
+tooltip_text = "Show the welcome screen."
 mouse_default_cursor_shape = 2
 text = "Welcome"
 icon = ExtResource("11_4kk3e")
