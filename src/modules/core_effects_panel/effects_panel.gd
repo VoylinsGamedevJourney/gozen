@@ -1994,18 +1994,12 @@ func _on_audio_enable_button_toggled(toggled_on: bool) -> void:
 
 func _toggle_section(target: FoldableContainer) -> void:
 	if !Input.is_key_pressed(KEY_SHIFT):
-		if !target:
-			section_text.folded = true
-			section_color.folded = true
-			section_module.folded = true
-		elif section_transitions != target:
-			section_transitions.folded = true
-		elif section_visuals != target:
-			section_visuals.folded = true
-		elif section_audio != target:
-			section_audio.folded = true
-		elif target:
-			target.folded = false
+		section_text.folded = target != null
+		section_color.folded = target != null
+		section_module.folded = target != null
+		section_transitions.folded = section_transitions != target
+		section_visuals.folded = section_visuals != target
+		section_audio.folded = section_audio != target
 	elif target:
 		target.folded = !target.folded
 	else:

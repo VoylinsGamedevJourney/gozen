@@ -390,7 +390,7 @@ func _set_component_value(original_value: Variant, new_component_value: float, c
 	if component == "x":
 		if typeof(original_value) == TYPE_VECTOR2I:
 			return Vector2i(int(new_component_value), original_value.y as int)
-		return Vector2(new_component_value, original_value.y as int)
+		return Vector2(new_component_value, original_value.y as float)
 	elif component == "y":
 		if typeof(original_value) == TYPE_VECTOR2I:
 			return Vector2i(original_value.x as int, int(new_component_value))
@@ -744,11 +744,13 @@ func _on_graph_draw() -> void:
 
 	# - Grid lines.
 	var fps: float = Project.data.framerate
+	var major_step: int = maxi(1, int(fps))
+	var minor_step: int = maxi(1, int(fps / 5.0))
 	for frame_nr: int in clip.duration + 1:
 		var x: float = _frame_to_x(float(frame_nr))
-		if frame_nr % int(fps) == 0:
+		if frame_nr % major_step == 0:
 			graph.draw_line(Vector2(x, 0), Vector2(x, graph.size.y), Color(1, 1, 1, 0.2), 2.0)
-		elif frame_nr % int(fps / 5) == 0:
+		elif frame_nr % minor_step == 0:
 			graph.draw_line(Vector2(x, 0), Vector2(x, graph.size.y), Color(1, 1, 1, 0.05), 1.0)
 
 	# - Y-axis grid lines.

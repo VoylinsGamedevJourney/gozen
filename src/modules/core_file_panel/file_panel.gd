@@ -340,9 +340,9 @@ func _on_popup_action_file_recreate_proxy() -> void:
 
 func _on_popup_action_file_remove_proxy() -> void:
 	var file: FileData = FileLogic.get_data(tree.get_selected().get_metadata(0) as int)
+	ProxyHandler.delete_proxy(file)
 	FileLogic.load_data(file)
 	FileLogic.nickname_changed.emit(file)
-	ProxyHandler.delete_proxy(file)
 
 
 func _on_popup_action_replace_audio() -> void:
@@ -700,7 +700,7 @@ func _create_folder_at_selected(folder_name: String) -> void:
 
 
 func _can_drop_list_data(at_position: Vector2, data: Variant) -> bool:
-	if not data is Draggable:
+	if not data is Draggable or not (data as Draggable).is_file:
 		return false
 	var item: TreeItem = tree.get_item_at_position(at_position)
 	var section: int = tree.get_drop_section_at_position(at_position)
@@ -710,7 +710,7 @@ func _can_drop_list_data(at_position: Vector2, data: Variant) -> bool:
 
 
 func _drop_list_data(at_position: Vector2, data: Variant) -> void:
-	if not data is Draggable:
+	if not data is Draggable or not (data as Draggable).is_file:
 		return
 
 	var draggable: Draggable = data
