@@ -25,6 +25,11 @@ var _has_estimate: bool = false
 func _ready() -> void:
 	start_time = Time.get_ticks_msec()
 	close_button.visible = false
+	close_button.pressed.connect(_on_close_button_pressed)
+
+
+func _on_close_button_pressed() -> void:
+	PopupManager.close(PopupManager.PROGRESS)
 
 
 func update_title(title: String) -> void:
