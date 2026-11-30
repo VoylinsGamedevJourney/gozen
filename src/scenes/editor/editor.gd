@@ -351,7 +351,7 @@ func _on_project_popup_menu_id_pressed(id: int) -> void:
 		9: PopupManager.open(PopupManager.WELCOME_SCREEN)
 		#-------------
 		7: PopupManager.open(PopupManager.PROJECT_SETTINGS)
-		8: get_tree().quit()
+		8: Project._on_close()
 
 
 func _create_edit_popup_menu() -> void:

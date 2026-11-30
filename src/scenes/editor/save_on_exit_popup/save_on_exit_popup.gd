@@ -33,7 +33,8 @@ func _on_save_project_button_pressed() -> void:
 				FileDialog.FILE_MODE_SAVE_FILE,
 				["*%s;%s" % [Project.EXTENSION, tr("GoZen project file")]])
 		dialog.current_dir = Project.get_picker_path(OS.SYSTEM_DIR_MOVIES)
-		dialog.file_selected.connect(func(_selected_path: String) -> void:
+		dialog.file_selected.connect(func(selected_path: String) -> void:
+				Project._save_as(selected_path)
 				_execute_callback_and_close.call_deferred(), CONNECT_ONE_SHOT)
 		dialog.canceled.connect(func() -> void:
 				visible = true, CONNECT_ONE_SHOT)
