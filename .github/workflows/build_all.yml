@@ -36,6 +36,14 @@ jobs:
       godot_version: ${{ inputs.godot_version }}
     secrets: inherit
 
+  build-macos-portable:
+    name: MacOS Portable Build
+    uses: ./.github/workflows/build_macos_portable.yml
+    with:
+      version: ${{ inputs.version }}
+      godot_version: ${{ inputs.godot_version }}
+    secrets: inherit
+
   build-windows:
     name: Windows Build
     uses: ./.github/workflows/build_windows.yml
