@@ -105,7 +105,7 @@ func get_next(frame_nr: int) -> MarkerData:
 func get_prev(frame_nr: int) -> MarkerData:
 	var last_marker: MarkerData = null
 	for marker_data: MarkerData in markers:
-		if marker_data.frame_nr > frame_nr:
+		if marker_data.frame_nr >= frame_nr:
 			return last_marker
 		last_marker = marker_data
 	return last_marker

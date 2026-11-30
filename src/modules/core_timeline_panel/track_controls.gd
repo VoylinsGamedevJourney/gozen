@@ -30,7 +30,8 @@ func _enter_tree() -> void:
 
 
 func _on_scrolled(_value: float) -> void:
-	spacer.visible = timeline_scroll.get_h_scroll_bar().visible
+	if spacer != null:
+		spacer.visible = timeline_scroll.get_h_scroll_bar().visible
 
 
 func _on_track_height_changed(_new_height: float) -> void:
@@ -117,9 +118,9 @@ func _rebuild() -> void:
 			button_lock.custom_minimum_size = BUTTON_SIZE_ICON
 			button_lock.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 			button_lock.focus_mode = Control.FOCUS_NONE
-			button_lock.tooltip_text = tr("Toggle track visibility")
+			button_lock.tooltip_text = tr("Toggle track lock")
 
-			button_lock.modulate = button_lock.get_theme_color("locked_modulate", "LockButton") if !track_data.is_visible else button_lock.get_theme_color("unlocked_modulate", "LockButton")
+			button_lock.modulate = button_lock.get_theme_color("locked_modulate", "LockButton") if track_data.is_locked else button_lock.get_theme_color("unlocked_modulate", "LockButton")
 			button_lock.toggled.connect(func(toggled: bool) -> void:
 					track_data.is_locked = toggled
 					button_lock.modulate = button_lock.get_theme_color("locked_modulate", "LockButton") if toggled else button_lock.get_theme_color("unlocked_modulate", "LockButton")

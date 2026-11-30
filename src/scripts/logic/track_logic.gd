@@ -30,28 +30,30 @@ func add_track(track: int) -> void:
 	UndoManager.commit_action()
 
 
-func _add_track(track: int) -> void:
+func _add_track(track: int, track_data: TrackData = null) -> void:
+	var new_track: TrackData = track_data if track_data != null else TrackData.new()
 	if track < tracks.size():
-		tracks.insert(track, TrackData.new())
+		tracks.insert(track, new_track)
 		track_clips.insert(track, TrackClips.new())
 
 		for track_id: int in range(track + 1, tracks.size()):
 			for clip: ClipData in track_clips[track_id].clips:
 				clip.track = track_id
 	else:
-		tracks.append(TrackData.new())
+		tracks.append(new_track)
 		track_clips.append(TrackClips.new())
 	Project.unsaved_changes = true
 	updated.emit()
 
 
 func remove_track(track: int) -> void:
+	var removed_track: TrackData = tracks[track]
 	UndoManager.create_action("Remove track: %s" % track)
 	for clip: ClipData in track_clips[track].clips:
 		UndoManager.add_do(ClipLogic._delete.bind(clip))
 		UndoManager.add_undo(ClipLogic._restore_clip.bind(clip))
 	UndoManager.add_do(_remove_track.bind(track))
-	UndoManager.add_undo(_add_track.bind(track))
+	UndoManager.add_undo(_add_track.bind(track, removed_track))
 	UndoManager.commit_action()
 
 
