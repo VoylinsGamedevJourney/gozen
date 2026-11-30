@@ -171,7 +171,12 @@ func _on_video_toggled(toggled_on: bool) -> void:
 	if not toggled_on and not audio_toggle.button_pressed:
 		audio_toggle.button_pressed = true
 	video_grid.visible = toggled_on
-	_update_extension_in_path()
+	if toggled_on:
+		_on_video_codec_option_button_item_selected(video_codec_option_button.selected)
+	else:
+		for i: int in audio_codec_option_button.item_count:
+			audio_codec_option_button.set_item_disabled(i, false)
+		_update_extension_in_path()
 	_on_render_settings_changed()
 
 
@@ -374,6 +379,9 @@ func _on_video_codec_option_button_item_selected(index: int) -> void:
 				Encoder.AudioCodec.A_VORBIS,
 				Encoder.AudioCodec.A_FLAC,
 			]
+
+	if allowed.is_empty():
+		return
 
 	for i: int in audio_codec_option_button.item_count:
 		var value: bool = audio_codec_option_button.get_item_id(i) in allowed

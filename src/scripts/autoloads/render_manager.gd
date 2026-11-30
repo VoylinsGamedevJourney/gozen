@@ -8,6 +8,7 @@ enum Status { ## The progress amounts.
 	ERROR_OPEN = -1,
 	ERROR_AUDIO = -2,
 	ERROR_CANCELED = -3,
+	ERROR_VIDEO = -4,
 	SETUP = 0,
 	COMPILING_AUDIO = 3,
 	SENDING_AUDIO = 4,
@@ -58,6 +59,7 @@ var original_vsync_mode: DisplayServer.VSyncMode = DisplayServer.VSYNC_ENABLED
 var original_video_frame_cache_size: int = 30
 
 var stop_encoding: bool = false
+var encoding_error: Status = Status.SETUP
 
 var progress_overlay: ProgressOverlay = null
 var progress_frame_increase: float = 0.0
@@ -248,6 +250,7 @@ func _on_update_encoder_status(status: Status) -> void:
 	match status:
 		Status.ERROR_OPEN: show_error(tr("Error opening file"))
 		Status.ERROR_AUDIO: show_error(tr("Error whilst sending audio"))
+		Status.ERROR_VIDEO: show_error(tr("Error whilst sending video frame"))
 		Status.ERROR_CANCELED:
 			PopupManager.close(PopupManager.PROGRESS)
 			progress_overlay = null
@@ -295,6 +298,7 @@ func show_error(message: String) -> void:
 
 func start_encoder(start_frame: int = 0, end_frame: int = -1) -> void:
 	is_encoding = true
+	encoding_error = Status.SETUP
 	EditorCore.is_playing = false
 
 	if end_frame == -1:
@@ -402,7 +406,7 @@ func start_encoder(start_frame: int = 0, end_frame: int = -1) -> void:
 	EditorCore.frame_nr = start_frame + 1 # We prepare the second frame data directly.
 
 	for i: int in range(start_frame, end_frame + 1):
-		if cancel_encoding:
+		if cancel_encoding or encoding_error != Status.SETUP:
 			break
 
 		await get_tree().process_frame
@@ -444,6 +448,12 @@ func start_encoder(start_frame: int = 0, end_frame: int = -1) -> void:
 		update_encoder_status.emit(Status.ERROR_CANCELED)
 		await RenderingServer.frame_post_draw
 		is_encoding = false
+		return stop_encoder()
+
+	if encoding_error != Status.SETUP:
+		update_encoder_status.emit(encoding_error)
+		await RenderingServer.frame_post_draw
+		NotificationManager.error("Render failed!")
 		return stop_encoder()
 
 	encoding_time = Time.get_ticks_msec() - start_time
@@ -515,11 +525,15 @@ func _encoding_loop(use_audio: bool, use_video: bool) -> void:
 			if use_audio:
 				var audio_data: PackedByteArray = _get_audio_for_frame(frame_nr, active_audio_tracks)
 				if not audio_data.is_empty() and not encoder.send_audio(audio_data):
-					stop_encoder.call_deferred()
+					Threader.mutex.lock()
+					encoding_error = Status.ERROR_AUDIO
+					Threader.mutex.unlock()
 					printerr("RenderManager: Something went wrong sending audio frame!")
 					break
 			if use_video and not frame_data.is_empty() and not encoder.send_frame(frame_data):
-				stop_encoder.call_deferred()
+				Threader.mutex.lock()
+				encoding_error = Status.ERROR_VIDEO
+				Threader.mutex.unlock()
 				printerr("RenderManager: Something went wrong sending frame(s)!")
 				break # Error happened in encoder.
 
