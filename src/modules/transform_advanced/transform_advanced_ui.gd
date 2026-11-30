@@ -488,6 +488,8 @@ func _on_graph_mouse_button_left(event: InputEventMouseButton) -> void:
 			drag_mode = HoverType.NONE
 			selected_keyframe = -1
 			_is_scrubbing = true
+			if EditorCore.is_playing and Settings.get_module_setting("core_timeline_panel", "pause_after_drag", false):
+				EditorCore.is_playing = false
 			var frame_nr: int = clampi(roundi(_x_to_frame(event.position.x)), 0, clip.duration)
 			EditorCore.scrub_to_frame(clip.start + frame_nr)
 		graph.queue_redraw()

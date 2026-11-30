@@ -109,9 +109,13 @@ func _gui_mouse_button(event: InputEventMouseButton) -> void:
 				_is_dragging = true
 				_dragged_frame = _hovered_frame
 				_drag_start_pos = get_local_mouse_position()
+				if EditorCore.is_playing and Settings.get_module_setting("core_timeline_panel", "pause_after_drag", false):
+					EditorCore.is_playing = false
 				keyframe_dragged_to.emit(_dragged_frame)
 			else:
 				_is_scrubbing = true
+				if EditorCore.is_playing and Settings.get_module_setting("core_timeline_panel", "pause_after_drag", false):
+					EditorCore.is_playing = false
 				var mouse_x: float = get_local_mouse_position().x
 				var frame: int = clampi(_get_frame_at_x(mouse_x), 0, clip_duration)
 				keyframe_dragged_to.emit(frame)
@@ -132,7 +136,9 @@ func _gui_mouse_button(event: InputEventMouseButton) -> void:
 				keyframe_moved_effect.emit(_dragged_frame, new_frame, preserve_existing, is_copy)
 			_is_dragging = false
 			_dragged_frame = -1
+			EditorCore.finish_scrub()
 			queue_redraw()
+
 		elif _is_scrubbing and event.button_index == MOUSE_BUTTON_LEFT:
 			_is_scrubbing = false
 			EditorCore.finish_scrub()
