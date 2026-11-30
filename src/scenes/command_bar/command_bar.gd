@@ -29,26 +29,28 @@ func _ready() -> void:
 		if button.pressed.connect(_on_button_pressed.bind(index)):
 			printerr("CommandBar: Couldn't connect command button to '_on_button_pressed'!")
 
-		if command_buttons.get_child_count() > MAX_COMMANDS:
+		if command_buttons.get_child_count() >= MAX_COMMANDS:
 			button.visible = false
 		else:
 			shown_buttons.append(button)
 
 		command_buttons.add_child(button)
-	shown_buttons[0].button_pressed = true
+	if not shown_buttons.is_empty():
+		shown_buttons[0].button_pressed = true
 
 
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		PopupManager.close(PopupManager.COMMAND_BAR)
-	elif event.is_action_pressed("ui_up"):
-		selected_button = clampi(
-				selected_button - 1, 0, mini(shown_buttons.size() - 1, MAX_COMMANDS))
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_up") and not shown_buttons.is_empty():
+		selected_button = clampi(selected_button - 1, 0, shown_buttons.size() - 1)
 		shown_buttons[selected_button].button_pressed = true
-	elif event.is_action_pressed("ui_down"):
-		selected_button = clampi(
-				selected_button + 1, 0, mini(shown_buttons.size() - 1, MAX_COMMANDS))
+		get_viewport().set_input_as_handled()
+	elif event.is_action_pressed("ui_down") and not shown_buttons.is_empty():
+		selected_button = clampi(selected_button + 1, 0, shown_buttons.size() - 1)
 		shown_buttons[selected_button].button_pressed = true
+		get_viewport().set_input_as_handled()
 
 
 func _on_command_line_edit_text_changed(command_text: String) -> void:
@@ -60,14 +62,15 @@ func _on_command_line_edit_text_changed(command_text: String) -> void:
 		buttons.append(ButtonScore.new(button, command_text))
 	buttons.sort_custom(ButtonScore.sort_scores)
 
-	for i: int in min(buttons.size(), MAX_COMMANDS):
+	for i: int in buttons.size():
 		var button: Button = buttons[i].button
+		var is_shown: bool = i < MAX_COMMANDS and buttons[i].score != 0
+		button.visible = is_shown
+		if is_shown:
+			command_buttons.move_child(button, shown_buttons.size())
+			shown_buttons.append(button)
 
-		button.visible = buttons[i].score != 0
-		command_buttons.move_child(button, i)
-		shown_buttons.append(button)
-
-	if shown_buttons.size() > 0:
+	if not shown_buttons.is_empty():
 		shown_buttons[0].button_pressed = true
 
 
