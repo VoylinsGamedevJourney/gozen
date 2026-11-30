@@ -553,6 +553,8 @@ func update_view(track_id: int, update: bool, instance_index: int) -> void:
 		return
 
 	var file: FileData = FileLogic.get_data(clip.file)
+	if file == null:
+		return
 	var raw_data: Variant = FileLogic.data.get(file.id)
 
 	var clip_frame: int = frame_nr - clip.start

@@ -44,14 +44,15 @@ static func save_data(save_path: String, instance: RefCounted) -> int:
 			printerr("DataManager: Problem happened on removing '%s'!" % save_path)
 
 	# Rename to replace original data.
-	if DirAccess.rename_absolute(tmp_path, save_path):
+	var rename_err: Error = DirAccess.rename_absolute(tmp_path, save_path)
+	if rename_err != OK:
 		printerr("DataManager: Problem happened on renaming '%s' to '%s'!" % [tmp_path, save_path])
+		return rename_err
 	return OK
 
 
 static func load_data(a_path: String, instance: RefCounted) -> int:
 	var file: FileAccess
-	var data: Dictionary
 	if !FileAccess.file_exists(a_path):
 		return ERR_FILE_NOT_FOUND
 
@@ -59,7 +60,11 @@ static func load_data(a_path: String, instance: RefCounted) -> int:
 	if FileAccess.get_open_error():
 		return ERR_FILE_CANT_OPEN
 
-	data = str_to_var(file.get_as_text())
+	var parsed: Variant = str_to_var(file.get_as_text())
+	if not parsed is Dictionary:
+		printerr("DataManager: Corrupt or invalid data in '%s'!" % a_path)
+		return ERR_FILE_CORRUPT
+	var data: Dictionary = parsed as Dictionary
 	if instance.has_method("deserialize"):
 		instance.call("deserialize", data)
 		return OK

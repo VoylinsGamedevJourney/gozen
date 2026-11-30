@@ -284,7 +284,7 @@ func _create_project_popup_menu() -> void:
 	menu.add_icon_item(load(Library.ICON_SAVE) as Icon, "Save project as ...", 2)
 	if not OS.has_feature("lite"):
 		menu.add_icon_item(load(Library.ICON_FILE_VIDEO) as Icon, "Pack project ...", 3)
-		menu.set_item_tooltip(3, "Create a zip file with the *.gozen project file and all files used in the project.")
+		menu.set_item_tooltip(menu.get_item_index(3), "Create a zip file with the *.gozen project file and all files used in the project.")
 	menu.add_separator()
 	menu.add_icon_item(load(Library.ICON_OPEN) as Icon, "Open project", 4)
 
@@ -613,6 +613,8 @@ func _delete_workspace(workspace_name: String) -> void:
 		if workspace_buttons[i].text == workspace_name:
 			current_index = i
 			break
+	if current_index == -1:
+		return
 
 	var file_name: String = workspace_name.to_lower().replace(" ", "_") + ".tres"
 	var path: String = WorkspaceManager.get_workspaces_dir().path_join(file_name)

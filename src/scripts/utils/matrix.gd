@@ -12,11 +12,11 @@ static func get_transform_matrix_variables() -> Array[String]:
 
 static func calculate_transform_matrix(data: Dictionary[String, Variant]) -> PackedFloat32Array:
 	# First check if data has the needed params.
-	for key: String in data.keys():
-		if data[key] != null:
+	for key: String in get_transform_matrix_variables():
+		if data.has(key) and data[key] != null:
 			continue
 
-		printerr("MatrixHandler: Transform: Key '%s' is missing from params! %s" % [key, data[key]])
+		printerr("MatrixHandler: Transform: Key '%s' is missing from params!" % key)
 		match key: # Rough attempt on filling in some data to avoid crash.
 			"scale": data[key] = Vector2(1.0, 1.0)
 			"rotation": data[key] = 0
