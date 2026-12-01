@@ -27,6 +27,7 @@ var files: Dictionary[int, FileData]
 # Runtime file data.
 var data: Dictionary[int, Variant] = {} ## Can be Video, AudioStreamFFmpeg, Texture2D, Color, or Scene.
 var scene_instances: Dictionary[int, Node] = {} ## { file: Scene instance }
+var scene_module_paths: Dictionary[int, String] = {} ## { file_id: module_tres_path }
 var audio_wave: Dictionary[int, Dictionary] = {} ## { file: { 1: wave_1, 5: wave_4, 16: wave_16 }} - Different detail levels.
 var video_pools: Dictionary[int, Array] = {} ## { file: [Video] }
 var audio_pools: Dictionary[int, Array] = {} ## { file: [AudioStreamFFmpeg] }
@@ -185,6 +186,7 @@ func _delete(file: FileData) -> void:
 	if video_pools.has(file.id):
 		video_pools.erase(file.id)
 
+	scene_module_paths.erase(file.id)
 	audio_pools.erase(file.id)
 	audio_wave.erase(file.id)
 	_mutex.unlock()
@@ -557,6 +559,7 @@ func load_data(file: FileData) -> void:
 				data[file.id] = null
 				return
 
+			EditorCore.clear_scene_instances(file.id)
 			var existing_dirs: Array[String] = []
 			if DirAccess.dir_exists_absolute(ModuleManager.PATH_MODULES_LOCAL):
 				existing_dirs.assign(DirAccess.get_directories_at(ModuleManager.PATH_MODULES_LOCAL))
@@ -570,7 +573,11 @@ func load_data(file: FileData) -> void:
 			if module_name.begins_with(str(file.id) + "_"):
 				module_name = module_name.trim_prefix(str(file.id) + "_")
 
-			var module_path: String = ModuleManager.PATH_MODULES_LOCAL.path_join(module_name).path_join("module.tres")
+			var module_path: String = ""
+			if scene_module_paths.has(file.id) and ResourceLoader.exists(scene_module_paths[file.id]):
+				module_path = scene_module_paths[file.id]
+			else:
+				module_path = ModuleManager.PATH_MODULES_LOCAL.path_join(module_name).path_join("module.tres")
 
 			if !ResourceLoader.exists(module_path) and DirAccess.dir_exists_absolute(ModuleManager.PATH_MODULES_LOCAL):
 				for module_dir: String in DirAccess.get_directories_at(ModuleManager.PATH_MODULES_LOCAL):
@@ -593,8 +600,10 @@ func load_data(file: FileData) -> void:
 				data[file.id] = null
 				return
 
+			scene_module_paths[file.id] = module_path
 			ModuleManager.register_module_uids(module_path.get_base_dir())
-			var module_data: GoZenModule = load(module_path)
+			var module_data: GoZenModule = ResourceLoader.load(
+					module_path, "", ResourceLoader.CACHE_MODE_REPLACE_DEEP) as GoZenModule
 			if !module_data or module_data.custom_scenes.is_empty():
 				printerr("FileLogic: Failed to load `module.tres` or it isn't a GoZenModule with scenes!")
 				data[file.id] = null
@@ -920,6 +929,8 @@ func generate_audio_thumb(file: FileData) -> Image:
 
 func reload(file: FileData) -> void:
 	if not files.has(file.id): return
+	if not file.path.begins_with("temp://") and FileAccess.file_exists(file.path):
+		file.modified_time = FileAccess.get_modified_time(file.path)
 	load_data(file)
 	if file.type == Type.SCENE:
 		EffectsHandler.sync_project_effects(ClipLogic.clips, files)
@@ -1118,7 +1129,7 @@ func _check_external_modifications() -> void:
 		popup.call("set_data", missing_file_data)
 
 	if not modified_files.is_empty():
-		var file_names: PackedStringArray = []
+		var file_names: Array[String] = []
 		var has_modified_scene: bool = false
 		for file: FileData in modified_files:
 			file_names.append(file.nickname)
@@ -1141,7 +1152,7 @@ func _check_external_modifications() -> void:
 		EffectsHandler.effects_updated.emit()
 
 
-func _handle_shortened_files(shortened_files: Array[FileData], modified_names: PackedStringArray) -> void:
+func _handle_shortened_files(shortened_files: Array[FileData], modified_names: Array[String]) -> void:
 	var affected_clips: Array[ClipData] = []
 	for file: FileData in shortened_files:
 		for clip: ClipData in ClipLogic.clips.values():
@@ -1356,6 +1367,9 @@ func _relink_file(file: FileData, new_path: String, new_nickname: String) -> voi
 		file.duration = maxi(1, floori(Video.get_duration(file.path) * Project.data.framerate))
 	elif extension in ProjectSettings.get_setting("extensions/image"):
 		file.duration = Settings.get_image_duration()
+
+	if file.type == Type.SCENE:
+		scene_module_paths.erase(file.id)
 
 	load_data(file)
 	if file.type == Type.SCENE:

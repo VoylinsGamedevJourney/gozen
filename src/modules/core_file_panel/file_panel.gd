@@ -276,7 +276,7 @@ func _on_popup_action_file_delete() -> void:
 
 
 func _on_popup_action_file_reload() -> void:
-	FileLogic.load_data(FileLogic.get_data(tree.get_selected().get_metadata(0) as int))
+	FileLogic.reload(FileLogic.get_data(tree.get_selected().get_metadata(0) as int))
 
 
 func _on_popup_action_file_relink() -> void:

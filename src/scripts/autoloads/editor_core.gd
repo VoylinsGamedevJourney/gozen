@@ -58,7 +58,7 @@ func _ready() -> void:
 
 	ClipLogic.updated.connect(_on_clips_updated)
 	TrackLogic.updated.connect(_rebuild_structure)
-	FileLogic.reloaded.connect(_on_clips_updated.unbind(1))
+	FileLogic.reloaded.connect(_on_file_reloaded)
 	FileLogic.video_loaded.connect(_on_clips_updated.unbind(1))
 	FileLogic.audio_loaded.connect(_on_clips_updated.unbind(1))
 	FileLogic.ato_changed.connect(_on_clips_updated.unbind(1))
@@ -323,6 +323,12 @@ func _on_closing_editor() -> void:
 	audio_players.clear()
 	track_viewports.clear()
 	compositors.clear()
+
+
+func _on_file_reloaded(file: FileData) -> void:
+	if file and file.type == Type.SCENE:
+		clear_scene_instances(file.id)
+	_on_clips_updated()
 
 
 func _on_clips_updated() -> void:
@@ -629,6 +635,22 @@ func _apply_track_blend_mode(id: int, effects: Array[Effect], clip_frame: int) -
 		var new_material: CanvasItemMaterial = CanvasItemMaterial.new()
 		new_material.blend_mode = target_blend_mode as CanvasItemMaterial.BlendMode
 		view_textures[id].material = new_material
+
+
+func clear_scene_instances(file_id: int = -1) -> void:
+	for track_viewport: SubViewport in track_viewports:
+		if not is_instance_valid(track_viewport):
+			continue
+		var viewport_file_id: int = track_viewport.get_meta("file_id", -1) as int
+		if file_id != -1 and viewport_file_id != file_id:
+			continue
+		while track_viewport.get_child_count() > 1:
+			var scene_child: Node = track_viewport.get_child(1)
+			if scene_child.has_method("cleanup"):
+				scene_child.call("cleanup")
+			track_viewport.remove_child(scene_child)
+			scene_child.free()
+		track_viewport.remove_meta("file_id")
 
 
 #--- Setters ---
