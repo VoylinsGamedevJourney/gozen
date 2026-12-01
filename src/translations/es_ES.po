@@ -8,81 +8,79 @@ msgstr ""
 
 #: modules/core_effects/visual/ui/mask_clear_button.gd:10
 msgid "Clear Mask Points"
-msgstr ""
+msgstr "Limpiar puntos de máscara"
 
 #: modules/core_view_panel/view_panel.tscn
 msgid "Go to previous chapter marker."
-msgstr ""
+msgstr "Ir al marcador de capítulo anterior."
 
 #: modules/core_view_panel/view_panel.tscn
 msgid "Start project playback."
-msgstr ""
+msgstr "Iniciar reproducción del proyecto."
 
 #: modules/core_view_panel/view_panel.tscn
 msgid "Pause project playback."
-msgstr ""
+msgstr "Pausar reproducción del proyecto."
 
 #: modules/core_view_panel/view_panel.tscn
 msgid "Go to next chapter marker."
-msgstr ""
+msgstr "Ir al marcador de capítulo siguiente."
 
 #: modules/core_view_panel/view_panel.tscn
 msgid ""
 "Preview zoom.\n"
 "Double click to reset to 100%."
 msgstr ""
+"Zoom de la vista previa.\n"
+"Haz doble clic para restablecer al 100%."
 
 #: modules/core_view_panel/view_panel.gd:103
 msgid "Frame"
-msgstr ""
+msgstr "Fotograma"
 
 #: modules/core_view_panel/project_view_texture.gd:290
 msgid "Save screenshot ..."
-msgstr ""
+msgstr "Guardar captura de pantalla..."
 
 #: modules/core_view_panel/project_view_texture.gd:291
 msgid "Save screenshot to project ..."
-msgstr ""
+msgstr "Guardar captura de pantalla en el proyecto..."
 
 #: modules/core_view_panel/project_view_texture.gd:293
 msgid "Show safe areas"
-msgstr ""
+msgstr "Mostrar áreas seguras"
 
 #: modules/core_view_panel/project_view_texture.gd:297
 msgid "Reset zoom"
-msgstr ""
+msgstr "Restablecer zoom"
 
 #: modules/core_view_panel/project_view_texture.gd:299
 msgid "Reset playback speed"
-msgstr ""
+msgstr "Restablecer velocidad de reproducción"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
-#, fuzzy
 msgid "Render settings"
-msgstr "Renderizado"
+msgstr "Configuración de renderizado"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
-#, fuzzy
 msgid "Render profile"
 msgstr "Perfil de renderizado"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid "Save current presets as a custom render profile."
-msgstr ""
+msgstr "Guardar los ajustes actuales como un perfil de renderizado personalizado."
 
 #: modules/core_render_options_panel/render_options_panel.tscn
-#, fuzzy
 msgid "Export path"
-msgstr "Ruta"
+msgstr "Ruta de exportación"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
-#, fuzzy
 msgid "Render video settings"
-msgstr "Renderizado"
+msgstr "Configuración de vídeo"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid "Video codec"
-msgstr ""
+msgstr "Códec de vídeo"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid ""
@@ -92,10 +90,14 @@ msgid ""
 "has an impact on quality and size. Value 0 gives the best,\n"
 "51 worst quality, 18 not really noticable."
 msgstr ""
+"Ajusta el CRF (factor de tasa constante); el ajuste de menor calidad es 50 y el de mayor calidad es 15.\n"
+"El valor predeterminado es 18. Se usa para ajustar la tasa de bits, lo que\n"
+"afecta a la calidad y al tamaño. El valor 0 ofrece la mejor calidad,\n"
+"51 la peor, y con 18 la pérdida es prácticamente imperceptible."
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid "Quality"
-msgstr ""
+msgstr "Calidad"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid ""
@@ -103,26 +105,25 @@ msgid ""
 "highest quality setting is 15. Default is set to 18 Used for adjusting "
 "bitrate which has an impact on quality and size. Value 0 gives the best, 51 "
 "worst quality, 18 not really noticable."
-msgstr ""
+msgstr "Ajusta el CRF (factor de tasa constante); el ajuste de menor calidad es 50 y el de mayor calidad es 15. El valor predeterminado es 18. Se usa para ajustar la tasa de bits, lo que afecta a la calidad y al tamaño. El valor 0 ofrece la mejor calidad, 51 la peor, y con 18 la pérdida es prácticamente imperceptible."
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid ""
 "Adjusts the speed for encoding H264. Setting the speed too high might have a "
 "negative impact on the final video quality."
-msgstr ""
+msgstr "Ajusta la velocidad de codificación para H.264. Configurar una velocidad demasiado alta puede afectar negativamente a la calidad final del vídeo."
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid "Speed"
-msgstr ""
+msgstr "Velocidad"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
-#, fuzzy
 msgid "Advanced video settings"
-msgstr "Renderizado"
+msgstr "Configuración avanzada de vídeo"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid "Gop size"
-msgstr ""
+msgstr "Tamaño de GOP"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid ""
@@ -130,7 +131,7 @@ msgid ""
 "lower value. But how higher the value is, the less precise it will get for "
 "seeking and scrubbing through the video playback. Put to a low value if you "
 "intend to use the rendered video for editing."
-msgstr ""
+msgstr "Grupo de imágenes (GOP). Un valor más alto mejora la compresión frente a un valor más bajo. Sin embargo, cuanto mayor sea el valor, menos preciso será al buscar y desplazarse por la reproducción del vídeo. Usa un valor bajo si vas a utilizar el vídeo renderizado para editar."
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid ""
@@ -138,90 +139,84 @@ msgid ""
 "quality by referencing both past and future frames. Higher values reduce "
 "file size but increase encoding time and player decoding requirements. "
 "Values between 2 and 4 are generally recommended."
-msgstr ""
+msgstr "Los fotogramas B (B-frames, predictivos bidireccionales) mejoran la compresión y la calidad visual al referenciar tanto fotogramas pasados como futuros. Valores más altos reducen el tamaño del archivo, pero aumentan el tiempo de codificación y los requisitos de decodificación del reproductor. Por lo general se recomiendan valores entre 2 y 4."
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid "B frames"
-msgstr ""
+msgstr "Fotogramas B"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
-#, fuzzy
 msgid "Render audio settings"
-msgstr "Configuración del editor."
+msgstr "Configuración de audio"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid "Audio codec"
-msgstr ""
+msgstr "Códec de audio"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid "Audio channels"
-msgstr ""
+msgstr "Canales de audio"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid "Multi-threading"
-msgstr ""
+msgstr "Multihilo"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid "Threads"
-msgstr ""
+msgstr "Hilos"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid "The amount of threads you want to use for exporting your video."
-msgstr ""
+msgstr "Número de hilos que quieres usar para exportar el vídeo."
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 #: modules/core_timeline_panel/time_stamps.gd:383
-#, fuzzy
 msgid "Render region"
-msgstr "Renderizado"
+msgstr "Región de renderizado"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
-#, fuzzy
 msgid "Start render"
 msgstr "Iniciar renderizado"
 
 #: modules/core_render_options_panel/render_options_panel.gd:89
-#, fuzzy
 msgid "Custom render profiles"
-msgstr "Perfil de renderizado"
+msgstr "Perfiles de renderizado personalizados"
 
 #: modules/core_render_options_panel/render_options_panel.gd:217
 msgid "Stereo"
-msgstr ""
+msgstr "Estéreo"
 
 #: modules/core_render_options_panel/render_options_panel.gd:218
 msgid "Mono"
-msgstr ""
+msgstr "Mono"
 
 #: modules/core_render_options_panel/render_options_panel.gd:308
 msgid "Select export path"
-msgstr ""
+msgstr "Seleccionar ruta de exportación"
 
 #: modules/core_render_options_panel/render_options_panel.gd:542
 msgid "Draft"
-msgstr ""
+msgstr "Borrador"
 
 #: modules/core_render_options_panel/save_render_profile_popup/save_render_profile_popup.gd:52
 msgid "Select profile icon ..."
-msgstr ""
+msgstr "Seleccionar icono del perfil..."
 
 #: modules/core_render_options_panel/save_render_profile_popup/save_render_profile_popup.gd:54
-#, fuzzy
 msgid "Image files"
-msgstr "Renombrar archivo a ..."
+msgstr "Archivos de imagen"
 
 #: modules/core_render_options_panel/save_render_profile_popup/save_render_profile_popup.tscn
-#, fuzzy
 msgid "Save custom render profile?"
-msgstr "Perfil de renderizado"
+msgstr "¿Guardar perfil de renderizado personalizado?"
 
 #: modules/core_render_options_panel/save_render_profile_popup/save_render_profile_popup.tscn
 msgid "Icon:"
-msgstr ""
+msgstr "Icono:"
 
 #: modules/core_render_options_panel/save_render_profile_popup/save_render_profile_popup.tscn
 msgid "Name:"
-msgstr ""
+msgstr "Nombre:"
 
 #: modules/core_render_options_panel/save_render_profile_popup/save_render_profile_popup.tscn
 #: scenes/file_popups/overwrite_file/overwrite_file.tscn
@@ -235,143 +230,140 @@ msgstr ""
 #: scenes/marker_popup/marker_popup.tscn
 #: scenes/auto_cut_popup/auto_cut_popup.tscn
 msgid "Cancel"
-msgstr ""
+msgstr "Cancelar"
 
 #: modules/core_render_options_panel/save_render_profile_popup/save_render_profile_popup.tscn
-#, fuzzy
 msgid "Save render profile"
-msgstr "Perfil de renderizado"
+msgstr "Guardar perfil de renderizado"
 
 #: modules/core_file_panel/file_panel.tscn
 msgid "Search files ..."
-msgstr ""
+msgstr "Buscar archivos..."
 
 #: modules/core_file_panel/file_panel.tscn scenes/editor/editor.gd:369
 msgid "Add files"
-msgstr ""
+msgstr "Añadir archivos"
 
 #: modules/core_file_panel/file_panel.tscn scenes/editor/editor.gd:370
 msgid "Add text"
-msgstr ""
+msgstr "Añadir texto"
 
 #: modules/core_file_panel/file_panel.tscn scenes/editor/editor.gd:371
 msgid "Add color"
-msgstr ""
+msgstr "Añadir color"
 
 #: modules/core_file_panel/file_panel.gd:153
 msgid "Delete (%d)"
-msgstr ""
+msgstr "Eliminar (%d)"
 
 #: modules/core_file_panel/file_panel.gd:154
 #: modules/core_file_panel/file_panel.gd:194
-#, fuzzy
 msgid "Folder options"
-msgstr "Velocidad"
+msgstr "Opciones de carpeta"
 
 #: modules/core_file_panel/file_panel.gd:155
 #: modules/core_file_panel/file_panel.gd:198
 #: modules/core_file_panel/file_panel.gd:216
 #: scenes/file_popups/create_folder_popup/create_folder.tscn
 msgid "Create folder"
-msgstr ""
+msgstr "Crear carpeta"
 
 #: modules/core_file_panel/file_panel.gd:165
 msgid "Rename"
-msgstr ""
+msgstr "Renombrar"
 
 #: modules/core_file_panel/file_panel.gd:167
 #: modules/core_file_panel/file_panel.gd:284
 #: scenes/file_popups/missing_files_popup/missing_files.gd:37
-#, fuzzy
 msgid "Relink file ..."
-msgstr "Renombrar archivo a ..."
+msgstr "Volver a vincular archivo..."
 
 #: modules/core_file_panel/file_panel.gd:168
 msgid "Reload"
-msgstr ""
+msgstr "Recargar"
 
 #: modules/core_file_panel/file_panel.gd:169 scenes/editor/editor.gd:560
 msgid "Delete"
-msgstr ""
+msgstr "Eliminar"
 
 #: modules/core_file_panel/file_panel.gd:173
 msgid "Image options"
-msgstr ""
+msgstr "Opciones de imagen"
 
 #: modules/core_file_panel/file_panel.gd:174
 msgid "Save image as ..."
-msgstr ""
+msgstr "Guardar imagen como..."
 
 #: modules/core_file_panel/file_panel.gd:176
 #: modules/core_timeline_panel/timeline_panel.gd:1054
 msgid "Video options"
-msgstr ""
+msgstr "Opciones de vídeo"
 
 #: modules/core_file_panel/file_panel.gd:180
 msgid "Create proxy"
-msgstr ""
+msgstr "Crear proxy"
 
 #: modules/core_file_panel/file_panel.gd:182
 msgid "Re-create proxy"
-msgstr ""
+msgstr "Recrear proxy"
 
 #: modules/core_file_panel/file_panel.gd:183
 msgid "Remove proxy"
-msgstr ""
+msgstr "Eliminar proxy"
 
 #: modules/core_file_panel/file_panel.gd:185
 msgid "Replace audio"
-msgstr ""
+msgstr "Reemplazar audio"
 
 #: modules/core_file_panel/file_panel.gd:186
 msgid "Extract audio to file ..."
-msgstr ""
+msgstr "Extraer audio a archivo..."
 
 #: modules/core_file_panel/file_panel.gd:188
 msgid "Text options"
-msgstr ""
+msgstr "Opciones de texto"
 
 #: modules/core_file_panel/file_panel.gd:189
 msgid "Duplicate"
-msgstr ""
+msgstr "Duplicar"
 
 #: modules/core_file_panel/file_panel.gd:191
 msgid "Extra"
-msgstr ""
+msgstr "Extra"
 
 #: modules/core_file_panel/file_panel.gd:192
 msgid "File Info"
-msgstr ""
+msgstr "Información del archivo"
 
 #: modules/core_file_panel/file_panel.gd:196
 #: scenes/startup_screen/startup_screen.gd:252
 msgid "Open in file manager"
-msgstr ""
+msgstr "Abrir en el gestor de archivos"
 
 #: modules/core_file_panel/file_panel.gd:197
 msgid "Copy file path"
-msgstr ""
+msgstr "Copiar ruta del archivo"
 
 #: modules/core_file_panel/file_panel.gd:210 scripts/logic/file_logic.gd:504
 msgid "Add files ..."
-msgstr ""
+msgstr "Añadir archivos..."
 
 #: modules/core_file_panel/file_panel.gd:219
 #: scenes/file_popups/rename_folder_popup/rename_folder.tscn
 msgid "Rename folder"
-msgstr ""
+msgstr "Renombrar carpeta"
 
 #: modules/core_file_panel/file_panel.gd:220
 msgid "Delete folder"
-msgstr ""
+msgstr "Eliminar carpeta"
 
 #: modules/core_file_panel/file_panel.gd:298
 msgid "Save image to file"
-msgstr ""
+msgstr "Guardar imagen en archivo"
 
 #: modules/core_file_panel/file_panel.gd:311
 msgid "Save video audio to WAV"
-msgstr ""
+msgstr "Guardar audio del vídeo en WAV"
 
 #: modules/core_file_panel/file_panel.gd:821
 #: scenes/file_popups/file_info_popup/file_info.gd:91
@@ -379,70 +371,68 @@ msgstr ""
 #: scenes/file_popups/file_info_popup/file_info.gd:122
 #: scenes/file_popups/file_info_popup/file_info.gd:132
 msgid "Unknown"
-msgstr ""
+msgstr "Desconocido"
 
 #: modules/core_file_panel/file_panel.gd:823
 #: scenes/file_popups/file_info_popup/file_info.tscn
 #: scenes/file_popups/file_info_popup/file_info.gd:50
 #: scenes/settings_menu/settings_menu.gd:543
 msgid "Video"
-msgstr ""
+msgstr "Vídeo"
 
 #: modules/core_file_panel/file_panel.gd:824
 #: scenes/file_popups/file_info_popup/file_info.tscn
 #: scenes/file_popups/file_info_popup/file_info.gd:51
 msgid "Audio"
-msgstr ""
+msgstr "Audio"
 
 #: modules/core_file_panel/file_panel.gd:825
 #: scenes/file_popups/file_info_popup/file_info.gd:52
 msgid "Image"
-msgstr ""
+msgstr "Imagen"
 
 #: modules/core_file_panel/file_panel.gd:826
 #: modules/core_effects_panel/effects_panel.tscn
 #: scenes/file_popups/file_info_popup/file_info.gd:53
 msgid "Text"
-msgstr ""
+msgstr "Texto"
 
 #: modules/core_file_panel/file_panel.gd:827
 #: modules/core_file_panel/file_panel.gd:878
 #: modules/core_file_panel/file_panel.gd:880
 #: scenes/file_popups/file_info_popup/file_info.gd:54
 msgid "Color"
-msgstr ""
+msgstr "Color"
 
 #: modules/core_file_panel/file_panel.gd:828
 #: modules/core_effects_panel/effects_panel.tscn
 #: scenes/file_popups/file_info_popup/file_info.gd:55
 msgid "Scene"
-msgstr ""
+msgstr "Escena"
 
 #: modules/core_file_panel/file_panel.gd:833
 #: modules/core_file_panel/file_panel.gd:835
 #: scenes/file_popups/file_info_popup/file_info.tscn
 #: scenes/marker_popup/marker_popup.tscn
 msgid "Type"
-msgstr ""
+msgstr "Tipo"
 
 #: modules/core_file_panel/file_panel.gd:833
 msgid "Missing"
-msgstr ""
+msgstr "No encontrado"
 
 #: modules/core_file_panel/file_panel.gd:839
 #: scenes/file_popups/file_info_popup/file_info.tscn
-#, fuzzy
 msgid "Duration"
-msgstr "Duración predeterminada de la imagen"
+msgstr "Duración"
 
 #: modules/core_file_panel/file_panel.gd:839
 msgid "frames"
-msgstr ""
+msgstr "fotogramas"
 
 #: modules/core_file_panel/file_panel.gd:857
 #: scenes/file_popups/file_info_popup/file_info.tscn
 #: scenes/startup_screen/startup_screen.tscn
-#, fuzzy
 msgid "Resolution"
 msgstr "Resolución"
 
@@ -450,379 +440,373 @@ msgstr "Resolución"
 #: modules/core_file_panel/file_panel.gd:870
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "Codec"
-msgstr ""
+msgstr "Códec"
 
 #: modules/core_file_panel/file_panel.gd:862
 msgid "Audio streams"
-msgstr ""
+msgstr "Flujos de audio"
 
 #: modules/core_file_panel/file_panel.gd:872
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "Bitrate"
-msgstr ""
+msgstr "Tasa de bits"
 
 #: modules/core_file_panel/file_panel.gd:884
 msgid "Proxy"
-msgstr ""
+msgstr "Proxy"
 
 #: modules/core_file_panel/file_panel.gd:884
 #: modules/core_timeline_panel/time_stamps.gd:381
 msgid "Active"
-msgstr ""
+msgstr "Activo"
 
 #: modules/core_file_panel/file_panel.gd:884
 msgid "Generated"
-msgstr ""
+msgstr "Generado"
 
 #: modules/core_file_panel/file_panel.gd:887
 msgid "Replaced audio"
-msgstr ""
+msgstr "Audio reemplazado"
 
 #: modules/core_file_panel/file_panel.gd:893
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "Size"
-msgstr ""
+msgstr "Tamaño"
 
 #: modules/core_file_panel/file_panel.gd:894
 #: scenes/file_popups/file_info_popup/file_info.tscn
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Path"
-msgstr ""
+msgstr "Ruta"
 
 #: modules/core_file_panel/file_panel.gd:897
 msgid "(Loading thumbnail...)"
-msgstr ""
+msgstr "(Cargando miniatura...)"
 
 #: modules/core_markers_panel/markers_panel.tscn
 #: scenes/settings_menu/settings_menu.gd:192
 #: scenes/settings_menu/settings_menu.gd:419
 msgid "Markers"
-msgstr ""
+msgstr "Marcadores"
 
 #: modules/core_timeline_panel/timeline_panel.gd:346
 #: modules/core_timeline_panel/timeline_panel.gd:356
 msgid "Track options"
-msgstr ""
+msgstr "Opciones de pista"
 
 #: modules/core_timeline_panel/timeline_panel.gd:350
 msgid "Remove empty space"
-msgstr ""
+msgstr "Eliminar espacio vacío"
 
 #: modules/core_timeline_panel/timeline_panel.gd:352
 msgid "Remove empty space (all tracks)"
-msgstr ""
+msgstr "Eliminar espacio vacío (todas las pistas)"
 
 #: modules/core_timeline_panel/timeline_panel.gd:360
 msgid "Add track"
-msgstr ""
+msgstr "Añadir pista"
 
 #: modules/core_timeline_panel/timeline_panel.gd:362
 msgid "Remove track"
-msgstr ""
+msgstr "Eliminar pista"
 
 #: modules/core_timeline_panel/timeline_panel.gd:366
 msgid "Hide track"
-msgstr ""
+msgstr "Ocultar pista"
 
 #: modules/core_timeline_panel/timeline_panel.gd:369
 #: modules/core_timeline_panel/track_controls.gd:85
 msgid "Mute track"
-msgstr ""
+msgstr "Silenciar pista"
 
 #: modules/core_timeline_panel/timeline_panel.gd:373
 msgid "Lock track"
-msgstr ""
+msgstr "Bloquear pista"
 
 #: modules/core_timeline_panel/timeline_panel.gd:1021
 msgid "Delete clip"
-msgstr ""
+msgstr "Eliminar clip"
 
 #: modules/core_timeline_panel/timeline_panel.gd:1024
 msgid "Ripple delete clip"
-msgstr ""
+msgstr "Eliminar clip con rizo"
 
 #: modules/core_timeline_panel/timeline_panel.gd:1027
 msgid "Ripple delete clip (all tracks)"
-msgstr ""
+msgstr "Eliminar clip con rizo (todas las pistas)"
 
 #: modules/core_timeline_panel/timeline_panel.gd:1030
 msgid "Split clip on mouse"
-msgstr ""
+msgstr "Dividir clip en el cursor"
 
 #: modules/core_timeline_panel/timeline_panel.gd:1033
 msgid "Split clip on playhead"
-msgstr ""
+msgstr "Dividir clip en el cabezal"
 
 #: modules/core_timeline_panel/timeline_panel.gd:1038
 msgid "Hide clip"
-msgstr ""
+msgstr "Ocultar clip"
 
 #: modules/core_timeline_panel/timeline_panel.gd:1041
 msgid "Mute clip"
-msgstr ""
+msgstr "Silenciar clip"
 
 #: modules/core_timeline_panel/timeline_panel.gd:1045
 #: scenes/change_speed_popup/change_speed.tscn
 msgid "Change speed"
-msgstr ""
+msgstr "Cambiar velocidad"
 
 #: modules/core_timeline_panel/timeline_panel.gd:1047
 msgid "Reset speed"
-msgstr ""
+msgstr "Restablecer velocidad"
 
 #: modules/core_timeline_panel/timeline_panel.gd:1057
 msgid "Clip replace audio"
-msgstr ""
+msgstr "Reemplazar audio del clip"
 
 #: modules/core_timeline_panel/timeline_panel.gd:1059
 msgid "Auto-cut silence"
-msgstr ""
+msgstr "Cortar silencios automáticamente"
 
 #: modules/core_timeline_panel/timeline_panel.gd:1071
 msgid "Select Audio Track"
-msgstr ""
+msgstr "Seleccionar pista de audio"
 
 #: modules/core_timeline_panel/time_stamps.gd:375
-#, fuzzy
 msgid "Render region start"
-msgstr "Renderizado"
+msgstr "Inicio de región de renderizado"
 
 #: modules/core_timeline_panel/time_stamps.gd:375
 #: modules/core_timeline_panel/time_stamps.gd:379
 msgid "Drag to adjust"
-msgstr ""
+msgstr "Arrastra para ajustar"
 
 #: modules/core_timeline_panel/time_stamps.gd:379
-#, fuzzy
 msgid "Render region end"
-msgstr "Renderizado"
+msgstr "Fin de región de renderizado"
 
 #: modules/core_timeline_panel/time_stamps.gd:381
 msgid "In-active"
-msgstr ""
+msgstr "Inactivo"
 
 #: modules/core_timeline_panel/time_stamps.gd:382
 msgid "Click to deactivate, drag to move"
-msgstr ""
+msgstr "Haz clic para desactivar, arrastra para mover"
 
 #: modules/core_timeline_panel/time_stamps.gd:382
 msgid "Click to activate, drag to move"
-msgstr ""
+msgstr "Haz clic para activar, arrastra para mover"
 
 #: modules/core_timeline_panel/timeline.tscn
 msgid "Select mode: Used for selecting clips on the timeline."
-msgstr ""
+msgstr "Modo selección: se usa para seleccionar clips en la línea de tiempo."
 
 #: modules/core_timeline_panel/timeline.tscn
 msgid ""
 "Cut mode: Lets you cut clips on the position of your mouse cursor by "
 "clicking."
-msgstr ""
+msgstr "Modo corte: te permite cortar clips en la posición del cursor haciendo clic."
 
 #: modules/core_timeline_panel/timeline.tscn
 msgid "Turn group selection on/off for clips in the timeline."
-msgstr ""
+msgstr "Activa o desactiva la selección de grupo para los clips en la línea de tiempo."
 
 #: modules/core_timeline_panel/timeline.tscn
 msgid "Turn clip snapping on/off when moving clips."
-msgstr ""
+msgstr "Activa o desactiva el ajuste magnético de los clips al moverlos."
 
 #: modules/core_timeline_panel/track_controls.gd:66
 msgid "Toggle track visibility"
-msgstr ""
+msgstr "Alternar visibilidad de la pista"
 
 #: modules/core_effects_panel/effects_panel.gd:54
 msgid "Enable clip audio."
-msgstr ""
+msgstr "Activar audio del clip."
 
 #: modules/core_effects_panel/effects_panel.gd:55
 msgid "Enable clip visuals."
-msgstr ""
+msgstr "Activar contenido visual del clip."
 
 #: modules/core_effects_panel/effects_panel.gd:61
 msgid "Reset"
-msgstr ""
+msgstr "Restablecer"
 
 #: modules/core_effects_panel/effects_panel.gd:347
-#, fuzzy
 msgid "Left Transition"
-msgstr "Duración predeterminada de la imagen"
+msgstr "Transición izquierda"
 
 #: modules/core_effects_panel/effects_panel.gd:366
 msgid "Right Transition"
-msgstr ""
+msgstr "Transición derecha"
 
 #: modules/core_effects_panel/effects_panel.gd:425
 msgid "Style"
-msgstr ""
+msgstr "Estilo"
 
 #: modules/core_effects_panel/effects_panel.gd:460
 #: scenes/welcome/welcome.gd:212
 msgid "Smooth"
-msgstr ""
+msgstr "Suave"
 
 #: modules/core_effects_panel/effects_panel.gd:551
 msgid "Audio Track"
-msgstr ""
+msgstr "Pista de audio"
 
 #: modules/core_effects_panel/effects_panel.gd:642
 msgid "Presets & Options."
-msgstr ""
+msgstr "Preajustes y opciones."
 
 #: modules/core_effects_panel/effects_panel.gd:648
 #: modules/core_effects_panel/effects_panel.gd:670
 msgid "Keyframe all parameters."
-msgstr ""
+msgstr "Crear fotograma clave en todos los parámetros."
 
 #: modules/core_effects_panel/effects_panel.gd:685
-#, fuzzy
 msgid "Reset to default."
-msgstr "Valores por defecto"
+msgstr "Restablecer a valores predeterminados."
 
 #: modules/core_effects_panel/effects_panel.gd:763
 msgid "Previous keyframe."
-msgstr ""
+msgstr "Fotograma clave anterior."
 
 #: modules/core_effects_panel/effects_panel.gd:773
 msgid "Next keyframe."
-msgstr ""
+msgstr "Fotograma clave siguiente."
 
 #: modules/core_effects_panel/effects_panel.gd:1005
 #: modules/core_effects_panel/effects_panel.gd:1746
-#, fuzzy
 msgid "Default"
-msgstr "Valores por defecto"
+msgstr "Predeterminado"
 
 #: modules/core_effects_panel/effects_panel.gd:1020
 msgid "Text ..."
-msgstr ""
+msgstr "Texto..."
 
 #: modules/core_effects_panel/effects_panel.gd:1042
 msgid "Left"
-msgstr ""
+msgstr "Izquierda"
 
 #: modules/core_effects_panel/effects_panel.gd:1043
 #: modules/core_effects_panel/effects_panel.gd:1047
 msgid "Center"
-msgstr ""
+msgstr "Centro"
 
 #: modules/core_effects_panel/effects_panel.gd:1044
 msgid "Right"
-msgstr ""
+msgstr "Derecha"
 
 #: modules/core_effects_panel/effects_panel.gd:1046
 msgid "Top"
-msgstr ""
+msgstr "Arriba"
 
 #: modules/core_effects_panel/effects_panel.gd:1048
 msgid "Bottom"
-msgstr ""
+msgstr "Abajo"
 
 #: modules/core_effects_panel/effects_panel.gd:1050
 msgid "Mix (Normal)"
-msgstr ""
+msgstr "Mezcla (Normal)"
 
 #: modules/core_effects_panel/effects_panel.gd:1051
 msgid "Add"
-msgstr ""
+msgstr "Añadir"
 
 #: modules/core_effects_panel/effects_panel.gd:1052
 msgid "Subtract"
-msgstr ""
+msgstr "Restar"
 
 #: modules/core_effects_panel/effects_panel.gd:1053
 msgid "Multiply"
-msgstr ""
+msgstr "Multiplicar"
 
 #: modules/core_effects_panel/effects_panel.gd:1054
 msgid "Premultiplied Alpha"
-msgstr ""
+msgstr "Alfa premultiplicado"
 
 #: modules/core_effects_panel/effects_panel.gd:1056
 msgid "Thin"
-msgstr ""
+msgstr "Fina"
 
 #: modules/core_effects_panel/effects_panel.gd:1057
 msgid "Extra Light"
-msgstr ""
+msgstr "Extraligera"
 
 #: modules/core_effects_panel/effects_panel.gd:1058
 msgid "Light"
-msgstr ""
+msgstr "Ligera"
 
 #: modules/core_effects_panel/effects_panel.gd:1059
 msgid "Regular"
-msgstr ""
+msgstr "Normal"
 
 #: modules/core_effects_panel/effects_panel.gd:1060
 msgid "Medium"
-msgstr ""
+msgstr "Media"
 
 #: modules/core_effects_panel/effects_panel.gd:1061
 msgid "Semi Bold"
-msgstr ""
+msgstr "Seminegrita"
 
 #: modules/core_effects_panel/effects_panel.gd:1062
 msgid "Bold"
-msgstr ""
+msgstr "Negrita"
 
 #: modules/core_effects_panel/effects_panel.gd:1063
 msgid "Extra Bold"
-msgstr ""
+msgstr "Extranegrita"
 
 #: modules/core_effects_panel/effects_panel.gd:1064
 msgid "Black"
-msgstr ""
+msgstr "Negra"
 
 #: modules/core_effects_panel/effects_panel.gd:1236
 msgid "Link X and Y."
-msgstr ""
+msgstr "Vincular X e Y."
 
 #: modules/core_effects_panel/effects_panel.gd:1551
 msgid "Add effects."
-msgstr ""
+msgstr "Añadir efectos."
 
 #: modules/core_effects_panel/effects_panel.gd:1686
 msgid "Presets"
-msgstr ""
+msgstr "Preajustes"
 
 #: modules/core_effects_panel/effects_panel.gd:1705
 msgid "Reset effect"
-msgstr ""
+msgstr "Restablecer efecto"
 
 #: modules/core_effects_panel/effects_panel.gd:1717
 msgid "Delete effect"
-msgstr ""
+msgstr "Eliminar efecto"
 
 #: modules/core_effects_panel/effects_panel.gd:1730
 msgid "Save as preset..."
-msgstr ""
+msgstr "Guardar como preajuste..."
 
 #: modules/core_effects_panel/effects_panel.gd:1803
 #: scenes/startup_screen/save_profile_preset/save_profile_preset.tscn
 msgid "Save preset"
-msgstr ""
+msgstr "Guardar preajuste"
 
 #: modules/core_effects_panel/effects_panel.gd:1804
 msgid "Preset name"
-msgstr ""
+msgstr "Nombre del preajuste"
 
 #: modules/core_effects_panel/effects_panel.tscn scenes/welcome/welcome.tscn
 msgid "Transitions"
-msgstr ""
+msgstr "Transiciones"
 
 #: modules/core_effects_panel/effects_panel.tscn
 msgid "Visual effects"
-msgstr ""
+msgstr "Efectos visuales"
 
 #: modules/core_effects_panel/effects_panel.tscn
 msgid "Audio effects"
-msgstr ""
+msgstr "Efectos de audio"
 
 #: scenes/file_popups/create_folder_popup/create_folder.tscn
-#, fuzzy
 msgid "Folder name:"
-msgstr "Velocidad"
+msgstr "Nombre de la carpeta:"
 
 #: scenes/file_popups/create_folder_popup/create_folder.tscn
 #: scenes/file_popups/missing_files_popup/missing_files.tscn
@@ -839,44 +823,43 @@ msgstr "Velocidad"
 #: scenes/startup_screen/scan_complete_dialog/scan_complete.tscn
 #: scenes/startup_screen/save_profile_preset/save_profile_preset.tscn
 msgid "Close"
-msgstr ""
+msgstr "Cerrar"
 
 #: scenes/file_popups/create_folder_popup/create_folder.tscn
 msgid "Create"
-msgstr ""
+msgstr "Crear"
 
 #: scenes/file_popups/overwrite_file/overwrite_file.tscn
 msgid "Overwrite file?"
-msgstr ""
+msgstr "¿Sobrescribir archivo?"
 
 #: scenes/file_popups/overwrite_file/overwrite_file.tscn
 msgid ""
 "A file already exists at the chosen export path. Do you want to overwrite it?"
-msgstr ""
+msgstr "Ya existe un archivo en la ruta de exportación elegida. ¿Quieres sobrescribirlo?"
 
 #: scenes/file_popups/overwrite_file/overwrite_file.tscn
 msgid "Overwrite file"
-msgstr ""
+msgstr "Sobrescribir archivo"
 
 #: scenes/file_popups/missing_files_popup/missing_files.tscn
 #: scenes/file_popups/updated_files_popup/updated_files.tscn
 msgid "Missing files"
-msgstr ""
+msgstr "Archivos no encontrados"
 
 #: scenes/file_popups/missing_files_popup/missing_files.tscn
 msgid "The following file(s) are missing and could not be loaded:"
-msgstr ""
+msgstr "Faltan los siguientes archivos y no se pudieron cargar:"
 
 #: scenes/file_popups/missing_files_popup/missing_files.tscn
 msgid ""
 "Files which did not get re-linked will be kept as missing. You can always "
 "right-click those missing files in the file panel to relink."
-msgstr ""
+msgstr "Los archivos que no se hayan vuelto a vincular se mantendrán como no encontrados. Siempre puedes hacer clic derecho sobre ellos en el panel de archivos para volver a vincularlos."
 
 #: scenes/file_popups/missing_files_popup/missing_files.gd:27
-#, fuzzy
 msgid "Re-link file"
-msgstr "Renombrar archivo a ..."
+msgstr "Volver a vincular archivo"
 
 #: scenes/file_popups/rename_folder_popup/rename_folder.tscn
 #: scenes/file_popups/rename_file_popup/rename_file.tscn
@@ -885,281 +868,268 @@ msgstr "Renombrar archivo a ..."
 #: scenes/jump_to_frame_popup/jump_to_frame.tscn
 #: scenes/marker_popup/marker_popup.tscn
 msgid "Confirm"
-msgstr ""
+msgstr "Confirmar"
 
 #: scenes/file_popups/updated_files_popup/updated_files.tscn
 msgid "The following files were modified externally and have been reloaded:"
-msgstr ""
+msgstr "Los siguientes archivos se modificaron externamente y se han vuelto a cargar:"
 
 #: scenes/file_popups/rename_file_popup/rename_file.tscn
-#, fuzzy
 msgid "Rename file"
-msgstr "Renombrar archivo a ..."
+msgstr "Renombrar archivo"
 
 #: scenes/file_popups/file_info_popup/file_info.tscn
 #: scenes/startup_screen/startup_screen.tscn
-#, fuzzy
 msgid "Framerate"
 msgstr "Fotogramas por segundo"
 
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "Color space"
-msgstr ""
+msgstr "Espacio de color"
 
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "Format"
-msgstr ""
+msgstr "Formato"
 
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "Aspect ratio"
-msgstr ""
+msgstr "Relación de aspecto"
 
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "B-frames"
-msgstr ""
+msgstr "Fotogramas B"
 
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "Scanning"
-msgstr ""
+msgstr "Exploración"
 
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "Streams"
-msgstr ""
+msgstr "Flujos"
 
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "Match project to file"
-msgstr ""
+msgstr "Ajustar proyecto al archivo"
 
 #: scenes/file_popups/file_info_popup/file_info.tscn
 #: scenes/add_effects_popup/add_effects_popup.tscn
 #: scenes/progress_overlay/progress_overlay.tscn
 #: scenes/about_gozen_popup/about_gozen.tscn
 msgid "Close popup"
-msgstr ""
+msgstr "Cerrar ventana"
 
 #: scenes/file_popups/file_info_popup/file_info.gd:61
 msgid "In memory"
-msgstr ""
+msgstr "En memoria"
 
 #: scenes/file_popups/files_shortened_popup/files_shortened.tscn
-#, fuzzy
 msgid "Files Updated & Shortened"
-msgstr "Nuevo proyecto"
+msgstr "Archivos actualizados y acortados"
 
 #: scenes/file_popups/files_shortened_popup/files_shortened.tscn
 msgid "The following files were modified externally and are now shorter:"
-msgstr ""
+msgstr "Los siguientes archivos se modificaron externamente y ahora son más cortos:"
 
 #: scenes/file_popups/files_shortened_popup/files_shortened.tscn
 msgid ""
 "Some clips on the timeline exceed the new file lengths. Do you want to "
 "automatically shorten these clips to fit?"
-msgstr ""
+msgstr "Algunos clips en la línea de tiempo superan la nueva duración de los archivos. ¿Quieres acortar automáticamente estos clips para que encajen?"
 
 #: scenes/file_popups/files_shortened_popup/files_shortened.tscn
 msgid "Shorten clips"
-msgstr ""
+msgstr "Acortar clips"
 
 #: scenes/editor/delete_workspace_popup/delete_workspace_popup.tscn
 msgid "Delete workspace"
-msgstr ""
+msgstr "Eliminar espacio de trabajo"
 
 #: scenes/editor/delete_workspace_popup/delete_workspace_popup.tscn
 msgid "Are you sure you want to delete the workspace '%s'?"
-msgstr ""
+msgstr "¿Seguro que quieres eliminar el espacio de trabajo «%s»?"
 
 #: scenes/editor/save_on_exit_popup/save_on_exit_popup.tscn
 msgid "Unsaved changes"
-msgstr ""
+msgstr "Cambios sin guardar"
 
 #: scenes/editor/save_on_exit_popup/save_on_exit_popup.tscn
 msgid ""
 "You have unsaved changes in your current project. Save before proceeding?"
-msgstr ""
+msgstr "Tienes cambios sin guardar en el proyecto actual. ¿Quieres guardarlos antes de continuar?"
 
 #: scenes/editor/save_on_exit_popup/save_on_exit_popup.tscn
 msgid "Don't save"
-msgstr ""
+msgstr "No guardar"
 
 #: scenes/editor/save_on_exit_popup/save_on_exit_popup.tscn
 #: scenes/editor/editor.gd:283
 msgid "Save project"
-msgstr ""
+msgstr "Guardar proyecto"
 
 #: scenes/editor/save_on_exit_popup/save_on_exit_popup.gd:32
 #: scenes/editor/editor.gd:284 scripts/autoloads/project.gd:124
 msgid "Save project as ..."
-msgstr ""
+msgstr "Guardar proyecto como..."
 
 #: scenes/editor/save_on_exit_popup/save_on_exit_popup.gd:34
 #: scenes/startup_screen/startup_screen.gd:372
 #: scenes/startup_screen/startup_screen.gd:450 scripts/autoloads/project.gd:126
 msgid "GoZen project file"
-msgstr ""
+msgstr "Archivo de proyecto de GoZen"
 
 #: scenes/editor/editor.gd:281 scenes/startup_screen/startup_screen.tscn
 #: scripts/autoloads/project.gd:52
-#, fuzzy
 msgid "New project"
 msgstr "Nuevo proyecto"
 
 #: scenes/editor/editor.gd:286
-#, fuzzy
 msgid "Pack project ..."
-msgstr "Nuevo proyecto"
+msgstr "Empaquetar proyecto..."
 
 #: scenes/editor/editor.gd:289 scenes/startup_screen/startup_screen.tscn
 #: scenes/startup_screen/startup_screen.gd:370 scripts/autoloads/project.gd:290
-#, fuzzy
 msgid "Open project"
 msgstr "Abrir proyecto"
 
 #: scenes/editor/editor.gd:294 scenes/startup_screen/startup_screen.tscn
-#, fuzzy
 msgid "Recent projects"
 msgstr "Proyectos recientes"
 
 #: scenes/editor/editor.gd:298
-#, fuzzy
 msgid "Project manager"
-msgstr "Nuevo proyecto"
+msgstr "Gestor de proyectos"
 
 #: scenes/editor/editor.gd:299
 msgid "Welcome screen"
-msgstr ""
+msgstr "Pantalla de bienvenida"
 
 #: scenes/editor/editor.gd:301 scenes/settings_menu/settings_menu.gd:114
-#, fuzzy
 msgid "Project settings"
-msgstr "Nuevo proyecto"
+msgstr "Configuración del proyecto"
 
 #: scenes/editor/editor.gd:302
 msgid "Quit"
-msgstr ""
+msgstr "Salir"
 
 #: scenes/editor/editor.gd:364
 msgid "Undo"
-msgstr ""
+msgstr "Deshacer"
 
 #: scenes/editor/editor.gd:365
 msgid "Redo"
-msgstr ""
+msgstr "Rehacer"
 
 #: scenes/editor/editor.gd:366
 msgid "History"
-msgstr ""
+msgstr "Historial"
 
 #: scenes/editor/editor.gd:394
 #: scenes/editor/new_workspace_popup/new_workspace_popup.tscn
 msgid "Save workspace"
-msgstr ""
+msgstr "Guardar espacio de trabajo"
 
 #: scenes/editor/editor.gd:395
 #: scenes/editor/new_workspace_popup/new_workspace_popup.tscn
 msgid "New workspace"
-msgstr ""
+msgstr "Nuevo espacio de trabajo"
 
 #: scenes/editor/editor.gd:397 scenes/editor/editor.gd:415
 msgid "Show panel titles"
-msgstr ""
+msgstr "Mostrar títulos de paneles"
 
 #: scenes/editor/editor.gd:398
 msgid "Panels"
-msgstr ""
+msgstr "Paneles"
 
 #: scenes/editor/editor.gd:413
 msgid "Hide panel titles"
-msgstr ""
+msgstr "Ocultar títulos de paneles"
 
 #: scenes/editor/editor.gd:449 scenes/startup_screen/startup_screen.tscn
-#, fuzzy
 msgid "Editor settings"
-msgstr "Configuración del editor."
+msgstr "Configuración del editor"
 
 #: scenes/editor/editor.gd:451
 msgid "Module manager"
-msgstr ""
+msgstr "Gestor de módulos"
 
 #: scenes/editor/editor.gd:453
 msgid "Command bar"
-msgstr ""
+msgstr "Barra de comandos"
 
 #: scenes/editor/editor.gd:478
 msgid "Report bug"
-msgstr ""
+msgstr "Informar de un error"
 
 #: scenes/editor/editor.gd:479 scenes/welcome/welcome.tscn
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Manual"
-msgstr ""
+msgstr "Manual"
 
 #: scenes/editor/editor.gd:480 scenes/startup_screen/startup_screen.tscn
-#, fuzzy
 msgid "Tutorials"
 msgstr "Tutoriales"
 
 #: scenes/editor/editor.gd:481 scenes/welcome/welcome.tscn
 #: scenes/about_gozen_popup/about_gozen.tscn
 msgid "Discord"
-msgstr ""
+msgstr "Discord"
 
 #: scenes/editor/editor.gd:483 scenes/welcome/welcome.tscn
 #: scenes/about_gozen_popup/about_gozen.tscn
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Website"
-msgstr ""
+msgstr "Sitio web"
 
 #: scenes/editor/editor.gd:484 scenes/about_gozen_popup/about_gozen.tscn
 msgid "About GoZen"
-msgstr ""
+msgstr "Acerca de GoZen"
 
 #: scenes/editor/editor.gd:554
 msgid "Move Left"
-msgstr ""
+msgstr "Mover a la izquierda"
 
 #: scenes/editor/editor.gd:557
 msgid "Move Right"
-msgstr ""
+msgstr "Mover a la derecha"
 
 #: scenes/editor/new_workspace_popup/new_workspace_popup.tscn
 msgid "Workspace name:"
-msgstr ""
+msgstr "Nombre del espacio de trabajo:"
 
 #: scenes/welcome/welcome.tscn scenes/startup_screen/startup_screen.tscn
 msgid "Welcome"
-msgstr ""
+msgstr "Bienvenida"
 
 #: scenes/welcome/welcome.tscn
 msgid "Basics"
-msgstr ""
+msgstr "Conceptos básicos"
 
 #: scenes/welcome/welcome.tscn
-#, fuzzy
 msgid "Editing"
-msgstr "Configuración del editor."
+msgstr "Edición"
 
 #: scenes/welcome/welcome.tscn
 msgid "Effects"
-msgstr ""
+msgstr "Efectos"
 
 #: scenes/welcome/welcome.tscn scripts/autoloads/render_manager.gd:208
 #: scripts/autoloads/render_manager.gd:215
-#, fuzzy
 msgid "Rendering"
 msgstr "Renderizado"
 
 #: scenes/welcome/welcome.tscn
 msgid "Modules"
-msgstr ""
+msgstr "Módulos"
 
 #: scenes/welcome/welcome.tscn scenes/settings_menu/settings_menu.gd:421
 #: scenes/settings_menu/settings_menu.gd:422
 msgid "Extras"
-msgstr ""
+msgstr "Extras"
 
 #: scenes/welcome/welcome.tscn
 msgid "Welcome to GoZen!"
-msgstr ""
+msgstr "¡Te damos la bienvenida a GoZen!"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
@@ -1167,7 +1137,7 @@ msgid ""
 "minimalist, modern, open-source, customizable, and modular video editor for "
 "beginners and semi-professionals designed to make editing simple, fast, and "
 "stress-free."
-msgstr ""
+msgstr "Gracias por usar GoZen y darle una oportunidad a este editor de vídeo. GoZen es un editor de vídeo minimalista, moderno, de código abierto, personalizable y modular para principiantes y semiprofesionales, diseñado para que editar sea sencillo, rápido y sin estrés."
 
 #: scenes/welcome/welcome.tscn
 msgid ""
@@ -1175,32 +1145,31 @@ msgid ""
 "provide a strong basic video editor with everything you need and nothing you "
 "don't. Use the buttons on the left of the screen to navigate the "
 "introduction to using this video editor."
-msgstr ""
+msgstr "GoZen no intenta competir con editores de vídeo más grandes; nuestro objetivo es ofrecer un editor básico sólido con todo lo que necesitas y nada que sobre. Usa los botones a la izquierda de la pantalla para navegar por la introducción al uso de este editor."
 
 #: scenes/welcome/welcome.tscn scenes/settings_menu/settings_menu.gd:212
 msgid "Language"
-msgstr ""
+msgstr "Idioma"
 
 #: scenes/welcome/welcome.tscn
 msgid "Theme"
-msgstr ""
+msgstr "Tema"
 
 #: scenes/welcome/welcome.tscn
 msgid "GUI Scale"
-msgstr ""
+msgstr "Escala de la interfaz"
 
 #: scenes/welcome/welcome.tscn
-#, fuzzy
 msgid "YouTube tutorials"
-msgstr "Tutoriales"
+msgstr "Tutoriales en YouTube"
 
 #: scenes/welcome/welcome.tscn
 msgid "Source Code"
-msgstr ""
+msgstr "Código fuente"
 
 #: scenes/welcome/welcome.tscn
 msgid "Adding files"
-msgstr ""
+msgstr "Añadir archivos"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
@@ -1208,11 +1177,11 @@ msgid ""
 "Right clicking the file panel in an empty space or folder will also give the "
 "option to add files. Besides that, on top of the file panel there's a button "
 "which you can press to add files."
-msgstr ""
+msgstr "Puedes añadir archivos arrastrándolos desde tu gestor de archivos al editor. Al hacer clic derecho en un espacio vacío o una carpeta del panel de archivos también aparecerá la opción de añadir archivos. Además, en la parte superior del panel de archivos hay un botón que puedes pulsar para añadirlos."
 
 #: scenes/welcome/welcome.tscn
 msgid "The timeline"
-msgstr ""
+msgstr "La línea de tiempo"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
@@ -1220,42 +1189,42 @@ msgid ""
 "audio and visual clips can be put on the same tracks. This keeps the "
 "timeline more compact and gives your more freedom to place your clips "
 "wherever you want."
-msgstr ""
+msgstr "La línea de tiempo en GoZen es bastante diferente a la de otros editores de vídeo, ya que los clips de audio y visuales pueden colocarse en las mismas pistas. Esto mantiene la línea de tiempo más compacta y te da mayor libertad para situar tus clips donde quieras."
 
 #: scenes/welcome/welcome.tscn
 msgid ""
 "Some people do prefer to have their videos split into 2 clips, separating "
 "the visuals from the audio. This is possible by holding CTRL/SHIFT when "
 "dragging in video files to the timeline."
-msgstr ""
+msgstr "Algunas personas prefieren tener sus vídeos divididos en 2 clips, separando la imagen del audio. Esto es posible manteniendo pulsado CTRL o MAYÚS al arrastrar archivos de vídeo a la línea de tiempo."
 
 #: scenes/welcome/welcome.tscn
 msgid "Audio Clip Example"
-msgstr ""
+msgstr "Ejemplo de clip de audio"
 
 #: scenes/welcome/welcome.tscn
 msgid "Color Clip Example"
-msgstr ""
+msgstr "Ejemplo de clip de color"
 
 #: scenes/welcome/welcome.tscn
 msgid "Image Clip Example"
-msgstr ""
+msgstr "Ejemplo de clip de imagen"
 
 #: scenes/welcome/welcome.tscn
 msgid "Scene Clip Example"
-msgstr ""
+msgstr "Ejemplo de clip de escena"
 
 #: scenes/welcome/welcome.tscn
 msgid "Text Clip Example"
-msgstr ""
+msgstr "Ejemplo de clip de texto"
 
 #: scenes/welcome/welcome.tscn
 msgid "Video Clip Example"
-msgstr ""
+msgstr "Ejemplo de clip de vídeo"
 
 #: scenes/welcome/welcome.tscn
 msgid "Default video dragging behaviour:"
-msgstr ""
+msgstr "Comportamiento predeterminado al arrastrar vídeo:"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
@@ -1263,12 +1232,11 @@ msgid ""
 "between tracks can be done by holding SHIFT. Zooming in on the timeline can "
 "be done by holding CTRL and making the tracks bigger/smaller can be done "
 "with CTRL+SHIFT. "
-msgstr ""
+msgstr "Puedes desplazarte por la línea de tiempo con la rueda del ratón y moverte entre pistas manteniendo pulsado MAYÚS. Puedes hacer zoom en la línea de tiempo manteniendo CTRL y cambiar el tamaño de las pistas con CTRL+MAYÚS."
 
 #: scenes/welcome/welcome.tscn
-#, fuzzy
 msgid "Editing in GoZen"
-msgstr "Configuración del editor."
+msgstr "Editar en GoZen"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
@@ -1277,88 +1245,88 @@ msgid ""
 "more comfortable and the default position of those  shortcuts make it "
 "possible to keep your left hand on your keyboard and right hand on your "
 "mouse. Ergonomics are important."
-msgstr ""
+msgstr "El proceso de edición es bastante sencillo gracias a la interfaz y funcionalidades minimalistas. Conviene conocer algunos atajos para editar con mayor comodidad; su disposición predeterminada permite mantener la mano izquierda en el teclado y la derecha en el ratón. La ergonomía es importante."
 
 #: scenes/welcome/welcome.tscn
 msgid "Timeline mode shortcuts"
-msgstr ""
+msgstr "Atajos de modo de línea de tiempo"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
 "GoZen has 2 timeline modes. The default mode is for selecting/moving/... "
 "clips, the other mode cut clips where you clip. These modes can be toggled "
 "with shortcuts and is a fast way to edit your videos."
-msgstr ""
+msgstr "GoZen tiene 2 modos en la línea de tiempo. El modo predeterminado sirve para seleccionar o mover clips, y el otro modo corta los clips donde hagas clic. Estos modos se pueden alternar mediante atajos, lo que ofrece una forma rápida de editar tus vídeos."
 
 #: scenes/welcome/welcome.tscn
 msgid "Select mode:"
-msgstr ""
+msgstr "Modo selección:"
 
 #: scenes/welcome/welcome.tscn
 msgid "Cut mode:"
-msgstr ""
+msgstr "Modo corte:"
 
 #: scenes/welcome/welcome.tscn
 msgid "Timeline shortcuts"
-msgstr ""
+msgstr "Atajos de la línea de tiempo"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
 "Everybody has their own editing style and shortcuts, feel free to adjust the "
 "shortcuts here. You can always change these later on in the settings menu."
-msgstr ""
+msgstr "Cada editor tiene su propio estilo y sus propios atajos; ajústalos aquí a tu gusto. Siempre podrás cambiarlos más adelante en el menú de configuración."
 
 #: scenes/welcome/welcome.tscn
 msgid "Cut at playhead:"
-msgstr ""
+msgstr "Cortar en el cabezal:"
 
 #: scenes/welcome/welcome.tscn
 msgid "Delete:"
-msgstr ""
+msgstr "Eliminar:"
 
 #: scenes/welcome/welcome.tscn
 msgid "Cut at cursor:"
-msgstr ""
+msgstr "Cortar en el cursor:"
 
 #: scenes/welcome/welcome.tscn
 msgid "Ripple delete:"
-msgstr ""
+msgstr "Eliminación con rizo:"
 
 #: scenes/welcome/welcome.tscn
 msgid "Remove empty space on cursor position."
-msgstr ""
+msgstr "Eliminar espacio vacío en la posición del cursor."
 
 #: scenes/welcome/welcome.tscn
 msgid "Remove empty space:"
-msgstr ""
+msgstr "Eliminar espacio vacío:"
 
 #: scenes/welcome/welcome.tscn
 msgid "Open marker popup:"
-msgstr ""
+msgstr "Abrir ventana de marcador:"
 
 #: scenes/welcome/welcome.tscn
 msgid "Duplicate clip:"
-msgstr ""
+msgstr "Duplicar clip:"
 
 #: scenes/welcome/welcome.tscn
 msgid "Add effects popup:"
-msgstr ""
+msgstr "Ventana para añadir efectos:"
 
 #: scenes/welcome/welcome.tscn
 msgid "Trim to start:"
-msgstr ""
+msgstr "Recortar al inicio:"
 
 #: scenes/welcome/welcome.tscn
 msgid "Focus on playhead:"
-msgstr ""
+msgstr "Centrar en el cabezal:"
 
 #: scenes/welcome/welcome.tscn
 msgid "Trim to end:"
-msgstr ""
+msgstr "Recortar al final:"
 
 #: scenes/welcome/welcome.tscn
 msgid "Focus on timeline:"
-msgstr ""
+msgstr "Enfocar línea de tiempo:"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
@@ -1368,7 +1336,7 @@ msgid ""
 "clip's effects visible in the effects panel and from there you can click the "
 "button to add effects, or use the shortcut CTRL+A to show the popup for "
 "adding effects."
-msgstr ""
+msgstr "Los efectos y las transiciones en GoZen son muy similares y sus ajustes se gestionan desde el panel de efectos. Lo mismo ocurre con los ajustes de los clips de texto y de color. Al seleccionar un clip en la línea de tiempo, sus efectos aparecerán en el panel de efectos; desde allí puedes pulsar el botón para añadir efectos o usar el atajo CTRL+A para abrir la ventana emergente."
 
 #: scenes/welcome/welcome.tscn
 msgid ""
@@ -1376,11 +1344,11 @@ msgid ""
 "make the fading handles appear. Because clips can both contain visuals and "
 "audio, we have 2 sets of handles: Top ones are for audio and the bottom ones "
 "are for visual fades."
-msgstr ""
+msgstr "Las transiciones se crean pasando el cursor sobre las esquinas de los clips, lo que hará aparecer los tiradores de fundido. Como los clips pueden contener tanto imagen como audio, hay 2 pares de tiradores: los superiores son para fundidos de audio y los inferiores para fundidos visuales."
 
 #: scenes/welcome/welcome.tscn scenes/settings_menu/settings_menu.gd:407
 msgid "Keyframes"
-msgstr ""
+msgstr "Fotogramas clave"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
@@ -1388,16 +1356,15 @@ msgid ""
 "has a keyframe it will automatically start recording changes which are made "
 "on time stamps where no keyframe has been made yet. Holding shift changes "
 "the keyframe type from Linear to Smooth."
-msgstr ""
+msgstr "Puedes crear fotogramas clave pulsando el rombo junto a cada propiedad. Una vez que una propiedad tenga un fotograma clave, grabará automáticamente los cambios realizados en instantes donde aún no exista ninguno. Mantener pulsado MAYÚS cambia el tipo de fotograma clave de Lineal a Suave."
 
 #: scenes/welcome/welcome.tscn
-#, fuzzy
 msgid "Default keyframe type:"
-msgstr "Perfil de renderizado"
+msgstr "Tipo de fotograma clave predeterminado:"
 
 #: scenes/welcome/welcome.tscn
 msgid "Text & Colors"
-msgstr ""
+msgstr "Texto y colores"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
@@ -1405,42 +1372,40 @@ msgid ""
 "drag and drop into the editor. As for text and colors, those are also files "
 "but have to be created inside of the editor by pressing the file icon in the "
 "top right corner of the file panel."
-msgstr ""
+msgstr "Por un lado están los archivos de vídeo, escena, audio e imagen, que puedes arrastrar y soltar en el editor. En cuanto al texto y los colores, también son archivos, pero debes crearlos dentro del editor pulsando el icono de archivo en la esquina superior derecha del panel de archivos."
 
 #: scenes/welcome/welcome.tscn
-#, fuzzy
 msgid "Rendering your videos"
-msgstr "Renderizado"
+msgstr "Renderizar tus vídeos"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
 "Probably the most important part besides being able to edit videos is "
 "rendering them. There are pre-made render profiles to choose from, but you "
 "can of course make your own as well."
-msgstr ""
+msgstr "Además de editar vídeos, probablemente la parte más importante sea renderizarlos. Tienes perfiles de renderizado predefinidos para elegir, aunque por supuesto también puedes crear los tuyos propios."
 
 #: scenes/welcome/welcome.tscn
-#, fuzzy
 msgid "Default render profile:"
-msgstr "Perfil de renderizado"
+msgstr "Perfil de renderizado predeterminado:"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
 "Want to just render out a region? Use the region shortcuts to easily define "
 "which part of your project which you want to export."
-msgstr ""
+msgstr "¿Solo quieres renderizar una región? Usa los atajos de región para definir fácilmente qué parte de tu proyecto deseas exportar."
 
 #: scenes/welcome/welcome.tscn
 msgid "Region in:"
-msgstr ""
+msgstr "Entrada de región:"
 
 #: scenes/welcome/welcome.tscn
 msgid "Region out:"
-msgstr ""
+msgstr "Salida de región:"
 
 #: scenes/welcome/welcome.tscn
 msgid "Quick note for rendering with custom settings"
-msgstr ""
+msgstr "Nota rápida sobre el renderizado con ajustes personalizados"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
@@ -1449,11 +1414,11 @@ msgid ""
 "way you want, but if you aren't certain what these values do, it's best to "
 "stick with the default render profiles to avoid long rendering times and/or "
 "giant file sizes."
-msgstr ""
+msgstr "La velocidad de renderizado puede variar mucho según los ajustes que elijas. Te damos acceso a la configuración de renderizado para exportar el vídeo como quieras, pero si no estás seguro de qué hace cada valor, es mejor usar los perfiles predeterminados para evitar tiempos de renderizado largos o archivos enormes."
 
 #: scenes/welcome/welcome.tscn
 msgid "Modularity in GoZen"
-msgstr ""
+msgstr "Modularidad en GoZen"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
@@ -1461,30 +1426,29 @@ msgid ""
 "functionality to the editor, or maybe you want some nice shiny effects, or "
 "there's a specific transition you want for your project? You can do that "
 "with modules."
-msgstr ""
+msgstr "Los módulos sirven para ampliar el editor. ¿Quieres paneles adicionales con nuevas funciones, efectos llamativos o una transición concreta para tu proyecto? Puedes conseguirlo con los módulos."
 
 #: scenes/welcome/welcome.tscn
 msgid ""
 "To add modules you can click \"Preferences\" in the menu bar and click on "
 "\"Module manager\"."
-msgstr ""
+msgstr "Para añadir módulos puedes hacer clic en \"Preferencias\" en la barra de menú y pulsar en \"Gestor de módulos\"."
 
 #: scenes/welcome/welcome.tscn
 msgid "Coming soon!"
-msgstr ""
+msgstr "¡Próximamente!"
 
 #: scenes/welcome/welcome.tscn
 msgid "GoZen Modules"
-msgstr ""
+msgstr "Módulos de GoZen"
 
 #: scenes/welcome/welcome.tscn
 msgid "Steam workshop"
-msgstr ""
+msgstr "Steam Workshop"
 
 #: scenes/welcome/welcome.tscn
-#, fuzzy
 msgid "Custom Scene files"
-msgstr "Perfil de renderizado"
+msgstr "Archivos de escena personalizados"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
@@ -1492,15 +1456,15 @@ msgid ""
 "while GoZen Scenes (*.gzscene) are Godot scenes which can be used directly "
 "in the timeline as visual clips/files. For creating these files, a bit of "
 "development is needed inside a custom Godot project."
-msgstr ""
+msgstr "Los módulos (*.gzmodule) modifican el editor y añaden funcionalidades, mientras que las escenas de GoZen (*.gzscene) son escenas de Godot que se pueden usar directamente en la línea de tiempo como clips visuales o archivos. Para crear estos archivos se requiere algo de desarrollo dentro de un proyecto personalizado de Godot."
 
 #: scenes/welcome/welcome.tscn
 msgid "Scene/module template"
-msgstr ""
+msgstr "Plantilla de escena/módulo"
 
 #: scenes/welcome/welcome.tscn
 msgid "Workspaces"
-msgstr ""
+msgstr "Espacios de trabajo"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
@@ -1512,26 +1476,27 @@ msgid ""
 "To quickly switch between workspaces you can use CTRL+Enter, this will move "
 "you to the next workspace."
 msgstr ""
+"Los espacios de trabajo en GoZen son las distintas pestañas accesibles desde la esquina superior derecha. Los predeterminados son \"Editar\" y \"Renderizar\". Puedes crear más y, mediante la pestaña \"Ver\" en la barra de menú, elegir qué paneles deben mostrarse en cada uno y crear nuevos espacios de trabajo.\n"
+"\n"
+"Para cambiar rápidamente de espacio de trabajo puedes usar CTRL+Intro, lo que te llevará al siguiente."
 
 #: scenes/welcome/welcome.tscn
 msgid ""
 "Here are a few common settings you might want to adjust before you get "
 "started. You can always change these later in Preferences -> Editor Settings."
-msgstr ""
+msgstr "Aquí tienes algunos ajustes habituales que quizá quieras configurar antes de empezar. Siempre podrás cambiarlos más tarde en Preferencias -> Configuración del editor."
 
 #: scenes/welcome/welcome.tscn
-#, fuzzy
 msgid "Auto save:"
-msgstr "Guardar"
+msgstr "Guardado automático:"
 
 #: scenes/welcome/welcome.tscn
 msgid "Empty space click action:"
-msgstr ""
+msgstr "Acción al hacer clic en espacio vacío:"
 
 #: scenes/welcome/welcome.tscn
-#, fuzzy
 msgid "Default project settings"
-msgstr "Nuevo proyecto"
+msgstr "Configuración predeterminada del proyecto"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
@@ -1539,592 +1504,555 @@ msgid ""
 "following settings. Quick creation of projects can be done by pressing "
 "outside of the start screen or by clicking the 2 icons next to the \"Create "
 "project\" button on the start screen."
-msgstr ""
+msgstr "GoZen permite crear proyectos nuevos rápidamente usando estos ajustes. Puedes crear un proyecto rápido haciendo clic fuera de la pantalla de inicio o pulsando los 2 iconos situados junto al botón \"Crear nuevo proyecto\" en la pantalla de inicio."
 
 #: scenes/welcome/welcome.tscn
-#, fuzzy
 msgid "Resolution:"
-msgstr "Resolución"
+msgstr "Resolución:"
 
 #: scenes/welcome/welcome.tscn
-#, fuzzy
 msgid "Framerate:"
-msgstr "Fotogramas por segundo"
+msgstr "Fotogramas por segundo:"
 
 #: scenes/welcome/welcome.gd:56
 msgid "Full version only!"
-msgstr ""
+msgstr "¡Solo en la versión completa!"
 
 #: scenes/welcome/welcome.gd:170
 msgid "Keep Audio & Video linked"
-msgstr ""
+msgstr "Mantener audio y vídeo vinculados"
 
 #: scenes/welcome/welcome.gd:172
 msgid "Always split Audio to a new track"
-msgstr ""
+msgstr "Separar siempre el audio a una pista nueva"
 
 #: scenes/welcome/welcome.gd:189 scenes/settings_menu/settings_menu.gd:913
 msgid "Press any key..."
-msgstr ""
+msgstr "Pulsa cualquier tecla..."
 
 #: scenes/welcome/welcome.gd:211
 msgid "Linear"
-msgstr ""
+msgstr "Lineal"
 
 #: scenes/welcome/welcome.gd:239
 msgid "Seek Playhead"
-msgstr ""
+msgstr "Mover cabezal de reproducción"
 
 #: scenes/welcome/welcome.gd:241
 msgid "Clear Selection"
-msgstr ""
+msgstr "Limpiar selección"
 
 #: scenes/add_effects_popup/add_effects_popup.tscn
 msgid "Add effect"
-msgstr ""
+msgstr "Añadir efecto"
 
 #: scenes/add_effects_popup/add_effects_popup.tscn
 msgid "Enter effect name ..."
-msgstr ""
+msgstr "Introduce el nombre del efecto..."
 
 #: scenes/color_popup/color_popup.tscn
 msgid "Add color file"
-msgstr ""
+msgstr "Añadir archivo de color"
 
 #: scenes/color_popup/color_popup.tscn
-#, fuzzy
 msgid "Create new color file"
-msgstr "Crear nuevo proyecto"
+msgstr "Crear nuevo archivo de color"
 
 #: scenes/modules_popup/modules_popup.gd:96
 #: scenes/modules_popup/modules_popup.tscn
 msgid "Install Module"
-msgstr ""
+msgstr "Instalar módulo"
 
 #: scenes/modules_popup/modules_popup.tscn
 msgid "Module Manager"
-msgstr ""
+msgstr "Gestor de módulos"
 
 #: scenes/jump_to_time_popup/jump_to_time.tscn
 msgid "Jump to time stamp"
-msgstr ""
+msgstr "Ir a marca de tiempo"
 
 #: scenes/jump_to_time_popup/jump_to_time.tscn
 msgid "Time stamp:"
-msgstr ""
+msgstr "Marca de tiempo:"
 
 #: scenes/replace_audio_popup/replace_audio_popup.gd:113
 msgid "None"
-msgstr ""
+msgstr "Ninguno"
 
 #: scenes/replace_audio_popup/replace_audio_popup.tscn
 msgid "Replace Audio"
-msgstr ""
+msgstr "Reemplazar audio"
 
 #: scenes/replace_audio_popup/replace_audio_popup.tscn
 #: scenes/auto_cut_popup/auto_cut_popup.tscn
-#, fuzzy
 msgid "Waveform modifier"
-msgstr "Estilo de la onda de audio"
+msgstr "Modificador de onda"
 
 #: scenes/replace_audio_popup/replace_audio_popup.tscn
 msgid "Audio offset"
-msgstr ""
+msgstr "Desfase de audio"
 
 #: scenes/replace_audio_popup/replace_audio_popup.tscn
-#, fuzzy
 msgid "Auto align"
-msgstr "Guardar"
+msgstr "Alinear automáticamente"
 
 #: scenes/replace_audio_popup/update_audio_files_popup/update_audio_files_popup.tscn
 msgid "Update existing clips?"
-msgstr ""
+msgstr "¿Actualizar clips existentes?"
 
 #: scenes/replace_audio_popup/update_audio_files_popup/update_audio_files_popup.tscn
 msgid ""
 "This file is currently used by '%d' clip(s).\n"
 "Do you want to apply the audio replacement to all existing clips?"
 msgstr ""
+"Este archivo se utiliza actualmente en %d clip(s).\n"
+"¿Quieres aplicar el reemplazo de audio a todos los clips existentes?"
 
 #: scenes/replace_audio_popup/update_audio_files_popup/update_audio_files_popup.tscn
 msgid "Apply to file only"
-msgstr ""
+msgstr "Aplicar solo al archivo"
 
 #: scenes/replace_audio_popup/update_audio_files_popup/update_audio_files_popup.tscn
 msgid "Apply to all"
-msgstr ""
+msgstr "Aplicar a todos"
 
 #: scenes/jump_to_frame_popup/jump_to_frame.tscn
 msgid "Jump to frame"
-msgstr ""
+msgstr "Ir al fotograma"
 
 #: scenes/jump_to_frame_popup/jump_to_frame.tscn
-#, fuzzy
 msgid "Frame nr:"
-msgstr "Fotogramas por segundo"
+msgstr "N.º de fotograma:"
 
 #: scenes/change_speed_popup/change_speed.tscn
 msgid "Speed:"
-msgstr ""
+msgstr "Velocidad:"
 
 #: scenes/change_speed_popup/change_speed.tscn
 msgid "Apply"
-msgstr ""
+msgstr "Aplicar"
 
 #: scenes/duplication_error_popup/duplication_error.tscn
 msgid "Duplication failed"
-msgstr ""
+msgstr "Error al duplicar"
 
 #: scenes/duplication_error_popup/duplication_error.tscn
 msgid ""
 "Could not duplicate %d clip(s) because there was not enough empty space."
-msgstr ""
+msgstr "No se pudieron duplicar %d clip(s) porque no había suficiente espacio vacío."
 
 #: scenes/progress_overlay/progress_overlay.gd:74
 #: scenes/progress_overlay/progress_overlay.gd:77
 msgid "Estimated time"
-msgstr ""
+msgstr "Tiempo estimado"
 
 #: scenes/progress_overlay/progress_overlay.tscn
 #: scripts/autoloads/project.gd:224
-#, fuzzy
 msgid "Loading project"
-msgstr "Nuevo proyecto"
+msgstr "Cargando proyecto"
 
 #: scenes/progress_overlay/progress_overlay.tscn
 #: scripts/autoloads/project.gd:225
 msgid "Initializing ..."
-msgstr ""
+msgstr "Inicializando..."
 
 #: scenes/about_gozen_popup/about_gozen.tscn
 #: scenes/startup_screen/startup_screen.gd:291
-#, fuzzy
 msgid "Version"
 msgstr "Versión"
 
 #: scenes/about_gozen_popup/about_gozen.tscn
 msgid "Source code"
-msgstr ""
+msgstr "Código fuente"
 
 #: scenes/about_gozen_popup/about_gozen.tscn
 msgid "YouTube"
-msgstr ""
+msgstr "YouTube"
 
 #: scenes/about_gozen_popup/about_gozen.gd:28
 msgid "License"
-msgstr ""
+msgstr "Licencia"
 
 #: scenes/settings_menu/settings_menu.gd:47
 #: scenes/settings_menu/settings_menu.tscn
-#, fuzzy
 msgid "Search settings ..."
-msgstr "Renderizado"
+msgstr "Buscar configuración..."
 
 #: scenes/settings_menu/settings_menu.gd:51
 #: scenes/settings_menu/settings_menu.tscn
-#, fuzzy
 msgid "Close settings"
-msgstr "Guardar configuración"
+msgstr "Cerrar configuración"
 
 #: scenes/settings_menu/settings_menu.gd:112
 msgid "Editor"
-msgstr ""
+msgstr "Editor"
 
 #: scenes/settings_menu/settings_menu.gd:118
 msgid "Core modules"
-msgstr ""
+msgstr "Módulos del núcleo"
 
 #: scenes/settings_menu/settings_menu.gd:121
 msgid "User modules"
-msgstr ""
+msgstr "Módulos de usuario"
 
 #: scenes/settings_menu/settings_menu.gd:190
 msgid "Marker one"
-msgstr ""
+msgstr "Marcador uno"
 
 #: scenes/settings_menu/settings_menu.gd:190
 msgid "Marker two"
-msgstr ""
+msgstr "Marcador dos"
 
 #: scenes/settings_menu/settings_menu.gd:190
 msgid "Marker three"
-msgstr ""
+msgstr "Marcador tres"
 
 #: scenes/settings_menu/settings_menu.gd:191
 msgid "Marker four"
-msgstr ""
+msgstr "Marcador cuatro"
 
 #: scenes/settings_menu/settings_menu.gd:191
 msgid "Marker five"
-msgstr ""
+msgstr "Marcador cinco"
 
 #: scenes/settings_menu/settings_menu.gd:202
 #: scenes/settings_menu/settings_menu.gd:430
 msgid "Shortcuts"
-msgstr ""
+msgstr "Atajos"
 
 #: scenes/settings_menu/settings_menu.gd:211
 msgid "Display"
-msgstr ""
+msgstr "Pantalla"
 
 #: scenes/settings_menu/settings_menu.gd:219
-#, fuzzy
 msgid "Display scale"
-msgstr "Idioma"
+msgstr "Escala de pantalla"
 
 #: scenes/settings_menu/settings_menu.gd:230
 msgid "Editor theme"
-msgstr ""
+msgstr "Tema del editor"
 
 #: scenes/settings_menu/settings_menu.gd:240
 msgid "Show menu bar"
-msgstr ""
+msgstr "Mostrar barra de menú"
 
 #: scenes/settings_menu/settings_menu.gd:245
 msgid "Show safe areas on startup"
-msgstr ""
+msgstr "Mostrar áreas seguras al iniciar"
 
 #: scenes/settings_menu/settings_menu.gd:250
 msgid "Audio waveforms"
-msgstr ""
+msgstr "Ondas de audio"
 
 #: scenes/settings_menu/settings_menu.gd:251
-#, fuzzy
 msgid "Waveform style"
 msgstr "Estilo de la onda de audio"
 
 #: scenes/settings_menu/settings_menu.gd:258
 msgid "Waveform amplifier"
-msgstr ""
+msgstr "Amplificador de onda"
 
 #: scenes/settings_menu/settings_menu.gd:265
 msgid ""
 "Sometimes the waveforms aren't very clear due to audio levels being too low, "
 "with this setting you can adjust their intensity"
-msgstr ""
+msgstr "A veces las ondas de audio no se distinguen bien porque el volumen es muy bajo; con este ajuste puedes regular su intensidad."
 
 #: scenes/settings_menu/settings_menu.gd:266
 msgid "Dialogs"
-msgstr ""
+msgstr "Diálogos"
 
 #: scenes/settings_menu/settings_menu.gd:267
 msgid "Panel tabs position"
-msgstr ""
+msgstr "Posición de las pestañas de paneles"
 
 #: scenes/settings_menu/settings_menu.gd:277
 msgid "Video Decoding"
-msgstr ""
+msgstr "Decodificación de vídeo"
 
 #: scenes/settings_menu/settings_menu.gd:278
 msgid "Smart Seek Threshold"
-msgstr ""
+msgstr "Umbral de búsqueda inteligente"
 
 #: scenes/settings_menu/settings_menu.gd:285
 msgid ""
 "Defines how many frames the decoder will sequentially read ahead instead of "
 "performing a full seek operation. Higher values prevent lag during short "
 "jumps but use more CPU."
-msgstr ""
+msgstr "Define cuántos fotogramas leerá el decodificador de forma secuencial hacia delante en lugar de realizar una búsqueda completa. Valores más altos evitan tirones en saltos cortos, pero consumen más CPU."
 
 #: scenes/settings_menu/settings_menu.gd:286
 msgid "Video Cache Size"
-msgstr ""
+msgstr "Tamaño de caché de vídeo"
 
 #: scenes/settings_menu/settings_menu.gd:293
 msgid ""
 "The maximum number of decoded frames to keep in RAM. Higher values enable "
 "smoother backward seeking and scrubbing but increase memory usage."
-msgstr ""
+msgstr "Número máximo de fotogramas decodificados que se mantienen en la RAM. Valores más altos permiten una búsqueda hacia atrás y un desplazamiento más fluidos, pero aumentan el uso de memoria."
 
 #: scenes/settings_menu/settings_menu.gd:298
 msgid "Decoder Threads"
-msgstr ""
+msgstr "Hilos del decodificador"
 
 #: scenes/settings_menu/settings_menu.gd:305
 msgid ""
 "Number of threads to use for video decoding. 0 means automatic, putting this "
 "too high makes memory usage too high which can cause your system to crash."
-msgstr ""
+msgstr "Número de hilos usados para la decodificación de vídeo. 0 significa automático; poner un valor demasiado alto dispara el consumo de memoria y puede hacer que el sistema se bloquee."
 
 #: scenes/settings_menu/settings_menu.gd:306
 msgid "Use proxies"
-msgstr ""
+msgstr "Usar proxies"
 
 #: scenes/settings_menu/settings_menu.gd:311
-#, fuzzy
 msgid "Automatically generate proxies"
-msgstr "Perfil de renderizado"
+msgstr "Generar proxies automáticamente"
 
 #: scenes/settings_menu/settings_menu.gd:316
 msgid ""
 "Automatically generate proxy files for all video's when they are loaded."
-msgstr ""
+msgstr "Generar archivos proxy automáticamente para todos los vídeos al cargarlos."
 
 #: scenes/settings_menu/settings_menu.gd:317
 msgid "Proxies save path"
-msgstr ""
+msgstr "Ruta de guardado de proxies"
 
 #: scenes/settings_menu/settings_menu.gd:322
 msgid ""
 "Changing this setting should be done with a path which points to an already "
 "existing folder. All previously made proxy clips will need to be generated "
 "again and deleted manually from the previous folder."
-msgstr ""
+msgstr "Al cambiar este ajuste debes indicar una ruta que apunte a una carpeta ya existente. Todos los clips proxy creados anteriormente tendrán que volver a generarse y eliminarse manualmente de la carpeta anterior."
 
 #: scenes/settings_menu/settings_menu.gd:326
 msgid "Cache Management"
-msgstr ""
+msgstr "Gestión de caché"
 
 #: scenes/settings_menu/settings_menu.gd:327
-#, fuzzy
 msgid "Waveforms"
-msgstr "Estilo de la onda de audio"
+msgstr "Ondas de audio"
 
 #: scenes/settings_menu/settings_menu.gd:329
 msgid "File thumbnails"
-msgstr ""
+msgstr "Miniaturas de archivos"
 
 #: scenes/settings_menu/settings_menu.gd:331
-#, fuzzy
 msgid "Project thumbnails"
-msgstr "Nuevo proyecto"
+msgstr "Miniaturas de proyectos"
 
 #: scenes/settings_menu/settings_menu.gd:333
 msgid "Proxies"
-msgstr ""
+msgstr "Proxies"
 
 #: scenes/settings_menu/settings_menu.gd:338
 #: scenes/settings_menu/settings_menu.gd:559
 #: scenes/settings_menu/settings_menu.gd:560
-#, fuzzy
 msgid "Appearance"
 msgstr "Apariencia"
 
 #: scenes/settings_menu/settings_menu.gd:340
-#, fuzzy
 msgid "Defaults"
-msgstr "Valores por defecto"
+msgstr "Valores predeterminados"
 
 #: scenes/settings_menu/settings_menu.gd:341
 msgid "Paths"
-msgstr ""
+msgstr "Rutas"
 
 #: scenes/settings_menu/settings_menu.gd:342
-#, fuzzy
 msgid "Default project path"
-msgstr "Duración predeterminada de la imagen"
+msgstr "Ruta predeterminada de proyectos"
 
 #: scenes/settings_menu/settings_menu.gd:347
 msgid "The default directory where new projects are created."
-msgstr ""
+msgstr "El directorio predeterminado donde se crean los nuevos proyectos."
 
 #: scenes/settings_menu/settings_menu.gd:348
-#, fuzzy
 msgid "Default durations"
-msgstr "Duración predeterminada de la imagen"
+msgstr "Duraciones predeterminadas"
 
 #: scenes/settings_menu/settings_menu.gd:349
-#, fuzzy
 msgid "Default image duration"
-msgstr "Duración predeterminada de la imagen"
+msgstr "Duración predeterminada de imagen"
 
 #: scenes/settings_menu/settings_menu.gd:356
 #: scenes/settings_menu/settings_menu.gd:364
 #: scenes/settings_menu/settings_menu.gd:372
 msgid "Duration in frames per second."
-msgstr ""
+msgstr "Duración en fotogramas por segundo."
 
 #: scenes/settings_menu/settings_menu.gd:357
-#, fuzzy
 msgid "Default color duration"
-msgstr "Duración predeterminada de la imagen"
+msgstr "Duración predeterminada de color"
 
 #: scenes/settings_menu/settings_menu.gd:365
-#, fuzzy
 msgid "Default text duration"
-msgstr "Duración predeterminada de la imagen"
+msgstr "Duración predeterminada de texto"
 
 #: scenes/settings_menu/settings_menu.gd:373
 #: scenes/settings_menu/settings_menu.gd:545
-#, fuzzy
 msgid "Project resolution"
-msgstr "Resolución"
+msgstr "Resolución del proyecto"
 
 #: scenes/settings_menu/settings_menu.gd:378
 #: scenes/settings_menu/settings_menu.gd:550
-#, fuzzy
 msgid "Project frame-rate"
-msgstr "Fotogramas por segundo"
+msgstr "Fotogramas por segundo del proyecto"
 
 #: scenes/settings_menu/settings_menu.gd:384
 msgid "Quick create project options"
-msgstr ""
+msgstr "Opciones de creación rápida de proyecto"
 
 #: scenes/settings_menu/settings_menu.gd:385
-#, fuzzy
 msgid "Horizontal resolution"
-msgstr "Resolución"
+msgstr "Resolución horizontal"
 
 #: scenes/settings_menu/settings_menu.gd:390
-#, fuzzy
 msgid "Horizontal framerate"
-msgstr "Fotogramas por segundo"
+msgstr "Fotogramas por segundo (horizontal)"
 
 #: scenes/settings_menu/settings_menu.gd:396
-#, fuzzy
 msgid "Vertical resolution"
-msgstr "Resolución"
+msgstr "Resolución vertical"
 
 #: scenes/settings_menu/settings_menu.gd:401
-#, fuzzy
 msgid "Vertical framerate"
-msgstr "Fotogramas por segundo"
+msgstr "Fotogramas por segundo (vertical)"
 
 #: scenes/settings_menu/settings_menu.gd:408
 msgid "Default keyframe type"
-msgstr ""
+msgstr "Tipo de fotograma clave predeterminado"
 
 #: scenes/settings_menu/settings_menu.gd:417
 msgid "Performance"
-msgstr ""
+msgstr "Rendimiento"
 
 #: scenes/settings_menu/settings_menu.gd:423
-#, fuzzy
 msgid "Auto save"
-msgstr "Guardar"
+msgstr "Guardado automático"
 
 #: scenes/settings_menu/settings_menu.gd:431
 msgid "Cache"
-msgstr ""
+msgstr "Caché"
 
 #: scenes/settings_menu/settings_menu.gd:544
-#, fuzzy
 msgid "Video settings"
-msgstr "Renderizado"
+msgstr "Configuración de vídeo"
 
 #: scenes/settings_menu/settings_menu.gd:557
-#, fuzzy
 msgid "Project framerate (fps)."
-msgstr "Fotogramas por segundo"
+msgstr "Fotogramas por segundo del proyecto (fps)."
 
 #: scenes/settings_menu/settings_menu.gd:561
 #: scenes/startup_screen/startup_screen.tscn
-#, fuzzy
 msgid "Background color"
 msgstr "Color de fondo"
 
 #: scenes/settings_menu/settings_menu.gd:566
 msgid "The background color when no clips are displayed."
-msgstr ""
+msgstr "El color de fondo cuando no se muestra ningún clip."
 
 #: scenes/settings_menu/settings_menu.gd:593
 msgid "Reset to default"
-msgstr ""
+msgstr "Restablecer valores predeterminados"
 
 #: scenes/settings_menu/settings_menu.gd:836
 msgid "Clear"
-msgstr ""
+msgstr "Limpiar"
 
 #: scenes/settings_menu/settings_menu.gd:885
 msgid "Waveforms cache cleared."
-msgstr ""
+msgstr "Caché de ondas de audio limpiada."
 
 #: scenes/settings_menu/settings_menu.gd:890
 msgid "File thumbnails cache cleared."
-msgstr ""
+msgstr "Caché de miniaturas de archivos limpiada."
 
 #: scenes/settings_menu/settings_menu.gd:895
 msgid "Project thumbnails cache cleared."
-msgstr ""
+msgstr "Caché de miniaturas de proyectos limpiada."
 
 #: scenes/settings_menu/settings_menu.gd:900
 msgid "Proxies cleared."
-msgstr ""
+msgstr "Proxies eliminados."
 
 #: scenes/render_popups/render_error_popup/render_error.tscn
 msgid "Error whilst rendering video"
-msgstr ""
+msgstr "Error al renderizar el vídeo"
 
 #: scenes/render_popups/render_finished_popup/render_finished.tscn
-#, fuzzy
 msgid "Render finished"
 msgstr "Renderizado finalizado"
 
 #: scenes/render_popups/render_finished_popup/render_finished.tscn
-#, fuzzy
 msgid "Render time: "
-msgstr "Perfil de renderizado"
+msgstr "Tiempo de renderizado: "
 
 #: scenes/render_popups/render_finished_popup/render_finished.tscn
 msgid "Path:"
-msgstr ""
+msgstr "Ruta:"
 
 #: scenes/render_popups/render_finished_popup/render_finished.tscn
-#, fuzzy
 msgid "Open rendered file"
-msgstr "Perfil de renderizado"
+msgstr "Abrir archivo renderizado"
 
 #: scenes/startup_screen/scan_complete_dialog/scan_complete.tscn
-#, fuzzy
 msgid "Scan complete"
-msgstr "Proyectos recientes"
+msgstr "Escaneo completado"
 
 #: scenes/startup_screen/scan_complete_dialog/scan_complete.tscn
 msgid "Found and added %d new project(s) to the recent projects list."
-msgstr ""
+msgstr "Se encontraron y añadieron %d proyecto(s) nuevo(s) a la lista de proyectos recientes."
 
 #: scenes/startup_screen/scan_complete_dialog/scan_complete.tscn
 msgid "No projects found in the selected folder."
-msgstr ""
+msgstr "No se encontraron proyectos en la carpeta seleccionada."
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid "GoZen"
-msgstr ""
+msgstr "GoZen"
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Version: "
-msgstr ""
+msgstr "Versión: "
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid "The creator of the startup picture you're seeing right now."
-msgstr ""
+msgstr "El creador de la imagen de inicio que estás viendo ahora mismo."
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Latest"
-msgstr ""
+msgstr "Más reciente"
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Oldest"
-msgstr ""
+msgstr "Más antiguo"
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Name (A...Z)"
-msgstr ""
+msgstr "Nombre (A...Z)"
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Name (Z...A)"
-msgstr ""
+msgstr "Nombre (Z...A)"
 
 #: scenes/startup_screen/startup_screen.tscn
-#, fuzzy
 msgid "Getting started"
 msgstr "Primeros pasos"
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Open a previously created project through your file explorer."
-msgstr ""
+msgstr "Abre un proyecto creado anteriormente desde tu explorador de archivos."
 
 #: scenes/startup_screen/startup_screen.tscn
-#, fuzzy
 msgid "Scan for projects"
-msgstr "Proyectos recientes"
+msgstr "Buscar proyectos"
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Go to the menu to set the settings of your new project."
-msgstr ""
+msgstr "Ve al menú para ajustar la configuración de tu nuevo proyecto."
 
 #: scenes/startup_screen/startup_screen.tscn
-#, fuzzy
 msgid "Create new project"
 msgstr "Crear nuevo proyecto"
 
@@ -2132,218 +2060,212 @@ msgstr "Crear nuevo proyecto"
 msgid ""
 "Quick option to create a horizontal project with settings defined in the "
 "editor settings menu."
-msgstr ""
+msgstr "Opción rápida para crear un proyecto horizontal con los ajustes definidos en la configuración del editor."
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid ""
 "Quick option to create a vertical project with settings defined in the "
 "editor settings menu."
-msgstr ""
+msgstr "Opción rápida para crear un proyecto vertical con los ajustes definidos en la configuración del editor."
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid "External link to the GoZen website."
-msgstr ""
+msgstr "Enlace externo al sitio web de GoZen."
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid "External link to the GoZen manual."
-msgstr ""
+msgstr "Enlace externo al manual de GoZen."
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid "External link to GoZen tutorials."
-msgstr ""
+msgstr "Enlace externo a los tutoriales de GoZen."
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid "The video width."
-msgstr ""
+msgstr "El ancho del vídeo."
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid "The video height."
-msgstr ""
+msgstr "El alto del vídeo."
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid "The video framerate (fps)."
-msgstr ""
+msgstr "Los fotogramas por segundo del vídeo (fps)."
 
 #: scenes/startup_screen/startup_screen.tscn
-#, fuzzy
 msgid "Track amount"
-msgstr "Cantidad de pistas predeterminada"
+msgstr "Cantidad de pistas"
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Amount of tracks in the timeline."
-msgstr ""
+msgstr "Cantidad de pistas en la línea de tiempo."
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Advanced options"
-msgstr ""
+msgstr "Opciones avanzadas"
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Return"
-msgstr ""
+msgstr "Volver"
 
 #: scenes/startup_screen/startup_screen.gd:75
 msgid "Image by"
-msgstr ""
+msgstr "Imagen de"
 
 #: scenes/startup_screen/startup_screen.gd:253
 msgid "Remove from list"
-msgstr ""
+msgstr "Quitar de la lista"
 
 #: scenes/startup_screen/startup_screen.gd:318
 msgid "User presets"
-msgstr ""
+msgstr "Preajustes del usuario"
 
 #: scenes/startup_screen/startup_screen.gd:448
 msgid "Select project save path"
-msgstr ""
+msgstr "Seleccionar ruta para guardar el proyecto"
 
 #: scenes/startup_screen/startup_screen.gd:549
 msgid "Select folder to scan"
-msgstr ""
+msgstr "Seleccionar carpeta para escanear"
 
 #: scenes/startup_screen/save_profile_preset/save_profile_preset.tscn
 msgid "Preset name:"
-msgstr ""
+msgstr "Nombre del preajuste:"
 
 #: scenes/marker_popup/marker_popup.tscn
 msgid "Update marker"
-msgstr ""
+msgstr "Actualizar marcador"
 
 #: scenes/marker_popup/marker_popup.tscn
 msgid "time (frame)"
-msgstr ""
+msgstr "tiempo (fotograma)"
 
 #: scenes/marker_popup/marker_popup.tscn
 msgid "Marker"
-msgstr ""
+msgstr "Marcador"
 
 #: scenes/marker_popup/marker_popup.tscn
 msgid "Delete the selected marker."
-msgstr ""
+msgstr "Eliminar el marcador seleccionado."
 
 #: scenes/auto_cut_popup/auto_cut_popup.tscn
 msgid "Auto-Cut Silence"
-msgstr ""
+msgstr "Cortar silencios automáticamente"
 
 #: scenes/auto_cut_popup/auto_cut_popup.tscn
 msgid "Silence Threshold (dB)"
-msgstr ""
+msgstr "Umbral de silencio (dB)"
 
 #: scenes/auto_cut_popup/auto_cut_popup.tscn
 msgid "Minimum Silence Duration (s)"
-msgstr ""
+msgstr "Duración mínima de silencio (s)"
 
 #: scenes/auto_cut_popup/auto_cut_popup.tscn
 msgid "Cut Padding (frames)"
-msgstr ""
+msgstr "Margen de corte (fotogramas)"
 
 #: scenes/auto_cut_popup/auto_cut_popup.tscn
 msgid "Apply to Grouped Clips"
-msgstr ""
+msgstr "Aplicar a clips agrupados"
 
 #: scenes/auto_cut_popup/auto_cut_popup.tscn
 msgid "Ripple Delete"
-msgstr ""
+msgstr "Eliminar con rizo"
 
 #: scenes/auto_cut_popup/auto_cut_popup.tscn
 msgid "Confirm Auto-Cut"
-msgstr ""
+msgstr "Confirmar autocorte"
 
 #: scripts/autoloads/project.gd:53
-#, fuzzy
 msgid "Initialize new project ..."
-msgstr "Nuevo proyecto"
+msgstr "Inicializando nuevo proyecto..."
 
 #: scripts/autoloads/project.gd:61
 msgid "Setting up playback ..."
-msgstr ""
+msgstr "Configurando reproducción..."
 
 #: scripts/autoloads/project.gd:65 scripts/autoloads/project.gd:267
 msgid "Finalizing ..."
-msgstr ""
+msgstr "Finalizando..."
 
 #: scripts/autoloads/project.gd:136
 msgid "Archive project as ..."
-msgstr ""
+msgstr "Archivar proyecto como..."
 
 #: scripts/autoloads/project.gd:138
 msgid "ZIP Archive"
-msgstr ""
+msgstr "Archivo ZIP"
 
 #: scripts/autoloads/project.gd:151
-#, fuzzy
 msgid "Archiving project"
-msgstr "Nuevo proyecto"
+msgstr "Archivando proyecto"
 
 #: scripts/autoloads/project.gd:152
 msgid "Preparing files ..."
-msgstr ""
+msgstr "Preparando archivos..."
 
 #: scripts/autoloads/project.gd:239
 msgid "Setting up timeline ..."
-msgstr ""
+msgstr "Configurando línea de tiempo..."
 
 #: scripts/autoloads/project.gd:244
 msgid "Loading project files ..."
-msgstr ""
+msgstr "Cargando archivos del proyecto..."
 
 #: scripts/autoloads/project.gd:291
 msgid "GoZen project files"
-msgstr ""
+msgstr "Archivos de proyecto de GoZen"
 
 #: scripts/autoloads/render_manager.gd:222
-#, fuzzy
 msgid "Cancel rendering"
 msgstr "Cancelar renderizado"
 
 #: scripts/autoloads/render_manager.gd:249
 msgid "Error opening file"
-msgstr ""
+msgstr "Error al abrir el archivo"
 
 #: scripts/autoloads/render_manager.gd:250
 msgid "Error whilst sending audio"
-msgstr ""
+msgstr "Error al enviar el audio"
 
 #: scripts/autoloads/render_manager.gd:255
 msgid "Setting up ..."
-msgstr ""
+msgstr "Configurando..."
 
 #: scripts/autoloads/render_manager.gd:256
 #: scripts/autoloads/render_manager.gd:257
 msgid "Compiling audio ..."
-msgstr ""
+msgstr "Compilando audio..."
 
 #: scripts/autoloads/render_manager.gd:258
 #: scripts/autoloads/render_manager.gd:259
 msgid "Sending data ..."
-msgstr ""
+msgstr "Enviando datos..."
 
 #: scripts/autoloads/render_manager.gd:260
 msgid "Sending final frame ..."
-msgstr ""
+msgstr "Enviando último fotograma..."
 
 #: scripts/logic/file_logic.gd:400
-#, fuzzy
 msgid "Files dropped"
-msgstr "Nuevo proyecto"
+msgstr "Archivos añadidos"
 
 #: scripts/logic/file_logic.gd:401
-#, fuzzy
 msgid "Scanning files ..."
-msgstr "Renombrar archivo a ..."
+msgstr "Escaneando archivos..."
 
 #: scripts/logic/file_logic.gd:456
 msgid "Processing file: "
-msgstr ""
+msgstr "Procesando archivo: "
 
 #: scripts/logic/file_logic.gd:459
 msgid "Files loading ..."
-msgstr ""
+msgstr "Cargando archivos..."
 
 #: scripts/logic/file_logic.gd:519
 msgid "File missing or moved: "
-msgstr ""
+msgstr "Archivo no encontrado o movido: "
 
 #: scripts/logic/file_logic.gd:1432
 msgid "Scanning folder: "
-msgstr ""
+msgstr "Escaneando carpeta: "
