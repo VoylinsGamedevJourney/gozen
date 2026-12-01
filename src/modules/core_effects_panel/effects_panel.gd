@@ -1728,6 +1728,7 @@ func _get_section_preset_button(is_visual: bool) -> TextureButton:
 func _show_preset_popup(is_section: bool, is_visual: bool, effect: Effect, button: Control) -> void:
 	var popup: PopupPanel = PopupPanel.new()
 	var vbox: VBoxContainer = VBoxContainer.new()
+	popup.content_scale_factor = Settings.data.display_scale
 	popup.add_child(vbox)
 	vbox.add_theme_constant_override("separation", 5)
 
@@ -1806,12 +1807,14 @@ func _show_preset_popup(is_section: bool, is_visual: bool, effect: Effect, butto
 			file_name = dir.get_next()
 	popup.popup_hide.connect(popup.queue_free)
 	add_child(popup)
-	var pos: Vector2i
+	popup.reset_size()
+	var popup_position: Vector2i
 	if !popup.is_embedded():
-		pos = Vector2i(button.get_screen_position())
+		var button_screen_rect: Rect2 = button.get_screen_transform() * Rect2(Vector2.ZERO, button.size)
+		popup_position = Vector2i(int(button_screen_rect.position.x), int(button_screen_rect.end.y))
 	else:
-		pos = Vector2i(button.global_position)
-	popup.position = pos + Vector2i(0, int(button.size.y))
+		popup_position = Vector2i(button.global_position) + Vector2i(0, int(button.size.y))
+	popup.position = popup_position
 	popup.popup()
 
 
@@ -1853,13 +1856,13 @@ func _prompt_save_preset(is_section: bool, is_visual: bool, effect: Effect) -> v
 			else:
 				printerr(HEADER, "Could not save preset to '%s'!" % path)
 			dialog.queue_free.call_deferred()
-
 	dialog.confirmed.connect(confirm_lambda)
 	dialog.canceled.connect(func() -> void: dialog.queue_free.call_deferred())
 	line_edit.text_submitted.connect(func(_text: String) -> void: confirm_lambda.call())
 
+	dialog.content_scale_factor = Settings.data.display_scale
 	add_child(dialog)
-	dialog.popup_centered(Vector2i(300, 100))
+	dialog.popup_centered(Vector2i(Vector2(300, 100) * Settings.data.display_scale))
 	line_edit.grab_focus()
 
 
