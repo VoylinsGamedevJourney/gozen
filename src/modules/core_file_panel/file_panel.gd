@@ -26,6 +26,7 @@ enum PopupAction {
 	FOLDER_DELETE }
 
 const IMAGE_FORMATS: Array[String] = ["*.png", "*.jpg", "*.webp"]
+const DRAG_OFFSET_PIXELS: int = 75
 
 
 @export var tree: Tree
@@ -393,7 +394,8 @@ func _get_list_drag_data(_pos: Vector2) -> Draggable:
 		selected = tree.get_next_selected(selected)
 		if selected == null:
 			break # End of selected TreeItem's.
-	draggable.mouse_offset = mini(floori(draggable.duration / 2.0), draggable.mouse_offset)
+	var frame_offset: int = roundi(DRAG_OFFSET_PIXELS / Timeline.zoom)
+	draggable.mouse_offset = mini(floori(draggable.duration / 2.0), frame_offset)
 	return draggable
 
 
