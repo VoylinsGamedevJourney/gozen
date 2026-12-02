@@ -425,6 +425,7 @@ class FadeTarget:
 	var is_end: bool
 	var is_visual: bool
 	var original_fade: Vector2i
+	var has_dragged: bool = false
 
 	func _init(clip_data: ClipData, _is_end: bool, _is_visual: bool) -> void:
 		clip = clip_data
