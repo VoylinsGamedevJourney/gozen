@@ -34,7 +34,7 @@ func _on_open_video_button_pressed() -> void:
 
 
 func _on_open_folder_button_pressed() -> void:
-	OS.shell_show_in_file_manager(ProjectSettings.globalize_path(path))
+	OS.shell_open(ProjectSettings.globalize_path(path))
 
 
 func _on_close_button_pressed() -> void:
