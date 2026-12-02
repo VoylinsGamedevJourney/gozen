@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://d25iocjdybfbl" path="res://scripts/classes/effect_ui.gd" id="1_t6xty"]
 [ext_resource type="Script" uid="uid://c68tgvx8rgvd4" path="res://scripts/classes/effect_param.gd" id="2_sk0c1"]
 [ext_resource type="PackedScene" uid="uid://bv6y0gr0aj744" path="res://modules/transform_advanced/transform_advanced_ui.tscn" id="2_xi2t8"]
-[ext_resource type="Script" uid="uid://jveevg12khsa" path="res://scripts/classes/effect.gd" id="3_xi2t8"]
+[ext_resource type="Script" uid="uid://c7ht4xxpaft1d" path="res://modules/transform_advanced/transform_advanced.gd" id="3_xi2t8"]
 
 [sub_resource type="Resource" id="Resource_ayq7p"]
 script = ExtResource("1_t6xty")

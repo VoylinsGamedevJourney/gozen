@@ -22,6 +22,7 @@ var transition_instances: Dictionary[String, Effect] = {} ## { effect_id: effect
 ## Exceptions can be a string or callable.
 var param_exceptions: Dictionary[String, Dictionary] = {
 	"transform": { "pivot": func() -> Vector2i: return Project.get_resolution_center() },
+	"transform_advanced": { "pivot": func() -> Vector2i: return Project.get_resolution_center() },
 	"rounded_corners": {
 		"size": func() -> Vector2: return Project.get_resolution(),
 		"center": func() -> Vector2: return Project.get_resolution_center(),

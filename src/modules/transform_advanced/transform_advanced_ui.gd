@@ -114,35 +114,46 @@ func _sync_from_main_keyframes() -> void:
 	var changed: bool = false
 	var relative_frame: int = clampi(EditorCore.frame_nr - clip.start, 0, maxi(0, clip.duration - 1))
 
+	var is_integer_param: bool = typeof(param.default_value) in [TYPE_INT, TYPE_VECTOR2I]
+	var frames_to_check: Array[int] = [relative_frame]
+	if main_keyframes.size() == 1 and main_keyframes.has(0) and 0 not in frames_to_check:
+		frames_to_check.append(0)
+
 	for component: String in components:
 		var advanced_keyframes: Dictionary = _get_advanced_keyframes(component)
 		if main_keyframes.is_empty() and not advanced_keyframes.is_empty():
 			advanced_keyframes.clear()
 			_set_advanced_keyframes(advanced_keyframes, component)
 			changed = true
-		elif not main_keyframes.is_empty():
-			if not main_keyframes.has(relative_frame) and advanced_keyframes.has(relative_frame):
-				advanced_keyframes.erase(relative_frame)
+			continue
+
+		for check_frame: int in frames_to_check:
+			if not main_keyframes.has(check_frame) and advanced_keyframes.has(check_frame):
+				advanced_keyframes.erase(check_frame)
 				_set_advanced_keyframes(advanced_keyframes, component)
 				changed = true
-			elif main_keyframes.has(relative_frame):
-				var component_value: float = _get_component_value(main_keyframes[relative_frame], component)
-				if advanced_keyframes.has(relative_frame):
-					if abs(advanced_keyframes[relative_frame]["value"] - component_value) > 0.0001:
-						advanced_keyframes[relative_frame]["value"] = component_value
+			elif main_keyframes.has(check_frame):
+				var component_value: float = _get_component_value(main_keyframes[check_frame], component)
+				if advanced_keyframes.has(check_frame):
+					if absf((advanced_keyframes[check_frame]["value"] as float) - component_value) > 0.0001:
+						advanced_keyframes[check_frame]["value"] = component_value
 						_set_advanced_keyframes(advanced_keyframes, component)
 						changed = true
 					continue
 
-				var checked: float = 0.0
+				var expected_value: float = 0.0
 				if advanced_keyframes.is_empty():
-					checked = _get_component_value(param.default_value, component)
+					expected_value = _get_component_value(param.default_value, component)
 				else:
 					var curve: Curve2D = _build_curve2d(component)
-					checked = _get_y_on_curve(curve, float(relative_frame))
+					expected_value = _get_y_on_curve(curve, float(check_frame))
 
-				if abs(component_value - checked) > 0.0001:
-					advanced_keyframes[relative_frame] = {
+				var value_differs: bool = (
+						roundi(component_value) != roundi(expected_value)
+						if is_integer_param
+						else absf(component_value - expected_value) > 0.0001)
+				if value_differs:
+					advanced_keyframes[check_frame] = {
 						"value": component_value,
 						"in_x": 0.33, "in_y": 0.0,
 						"out_x": 0.33, "out_y": 0.0
@@ -156,26 +167,30 @@ func _sync_from_main_keyframes() -> void:
 func _update_bounds() -> void:
 	var param: EffectParam = _get_current_param()
 	var default_value: float = _get_component_value(param.default_value) if param else 0.0
-	graph_value_range.x = default_value
-	graph_value_range.y = default_value
+	var min_value: float = default_value
+	var max_value: float = default_value
 
 	var advanced_keyframes: Dictionary = _get_advanced_keyframes()
 	for frame_nr: int in advanced_keyframes:
-		var value: float = advanced_keyframes[frame_nr]["value"]
-		graph_value_range.x = minf(graph_value_range.x, value)
-		graph_value_range.y = maxf(graph_value_range.y, value)
+		var value: float = advanced_keyframes[frame_nr]["value"] as float
+		min_value = minf(min_value, value)
+		max_value = maxf(max_value, value)
 
-	if param.min_value != null:
-		graph_value_range.x = maxf(graph_value_range.x, _get_component_value(param.min_value))
-	if param.max_value != null:
-		graph_value_range.y = minf(graph_value_range.y, _get_component_value(param.max_value))
+	if param and param.min_value != null and param.max_value != null:
+		var param_min: float = _get_component_value(param.min_value)
+		var param_max: float = _get_component_value(param.max_value)
+		if (param_max - param_min) <= 10.0:
+			min_value = minf(min_value, param_min)
+			max_value = maxf(max_value, param_max)
 
-	var range_diff: float = maxf(absf(graph_value_range.y - default_value), absf(graph_value_range.x - default_value))
-	if range_diff == 0.0:
-		range_diff = 10.0
+	var span: float = max_value - min_value
+	if span <= 0.0001:
+		span = 2.0 if (param and param.step > 0.0 and param.step <= 0.05) else 20.0
 
-	graph_value_range.x = default_value - range_diff * 1.2 * current_zoom_y
-	graph_value_range.y = default_value + range_diff * 1.2 * current_zoom_y
+	var center: float = (min_value + max_value) * 0.5
+	var half_span: float = span * 0.6 * current_zoom_y
+	graph_value_range.x = center - half_span
+	graph_value_range.y = center + half_span
 	if is_instance_valid(y_axis):
 		y_axis.queue_redraw()
 
@@ -389,15 +404,15 @@ func _get_component_value(value: Variant, component: String = current_component)
 func _set_component_value(original_value: Variant, new_component_value: float, component: String = current_component) -> Variant:
 	if component == "x":
 		if typeof(original_value) == TYPE_VECTOR2I:
-			return Vector2i(int(new_component_value), original_value.y as int)
+			return Vector2i(roundi(new_component_value), original_value.y as int)
 		return Vector2(new_component_value, original_value.y as float)
 	elif component == "y":
 		if typeof(original_value) == TYPE_VECTOR2I:
-			return Vector2i(original_value.x as int, int(new_component_value))
+			return Vector2i(original_value.x as int, roundi(new_component_value))
 		return Vector2(original_value.x as float, new_component_value)
 
 	if typeof(original_value) == TYPE_INT:
-		return int(new_component_value)
+		return roundi(new_component_value)
 	return new_component_value
 
 
@@ -437,7 +452,7 @@ func _on_graph_mouse_button_left(event: InputEventMouseButton) -> void:
 		if hovered_type != HoverType.NONE:
 			return
 
-		var frame_nr: int = clampi(roundi(_x_to_frame(event.position.x)), 0, clip.duration)
+		var frame_nr: int = clampi(roundi(_x_to_frame(event.position.x)), 0, maxi(0, clip.duration - 1))
 		var param: EffectParam = _get_current_param()
 		if param:
 			var old_advanced_keyframes: Dictionary = _get_advanced_keyframes().duplicate(true)
@@ -490,7 +505,7 @@ func _on_graph_mouse_button_left(event: InputEventMouseButton) -> void:
 			_is_scrubbing = true
 			if EditorCore.is_playing and Settings.get_module_setting("core_timeline_panel", "pause_after_drag", false):
 				EditorCore.is_playing = false
-			var frame_nr: int = clampi(roundi(_x_to_frame(event.position.x)), 0, clip.duration)
+			var frame_nr: int = clampi(roundi(_x_to_frame(event.position.x)), 0, maxi(0, clip.duration - 1))
 			EditorCore.scrub_to_frame(clip.start + frame_nr)
 		graph.queue_redraw()
 	else: # Released.
@@ -555,7 +570,7 @@ func _on_graph_mouse_motion(event: InputEventMouseMotion) -> void:
 	if drag_mode == HoverType.NONE and not _is_scrubbing:
 		_hit_test(event.position)
 	elif _is_scrubbing:
-		var frame_nr: int = clampi(roundi(_x_to_frame(event.position.x)), 0, clip.duration)
+		var frame_nr: int = clampi(roundi(_x_to_frame(event.position.x)), 0, maxi(0, clip.duration - 1))
 		EditorCore.scrub_to_frame(clip.start + frame_nr)
 	elif drag_mode == HoverType.KEYFRAME:
 		var new_frame: int = roundi(_x_to_frame(event.position.x))
@@ -572,7 +587,7 @@ func _on_graph_mouse_motion(event: InputEventMouseMotion) -> void:
 		var index: int = sorted_frames.find(drag_frame)
 		new_frame = clampi(new_frame,
 				sorted_frames[index-1] + 1 if index > 0 else 0,
-				sorted_frames[index+1] - 1 if index < sorted_frames.size()-1 else clip.duration)
+				sorted_frames[index+1] - 1 if index < sorted_frames.size()-1 else maxi(0, clip.duration - 1))
 
 		var new_value: float = _y_to_value(event.position.y)
 		var param: EffectParam = _get_current_param()
@@ -692,7 +707,7 @@ func _swap_state(param_id: String, component: String, advanced_keyframes: Dictio
 
 func _zoom_at_mouse(factor: float, local_mouse_x: float) -> void:
 	var old_zoom: float = current_zoom_x
-	var new_zoom: float = clampf(current_zoom_x * factor, 1.0, 50.0)
+	var new_zoom: float = clampf(current_zoom_x * factor, 0.05, 50.0)
 	if old_zoom != new_zoom:
 		var zoom_ratio: float = new_zoom / old_zoom
 		var new_local_x: float = local_mouse_x * zoom_ratio
@@ -746,11 +761,11 @@ func _on_graph_draw() -> void:
 	var fps: float = Project.data.framerate
 	var major_step: int = maxi(1, int(fps))
 	var minor_step: int = maxi(1, int(fps / 5.0))
-	for frame_nr: int in clip.duration + 1:
+	for frame_nr: int in range(0, clip.duration + 1, minor_step):
 		var x: float = _frame_to_x(float(frame_nr))
 		if frame_nr % major_step == 0:
 			graph.draw_line(Vector2(x, 0), Vector2(x, graph.size.y), Color(1, 1, 1, 0.2), 2.0)
-		elif frame_nr % minor_step == 0:
+		else:
 			graph.draw_line(Vector2(x, 0), Vector2(x, graph.size.y), Color(1, 1, 1, 0.05), 1.0)
 
 	# - Y-axis grid lines.

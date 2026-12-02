@@ -799,13 +799,14 @@ func _copy_effects(effects: Array, split_pos: int) -> Array:
 					new_effect.keyframe_transitions[param_id] = new_transitions
 
 			# Shift existing keyframes that appear after the split.
-			if !effect.keyframes.has(param_id): continue
+			if !effect.keyframes.has(param_id):
+				continue
 			for frame: int in effect.keyframes[param_id]:
-				if frame <= split_pos: continue
+				if frame <= split_pos:
+					continue
 
 				var value: Variant = effect.keyframes[param_id][frame]
 				var new_frame: int = frame - split_pos
-
 				if value is Resource:
 					new_effect.keyframes[param_id][new_frame] = (value as Resource).duplicate(true)
 				elif typeof(value) == TYPE_ARRAY:
@@ -814,6 +815,20 @@ func _copy_effects(effects: Array, split_pos: int) -> Array:
 					new_effect.keyframes[param_id][new_frame] = (value as Dictionary).duplicate(true)
 				else:
 					new_effect.keyframes[param_id][new_frame] = value
+		for keyframe_id: String in effect.keyframes:
+			if not keyframe_id.begins_with("_adv_"):
+				continue
+
+			var source_advanced: Dictionary = effect.keyframes[keyframe_id]
+			var copied_advanced: Dictionary = {}
+			if split_pos == 0:
+				for frame: int in source_advanced:
+					copied_advanced[frame] = (source_advanced[frame] as Dictionary).duplicate(true)
+			else:
+				for frame: int in source_advanced:
+					if frame >= split_pos:
+						copied_advanced[frame - split_pos] = (source_advanced[frame] as Dictionary).duplicate(true)
+			new_effect.keyframes[keyframe_id] = copied_advanced
 		new_effects.append(new_effect)
 	return new_effects
 

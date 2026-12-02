@@ -60,7 +60,7 @@ void main() {
 		return;
 	}
 
-	vec2 pos = vec2(id) - params.position - params.pivot;
+	vec2 pos = vec2(id) + 0.5 - params.position - params.pivot;
 	pos /= max(params.scale, vec2(0.0001));
 
 	vec2 resolution = vec2(out_size);

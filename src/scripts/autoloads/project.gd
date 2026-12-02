@@ -465,7 +465,7 @@ func set_resolution(resolution: Vector2i) -> void:
 	# don't care for now. XD
 	var _update_effect: Callable = func(effect: Effect, new_ratio: Vector2) -> void:
 		var scale_params: Array[String] = []
-		if effect.id == "transform":
+		if effect.id == "transform" or effect.id == "transform_advanced":
 			scale_params = ["pivot", "position"]
 		elif effect.id == "rounded_corners":
 			scale_params = ["size", "center"]
