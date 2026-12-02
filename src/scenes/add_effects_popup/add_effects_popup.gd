@@ -108,7 +108,9 @@ func _on_search_box_text_changed(effect_text: String) -> void:
 
 
 func _on_search_box_text_submitted(_effect_text: String) -> void:
-	_update_selected_button()
+	if not shown_buttons.is_empty():
+		var target_index: int = clampi(selected_button, 0, shown_buttons.size() - 1)
+		shown_buttons[target_index].pressed.emit()
 
 
 func _on_effect_clicked(effect_id: String, is_visual: bool) -> void:
