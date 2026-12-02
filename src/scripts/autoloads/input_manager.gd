@@ -36,7 +36,7 @@ func _input(event: InputEvent) -> void:
 		Project.open_project()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("import_files", false, true):
-		FileLogic.open_import_dialog()
+		FileLogic.open_import_files_dialog()
 		get_viewport().set_input_as_handled()
 
 	if event.is_action_pressed("breakpoint", true):

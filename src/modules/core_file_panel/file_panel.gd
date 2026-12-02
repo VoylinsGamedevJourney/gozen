@@ -137,9 +137,10 @@ func _on_request_drop_folder(screen_pos: Vector2) -> void:
 
 func _file_menu_pressed(id: int) -> void:
 	match id:
-		0: FileLogic.open_import_dialog()
-		1: FileLogic.add(["temp://text"])
-		2: PopupManager.open(PopupManager.COLOR_PICKER)
+		0: FileLogic.open_import_files_dialog()
+		1: FileLogic.open_import_folder_dialog()
+		2: FileLogic.add(["temp://text"])
+		3: PopupManager.open(PopupManager.COLOR_PICKER)
 
 
 func _tree_item_clicked(_mouse_pos: Vector2, button_index: int, empty: bool = false) -> void:

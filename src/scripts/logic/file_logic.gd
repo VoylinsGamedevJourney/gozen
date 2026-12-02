@@ -502,9 +502,20 @@ func _set_nickname(file: FileData, nickname: String) -> void:
 
 #--- File import dialog ---
 
-func open_import_dialog() -> void:
+func open_import_files_dialog() -> void:
 	var dialog: FileDialog = PopupManager.create_file_dialog(
-			tr("Add files ..."), FileDialog.FILE_MODE_OPEN_ANY)
+			tr("Add files ..."), FileDialog.FILE_MODE_OPEN_FILES)
+	dialog.current_dir = Project.get_picker_path(OS.SYSTEM_DIR_MOVIES)
+	add_child(dialog)
+	dialog.dir_selected.connect(dropped_single)
+	dialog.file_selected.connect(dropped_single)
+	dialog.files_selected.connect(dropped)
+	dialog.popup_centered()
+
+
+func open_import_folder_dialog() -> void:
+	var dialog: FileDialog = PopupManager.create_file_dialog(
+			tr("Add files ..."), FileDialog.FILE_MODE_OPEN_DIR)
 	dialog.current_dir = Project.get_picker_path(OS.SYSTEM_DIR_MOVIES)
 	add_child(dialog)
 	dialog.dir_selected.connect(dropped_single)

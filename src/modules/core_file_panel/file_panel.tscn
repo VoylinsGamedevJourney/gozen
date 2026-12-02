@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://brrldnnd060ok" path="res://modules/core_file_panel/file_panel.gd" id="1_b4ee2"]
 [ext_resource type="Texture2D" uid="uid://fbbe68dmbpf5" path="res://assets/icons/files/add_file.tres" id="2_udpj7"]
 [ext_resource type="Texture2D" uid="uid://bbbs474i3jn8p" path="res://assets/icons/files/video_file.tres" id="3_udpj7"]
+[ext_resource type="Texture2D" uid="uid://17gcpvhkgkjl" path="res://assets/icons/open.tres" id="4_0p7hj"]
 [ext_resource type="Texture2D" uid="uid://bnvorhj215l2c" path="res://assets/icons/files/text_file.tres" id="4_ou3oy"]
 [ext_resource type="Texture2D" uid="uid://b5qoasswrl8pv" path="res://assets/icons/files/color_file.tres" id="5_0p7hj"]
 [ext_resource type="Script" uid="uid://cb5766jdntcrh" path="res://modules/core_file_panel/file_tree_progress.gd" id="6_4eim5"]
@@ -43,16 +44,19 @@ layout_mode = 2
 icon = ExtResource("2_udpj7")
 icon_alignment = 2
 expand_icon = true
-item_count = 3
+item_count = 4
 popup/item_0/text = "Add files"
 popup/item_0/icon = ExtResource("3_udpj7")
 popup/item_0/id = 0
-popup/item_1/text = "Add text"
-popup/item_1/icon = ExtResource("4_ou3oy")
+popup/item_1/text = "Add folder"
+popup/item_1/icon = ExtResource("4_0p7hj")
 popup/item_1/id = 1
-popup/item_2/text = "Add color"
-popup/item_2/icon = ExtResource("5_0p7hj")
+popup/item_2/text = "Add text"
+popup/item_2/icon = ExtResource("4_ou3oy")
 popup/item_2/id = 2
+popup/item_3/text = "Add color"
+popup/item_3/icon = ExtResource("5_0p7hj")
+popup/item_3/id = 3
 
 [node name="FileTree" type="Tree" parent="Margin/VBox" unique_id=157642089 node_paths=PackedStringArray("main_file_panel")]
 layout_mode = 2
