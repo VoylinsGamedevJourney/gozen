@@ -6,7 +6,7 @@
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_iw7hp"]
 shader = ExtResource("1_3y2ot")
 
-[node name="ChangeSpeed" type="PanelContainer" unique_id=830041705 node_paths=PackedStringArray("spinbox_speed")]
+[node name="ChangeSpeed" type="PanelContainer" unique_id=830041705 node_paths=PackedStringArray("spinbox_speed", "button_preserve_pitch")]
 material = SubResource("ShaderMaterial_iw7hp")
 anchors_preset = 15
 anchor_right = 1.0
@@ -16,6 +16,7 @@ grow_vertical = 2
 theme_type_variation = &"overlay_background"
 script = ExtResource("1_1lf1w")
 spinbox_speed = NodePath("Panel/Margin/Panel/Margin/VBox/HBox/SpeedSpinBox")
+button_preserve_pitch = NodePath("Panel/Margin/Panel/Margin/VBox/HBox/PreservePitchCheckButton")
 
 [node name="Panel" type="PanelContainer" parent="." unique_id=1213813620]
 custom_minimum_size = Vector2(700, 0)
@@ -42,10 +43,11 @@ layout_mode = 2
 theme_type_variation = &"title_label"
 text = "Change speed"
 
-[node name="HBox" type="HBoxContainer" parent="Panel/Margin/Panel/Margin/VBox" unique_id=104979764]
+[node name="HBox" type="GridContainer" parent="Panel/Margin/Panel/Margin/VBox" unique_id=2058845600]
 layout_mode = 2
+columns = 2
 
-[node name="Label" type="Label" parent="Panel/Margin/Panel/Margin/VBox/HBox" unique_id=1217185594]
+[node name="SpeedLabel" type="Label" parent="Panel/Margin/Panel/Margin/VBox/HBox" unique_id=1217185594]
 layout_mode = 2
 text = "Speed:"
 
@@ -55,6 +57,15 @@ min_value = 0.01
 step = 0.01
 value = 0.01
 suffix = "x"
+
+[node name="PreservePitchLabel" type="Label" parent="Panel/Margin/Panel/Margin/VBox/HBox" unique_id=1269366773]
+layout_mode = 2
+text = "Preserve pitch:"
+
+[node name="PreservePitchCheckButton" type="CheckButton" parent="Panel/Margin/Panel/Margin/VBox/HBox" unique_id=1867599836]
+layout_mode = 2
+size_flags_horizontal = 0
+flat = true
 
 [node name="ButtonsHBox" type="HBoxContainer" parent="Panel/Margin/Panel/Margin/VBox" unique_id=550264097]
 layout_mode = 2

@@ -11,6 +11,8 @@ var stop_frame: int = -1
 var file: FileData = null
 var clip: ClipData = null
 
+var preserve_pitch_effect: AudioEffectPitchShift
+
 var project_data: ProjectData
 
 var _last_seek_time: int = 0
@@ -19,6 +21,9 @@ var _last_seek_time: int = 0
 
 func _init() -> void:
 	player = AudioStreamPlayer.new()
+	preserve_pitch_effect = AudioEffectPitchShift.new()
+	preserve_pitch_effect.fft_size = AudioEffectPitchShift.FFT_SIZE_2048
+
 	project_data = Project.data
 	AudioServer.add_bus()
 	bus_index = AudioServer.bus_count - 1
@@ -93,7 +98,7 @@ func set_audio(audio_clip: ClipData, instance_index: int = 0) -> void:
 
 	# Effects setup.
 	var need_rebuild: bool = false
-	if AudioServer.get_bus_effect_count(bus_index) != clip.effects.audio.size():
+	if AudioServer.get_bus_effect_count(bus_index) != clip.effects.audio.size() + 1:
 		need_rebuild = true
 	else:
 		for i: int in clip.effects.audio.size():
@@ -102,6 +107,8 @@ func set_audio(audio_clip: ClipData, instance_index: int = 0) -> void:
 			if current_effect.get_class() != target_effect.get_class():
 				need_rebuild = true
 				break
+		if not need_rebuild and AudioServer.get_bus_effect(bus_index, clip.effects.audio.size()) != preserve_pitch_effect:
+			need_rebuild = true
 
 	if need_rebuild:
 		_setup_bus_effects(clip.effects.audio)
@@ -179,6 +186,13 @@ func update_effects() -> void:
 				var value: Variant = effect.get_value(effect_param, relative_frame_nr)
 				effect_instance.set(effect_param.id, value)
 
+	var pitch_effect_index: int = effects.size()
+	if pitch_effect_index < AudioServer.get_bus_effect_count(bus_index):
+		var should_preserve_pitch: bool = clip.preserve_pitch and not is_equal_approx(clip.speed, 1.0)
+		AudioServer.set_bus_effect_enabled(bus_index, pitch_effect_index, should_preserve_pitch)
+		if should_preserve_pitch:
+			preserve_pitch_effect.pitch_scale = clampf(1.0 / clip.speed, 0.01, 16.0)
+
 
 func _setup_bus_effects(effects: Array[Effect]) -> void:
 	for i: int in range(AudioServer.get_bus_effect_count(bus_index) - 1, -1, -1):
@@ -186,3 +200,5 @@ func _setup_bus_effects(effects: Array[Effect]) -> void:
 	for i: int in effects.size():
 		AudioServer.add_bus_effect(bus_index, effects[i].audio_effect.duplicate() as AudioEffect)
 		AudioServer.set_bus_effect_enabled(bus_index, i, effects[i].is_enabled)
+	AudioServer.add_bus_effect(bus_index, preserve_pitch_effect)
+	AudioServer.set_bus_effect_enabled(bus_index, effects.size(), false)

@@ -959,25 +959,37 @@ func auto_cut_silence(target_clip: ClipData, local_ranges: Array[Vector2i], appl
 func change_speed(requests: Array[RequestClipResize]) -> void:
 	UndoManager.create_action("Change speed clip(s)")
 
+	var default_preserve_pitch: bool = Settings.get_module_setting(
+			"core_timeline_panel", "default_preserve_pitch", false) as bool
+
 	for request: RequestClipResize in requests:
 		var clip: ClipData = request.clip
 		var amount: int = request.resize_amount
-		var from_end: int = request.from_end
+		var from_end: bool = request.from_end
 		var new_duration: int = maxi(clip.duration + (amount if from_end else -amount), 1)
 		var new_speed: float = (clip.duration * clip.speed) / float(new_duration)
+		var new_preserve_pitch: bool = clip.preserve_pitch
+
+		if is_equal_approx(new_speed, 1.0) and not request.override_preserve_pitch:
+			new_preserve_pitch = false
+		elif request.override_preserve_pitch:
+			new_preserve_pitch = request.preserve_pitch
+		elif is_equal_approx(clip.speed, 1.0):
+			new_preserve_pitch = default_preserve_pitch
 
 		var old_v_fade: Vector2i = clip.effects.fade_visual
 		var old_a_fade: Vector2i = clip.effects.fade_audio
 
 		UndoManager.add_do(_change_speed.bind(
-				clip, amount, from_end, new_speed))
+				clip, amount, from_end, new_speed, new_preserve_pitch))
 		UndoManager.add_undo(_change_speed_restore.bind(
-				clip, clip.start, clip.duration, clip.speed, old_v_fade, old_a_fade))
+				clip, clip.start, clip.duration, clip.speed, clip.preserve_pitch, old_v_fade, old_a_fade))
 	UndoManager.commit_action()
 
 
-func _change_speed(clip: ClipData, amount: int, from_end: bool, new_speed: float) -> void:
+func _change_speed(clip: ClipData, amount: int, from_end: bool, new_speed: float, preserve_pitch: bool) -> void:
 	clip.speed = new_speed
+	clip.preserve_pitch = preserve_pitch
 	if from_end:
 		clip.duration += amount
 	else:
@@ -990,9 +1002,10 @@ func _change_speed(clip: ClipData, amount: int, from_end: bool, new_speed: float
 	updated.emit.call_deferred()
 
 
-func _change_speed_restore(clip: ClipData, start: int, duration: int, speed: float, old_v_fade: Vector2i, old_a_fade: Vector2i) -> void:
+func _change_speed_restore(clip: ClipData, start: int, duration: int, speed: float, preserve_pitch: bool, old_v_fade: Vector2i, old_a_fade: Vector2i) -> void:
 	clip.start = start
 	clip.speed = speed
+	clip.preserve_pitch = preserve_pitch
 	clip.duration = duration
 	clip.effects.fade_visual = old_v_fade
 	clip.effects.fade_audio = old_a_fade

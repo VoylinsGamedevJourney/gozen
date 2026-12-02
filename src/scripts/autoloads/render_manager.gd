@@ -604,6 +604,8 @@ func _get_audio_for_frame(frame_nr: int, active_audio_tracks: Array[Dictionary])
 				var audio_data: PackedByteArray = Audio.get_audio_data(info.path as String, clip.effects.audio_stream_index, info.start as float, fetch_duration)
 				if not is_equal_approx(clip.speed, 1.0):
 					audio_data = Audio.change_speed(audio_data, clip.speed)
+					if clip.preserve_pitch:
+						audio_data = Audio.apply_pitch(audio_data, clampf(1.0 / clip.speed, 0.01, 16.0))
 
 				# Apply static effects.
 				for effect: Effect in clip.effects.audio:

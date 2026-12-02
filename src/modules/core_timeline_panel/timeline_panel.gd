@@ -1269,16 +1269,23 @@ func _on_popup_action_clip_auto_cut() -> void:
 
 func _on_popup_action_clip_change_speed() -> void:
 	var popup: Control = PopupManager.get_popup(PopupManager.CHANGE_CLIP_SPEED)
-	(popup.get("confirmed") as Signal).connect(func(new_speed: float) -> void:
-			_apply_clip_speed_change(right_click_clip, new_speed))
-	popup.call("set_data", right_click_clip.speed)
+	var default_preserve_pitch: bool = Settings.get_module_setting(
+			"core_timeline_panel", "default_preserve_pitch", false) as bool
+	var init_preserve_pitch: bool = false
+	if is_equal_approx(right_click_clip.speed, 1.0):
+		init_preserve_pitch = default_preserve_pitch
+	else:
+		init_preserve_pitch = right_click_clip.preserve_pitch
+	(popup.get("confirmed") as Signal).connect(func(new_speed: float, preserve_pitch: bool) -> void:
+			_apply_clip_speed_change(right_click_clip, new_speed, true, preserve_pitch))
+	popup.call("set_data", right_click_clip.speed, init_preserve_pitch)
 
 
 func _on_popup_action_clip_reset_speed() -> void:
-	_apply_clip_speed_change(right_click_clip, 1.0)
+	_apply_clip_speed_change(right_click_clip, 1.0, true, false)
 
 
-func _apply_clip_speed_change(anchor_clip: ClipData, new_speed: float) -> void:
+func _apply_clip_speed_change(anchor_clip: ClipData, new_speed: float, override_preserve_pitch: bool = false, preserve_pitch: bool = false) -> void:
 	var target_clips: Array[ClipData] = [anchor_clip]
 	if Timeline.group_enabled:
 		for grouped_clip: ClipData in ClipLogic.get_group_clips(anchor_clip):
@@ -1304,6 +1311,8 @@ func _apply_clip_speed_change(anchor_clip: ClipData, new_speed: float) -> void:
 		request.clip = target_clip
 		request.resize_amount = new_duration - target_clip.duration
 		request.from_end = true
+		request.override_preserve_pitch = override_preserve_pitch
+		request.preserve_pitch = preserve_pitch
 		requests.append(request)
 	ClipLogic.change_speed(requests)
 

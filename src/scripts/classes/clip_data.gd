@@ -10,8 +10,10 @@ extends Resource
 
 @export var start: int ## Frame_nr.
 @export var begin: int ## Only for video and audio files.
-@export var speed: float = 1.0 ## x times normal speed.
 @export var duration: int
+
+@export var speed: float = 1.0 ## x times normal speed.
+@export var preserve_pitch: bool = false
 
 @export var groups: Array[int] = []
 
@@ -36,11 +38,13 @@ func serialize() -> Dictionary:
 
 	if begin != 0:
 		data["begin"] = begin
-	if speed != 1.0:
-		data["speed"] = speed
 	if !groups.is_empty():
 		data["groups"] = groups
 
+	if speed != 1.0:
+		data["speed"] = speed
+	if preserve_pitch:
+		data["preserve_pitch"] = true
 	return data
 
 
@@ -51,8 +55,10 @@ func deserialize(data: Dictionary) -> void:
 	file = data.get("file", -1)
 	start = data.get("start", 0)
 	begin = data.get("begin", 0)
-	speed = data.get("speed", 1.0)
 	duration = data.get("duration", 1)
+
+	speed = data.get("speed", 1.0)
+	preserve_pitch = data.get("preserve_pitch", false)
 
 	groups.clear()
 	if data.has("groups"):
