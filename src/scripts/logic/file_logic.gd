@@ -373,7 +373,6 @@ func duplicate_text(file: FileData) -> FileData:
 	var new_file: FileData = file.duplicate(true)
 	if file.text_effect:
 		new_file.text_effect = file.text_effect.deep_copy()
-		new_file.text_effect.keyframes = file.text_effect.keyframes.duplicate(true)
 	new_file.id = get_new_id()
 	new_file.nickname = file.nickname + " (copy)"
 
@@ -515,7 +514,7 @@ func open_import_files_dialog() -> void:
 
 func open_import_folder_dialog() -> void:
 	var dialog: FileDialog = PopupManager.create_file_dialog(
-			tr("Add files ..."), FileDialog.FILE_MODE_OPEN_DIR)
+			tr("Add files ..."), FileDialog.FILE_MODE_OPEN_ANY)
 	dialog.current_dir = Project.get_picker_path(OS.SYSTEM_DIR_MOVIES)
 	add_child(dialog)
 	dialog.dir_selected.connect(dropped_single)

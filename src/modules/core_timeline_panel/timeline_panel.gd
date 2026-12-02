@@ -248,12 +248,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("delete_clips", false, true):
 			ClipLogic.delete(ClipLogic.active_clips)
 		elif event.is_action_pressed("duplicate_selected_clips", false, false):
-			var duplicate_files: bool = (event as InputEventKey).shift_pressed
+			var duplicate_files: bool = event is InputEventKey and (event as InputEventKey).shift_pressed
 			var failed_dupes: int = ClipLogic.duplicate_clips(ClipLogic.active_clips, duplicate_files)
 			if failed_dupes > 0:
 				var popup: Control = PopupManager.get_popup(PopupManager.DUPLICATION_ERROR)
 				popup.call("set_data", failed_dupes)
 			draw_clips.queue_redraw()
+			accept_event()
 		elif event.is_action_pressed("split_clips_at_mouse", false, true):
 			Timeline.split_clips_at(get_frame_from_mouse())
 		elif event.is_action_pressed("ripple_trim_to_clip_start", false, true):

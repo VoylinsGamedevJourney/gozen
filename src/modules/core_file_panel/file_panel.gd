@@ -74,6 +74,10 @@ func _ready() -> void:
 	file_menu_button.get_popup().id_pressed.connect(_file_menu_pressed)
 	search_line_edit.text_changed.connect(_on_search_text_changed)
 
+	# This is necessary for when opening .gozen files direclty or through cmd.
+	if Project.is_loaded:
+		_on_project_ready()
+
 
 func _input(event: InputEvent) -> void:
 	if not PopupManager._open_popups.is_empty():
@@ -320,13 +324,18 @@ func _on_popup_action_file_extract_audio() -> void:
 	dialog.popup_centered()
 
 
-func _on_popup_action_file_duplicate() -> void: ## Only for text.
-	var file: FileData = FileLogic.get_data(tree.get_selected().get_metadata(0) as int)
-	if file.type != Type.TEXT:
+## Only for text.
+func _on_popup_action_file_duplicate() -> void:
+	var selected_item: TreeItem = tree.get_selected()
+	if not selected_item:
+		return
+	var file: FileData = FileLogic.get_data(selected_item.get_metadata(0) as int)
+	if not file or file.type != Type.TEXT:
 		return printerr("FilePanel: Duplicating only supported for text files right now!")
 	var new_file: FileData = FileLogic.duplicate_text(file)
 	tree.deselect_all()
-	file_items[new_file.id].select(0)
+	if file_items.has(new_file.id):
+		file_items[new_file.id].select(0)
 
 
 func _on_popup_action_file_create_proxy() -> void:
@@ -461,34 +470,32 @@ func _on_update_thumb(file: FileData) -> void:
 
 func _sort_folder(folder: String) -> void:
 	var folder_item: TreeItem = folder_items[folder]
-	var folders: Dictionary[String, TreeItem] = {}
-	var files: Dictionary[String, TreeItem] = {}
+	var sorted_folders: Array[TreeItem] = []
+	var sorted_files: Array[TreeItem] = []
 	var child: TreeItem = folder_item.get_first_child()
 
 	while child:
 		if str(child.get_metadata(0)).is_valid_int():
-			files[child.get_text(0).to_lower()] = child
+			sorted_files.append(child)
 		else:
-			folders[child.get_text(0).to_lower()] = child
+			sorted_folders.append(child)
 		child = child.get_next()
 
 	var first_child: TreeItem = folder_item.get_first_child()
 	var last_item: TreeItem = null
-	var folder_order: Array[String] = folders.keys()
-	var files_order: Array[String] = files.keys()
-	folder_order.sort_custom(func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0)
-	files_order.sort_custom(func(a: String, b: String) -> bool: return a.naturalnocasecmp_to(b) < 0)
+	sorted_folders.sort_custom(func(item_a: TreeItem, item_b: TreeItem) -> bool:
+			return item_a.get_text(0).naturalnocasecmp_to(item_b.get_text(0)) < 0)
+	sorted_files.sort_custom(func(item_a: TreeItem, item_b: TreeItem) -> bool:
+			return item_a.get_text(0).naturalnocasecmp_to(item_b.get_text(0)) < 0)
 
-	for folder_name: String in folder_order:
-		var item: TreeItem = folders[folder_name]
+	for item: TreeItem in sorted_folders:
 		if last_item != null:
 			item.move_after(last_item)
 		elif item != first_child:
 			item.move_before(first_child)
 		last_item = item
 
-	for file_name: String in files_order:
-		var item: TreeItem = files[file_name]
+	for item: TreeItem in sorted_files:
 		if last_item != null:
 			item.move_after(last_item)
 		elif item != first_child:

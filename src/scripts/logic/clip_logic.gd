@@ -571,6 +571,7 @@ func duplicate_clips(clips_to_duplicate: Array[ClipData], duplicate_files: bool 
 
 	var existing_group_ids: Array[int] = _get_all_group_ids()
 	var group_id_map: Dictionary = {}
+	var duplicated_file_ids: Dictionary[int, int] = {}
 
 	for clip: ClipData in clips_to_duplicate:
 		if !clip: continue
@@ -595,6 +596,7 @@ func duplicate_clips(clips_to_duplicate: Array[ClipData], duplicate_files: bool 
 			new_clip.effects.ato_active = clip.effects.ato_active
 			new_clip.effects.ato_offset = clip.effects.ato_offset
 			new_clip.effects.ato_file = clip.effects.ato_file
+			new_clip.effects.is_showing = clip.effects.is_showing
 			new_clip.effects.is_muted = clip.effects.is_muted
 			new_clip.effects.audio_stream_index = clip.effects.audio_stream_index
 			new_clip.effects.video.assign(_copy_effects(clip.effects.video, 0))
@@ -605,15 +607,20 @@ func duplicate_clips(clips_to_duplicate: Array[ClipData], duplicate_files: bool 
 			new_clip.id = get_new_id(existing_keys)
 
 			if duplicate_files and clip.type == Type.TEXT:
-				var original_file: FileData = FileLogic.get_data(clip.file)
-				var new_file: FileData = original_file.duplicate(true)
-				if original_file.text_effect:
-					new_file.text_effect = original_file.text_effect.deep_copy()
-				new_file.id = get_new_id(existing_file_keys)
-				existing_file_keys.append(new_file.id)
-				new_clip.file = new_file.id
-				new_files.append(new_file)
-
+				if duplicated_file_ids.has(clip.file):
+					new_clip.file = duplicated_file_ids[clip.file]
+				else:
+					var original_file: FileData = FileLogic.get_data(clip.file)
+					if original_file:
+						var new_file: FileData = original_file.duplicate(true)
+						if original_file.text_effect:
+							new_file.text_effect = original_file.text_effect.deep_copy()
+						new_file.id = get_new_id(existing_file_keys)
+						new_file.nickname = original_file.nickname + " (copy)"
+						existing_file_keys.append(new_file.id)
+						duplicated_file_ids[clip.file] = new_file.id
+						new_clip.file = new_file.id
+						new_files.append(new_file)
 			existing_keys.append(new_clip.id)
 			new_clips.append(new_clip)
 		else:

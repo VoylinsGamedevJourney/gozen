@@ -367,8 +367,9 @@ func _create_edit_popup_menu() -> void:
 
 	menu.add_separator()
 	menu.add_icon_item(load(Library.ICON_FILE_ADD) as Texture2D, tr("Add files"), 3)
-	menu.add_icon_item(load(Library.ICON_FILE_TEXT) as Texture2D, tr("Add text"), 4)
-	menu.add_icon_item(load(Library.ICON_FILE_COLOR) as Texture2D, tr("Add color"), 5)
+	menu.add_icon_item(load(Library.ICON_OPEN) as Texture2D, tr("Add folder"), 4)
+	menu.add_icon_item(load(Library.ICON_FILE_TEXT) as Texture2D, tr("Add text"), 5)
+	menu.add_icon_item(load(Library.ICON_FILE_COLOR) as Texture2D, tr("Add color"), 6)
 
 	menu.id_pressed.connect(_on_edit_popup_menu_id_pressed)
 
@@ -378,9 +379,10 @@ func _on_edit_popup_menu_id_pressed(id: int) -> void:
 		0: UndoManager.undo()
 		1: UndoManager.redo()
 		2: UndoManager.open_history()
-		3: FileLogic.open_import_dialog()
-		4: FileLogic.add(["temp://text"])
-		5: PopupManager.open(PopupManager.COLOR_PICKER)
+		3: FileLogic.open_import_files_dialog()
+		4: FileLogic.open_import_folder_dialog()
+		5: FileLogic.add(["temp://text"])
+		6: PopupManager.open(PopupManager.COLOR_PICKER)
 
 
 func _create_view_popup_menu() -> void:
