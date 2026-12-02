@@ -1077,23 +1077,33 @@ func _handle_fade_motion(mouse_pos: Vector2) -> void:
 	var mouse_x: float = mouse_pos.x
 	var start_x: float = clip.start * zoom
 	var end_x: float = clip.end * zoom
+	var snap_threshold: int = maxi(1, int(10.0 / zoom))
 	var drag_frames: int = 0 ## Convert pixel drag to frame amount.
 
 	if not Timeline.fade_target.is_end: # Fade In.
 		var max_frames: int = clip.duration - (clip.effects.fade_visual.y if Timeline.fade_target.is_visual else clip.effects.fade_audio.y)
-		drag_frames = clamp(floori((mouse_x - start_x) / zoom), 0, max_frames)
+		var unclamped_frames: int = floori((mouse_x - start_x) / zoom)
+		if unclamped_frames > 0:
+			var raw_frames: int = mini(unclamped_frames, max_frames)
+			var target_frame: int = clip.start + raw_frames
+			target_frame += Timeline.find_fade_snap_offset(target_frame, snap_threshold, clip, Timeline.fade_target.is_visual)
+			drag_frames = clampi(target_frame - clip.start, 0, max_frames)
 		if Timeline.fade_target.is_visual:
 			clip.effects.fade_visual.x = drag_frames
 		else:
 			clip.effects.fade_audio.x = drag_frames
 	else: # Fade Out.
 		var max_frames: int = clip.duration - (clip.effects.fade_visual.x if Timeline.fade_target.is_visual else clip.effects.fade_audio.x)
-		drag_frames = clamp(floori((end_x - mouse_x) / zoom), 0, max_frames)
+		var unclamped_frames: int = floori((end_x - mouse_x) / zoom)
+		if unclamped_frames > 0:
+			var raw_frames: int = mini(unclamped_frames, max_frames)
+			var target_frame: int = clip.end - raw_frames
+			target_frame += Timeline.find_fade_snap_offset(target_frame, snap_threshold, clip, Timeline.fade_target.is_visual)
+			drag_frames = clampi(clip.end - target_frame, 0, max_frames)
 		if Timeline.fade_target.is_visual:
 			clip.effects.fade_visual.y = drag_frames
 		else:
 			clip.effects.fade_audio.y = drag_frames
-
 	draw_clips.queue_redraw()
 	EffectsHandler.effects_updated.emit()
 	EditorCore.set_frame(EditorCore.frame_nr)

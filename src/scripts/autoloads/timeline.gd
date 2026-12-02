@@ -85,7 +85,6 @@ func find_snap_offset(edges: Array[int], threshold: int, ignores: Array[int] = [
 				if clip.id not in ignores:
 					snap_points.append(clip.start)
 					snap_points.append(clip.end)
-
 		var best_delta: int = 0
 		var min_distance: int = threshold + 1
 		for edge: int in edges:
@@ -97,6 +96,56 @@ func find_snap_offset(edges: Array[int], threshold: int, ignores: Array[int] = [
 		if min_distance <= threshold:
 			return best_delta
 	return 0
+
+
+func find_fade_snap_offset(target_frame: int, threshold: int, current_clip: ClipData, is_visual: bool) -> int:
+	if not snap_enabled:
+		return 0
+
+	var snap_points: Array[int] = [EditorCore.frame_nr]
+	for marker: MarkerData in MarkerLogic.markers:
+		snap_points.append(marker.frame_nr)
+
+	for track_data: TrackLogic.TrackClips in TrackLogic.track_clips:
+		for clip: ClipData in track_data.clips:
+			_find_fade_snap_offset(clip, current_clip, is_visual, snap_points)
+	var best_delta: int = 0
+	var min_distance: int = threshold + 1
+	for snap_point: int in snap_points:
+		var distance: int = abs(snap_point - target_frame)
+		if distance < min_distance:
+			min_distance = distance
+			best_delta = snap_point - target_frame
+	if min_distance <= threshold:
+		return best_delta
+	return 0
+
+
+func _find_fade_snap_offset(clip: ClipData, current_clip: ClipData, is_visual: bool, snap_points: Array[int]) -> void:
+	if clip == current_clip:
+		if not is_visual and (clip.type & Type.GROUP_VISUAL):
+			if clip.effects.fade_visual.x > 0:
+				snap_points.append(clip.start + clip.effects.fade_visual.x)
+			if clip.effects.fade_visual.y > 0:
+				snap_points.append(clip.end - clip.effects.fade_visual.y)
+		elif is_visual and (clip.type & Type.GROUP_AUDIO):
+			if clip.effects.fade_audio.x > 0:
+				snap_points.append(clip.start + clip.effects.fade_audio.x)
+			if clip.effects.fade_audio.y > 0:
+				snap_points.append(clip.end - clip.effects.fade_audio.y)
+	else:
+		snap_points.append(clip.start)
+		snap_points.append(clip.end)
+		if clip.type & Type.GROUP_VISUAL:
+			if clip.effects.fade_visual.x > 0:
+				snap_points.append(clip.start + clip.effects.fade_visual.x)
+			if clip.effects.fade_visual.y > 0:
+				snap_points.append(clip.end - clip.effects.fade_visual.y)
+		if clip.type & Type.GROUP_AUDIO:
+			if clip.effects.fade_audio.x > 0:
+				snap_points.append(clip.start + clip.effects.fade_audio.x)
+			if clip.effects.fade_audio.y > 0:
+				snap_points.append(clip.end - clip.effects.fade_audio.y)
 
 
 func can_drop_new_clips(track: int, frame: int, safe_zone: int, split_audio: bool = false, split_extra_audio: bool = false) -> bool:
