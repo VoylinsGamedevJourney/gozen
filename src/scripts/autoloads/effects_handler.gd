@@ -140,6 +140,7 @@ func sync_project_effects(clips: Dictionary, files: Dictionary) -> void:
 				new_effect.id = "scene_effect_params"
 				new_effect.nickname = "Scene Parameters"
 				if module_data:
+					new_effect.custom_ui = module_data.custom_ui.duplicate(false)
 					for param: EffectParam in module_data.params:
 						new_effect.params.append(param.duplicate(true))
 

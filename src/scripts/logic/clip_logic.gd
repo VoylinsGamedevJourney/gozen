@@ -1098,6 +1098,7 @@ func _create_default_effects(file_type: int, file_id: int = -1) -> ClipEffects:
 			scene_effect.id = "scene_effect_params"
 			scene_effect.nickname = "Scene Parameters"
 			if scene_module_data:
+				scene_effect.custom_ui = scene_module_data.custom_ui.duplicate(false)
 				for param: EffectParam in scene_module_data.params:
 					scene_effect.params.append(param.duplicate(true))
 			scene_effect.set_default_keyframe()

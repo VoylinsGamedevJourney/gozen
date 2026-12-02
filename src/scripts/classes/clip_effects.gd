@@ -98,6 +98,7 @@ func _deserialize_video(data: Dictionary, file_id: int = -1) -> void:
 
 			var module_data: GoZenModuleScene = FileLogic.data.get(file_id)
 			if module_data:
+				effect.custom_ui = module_data.custom_ui.duplicate(false)
 				for effect_param: EffectParam in module_data.params:
 					effect.params.append(effect_param.duplicate(true))
 		elif EffectsHandler.visual_effect_instances.has(effect_id):

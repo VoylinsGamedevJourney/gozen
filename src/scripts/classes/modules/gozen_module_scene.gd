@@ -10,4 +10,5 @@ extends Resource
 
 @export_group("Content")
 @export var scene: PackedScene = null # The actual scene that gets used.
+@export var custom_ui: Array[EffectUI] = [] ## Optional custom UI layout in the Effects panel.
 @export var params: Array[EffectParam] = [] ## Parameters which get shown in the Effects panel.
