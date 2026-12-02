@@ -84,11 +84,19 @@ options = {
 }
 metadata/_custom_type_script = "uid://dhlfblonhwake"
 
+[sub_resource type="Resource" id="Resource_5dya5"]
+script = ExtResource("7_62oee")
+id = "scroll_horizontal_by_default"
+name = "Scroll horizontally by default"
+description = "When enabled, the vertical mouse wheel scrolls the timeline horizontally and holding Shift scrolls vertically. Disable this if you prefer vertical scrolling by default."
+default_value = true
+metadata/_custom_type_script = "uid://dhlfblonhwake"
+
 [resource]
 script = ExtResource("6_tayen")
 name = "Core Timeline Panel"
 description = "The default timeline panel for GoZen."
 author = "Voylin"
-settings = Array[ExtResource("7_62oee")]([SubResource("Resource_uy8hc"), SubResource("Resource_rs666"), SubResource("Resource_powtx"), SubResource("Resource_ppwg1"), SubResource("Resource_empty_click"), SubResource("Resource_del_empty"), SubResource("Resource_y3kag")])
+settings = Array[ExtResource("7_62oee")]([SubResource("Resource_uy8hc"), SubResource("Resource_rs666"), SubResource("Resource_powtx"), SubResource("Resource_ppwg1"), SubResource("Resource_empty_click"), SubResource("Resource_del_empty"), SubResource("Resource_y3kag"), SubResource("Resource_5dya5")])
 custom_panels = Array[ExtResource("2_ppwg1")]([SubResource("Resource_timeline_panel")])
 metadata/_custom_type_script = "uid://bupjtpen4yap5"

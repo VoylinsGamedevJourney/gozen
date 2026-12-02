@@ -104,6 +104,7 @@ func _ready() -> void:
 
 	set_drag_forwarding(_get_drag_data, _can_drop_data, _drop_data)
 	_show_hide_mode_bar()
+	_update_scroll_horizontal_by_default()
 	_on_state_changed(Timeline.current_state)
 
 
@@ -305,14 +306,27 @@ func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 					clampf(new_height, TRACK_HEIGHT_LIMIT.x, TRACK_HEIGHT_LIMIT.y))
 			return accept_event()
 
-	if OS.get_name() == "macOS" and event.shift_pressed and not event.ctrl_pressed and event.pressed:
-		if event.button_index in [MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
-			var scroll_step: float = scroll_timeline.scroll_vertical_custom_step
-			if scroll_step <= 0.0:
-				scroll_step = scroll_timeline.get_v_scroll_bar().page / 8.0
-			var scroll_factor: float = event.factor if event.factor > 0.0 else 1.0
-			var scroll_direction: float = -1.0 if event.button_index == MOUSE_BUTTON_WHEEL_LEFT else 1.0
-			scroll_timeline.scroll_vertical = maxi(0, scroll_timeline.scroll_vertical + roundi(scroll_direction * scroll_step * scroll_factor))
+	if not event.ctrl_pressed and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
+		var scroll_factor: float = event.factor if event.factor > 0.0 else 1.0
+		var scroll_direction: float = -1.0 if event.button_index == MOUSE_BUTTON_WHEEL_LEFT else 1.0
+		if scroll_timeline.scroll_horizontal_by_default:
+			if OS.get_name() == "macOS" and event.shift_pressed:
+				var vertical_scroll_step: float = scroll_timeline.scroll_vertical_custom_step
+				if vertical_scroll_step <= 0.0:
+					vertical_scroll_step = scroll_timeline.get_v_scroll_bar().page / 8.0
+				scroll_timeline.scroll_vertical = maxi(0, scroll_timeline.scroll_vertical + roundi(scroll_direction * vertical_scroll_step * scroll_factor))
+				return accept_event()
+			elif not event.shift_pressed:
+				var horizontal_scroll_step: float = scroll_timeline.scroll_horizontal_custom_step
+				if horizontal_scroll_step <= 0.0:
+					horizontal_scroll_step = scroll_timeline.get_h_scroll_bar().page / 8.0
+				scroll_timeline.scroll_horizontal = maxi(0, scroll_timeline.scroll_horizontal + roundi(scroll_direction * horizontal_scroll_step * scroll_factor))
+				return accept_event()
+		elif OS.get_name() == "macOS" and event.shift_pressed:
+			var horizontal_scroll_step: float = scroll_timeline.scroll_horizontal_custom_step
+			if horizontal_scroll_step <= 0.0:
+				horizontal_scroll_step = scroll_timeline.get_h_scroll_bar().page / 8.0
+			scroll_timeline.scroll_horizontal = maxi(0, scroll_timeline.scroll_horizontal + roundi(scroll_direction * horizontal_scroll_step * scroll_factor))
 			return accept_event()
 
 	if event.is_action_pressed("timeline_zoom_in", false, true):
@@ -337,7 +351,7 @@ func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 				Timeline.split_clip_at(target, frame)
 			accept_event()
 		return
-	elif event.is_released():
+	elif event.is_released() and event.button_index == MOUSE_BUTTON_LEFT:
 		match Timeline.current_state:
 			Timeline.State.SELECT:    _commit_select(event.shift_pressed)
 			Timeline.State.FADING:    _commit_current_fade()
@@ -1311,6 +1325,11 @@ func _show_hide_mode_bar(value: bool = Settings.get_module_setting("core_timelin
 	mode_panel.visible = value
 
 
+func _update_scroll_horizontal_by_default(value: bool = Settings.get_module_setting("core_timeline_panel", "scroll_horizontal_by_default", true) as bool) -> void:
+	scroll_timeline.scroll_horizontal_by_default = value
+	scroll_timestamp.scroll_horizontal_by_default = value
+
+
 func _on_select_mode_button_pressed() -> void:
 	button_select.modulate.a = 1.0
 	button_select.set_pressed_no_signal(true)
@@ -1343,6 +1362,8 @@ func _on_module_setting_changed(module_folder: String, setting_id: String, value
 			_show_hide_mode_bar(value as bool)
 		elif setting_id == "track_height":
 			_update_track_height(value as float)
+		elif setting_id == "scroll_horizontal_by_default":
+			_update_scroll_horizontal_by_default(value as bool)
 
 
 func _on_state_changed(new_state: Timeline.State) -> void:
@@ -1357,6 +1378,8 @@ func _on_state_changed(new_state: Timeline.State) -> void:
 func _update_track_height(new_height: float) -> void:
 	Timeline.track_height = clampf(new_height, TRACK_HEIGHT_LIMIT.x, TRACK_HEIGHT_LIMIT.y)
 	Timeline.track_total_size = Timeline.track_height + Timeline.TRACK_LINE_WIDTH
+	custom_minimum_size.y = Timeline.track_total_size * TrackLogic.tracks.size()
+	draw_all()
 
 
 func _on_clip_deleted(clip_id: int) -> void:
