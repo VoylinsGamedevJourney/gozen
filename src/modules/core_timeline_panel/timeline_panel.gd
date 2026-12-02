@@ -437,9 +437,9 @@ func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 			track_submenu.id_pressed.connect(_on_popup_menu_id_pressed)
 		else:
 			popup.add_item(tr("Remove empty space"), PopupAction.REMOVE_EMPTY_SPACE)
-			_set_popup_shortcut(popup, PopupAction.REMOVE_EMPTY_SPACE, "remove_empty_space")
+			Utils.set_menu_action_shortcut(popup, PopupAction.REMOVE_EMPTY_SPACE, "remove_empty_space")
 			popup.add_item(tr("Remove empty space (all tracks)"), PopupAction.REMOVE_EMPTY_SPACE_ALL_TRACKS)
-			_set_popup_shortcut(popup, PopupAction.REMOVE_EMPTY_SPACE_ALL_TRACKS, "remove_empty_space_all_tracks")
+			Utils.set_menu_action_shortcut(popup, PopupAction.REMOVE_EMPTY_SPACE_ALL_TRACKS, "remove_empty_space_all_tracks")
 			if _get_global_free_region(right_click_frame) == Vector2i(-1, -1) or TrackLogic.tracks[right_click_track].is_locked:
 				popup.set_item_disabled(popup.get_item_index(PopupAction.REMOVE_EMPTY_SPACE_ALL_TRACKS), true)
 			popup.add_separator(tr("Track options"))
@@ -1138,19 +1138,19 @@ func _add_popup_menu_items_clip(popup: PopupMenu) -> void:
 
 	popup.add_theme_constant_override("icon_max_width", 20)
 	popup.add_icon_item(load(Library.ICON_DELETE) as Icon, tr("Delete clip"), PopupAction.CLIP_DELETE)
-	_set_popup_shortcut(popup, PopupAction.CLIP_DELETE, "delete_clips")
+	Utils.set_menu_action_shortcut(popup, PopupAction.CLIP_DELETE, "delete_clips")
 
 	popup.add_icon_item(load(Library.ICON_DELETE) as Icon, tr("Ripple delete clip"), PopupAction.CLIP_RIPPLE_DELETE)
-	_set_popup_shortcut(popup, PopupAction.CLIP_RIPPLE_DELETE, "ripple_delete_clips")
+	Utils.set_menu_action_shortcut(popup, PopupAction.CLIP_RIPPLE_DELETE, "ripple_delete_clips")
 
 	popup.add_icon_item(load(Library.ICON_DELETE) as Icon, tr("Ripple delete clip (all tracks)"), PopupAction.CLIP_RIPPLE_DELETE_ALL_TRACKS)
-	_set_popup_shortcut(popup, PopupAction.CLIP_RIPPLE_DELETE_ALL_TRACKS, "ripple_delete_clips_all_tracks")
+	Utils.set_menu_action_shortcut(popup, PopupAction.CLIP_RIPPLE_DELETE_ALL_TRACKS, "ripple_delete_clips_all_tracks")
 
 	popup.add_icon_item(load(Library.ICON_TIMELINE_MODE_SPLIT) as Icon, tr("Split clip on mouse"), PopupAction.CLIP_SPLIT)
-	_set_popup_shortcut(popup, PopupAction.CLIP_SPLIT, "split_clips_at_mouse")
+	Utils.set_menu_action_shortcut(popup, PopupAction.CLIP_SPLIT, "split_clips_at_mouse")
 
 	popup.add_icon_item(load(Library.ICON_TIMELINE_MODE_SPLIT) as Icon, tr("Split clip on playhead"), PopupAction.CLIP_SPLIT_AT_PLAYHEAD)
-	_set_popup_shortcut(popup, PopupAction.CLIP_SPLIT_AT_PLAYHEAD, "split_clips_at_playhead")
+	Utils.set_menu_action_shortcut(popup, PopupAction.CLIP_SPLIT_AT_PLAYHEAD, "split_clips_at_playhead")
 
 	var can_group: bool = false
 	var can_ungroup: bool = false
@@ -1172,10 +1172,10 @@ func _add_popup_menu_items_clip(popup: PopupMenu) -> void:
 		popup.add_separator()
 		if can_group:
 			popup.add_icon_item(load(Library.ICON_LINK_ON) as Icon, tr("Group clips"), PopupAction.CLIP_GROUP)
-			_set_popup_shortcut(popup, PopupAction.CLIP_GROUP, "group_clips")
+			Utils.set_menu_action_shortcut(popup, PopupAction.CLIP_GROUP, "group_clips")
 		if can_ungroup:
 			popup.add_icon_item(load(Library.ICON_LINK_OFF) as Icon, tr("Ungroup clips"), PopupAction.CLIP_UNGROUP)
-			_set_popup_shortcut(popup, PopupAction.CLIP_UNGROUP, "ungroup_clips")
+			Utils.set_menu_action_shortcut(popup, PopupAction.CLIP_UNGROUP, "ungroup_clips")
 
 	popup.add_separator()
 	if right_click_clip.type & Type.GROUP_VISUAL:
@@ -1219,20 +1219,6 @@ func _add_popup_menu_items_clip(popup: PopupMenu) -> void:
 					UndoManager.add_do(ClipLogic._set_audio_stream.bind(right_click_clip.effects, id))
 					UndoManager.add_undo(ClipLogic._set_audio_stream.bind(right_click_clip.effects, right_click_clip.effects.audio_stream_index))
 					UndoManager.commit_action())
-
-
-func _set_popup_shortcut(popup: PopupMenu, action_id: int, action_name: String) -> void:
-	var events: Array[InputEvent] = Settings.get_events_for_action(action_name)
-	if events.size() > 0 and events[0] is InputEventKey:
-		var key_event: InputEventKey = events[0] as InputEventKey
-		var base_key: Key = key_event.keycode
-		if base_key == KEY_NONE and key_event.physical_keycode != KEY_NONE:
-			base_key = DisplayServer.keyboard_get_keycode_from_physical(key_event.physical_keycode)
-		if base_key == KEY_NONE:
-			base_key = key_event.physical_keycode
-		var keycode: Key = (base_key | key_event.get_modifiers_mask()) as Key
-		if base_key != KEY_NONE:
-			popup.set_item_accelerator(popup.get_item_index(action_id), keycode)
 
 
 func _on_popup_menu_id_pressed(id: PopupAction) -> void:

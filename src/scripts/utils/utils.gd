@@ -139,3 +139,27 @@ static func get_event_text(event: InputEvent) -> String:
 	if base_key != KEY_NONE:
 		return OS.get_keycode_string((base_key | event_key.get_modifiers_mask()) as Key)
 	return ""
+
+
+static func get_action_key_event(action: String) -> InputEventKey:
+	var events: Array[InputEvent] = Settings.get_events_for_action(action)
+	for event: InputEvent in events:
+		if event is InputEventKey:
+			return event as InputEventKey
+
+	for event: InputEvent in InputMap.action_get_events(action):
+		if event is InputEventKey:
+			return event as InputEventKey
+	return null
+
+
+static func set_menu_action_shortcut(popup: PopupMenu, item_id: int, action: String) -> void:
+	var key_event: InputEventKey = get_action_key_event(action)
+	if key_event == null:
+		return
+
+	var base_key: Key = get_event_key(key_event)
+	if base_key == KEY_NONE:
+		return
+
+	popup.set_item_accelerator(popup.get_item_index(item_id), (base_key | key_event.get_modifiers_mask()) as Key)

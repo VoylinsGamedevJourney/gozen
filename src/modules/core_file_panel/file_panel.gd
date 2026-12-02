@@ -46,9 +46,11 @@ func _ready() -> void:
 	folder_items["/"] = tree.create_item()
 	folder_items["/"].set_metadata(0, "/")
 
+	var file_popup: PopupMenu = file_menu_button.get_popup()
 	# Setting the max width needs to be done in this way.
 	for i: int in file_menu_button.item_count:
-		file_menu_button.get_popup().set_item_icon_max_width(i, 21)
+		file_popup.set_item_icon_max_width(i, 21)
+	Utils.set_menu_action_shortcut(file_popup, 0, "import_files")
 
 	Project.project_ready.connect(_on_project_ready)
 	Project.framerate_changed.connect(_update_all_tooltips)
@@ -71,7 +73,7 @@ func _ready() -> void:
 	tree.item_mouse_selected.connect(_tree_item_clicked)
 	tree.empty_clicked.connect(_tree_item_clicked.bind(true))
 
-	file_menu_button.get_popup().id_pressed.connect(_file_menu_pressed)
+	file_popup.id_pressed.connect(_file_menu_pressed)
 	search_line_edit.text_changed.connect(_on_search_text_changed)
 
 	# This is necessary for when opening .gozen files direclty or through cmd.
@@ -158,6 +160,7 @@ func _tree_item_clicked(_mouse_pos: Vector2, button_index: int, empty: bool = fa
 		if selected_items.size() > 1:
 			var multi_popup: PopupMenu = PopupManager.create_menu()
 			multi_popup.add_item(tr("Delete (%d)") % selected_items.size(), PopupAction.DELETE)
+			Utils.set_menu_action_shortcut(multi_popup, PopupAction.DELETE, "delete_file")
 			multi_popup.add_separator(tr("Folder options"))
 			multi_popup.add_item(tr("Create folder"), PopupAction.FOLDER_CREATE)
 			multi_popup.id_pressed.connect(_on_popup_option_pressed)
@@ -170,10 +173,12 @@ func _tree_item_clicked(_mouse_pos: Vector2, button_index: int, empty: bool = fa
 	if str(metadata).is_valid_int(): # File.
 		var file: FileData = FileLogic.get_data(metadata as int)
 		popup.add_item(tr("Rename"), PopupAction.RENAME)
+		Utils.set_menu_action_shortcut(popup, PopupAction.RENAME, "rename_file")
 		if not file.path.begins_with("temp://"):
 			popup.add_item(tr("Relink file ..."), PopupAction.RELINK)
 		popup.add_item(tr("Reload"), PopupAction.RELOAD)
 		popup.add_item(tr("Delete"), PopupAction.DELETE)
+		Utils.set_menu_action_shortcut(popup, PopupAction.DELETE, "delete_file")
 
 		if file.type == Type.IMAGE:
 			if file.path.contains("temp://"):
@@ -211,6 +216,7 @@ func _tree_item_clicked(_mouse_pos: Vector2, button_index: int, empty: bool = fa
 		for i: int in src_popup.item_count:
 			add_submenu.add_icon_item(src_popup.get_item_icon(i), src_popup.get_item_text(i), src_popup.get_item_id(i))
 			add_submenu.set_item_icon_max_width(i, 21)
+		Utils.set_menu_action_shortcut(add_submenu, 0, "import_files")
 
 		add_submenu.id_pressed.connect(_file_menu_pressed)
 		popup.add_child(add_submenu)

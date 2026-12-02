@@ -281,12 +281,15 @@ func _create_project_popup_menu() -> void:
 	menu.add_icon_item(load(Library.ICON_ADD) as Icon, "New project", 0)
 	menu.add_separator()
 	menu.add_icon_item(load(Library.ICON_SAVE) as Icon, "Save project", 1)
+	Utils.set_menu_action_shortcut(menu, 1, "save_project")
 	menu.add_icon_item(load(Library.ICON_SAVE) as Icon, "Save project as ...", 2)
+	Utils.set_menu_action_shortcut(menu, 2, "save_project_as")
 	if not OS.has_feature("lite"):
 		menu.add_icon_item(load(Library.ICON_FILE_VIDEO) as Icon, "Pack project ...", 3)
 		menu.set_item_tooltip(menu.get_item_index(3), "Create a zip file with the *.gozen project file and all files used in the project.")
 	menu.add_separator()
 	menu.add_icon_item(load(Library.ICON_OPEN) as Icon, "Open project", 4)
+	Utils.set_menu_action_shortcut(menu, 4, "open_project")
 
 	var recent_submenu: PopupMenu = PopupMenu.new()
 	recent_submenu.name = "RecentProjectsSubMenu"
@@ -299,6 +302,7 @@ func _create_project_popup_menu() -> void:
 	menu.add_icon_item(load(Library.ICON_WELCOME) as Icon, "Welcome screen", 9)
 	menu.add_separator()
 	menu.add_icon_item(load(Library.ICON_PROJECT_SETTINGS) as Icon, "Project settings", 7)
+	Utils.set_menu_action_shortcut(menu, 7, "open_project_settings")
 	menu.add_icon_item(load(Library.ICON_CLOSE) as Icon, "Quit", 8)
 
 	menu.id_pressed.connect(_on_project_popup_menu_id_pressed)
@@ -362,11 +366,14 @@ func _create_edit_popup_menu() -> void:
 	menu.add_theme_constant_override("icon_max_width", 20)
 
 	menu.add_icon_item(load(Library.ICON_UNDO) as Icon, tr("Undo"), 0)
+	Utils.set_menu_action_shortcut(menu, 0, "ui_undo")
 	menu.add_icon_item(load(Library.ICON_REDO) as Icon, tr("Redo"), 1)
+	Utils.set_menu_action_shortcut(menu, 1, "ui_redo")
 	menu.add_icon_item(load(Library.ICON_REFRESH) as Icon, tr("History"), 2)
 
 	menu.add_separator()
 	menu.add_icon_item(load(Library.ICON_FILE_ADD) as Texture2D, tr("Add files"), 3)
+	Utils.set_menu_action_shortcut(menu, 3, "import_files")
 	menu.add_icon_item(load(Library.ICON_OPEN) as Texture2D, tr("Add folder"), 4)
 	menu.add_icon_item(load(Library.ICON_FILE_TEXT) as Texture2D, tr("Add text"), 5)
 	menu.add_icon_item(load(Library.ICON_FILE_COLOR) as Texture2D, tr("Add color"), 6)
@@ -449,10 +456,12 @@ func _create_preferences_popup_menu() -> void:
 
 	menu.add_theme_constant_override("icon_max_width", 20)
 	menu.add_icon_item(load(Library.ICON_EDITOR_SETTINGS) as Icon, "Editor settings", 0)
+	Utils.set_menu_action_shortcut(menu, 0, "open_settings")
 	if not OS.has_feature("lite"):
 		menu.add_icon_item(load(Library.ICON_MODULE_MANAGER) as Icon, "Module manager", 1)
 		menu.add_separator()
 		menu.add_icon_item(load(Library.ICON_COMMAND_PROMPT) as Icon, "Command bar", 2)
+		Utils.set_menu_action_shortcut(menu, 2, "open_command_bar")
 
 	if is_macos_global_menu:
 		menu.add_separator()
@@ -484,6 +493,7 @@ func _create_info_popup_menu() -> void:
 	menu.add_separator()
 	menu.add_icon_item(load(Library.ICON_LINK) as Icon, "Website", 4)
 	menu.add_icon_item(load(Library.ICON_HELP) as Icon, "About GoZen", 5)
+	Utils.set_menu_action_shortcut(menu, 5, "help")
 
 	menu.id_pressed.connect(_on_info_popup_menu_id_pressed)
 

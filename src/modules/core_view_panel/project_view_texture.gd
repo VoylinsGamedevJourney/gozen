@@ -302,6 +302,7 @@ func _open_context_menu() -> void:
 	popup.add_item(
 			"Close full screen preview" if preview_window else "Open full screen preview",
 			PopupType.TOGGLE_PREVIEW_WINDOW)
+	Utils.set_menu_action_shortcut(popup, PopupType.TOGGLE_PREVIEW_WINDOW, "toggle_fullscreen")
 	popup.id_pressed.connect(_on_popup_id_pressed)
 	PopupManager.show_menu(popup)
 
