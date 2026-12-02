@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://cjt1yfy4dbelj"
+path="res://.godot/imported/color_isolation.glsl-377e6d3768d66cc81588da702fe9f5fc.res"
+
+[deps]
+
+source_file="res://modules/core_effects/visual/color_isolation.glsl"
+dest_files=["res://.godot/imported/color_isolation.glsl-377e6d3768d66cc81588da702fe9f5fc.res"]
+
+[params]
+

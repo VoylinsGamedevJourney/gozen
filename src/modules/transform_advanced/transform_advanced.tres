@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="Effect" format=3 uid="uid://bkkohbxwohdao"]
+[gd_resource type="Resource" script_class="AdvancedTransformEffect" format=3 uid="uid://bkkohbxwohdao"]
 
 [ext_resource type="Script" uid="uid://d25iocjdybfbl" path="res://scripts/classes/effect_ui.gd" id="1_t6xty"]
 [ext_resource type="Script" uid="uid://c68tgvx8rgvd4" path="res://scripts/classes/effect_param.gd" id="2_sk0c1"]
