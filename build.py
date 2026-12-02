@@ -242,6 +242,7 @@ def main() -> ExitCode:
     if target_platform in ["linux", "macos"]:
         arch = _print_options("Choose architecture", ["x86_64", "arm64"])
 
+    print("(Debug version is required to be build!)")
     target = _print_options("Select target", [TARGET_DEV, TARGET_RELEASE])
     threads = _print_nums(
         "Choose number of threads",
