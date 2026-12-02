@@ -41,7 +41,7 @@
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_klhbv"]
 
-[node name="Welcome" type="PanelContainer" unique_id=248286192 node_paths=PackedStringArray("full_only_buttons", "tab_container", "option_button_language", "option_button_theme", "spinbox_gui_scale", "option_button_video_drag", "grid_modes", "grid_shortcuts", "button_flow_website", "button_flow_manual", "button_flow_tutorials", "button_flow_discord", "button_flow_source_code", "button_flow_support_kofi", "option_button_default_keyframe_type", "button_steam_workshop", "button_gozen_module_repo", "option_button_default_profile", "region_in_line_edit", "region_out_line_edit", "spinbox_resolution_x", "spinbox_resolution_y", "spinbox_framerate", "check_button_auto_save", "option_button_empty_space")]
+[node name="Welcome" type="PanelContainer" unique_id=248286192 node_paths=PackedStringArray("full_only_buttons", "tab_container", "option_button_language", "option_button_theme", "spinbox_gui_scale", "option_button_video_drag", "grid_modes", "grid_shortcuts", "button_flow_website", "button_flow_manual", "button_flow_tutorials", "button_flow_discord", "button_flow_source_code", "option_button_default_keyframe_type", "button_steam_workshop", "button_gozen_module_repo", "option_button_default_profile", "region_in_line_edit", "region_out_line_edit", "spinbox_resolution_x", "spinbox_resolution_y", "spinbox_framerate", "check_button_auto_save", "option_button_empty_space")]
 material = ExtResource("1_hdf7e")
 anchors_preset = 15
 anchor_right = 1.0
@@ -51,30 +51,29 @@ grow_vertical = 2
 theme_type_variation = &"overlay_background"
 script = ExtResource("1_1s38k")
 full_only_buttons = [NodePath("Margin/Control/PanelContainer/Margin/HBox/Sidebar/ModulesButton")]
-tab_container = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer")
-option_button_language = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/MiddleHBox/LanguageOptionButton")
-option_button_theme = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/MiddleHBox/Grid/ThemeOptionButton")
-spinbox_gui_scale = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/MiddleHBox/Grid/GUIScaleSpinbox")
-option_button_video_drag = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineSettingsHBox/VideoDraggingBehaviourOptionButton")
-grid_modes = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ModesHBox/ModeGrid")
-grid_shortcuts = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid")
-button_flow_website = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/BottomVBox/ButtonsHFlow/WebsiteButton")
-button_flow_manual = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/BottomVBox/ButtonsHFlow/ManualButton")
-button_flow_tutorials = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/BottomVBox/ButtonsHFlow/YTtutorialsButton")
-button_flow_discord = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/BottomVBox/ButtonsHFlow/DiscordButton")
-button_flow_source_code = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/BottomVBox/ButtonsHFlow/SourceCodeButton")
-button_flow_support_kofi = NodePath("")
-option_button_default_keyframe_type = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox/DefaultHBox/DefaultKeyframeTypeOptionButton")
-button_steam_workshop = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox/HBoxContainer2/VBoxContainer/SteamWorkshopButton")
-button_gozen_module_repo = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox/HBoxContainer/SceneModuleRepoButton")
-option_button_default_profile = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox/GridContainer/DefaultRenderProfileOptionButton")
-region_in_line_edit = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox/GridContainer2/RegionInLineEdit")
-region_out_line_edit = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox/GridContainer2/RegionOutLineEdit")
-spinbox_resolution_x = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox/DefaultsGridContainer/DefaultProjectResolutionHBox/XSpinBox")
-spinbox_resolution_y = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox/DefaultsGridContainer/DefaultProjectResolutionHBox/YSpinBox")
-spinbox_framerate = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox/DefaultsGridContainer/FPSSpinBox")
-check_button_auto_save = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox/ExtraGridContainer/CheckButton")
-option_button_empty_space = NodePath("Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox/ExtraGridContainer/EmptySpaceOptionButton")
+tab_container = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab")
+option_button_language = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/MiddleHBox/LanguageOptionButton")
+option_button_theme = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/MiddleHBox/Grid/ThemeOptionButton")
+spinbox_gui_scale = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/MiddleHBox/Grid/GUIScaleSpinbox")
+option_button_video_drag = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineSettingsHBox/VideoDraggingBehaviourOptionButton")
+grid_modes = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ModesHBox/ModeGrid")
+grid_shortcuts = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid")
+button_flow_website = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/BottomVBox/ButtonsHFlow/WebsiteButton")
+button_flow_manual = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/BottomVBox/ButtonsHFlow/ManualButton")
+button_flow_tutorials = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/BottomVBox/ButtonsHFlow/YTtutorialsButton")
+button_flow_discord = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/BottomVBox/ButtonsHFlow/DiscordButton")
+button_flow_source_code = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/BottomVBox/ButtonsHFlow/SourceCodeButton")
+option_button_default_keyframe_type = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox/DefaultHBox/DefaultKeyframeTypeOptionButton")
+button_steam_workshop = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox/HBoxContainer2/VBoxContainer/SteamWorkshopButton")
+button_gozen_module_repo = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox/HBoxContainer/SceneModuleRepoButton")
+option_button_default_profile = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox/GridContainer/DefaultRenderProfileOptionButton")
+region_in_line_edit = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox/GridContainer2/RegionInLineEdit")
+region_out_line_edit = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox/GridContainer2/RegionOutLineEdit")
+spinbox_resolution_x = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox/DefaultsGridContainer/DefaultProjectResolutionHBox/XSpinBox")
+spinbox_resolution_y = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox/DefaultsGridContainer/DefaultProjectResolutionHBox/YSpinBox")
+spinbox_framerate = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox/DefaultsGridContainer/FPSSpinBox")
+check_button_auto_save = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox/ExtraGridContainer/CheckButton")
+option_button_empty_space = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox/ExtraGridContainer/EmptySpaceOptionButton")
 
 [node name="Margin" type="MarginContainer" parent="." unique_id=1015140807]
 layout_mode = 2
@@ -182,47 +181,53 @@ size_flags_vertical = 3
 layout_mode = 2
 text = "Close"
 
-[node name="TabContainer" type="TabContainer" parent="Margin/Control/PanelContainer/Margin/HBox" unique_id=824041727]
+[node name="Scroll" type="ScrollContainer" parent="Margin/Control/PanelContainer/Margin/HBox" unique_id=129822547]
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_scroll_mode = 0
+
+[node name="Tab" type="TabContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll" unique_id=824041727]
 auto_translate_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
+size_flags_vertical = 3
 current_tab = 0
 tabs_visible = false
 
-[node name="WelcomeVBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer" unique_id=143545459]
+[node name="WelcomeVBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab" unique_id=143545459]
 auto_translate_mode = 1
 layout_mode = 2
 theme_override_constants/separation = 30
 metadata/_tab_index = 0
 
-[node name="TopVBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox" unique_id=1940201687]
+[node name="TopVBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox" unique_id=1940201687]
 layout_mode = 2
 
-[node name="WelcomeTitleHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/TopVBox" unique_id=2121782884]
+[node name="WelcomeTitleHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/TopVBox" unique_id=2121782884]
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/TopVBox/WelcomeTitleHBox" unique_id=601853438]
+[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/TopVBox/WelcomeTitleHBox" unique_id=601853438]
 layout_mode = 2
 texture = ExtResource("14_m5hjr")
 expand_mode = 3
 
-[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/TopVBox/WelcomeTitleHBox" unique_id=152635163]
+[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/TopVBox/WelcomeTitleHBox" unique_id=152635163]
 layout_mode = 2
 theme_type_variation = &"title_label"
 text = "Welcome to GoZen!"
 
-[node name="HSeparator" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/TopVBox" unique_id=1661634524]
+[node name="HSeparator" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/TopVBox" unique_id=1661634524]
 layout_mode = 2
 
-[node name="InfoHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/TopVBox" unique_id=1256655163]
+[node name="InfoHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/TopVBox" unique_id=1256655163]
 layout_mode = 2
 
-[node name="VBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/TopVBox/InfoHBox" unique_id=1723103084]
+[node name="VBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/TopVBox/InfoHBox" unique_id=1723103084]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="InfoTopLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/TopVBox/InfoHBox/VBox" unique_id=844237319]
+[node name="InfoTopLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/TopVBox/InfoHBox/VBox" unique_id=844237319]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -230,7 +235,7 @@ size_flags_vertical = 1
 text = "Thank you for using GoZen and giving this video editor a try. GoZen is a minimalist, modern, open-source, customizable, and modular video editor for beginners and semi-professionals designed to make editing simple, fast, and stress-free."
 autowrap_mode = 3
 
-[node name="InfoBottomLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/TopVBox/InfoHBox/VBox" unique_id=1863383267]
+[node name="InfoBottomLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/TopVBox/InfoHBox/VBox" unique_id=1863383267]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -238,7 +243,7 @@ size_flags_vertical = 1
 text = "GoZen's not trying to compete with bigger video editors, our goal is to provide a strong basic video editor with everything you need and nothing you don't. Use the buttons on the left of the screen to navigate the introduction to using this video editor."
 autowrap_mode = 3
 
-[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/TopVBox/InfoHBox" unique_id=2056267998]
+[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/TopVBox/InfoHBox" unique_id=2056267998]
 custom_minimum_size = Vector2(100, 200)
 custom_maximum_size = Vector2(300, -1)
 layout_mode = 2
@@ -247,41 +252,41 @@ texture = ExtResource("3_kfldb")
 expand_mode = 3
 stretch_mode = 5
 
-[node name="MiddleHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox" unique_id=1605243299]
+[node name="MiddleHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox" unique_id=1605243299]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="LanguageLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/MiddleHBox" unique_id=1103464244]
+[node name="LanguageLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/MiddleHBox" unique_id=1103464244]
 layout_mode = 2
 text = "Language"
 
-[node name="LanguageOptionButton" type="OptionButton" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/MiddleHBox" unique_id=672800389]
+[node name="LanguageOptionButton" type="OptionButton" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/MiddleHBox" unique_id=672800389]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_vertical = 4
 
-[node name="Spacer" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/MiddleHBox" unique_id=1879044670]
+[node name="Spacer" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/MiddleHBox" unique_id=1879044670]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Grid" type="GridContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/MiddleHBox" unique_id=238516421]
+[node name="Grid" type="GridContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/MiddleHBox" unique_id=238516421]
 layout_mode = 2
 columns = 2
 
-[node name="ThemeLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/MiddleHBox/Grid" unique_id=1121414701]
+[node name="ThemeLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/MiddleHBox/Grid" unique_id=1121414701]
 layout_mode = 2
 text = "Theme"
 
-[node name="ThemeOptionButton" type="OptionButton" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/MiddleHBox/Grid" unique_id=537647571]
+[node name="ThemeOptionButton" type="OptionButton" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/MiddleHBox/Grid" unique_id=537647571]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 
-[node name="GUIScaleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/MiddleHBox/Grid" unique_id=523908528]
+[node name="GUIScaleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/MiddleHBox/Grid" unique_id=523908528]
 layout_mode = 2
 text = "GUI Scale"
 
-[node name="GUIScaleSpinbox" type="SpinBox" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/MiddleHBox/Grid" unique_id=1790250910]
+[node name="GUIScaleSpinbox" type="SpinBox" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/MiddleHBox/Grid" unique_id=1790250910]
 layout_mode = 2
 min_value = 50.0
 max_value = 300.0
@@ -289,12 +294,12 @@ step = 5.0
 value = 100.0
 suffix = "%"
 
-[node name="BottomVBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox" unique_id=1109742423]
+[node name="BottomVBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox" unique_id=1109742423]
 layout_mode = 2
 size_flags_vertical = 3
 alignment = 1
 
-[node name="ButtonsHFlow" type="HFlowContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/BottomVBox" unique_id=1587485008]
+[node name="ButtonsHFlow" type="HFlowContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/BottomVBox" unique_id=1587485008]
 custom_minimum_size = Vector2(500, 130)
 layout_mode = 2
 size_flags_horizontal = 4
@@ -303,7 +308,7 @@ theme_override_constants/h_separation = 20
 theme_override_constants/v_separation = 17
 alignment = 1
 
-[node name="WebsiteButton" type="Button" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/BottomVBox/ButtonsHFlow" unique_id=428810428]
+[node name="WebsiteButton" type="Button" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/BottomVBox/ButtonsHFlow" unique_id=428810428]
 custom_minimum_size = Vector2(112, 40)
 layout_mode = 2
 size_flags_vertical = 4
@@ -311,7 +316,7 @@ text = "Website"
 icon = ExtResource("3_kfldb")
 expand_icon = true
 
-[node name="ManualButton" type="Button" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/BottomVBox/ButtonsHFlow" unique_id=317184388]
+[node name="ManualButton" type="Button" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/BottomVBox/ButtonsHFlow" unique_id=317184388]
 custom_minimum_size = Vector2(103, 40)
 layout_mode = 2
 size_flags_vertical = 4
@@ -319,7 +324,7 @@ text = "Manual"
 icon = ExtResource("4_shhtm")
 expand_icon = true
 
-[node name="YTtutorialsButton" type="Button" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/BottomVBox/ButtonsHFlow" unique_id=1144005268]
+[node name="YTtutorialsButton" type="Button" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/BottomVBox/ButtonsHFlow" unique_id=1144005268]
 custom_minimum_size = Vector2(178, 40)
 layout_mode = 2
 size_flags_vertical = 4
@@ -327,7 +332,7 @@ text = "YouTube tutorials"
 icon = ExtResource("5_e3rrl")
 expand_icon = true
 
-[node name="DiscordButton" type="Button" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/BottomVBox/ButtonsHFlow" unique_id=18237734]
+[node name="DiscordButton" type="Button" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/BottomVBox/ButtonsHFlow" unique_id=18237734]
 custom_minimum_size = Vector2(103, 40)
 layout_mode = 2
 size_flags_vertical = 4
@@ -335,7 +340,7 @@ text = "Discord"
 icon = ExtResource("6_prgn0")
 expand_icon = true
 
-[node name="SourceCodeButton" type="Button" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/WelcomeVBox/BottomVBox/ButtonsHFlow" unique_id=1399314910]
+[node name="SourceCodeButton" type="Button" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/BottomVBox/ButtonsHFlow" unique_id=1399314910]
 custom_minimum_size = Vector2(133, 40)
 layout_mode = 2
 size_flags_vertical = 4
@@ -343,33 +348,33 @@ text = "Source Code"
 icon = ExtResource("7_vp31h")
 expand_icon = true
 
-[node name="BasicsVBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer" unique_id=2071702579]
+[node name="BasicsVBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab" unique_id=2071702579]
 auto_translate_mode = 1
 visible = false
 layout_mode = 2
 metadata/_tab_index = 1
 
-[node name="AddingFilesHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox" unique_id=26694188]
+[node name="AddingFilesHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox" unique_id=26694188]
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/AddingFilesHBox" unique_id=1134438174]
+[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/AddingFilesHBox" unique_id=1134438174]
 layout_mode = 2
 texture = ExtResource("10_2fqae")
 expand_mode = 3
 
-[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/AddingFilesHBox" unique_id=2037204952]
+[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/AddingFilesHBox" unique_id=2037204952]
 layout_mode = 2
 theme_type_variation = &"title_label"
 text = "Adding files"
 
-[node name="HSeparator" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox" unique_id=1813769632]
+[node name="HSeparator" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox" unique_id=1813769632]
 layout_mode = 2
 
-[node name="AddFilesHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox" unique_id=1698060240]
+[node name="AddFilesHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox" unique_id=1698060240]
 propagate_maximum_size = false
 layout_mode = 2
 
-[node name="RichTextLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/AddFilesHBox" unique_id=14343875]
+[node name="RichTextLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/AddFilesHBox" unique_id=14343875]
 custom_minimum_size = Vector2(441, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -377,12 +382,12 @@ size_flags_vertical = 0
 text = "You can add files by dragging them from your file manager into the editor. Right clicking the file panel in an empty space or folder will also give the option to add files. Besides that, on top of the file panel there's a button which you can press to add files."
 autowrap_mode = 3
 
-[node name="Spacer2" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/AddFilesHBox" unique_id=2012800381]
+[node name="Spacer2" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/AddFilesHBox" unique_id=2012800381]
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="HFlowContainer" type="HFlowContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/AddFilesHBox" unique_id=2124802431]
+[node name="HFlowContainer" type="HFlowContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/AddFilesHBox" unique_id=2124802431]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -392,622 +397,622 @@ theme_override_constants/v_separation = -11
 alignment = 1
 last_wrap_alignment = 2
 
-[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/AddFilesHBox/HFlowContainer" unique_id=1345119697]
+[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/AddFilesHBox/HFlowContainer" unique_id=1345119697]
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
 texture = ExtResource("10_8fxic")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="TextureRect2" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/AddFilesHBox/HFlowContainer" unique_id=533311291]
+[node name="TextureRect2" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/AddFilesHBox/HFlowContainer" unique_id=533311291]
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
 texture = ExtResource("11_20rhv")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="TextureRect3" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/AddFilesHBox/HFlowContainer" unique_id=507309559]
+[node name="TextureRect3" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/AddFilesHBox/HFlowContainer" unique_id=507309559]
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
 texture = ExtResource("12_na4r8")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="TextureRect4" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/AddFilesHBox/HFlowContainer" unique_id=721919058]
+[node name="TextureRect4" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/AddFilesHBox/HFlowContainer" unique_id=721919058]
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
 texture = ExtResource("13_5cfbf")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="TextureRect5" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/AddFilesHBox/HFlowContainer" unique_id=765009735]
+[node name="TextureRect5" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/AddFilesHBox/HFlowContainer" unique_id=765009735]
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
 texture = ExtResource("14_m5hjr")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Spacer3" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/AddFilesHBox" unique_id=1752103383]
+[node name="Spacer3" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/AddFilesHBox" unique_id=1752103383]
 custom_minimum_size = Vector2(40, 0)
 layout_mode = 2
 
-[node name="Spacer1" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox" unique_id=37687573]
+[node name="Spacer1" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox" unique_id=37687573]
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 
-[node name="TimelineHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox" unique_id=1255438229]
+[node name="TimelineHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox" unique_id=1255438229]
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineHBox" unique_id=794136080]
+[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineHBox" unique_id=794136080]
 layout_mode = 2
 texture = ExtResource("11_squ3r")
 expand_mode = 3
 
-[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineHBox" unique_id=600544000]
+[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineHBox" unique_id=600544000]
 layout_mode = 2
 theme_type_variation = &"title_label"
 text = "The timeline"
 
-[node name="HSeparator2" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox" unique_id=1238091690]
+[node name="HSeparator2" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox" unique_id=1238091690]
 layout_mode = 2
 
-[node name="TimelineDataHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox" unique_id=613473764]
+[node name="TimelineDataHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox" unique_id=613473764]
 layout_mode = 2
 
-[node name="InfoVBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineDataHBox" unique_id=300086037]
+[node name="InfoVBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineDataHBox" unique_id=300086037]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="TopLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineDataHBox/InfoVBox" unique_id=311616207]
+[node name="TopLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineDataHBox/InfoVBox" unique_id=311616207]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "The timeline in GoZen is quite different from other video editors, as in audio and visual clips can be put on the same tracks. This keeps the timeline more compact and gives your more freedom to place your clips wherever you want."
 autowrap_mode = 3
 
-[node name="BottomLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineDataHBox/InfoVBox" unique_id=1205659589]
+[node name="BottomLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineDataHBox/InfoVBox" unique_id=1205659589]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Some people do prefer to have their videos split into 2 clips, separating the visuals from the audio. This is possible by holding CTRL/SHIFT when dragging in video files to the timeline."
 autowrap_mode = 3
 
-[node name="Spacer1" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineDataHBox" unique_id=1850579927]
+[node name="Spacer1" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineDataHBox" unique_id=1850579927]
 custom_minimum_size = Vector2(10, 20)
 layout_mode = 2
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineDataHBox" unique_id=2013084744]
+[node name="VBoxContainer" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineDataHBox" unique_id=2013084744]
 custom_minimum_size = Vector2(250, 0)
 layout_mode = 2
 
-[node name="Audio" type="PanelContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineDataHBox/VBoxContainer" unique_id=1421079796]
+[node name="Audio" type="PanelContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineDataHBox/VBoxContainer" unique_id=1421079796]
 custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 offset_transform_enabled = true
 offset_transform_position = Vector2(10, 0)
 theme_override_styles/panel = ExtResource("16_na4r8")
 
-[node name="Label" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineDataHBox/VBoxContainer/Audio" unique_id=879250830]
+[node name="Label" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineDataHBox/VBoxContainer/Audio" unique_id=879250830]
 layout_mode = 2
 text = "Audio Clip Example"
 horizontal_alignment = 1
 
-[node name="Color" type="PanelContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineDataHBox/VBoxContainer" unique_id=1085775781]
+[node name="Color" type="PanelContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineDataHBox/VBoxContainer" unique_id=1085775781]
 custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 theme_override_styles/panel = ExtResource("17_tiqc3")
 
-[node name="Label2" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineDataHBox/VBoxContainer/Color" unique_id=540615224]
+[node name="Label2" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineDataHBox/VBoxContainer/Color" unique_id=540615224]
 layout_mode = 2
 text = "Color Clip Example"
 horizontal_alignment = 1
 
-[node name="Image" type="PanelContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineDataHBox/VBoxContainer" unique_id=875373445]
+[node name="Image" type="PanelContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineDataHBox/VBoxContainer" unique_id=875373445]
 custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 offset_transform_enabled = true
 offset_transform_position = Vector2(-10, 0)
 theme_override_styles/panel = ExtResource("18_7mdm2")
 
-[node name="Label3" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineDataHBox/VBoxContainer/Image" unique_id=219313486]
+[node name="Label3" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineDataHBox/VBoxContainer/Image" unique_id=219313486]
 layout_mode = 2
 text = "Image Clip Example"
 horizontal_alignment = 1
 
-[node name="Scene" type="PanelContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineDataHBox/VBoxContainer" unique_id=1747808641]
+[node name="Scene" type="PanelContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineDataHBox/VBoxContainer" unique_id=1747808641]
 custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 offset_transform_enabled = true
 offset_transform_position = Vector2(10, 0)
 theme_override_styles/panel = ExtResource("19_y7s35")
 
-[node name="Label4" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineDataHBox/VBoxContainer/Scene" unique_id=1862661187]
+[node name="Label4" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineDataHBox/VBoxContainer/Scene" unique_id=1862661187]
 layout_mode = 2
 text = "Scene Clip Example"
 horizontal_alignment = 1
 
-[node name="Text" type="PanelContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineDataHBox/VBoxContainer" unique_id=1382489400]
+[node name="Text" type="PanelContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineDataHBox/VBoxContainer" unique_id=1382489400]
 custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 theme_override_styles/panel = ExtResource("20_mihfh")
 
-[node name="Label5" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineDataHBox/VBoxContainer/Text" unique_id=372668512]
+[node name="Label5" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineDataHBox/VBoxContainer/Text" unique_id=372668512]
 layout_mode = 2
 text = "Text Clip Example"
 horizontal_alignment = 1
 
-[node name="Video" type="PanelContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineDataHBox/VBoxContainer" unique_id=1401298583]
+[node name="Video" type="PanelContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineDataHBox/VBoxContainer" unique_id=1401298583]
 custom_minimum_size = Vector2(0, 22)
 layout_mode = 2
 offset_transform_enabled = true
 offset_transform_position = Vector2(10, 0)
 theme_override_styles/panel = ExtResource("21_vnt2v")
 
-[node name="Label6" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineDataHBox/VBoxContainer/Video" unique_id=25799882]
+[node name="Label6" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineDataHBox/VBoxContainer/Video" unique_id=25799882]
 layout_mode = 2
 text = "Video Clip Example"
 horizontal_alignment = 1
 
-[node name="Spacer2" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineDataHBox" unique_id=1597733700]
+[node name="Spacer2" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineDataHBox" unique_id=1597733700]
 custom_minimum_size = Vector2(10, 20)
 layout_mode = 2
 
-[node name="Spacer" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox" unique_id=2032032352]
+[node name="Spacer" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox" unique_id=2032032352]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 
-[node name="TimelineSettingsHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox" unique_id=505684475]
+[node name="TimelineSettingsHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox" unique_id=505684475]
 layout_mode = 2
 size_flags_horizontal = 0
 
-[node name="Label" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineSettingsHBox" unique_id=1388314614]
+[node name="Label" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineSettingsHBox" unique_id=1388314614]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 size_flags_horizontal = 2
 text = "Default video dragging behaviour:"
 autowrap_mode = 3
 
-[node name="VideoDraggingBehaviourOptionButton" type="OptionButton" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox/TimelineSettingsHBox" unique_id=476524330]
+[node name="VideoDraggingBehaviourOptionButton" type="OptionButton" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineSettingsHBox" unique_id=476524330]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 0
 
-[node name="Spacer2" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox" unique_id=2076602784]
+[node name="Spacer2" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox" unique_id=2076602784]
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 
-[node name="Label2" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/BasicsVBox" unique_id=1309940192]
+[node name="Label2" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox" unique_id=1309940192]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Moving through the timeline can be done with the scroll wheel, and scrolling between tracks can be done by holding SHIFT. Zooming in on the timeline can be done by holding CTRL and making the tracks bigger/smaller can be done with CTRL+SHIFT. "
 autowrap_mode = 3
 
-[node name="EditingVBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer" unique_id=753737045]
+[node name="EditingVBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab" unique_id=753737045]
 auto_translate_mode = 1
 visible = false
 layout_mode = 2
 metadata/_tab_index = 2
 
-[node name="EditingTitleHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox" unique_id=391731784]
+[node name="EditingTitleHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox" unique_id=391731784]
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/EditingTitleHBox" unique_id=425649285]
+[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/EditingTitleHBox" unique_id=425649285]
 layout_mode = 2
 texture = ExtResource("22_a1n7k")
 expand_mode = 3
 
-[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/EditingTitleHBox" unique_id=1922535087]
+[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/EditingTitleHBox" unique_id=1922535087]
 layout_mode = 2
 theme_type_variation = &"title_label"
 text = "Editing in GoZen"
 
-[node name="HSeparator" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox" unique_id=15175655]
+[node name="HSeparator" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox" unique_id=15175655]
 layout_mode = 2
 
-[node name="InfoLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox" unique_id=907073124]
+[node name="InfoLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox" unique_id=907073124]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 text = "The editing process is quite straight forward due to the minimalistic UI and functionality. There are some shortcuts to be aware of to make your editing more comfortable and the default position of those  shortcuts make it possible to keep your left hand on your keyboard and right hand on your mouse. Ergonomics are important."
 autowrap_mode = 3
 
-[node name="Spacer1" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox" unique_id=313857595]
+[node name="Spacer1" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox" unique_id=313857595]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 
-[node name="TimelineModesHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox" unique_id=425317814]
+[node name="TimelineModesHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox" unique_id=425317814]
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/TimelineModesHBox" unique_id=1958424096]
+[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/TimelineModesHBox" unique_id=1958424096]
 layout_mode = 2
 texture = ExtResource("22_y7s35")
 expand_mode = 3
 
-[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/TimelineModesHBox" unique_id=1239914474]
+[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/TimelineModesHBox" unique_id=1239914474]
 layout_mode = 2
 theme_type_variation = &"title_label"
 text = "Timeline mode shortcuts"
 
-[node name="HSeparator2" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox" unique_id=197987980]
+[node name="HSeparator2" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox" unique_id=197987980]
 layout_mode = 2
 
-[node name="ModesHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox" unique_id=1124739491]
+[node name="ModesHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox" unique_id=1124739491]
 layout_mode = 2
 theme_override_constants/separation = 10
 
-[node name="ModeInfoLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ModesHBox" unique_id=2140867908]
+[node name="ModeInfoLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ModesHBox" unique_id=2140867908]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "GoZen has 2 timeline modes. The default mode is for selecting/moving/... clips, the other mode cut clips where you clip. These modes can be toggled with shortcuts and is a fast way to edit your videos."
 autowrap_mode = 3
 
-[node name="VSeparator" type="VSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ModesHBox" unique_id=1225831807]
+[node name="VSeparator" type="VSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ModesHBox" unique_id=1225831807]
 layout_mode = 2
 
-[node name="ModeGrid" type="GridContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ModesHBox" unique_id=1260449104]
+[node name="ModeGrid" type="GridContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ModesHBox" unique_id=1260449104]
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_constants/h_separation = 20
 columns = 2
 
-[node name="SelectModeLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ModesHBox/ModeGrid" unique_id=896410375]
+[node name="SelectModeLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ModesHBox/ModeGrid" unique_id=896410375]
 layout_mode = 2
 text = "Select mode:"
 
-[node name="LineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ModesHBox/ModeGrid" unique_id=991003245]
+[node name="LineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ModesHBox/ModeGrid" unique_id=991003245]
 custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 
-[node name="CutModeLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ModesHBox/ModeGrid" unique_id=1783390560]
+[node name="CutModeLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ModesHBox/ModeGrid" unique_id=1783390560]
 layout_mode = 2
 text = "Cut mode:"
 
-[node name="CutModeLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ModesHBox/ModeGrid" unique_id=1777739384]
+[node name="CutModeLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ModesHBox/ModeGrid" unique_id=1777739384]
 custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 
-[node name="Spacer2" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox" unique_id=599659314]
+[node name="Spacer2" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox" unique_id=599659314]
 custom_minimum_size = Vector2(0, 20)
 layout_mode = 2
 
-[node name="TimelineShortcutsHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox" unique_id=1958318286]
+[node name="TimelineShortcutsHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox" unique_id=1958318286]
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/TimelineShortcutsHBox" unique_id=1408463004]
+[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/TimelineShortcutsHBox" unique_id=1408463004]
 layout_mode = 2
 texture = ExtResource("23_mihfh")
 expand_mode = 3
 
-[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/TimelineShortcutsHBox" unique_id=1158716655]
+[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/TimelineShortcutsHBox" unique_id=1158716655]
 layout_mode = 2
 theme_type_variation = &"title_label"
 text = "Timeline shortcuts"
 
-[node name="HSeparator3" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox" unique_id=1632416930]
+[node name="HSeparator3" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox" unique_id=1632416930]
 layout_mode = 2
 
-[node name="ShortcutsInfoLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox" unique_id=1813743308]
+[node name="ShortcutsInfoLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox" unique_id=1813743308]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Everybody has their own editing style and shortcuts, feel free to adjust the shortcuts here. You can always change these later on in the settings menu."
 autowrap_mode = 3
 
-[node name="Spacer3" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox" unique_id=1145827757]
+[node name="Spacer3" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox" unique_id=1145827757]
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 
-[node name="ShortcutsGrid" type="GridContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox" unique_id=79529529]
+[node name="ShortcutsGrid" type="GridContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox" unique_id=79529529]
 layout_mode = 2
 size_flags_vertical = 4
 theme_override_constants/h_separation = 20
 columns = 5
 
-[node name="CutPlayheadLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=1079670859]
+[node name="CutPlayheadLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=1079670859]
 layout_mode = 2
 text = "Cut at playhead:"
 
-[node name="CutPlayheadLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=1198434453]
+[node name="CutPlayheadLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=1198434453]
 custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 
-[node name="Spacer1" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=413935725]
+[node name="Spacer1" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=413935725]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="DeleteLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=1679553931]
+[node name="DeleteLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=1679553931]
 layout_mode = 2
 text = "Delete:"
 
-[node name="DeleteLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=757150648]
+[node name="DeleteLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=757150648]
 custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 
-[node name="CutCursorLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=143983922]
+[node name="CutCursorLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=143983922]
 layout_mode = 2
 text = "Cut at cursor:"
 
-[node name="CutCursorLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=599839764]
+[node name="CutCursorLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=599839764]
 custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 
-[node name="Spacer2" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=1709284051]
+[node name="Spacer2" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=1709284051]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="RippleDeleteLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=527047020]
+[node name="RippleDeleteLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=527047020]
 layout_mode = 2
 text = "Ripple delete:"
 
-[node name="RippleDeleteLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=1952338422]
+[node name="RippleDeleteLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=1952338422]
 custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 
-[node name="RemoveEmptySpaceLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=455561285]
+[node name="RemoveEmptySpaceLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=455561285]
 layout_mode = 2
 tooltip_text = "Remove empty space on cursor position."
 mouse_filter = 1
 text = "Remove empty space:"
 
-[node name="RemoveEmptySpaceLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=1814398555]
+[node name="RemoveEmptySpaceLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=1814398555]
 custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 tooltip_text = "Remove empty space on cursor position."
 
-[node name="Spacer3" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=1516989745]
+[node name="Spacer3" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=1516989745]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="OpenMarkerPopupLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=451617740]
+[node name="OpenMarkerPopupLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=451617740]
 layout_mode = 2
 text = "Open marker popup:"
 
-[node name="OpenMarkerPopupLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=801224705]
+[node name="OpenMarkerPopupLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=801224705]
 custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 
-[node name="DuplicatgeLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=555037389]
+[node name="DuplicatgeLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=555037389]
 layout_mode = 2
 text = "Duplicate clip:"
 
-[node name="DuplicateLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=687322962]
+[node name="DuplicateLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=687322962]
 custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 
-[node name="Spacer4" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=2127033800]
+[node name="Spacer4" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=2127033800]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="OpenEffectsPopupLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=1986180633]
+[node name="OpenEffectsPopupLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=1986180633]
 layout_mode = 2
 text = "Add effects popup:"
 
-[node name="OpenEffectsPopupLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=1554059662]
+[node name="OpenEffectsPopupLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=1554059662]
 custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 
-[node name="TrimToStartLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=1777640969]
+[node name="TrimToStartLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=1777640969]
 layout_mode = 2
 text = "Trim to start:"
 
-[node name="TrimToStartLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=1635117468]
+[node name="TrimToStartLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=1635117468]
 custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 
-[node name="Spacer5" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=612739445]
+[node name="Spacer5" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=612739445]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="FocusOnPlayheadLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=1202642198]
+[node name="FocusOnPlayheadLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=1202642198]
 layout_mode = 2
 text = "Focus on playhead:"
 
-[node name="FocusOnPlayheadLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=913074412]
+[node name="FocusOnPlayheadLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=913074412]
 custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 
-[node name="TrimToEndLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=917611844]
+[node name="TrimToEndLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=917611844]
 layout_mode = 2
 text = "Trim to end:"
 
-[node name="TrimToEndLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=484490957]
+[node name="TrimToEndLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=484490957]
 custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 
-[node name="Spacer6" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=2101163413]
+[node name="Spacer6" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=2101163413]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="FocusOnTimelineLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=1056572435]
+[node name="FocusOnTimelineLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=1056572435]
 layout_mode = 2
 text = "Focus on timeline:"
 
-[node name="FocusOnTimelineLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EditingVBox/ShortcutsGrid" unique_id=804101207]
+[node name="FocusOnTimelineLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid" unique_id=804101207]
 custom_minimum_size = Vector2(170, 0)
 layout_mode = 2
 
-[node name="EffectsScroll" type="ScrollContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer" unique_id=84058744]
+[node name="EffectsScroll" type="ScrollContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab" unique_id=84058744]
 visible = false
 layout_mode = 2
 metadata/_tab_index = 3
 
-[node name="EffectsVBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll" unique_id=1636972387]
+[node name="EffectsVBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll" unique_id=1636972387]
 auto_translate_mode = 1
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 
-[node name="EffectsTitleHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox" unique_id=723166549]
+[node name="EffectsTitleHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox" unique_id=723166549]
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox/EffectsTitleHBox" unique_id=1481918532]
+[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox/EffectsTitleHBox" unique_id=1481918532]
 layout_mode = 2
 texture = ExtResource("24_bwe4h")
 expand_mode = 3
 
-[node name="EffectsTitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox/EffectsTitleHBox" unique_id=1377725944]
+[node name="EffectsTitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox/EffectsTitleHBox" unique_id=1377725944]
 layout_mode = 2
 theme_type_variation = &"title_label"
 text = "Effects"
 
-[node name="HSeparator" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox" unique_id=154477409]
+[node name="HSeparator" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox" unique_id=154477409]
 layout_mode = 2
 
-[node name="EffectsInfoHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox" unique_id=422514221]
+[node name="EffectsInfoHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox" unique_id=422514221]
 layout_mode = 2
 
-[node name="EffectsLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox/EffectsInfoHBox" unique_id=925542818]
+[node name="EffectsLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox/EffectsInfoHBox" unique_id=925542818]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Effects and transitions inside of GoZen are very similar and their settings can both be accessed from the effects panel. Same is true for the settings of the text and color clips. Selecting a clip on the timeline will make that clip's effects visible in the effects panel and from there you can click the button to add effects, or use the shortcut CTRL+A to show the popup for adding effects."
 autowrap_mode = 3
 
-[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox/EffectsInfoHBox" unique_id=761649062]
+[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox/EffectsInfoHBox" unique_id=761649062]
 custom_minimum_size = Vector2(350, 0)
 layout_mode = 2
 texture = ExtResource("26_kxmut")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Spacer" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox" unique_id=769520298]
+[node name="Spacer" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox" unique_id=769520298]
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox" unique_id=148967992]
+[node name="HBoxContainer2" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox" unique_id=148967992]
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox/HBoxContainer2" unique_id=1839440093]
+[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox/HBoxContainer2" unique_id=1839440093]
 layout_mode = 2
 texture = ExtResource("25_85pg6")
 expand_mode = 3
 
-[node name="TransitionsTitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox/HBoxContainer2" unique_id=1804389113]
+[node name="TransitionsTitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox/HBoxContainer2" unique_id=1804389113]
 layout_mode = 2
 theme_type_variation = &"title_label"
 text = "Transitions"
 
-[node name="HSeparator3" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox" unique_id=997396321]
+[node name="HSeparator3" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox" unique_id=997396321]
 layout_mode = 2
 
-[node name="TransitionsTopLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox" unique_id=260015574]
+[node name="TransitionsTopLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox" unique_id=260015574]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 text = "Transitions can be created by hovering over the corners of clips, this will make the fading handles appear. Because clips can both contain visuals and audio, we have 2 sets of handles: Top ones are for audio and the bottom ones are for visual fades."
 autowrap_mode = 3
 
-[node name="Spacer4" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox" unique_id=248396938]
+[node name="Spacer4" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox" unique_id=248396938]
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 
-[node name="HBoxContainer3" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox" unique_id=1689551896]
+[node name="HBoxContainer3" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox" unique_id=1689551896]
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox/HBoxContainer3" unique_id=2056064221]
+[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox/HBoxContainer3" unique_id=2056064221]
 layout_mode = 2
 texture = ExtResource("29_hq0ow")
 expand_mode = 3
 
-[node name="KeyframesTitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox/HBoxContainer3" unique_id=1086740905]
+[node name="KeyframesTitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox/HBoxContainer3" unique_id=1086740905]
 layout_mode = 2
 theme_type_variation = &"title_label"
 text = "Keyframes"
 
-[node name="HSeparator4" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox" unique_id=2123547581]
+[node name="HSeparator4" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox" unique_id=2123547581]
 layout_mode = 2
 
-[node name="TransitionsBottomLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox" unique_id=1537749922]
+[node name="TransitionsBottomLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox" unique_id=1537749922]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 text = "Keyframing can be done by pressing the diamond next to them, once a property has a keyframe it will automatically start recording changes which are made on time stamps where no keyframe has been made yet. Holding shift changes the keyframe type from Linear to Smooth."
 autowrap_mode = 3
 
-[node name="Spacer5" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox" unique_id=251505191]
+[node name="Spacer5" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox" unique_id=251505191]
 custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 
-[node name="DefaultHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox" unique_id=3709399]
+[node name="DefaultHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox" unique_id=3709399]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Label" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox/DefaultHBox" unique_id=597738853]
+[node name="Label" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox/DefaultHBox" unique_id=597738853]
 layout_mode = 2
 text = "Default keyframe type:"
 
-[node name="DefaultKeyframeTypeOptionButton" type="OptionButton" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox/DefaultHBox" unique_id=430976951]
+[node name="DefaultKeyframeTypeOptionButton" type="OptionButton" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox/DefaultHBox" unique_id=430976951]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 
-[node name="Spacer3" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox" unique_id=336710349]
+[node name="Spacer3" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox" unique_id=336710349]
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 
-[node name="TextColorsHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox" unique_id=1857327494]
+[node name="TextColorsHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox" unique_id=1857327494]
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox/TextColorsHBox" unique_id=58793216]
+[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox/TextColorsHBox" unique_id=58793216]
 layout_mode = 2
 texture = ExtResource("26_2fqae")
 expand_mode = 3
 
-[node name="TextColorTitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox/TextColorsHBox" unique_id=1936806214]
+[node name="TextColorTitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox/TextColorsHBox" unique_id=1936806214]
 layout_mode = 2
 theme_type_variation = &"title_label"
 text = "Text & Colors"
 
-[node name="HSeparator2" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox" unique_id=1679440853]
+[node name="HSeparator2" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox" unique_id=1679440853]
 layout_mode = 2
 
-[node name="TextColorInfoHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox" unique_id=275693989]
+[node name="TextColorInfoHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox" unique_id=275693989]
 layout_mode = 2
 
-[node name="TextColorLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox" unique_id=753205693]
+[node name="TextColorLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox" unique_id=753205693]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 text = "We have video, scene, audio, and image files. Those are the files we can drag and drop into the editor. As for text and colors, those are also files but have to be created inside of the editor by pressing the file icon in the top right corner of the file panel."
 autowrap_mode = 3
 
-[node name="HFlowContainer" type="HFlowContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox" unique_id=794470298]
+[node name="HFlowContainer" type="HFlowContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox" unique_id=794470298]
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/EffectsScroll/EffectsVBox/HFlowContainer" unique_id=660930439]
+[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EffectsScroll/EffectsVBox/HFlowContainer" unique_id=660930439]
 layout_mode = 2
 
-[node name="RenderingVBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer" unique_id=507614949]
+[node name="RenderingVBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab" unique_id=507614949]
 auto_translate_mode = 1
 visible = false
 layout_mode = 2
 metadata/_tab_index = 4
 
-[node name="TitleHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox" unique_id=60914341]
+[node name="TitleHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox" unique_id=60914341]
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox/TitleHBox" unique_id=1712260700]
+[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox/TitleHBox" unique_id=1712260700]
 layout_mode = 2
 texture = ExtResource("24_y3kag")
 expand_mode = 3
 
-[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox/TitleHBox" unique_id=1162892922]
+[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox/TitleHBox" unique_id=1162892922]
 layout_mode = 2
 theme_type_variation = &"title_label"
 text = "Rendering your videos"
 
-[node name="HSeparator" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox" unique_id=1284722961]
+[node name="HSeparator" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox" unique_id=1284722961]
 layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox" unique_id=418621325]
+[node name="HBoxContainer" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox" unique_id=418621325]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox/HBoxContainer" unique_id=2114870286]
+[node name="Label" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox/HBoxContainer" unique_id=2114870286]
 custom_minimum_size = Vector2(530, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Probably the most important part besides being able to edit videos is rendering them. There are pre-made render profiles to choose from, but you can of course make your own as well."
 autowrap_mode = 3
 
-[node name="HFlowContainer2" type="HFlowContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox/HBoxContainer" unique_id=831838053]
+[node name="HFlowContainer2" type="HFlowContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox/HBoxContainer" unique_id=831838053]
 custom_minimum_size = Vector2(200, 100)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -1017,111 +1022,111 @@ theme_override_constants/v_separation = -11
 alignment = 1
 last_wrap_alignment = 2
 
-[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox/HBoxContainer/HFlowContainer2" unique_id=1045174667]
+[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox/HBoxContainer/HFlowContainer2" unique_id=1045174667]
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
 texture = ExtResource("5_e3rrl")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="TextureRect2" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox/HBoxContainer/HFlowContainer2" unique_id=1250739899]
+[node name="TextureRect2" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox/HBoxContainer/HFlowContainer2" unique_id=1250739899]
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
 texture = ExtResource("30_g1h5h")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="TextureRect3" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox/HBoxContainer/HFlowContainer2" unique_id=1504529854]
+[node name="TextureRect3" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox/HBoxContainer/HFlowContainer2" unique_id=1504529854]
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
 texture = ExtResource("31_kckg8")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="TextureRect4" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox/HBoxContainer/HFlowContainer2" unique_id=112370618]
+[node name="TextureRect4" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox/HBoxContainer/HFlowContainer2" unique_id=112370618]
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
 texture = ExtResource("32_hdf7e")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="TextureRect5" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox/HBoxContainer/HFlowContainer2" unique_id=1420098741]
+[node name="TextureRect5" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox/HBoxContainer/HFlowContainer2" unique_id=1420098741]
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
 texture = ExtResource("33_hq0ow")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="GridContainer" type="GridContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox" unique_id=781776767]
+[node name="GridContainer" type="GridContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox" unique_id=781776767]
 layout_mode = 2
 theme_override_constants/h_separation = 20
 columns = 2
 
-[node name="RegionInLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox/GridContainer" unique_id=2089975732]
+[node name="RegionInLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox/GridContainer" unique_id=2089975732]
 layout_mode = 2
 text = "Default render profile:"
 
-[node name="DefaultRenderProfileOptionButton" type="OptionButton" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox/GridContainer" unique_id=335169942]
+[node name="DefaultRenderProfileOptionButton" type="OptionButton" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox/GridContainer" unique_id=335169942]
 custom_minimum_size = Vector2(200, 25)
 layout_mode = 2
 
-[node name="Spacer" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox" unique_id=900098570]
+[node name="Spacer" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox" unique_id=900098570]
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 
-[node name="RegionLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox" unique_id=1953887102]
+[node name="RegionLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox" unique_id=1953887102]
 custom_minimum_size = Vector2(450, 0)
 layout_mode = 2
 size_flags_horizontal = 0
 text = "Want to just render out a region? Use the region shortcuts to easily define which part of your project which you want to export."
 autowrap_mode = 3
 
-[node name="Spacer2" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox" unique_id=438803902]
+[node name="Spacer2" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox" unique_id=438803902]
 custom_minimum_size = Vector2(0, 18)
 layout_mode = 2
 
-[node name="GridContainer2" type="GridContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox" unique_id=1150637948]
+[node name="GridContainer2" type="GridContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox" unique_id=1150637948]
 layout_mode = 2
 theme_override_constants/h_separation = 20
 columns = 2
 
-[node name="RegionInLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox/GridContainer2" unique_id=387257118]
+[node name="RegionInLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox/GridContainer2" unique_id=387257118]
 layout_mode = 2
 text = "Region in:"
 
-[node name="RegionInLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox/GridContainer2" unique_id=1259533938]
+[node name="RegionInLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox/GridContainer2" unique_id=1259533938]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 
-[node name="RegionOutLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox/GridContainer2" unique_id=1027306010]
+[node name="RegionOutLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox/GridContainer2" unique_id=1027306010]
 layout_mode = 2
 text = "Region out:"
 
-[node name="RegionOutLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox/GridContainer2" unique_id=1718163298]
+[node name="RegionOutLineEdit" type="LineEdit" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox/GridContainer2" unique_id=1718163298]
 custom_minimum_size = Vector2(150, 0)
 layout_mode = 2
 
-[node name="Spacer3" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox" unique_id=2139713646]
+[node name="Spacer3" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox" unique_id=2139713646]
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 
-[node name="TitleHBox2" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox" unique_id=660060940]
+[node name="TitleHBox2" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox" unique_id=660060940]
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox/TitleHBox2" unique_id=2043179403]
+[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox/TitleHBox2" unique_id=2043179403]
 layout_mode = 2
 texture = ExtResource("34_kckg8")
 expand_mode = 3
 
-[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox/TitleHBox2" unique_id=601399098]
+[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox/TitleHBox2" unique_id=601399098]
 layout_mode = 2
 theme_type_variation = &"title_label"
 text = "Quick note for rendering with custom settings"
 
-[node name="HSeparator2" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox" unique_id=2009486958]
+[node name="HSeparator2" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox" unique_id=2009486958]
 layout_mode = 2
 
-[node name="ExtraInfoLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/RenderingVBox" unique_id=549718823]
+[node name="ExtraInfoLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/RenderingVBox" unique_id=549718823]
 custom_minimum_size = Vector2(450, 0)
 custom_maximum_size = Vector2(600, -1)
 layout_mode = 2
@@ -1129,127 +1134,127 @@ size_flags_vertical = 2
 text = "Rendering speeds can vary greatly depending on which render settings you choose. We give you access to the render settings to export the video the way you want, but if you aren't certain what these values do, it's best to stick with the default render profiles to avoid long rendering times and/or giant file sizes."
 autowrap_mode = 3
 
-[node name="ModulesVBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer" unique_id=689432311]
+[node name="ModulesVBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab" unique_id=689432311]
 auto_translate_mode = 1
 visible = false
 layout_mode = 2
 metadata/_tab_index = 5
 
-[node name="ModuleInfoHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox" unique_id=391138889]
+[node name="ModuleInfoHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox" unique_id=391138889]
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox/ModuleInfoHBox" unique_id=167301343]
+[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox/ModuleInfoHBox" unique_id=167301343]
 layout_mode = 2
 texture = ExtResource("24_mihfh")
 expand_mode = 3
 metadata/_edit_lock_ = true
 
-[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox/ModuleInfoHBox" unique_id=119274406]
+[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox/ModuleInfoHBox" unique_id=119274406]
 layout_mode = 2
 theme_type_variation = &"title_label"
 text = "Modularity in GoZen"
 
-[node name="HSeparator" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox" unique_id=1439492550]
+[node name="HSeparator" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox" unique_id=1439492550]
 layout_mode = 2
 
-[node name="HBoxContainer2" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox" unique_id=1304502064]
+[node name="HBoxContainer2" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox" unique_id=1304502064]
 layout_mode = 2
 theme_override_constants/separation = 30
 
-[node name="VBoxContainer2" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox/HBoxContainer2" unique_id=1150456950]
+[node name="VBoxContainer2" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox/HBoxContainer2" unique_id=1150456950]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 12
 
-[node name="TopLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox/HBoxContainer2/VBoxContainer2" unique_id=1670468297]
+[node name="TopLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox/HBoxContainer2/VBoxContainer2" unique_id=1670468297]
 custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Modules can be used for extending the editor. Want extra panels which add functionality to the editor, or maybe you want some nice shiny effects, or there's a specific transition you want for your project? You can do that with modules."
 autowrap_mode = 3
 
-[node name="BottomLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox/HBoxContainer2/VBoxContainer2" unique_id=1979055778]
+[node name="BottomLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox/HBoxContainer2/VBoxContainer2" unique_id=1979055778]
 custom_minimum_size = Vector2(400, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "To add modules you can click \"Preferences\" in the menu bar and click on \"Module manager\"."
 autowrap_mode = 3
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox/HBoxContainer2" unique_id=297894090]
+[node name="VBoxContainer" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox/HBoxContainer2" unique_id=297894090]
 layout_mode = 2
 theme_override_constants/separation = 12
 alignment = 1
 
-[node name="ModulesButton" type="Button" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox/HBoxContainer2/VBoxContainer" unique_id=698852648]
+[node name="ModulesButton" type="Button" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox/HBoxContainer2/VBoxContainer" unique_id=698852648]
 custom_minimum_size = Vector2(0, 40)
 layout_mode = 2
 tooltip_text = "Coming soon!"
 disabled = true
 text = "GoZen Modules"
 
-[node name="SteamWorkshopButton" type="Button" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox/HBoxContainer2/VBoxContainer" unique_id=1661300628]
+[node name="SteamWorkshopButton" type="Button" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox/HBoxContainer2/VBoxContainer" unique_id=1661300628]
 custom_minimum_size = Vector2(200, 40)
 layout_mode = 2
 text = "Steam workshop"
 
-[node name="Spacer" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox" unique_id=303033976]
+[node name="Spacer" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox" unique_id=303033976]
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 
-[node name="SceneTitleHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox" unique_id=1955122199]
+[node name="SceneTitleHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox" unique_id=1955122199]
 layout_mode = 2
 
-[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox/SceneTitleHBox" unique_id=222386272]
+[node name="TextureRect" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox/SceneTitleHBox" unique_id=222386272]
 layout_mode = 2
 texture = ExtResource("25_vnt2v")
 expand_mode = 3
 
-[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox/SceneTitleHBox" unique_id=1521712422]
+[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox/SceneTitleHBox" unique_id=1521712422]
 layout_mode = 2
 theme_type_variation = &"title_label"
 text = "Custom Scene files"
 
-[node name="HSeparator2" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox" unique_id=1644803294]
+[node name="HSeparator2" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox" unique_id=1644803294]
 layout_mode = 2
 
-[node name="HBoxContainer" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox" unique_id=1142666219]
+[node name="HBoxContainer" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox" unique_id=1142666219]
 layout_mode = 2
 theme_override_constants/separation = 30
 
-[node name="Label" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox/HBoxContainer" unique_id=422422672]
+[node name="Label" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox/HBoxContainer" unique_id=422422672]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Modules (*.gzmodule) change the editor and add functionality to the editor, while GoZen Scenes (*.gzscene) are Godot scenes which can be used directly in the timeline as visual clips/files. For creating these files, a bit of development is needed inside a custom Godot project."
 autowrap_mode = 3
 
-[node name="SceneModuleRepoButton" type="Button" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox/HBoxContainer" unique_id=1088044426]
+[node name="SceneModuleRepoButton" type="Button" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox/HBoxContainer" unique_id=1088044426]
 custom_minimum_size = Vector2(200, 40)
 layout_mode = 2
 size_flags_vertical = 4
 text = "Scene/module template"
 
-[node name="Spacer2" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox" unique_id=369501588]
+[node name="Spacer2" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox" unique_id=369501588]
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 
-[node name="WorkspacesHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox" unique_id=1455430704]
+[node name="WorkspacesHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox" unique_id=1455430704]
 layout_mode = 2
 
-[node name="TextureRect2" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox/WorkspacesHBox" unique_id=246351699]
+[node name="TextureRect2" type="TextureRect" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox/WorkspacesHBox" unique_id=246351699]
 layout_mode = 2
 texture = ExtResource("24_kxhqg")
 expand_mode = 3
 
-[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox/WorkspacesHBox" unique_id=949770514]
+[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox/WorkspacesHBox" unique_id=949770514]
 layout_mode = 2
 theme_type_variation = &"title_label"
 text = "Workspaces"
 
-[node name="HSeparator3" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox" unique_id=2101950571]
+[node name="HSeparator3" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox" unique_id=2101950571]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ModulesVBox" unique_id=1699677396]
+[node name="Label" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ModulesVBox" unique_id=1699677396]
 custom_minimum_size = Vector2(300, 0)
 layout_mode = 2
 text = "Workspaces in GoZen are the different tabs which can be accessed in the top right corner. The default ones are \"Edit\" and \"Render\". You can create more and through the \"View\" tab in the menu bar you can choose which panels should be visible in each tab and create new workspaces.
@@ -1257,94 +1262,94 @@ text = "Workspaces in GoZen are the different tabs which can be accessed in the 
 To quickly switch between workspaces you can use CTRL+Enter, this will move you to the next workspace."
 autowrap_mode = 3
 
-[node name="ExtrasVBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer" unique_id=364889030]
+[node name="ExtrasVBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab" unique_id=364889030]
 auto_translate_mode = 1
 visible = false
 layout_mode = 2
 metadata/_tab_index = 6
 
-[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox" unique_id=114046512]
+[node name="TitleLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox" unique_id=114046512]
 layout_mode = 2
 theme_type_variation = &"title_label"
 text = "Extras"
 
-[node name="HSeparator" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox" unique_id=1475001746]
+[node name="HSeparator" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox" unique_id=1475001746]
 layout_mode = 2
 
-[node name="Label" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox" unique_id=167469371]
+[node name="Label" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox" unique_id=167469371]
 custom_minimum_size = Vector2(200, 0)
 custom_maximum_size = Vector2(600, -1)
 layout_mode = 2
 text = "Here are a few common settings you might want to adjust before you get started. You can always change these later in Preferences -> Editor Settings."
 autowrap_mode = 3
 
-[node name="Spacer" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox" unique_id=636101625]
+[node name="Spacer" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox" unique_id=636101625]
 custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 
-[node name="ExtraGridContainer" type="GridContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox" unique_id=1105742062]
+[node name="ExtraGridContainer" type="GridContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox" unique_id=1105742062]
 layout_mode = 2
 theme_override_constants/h_separation = 20
 columns = 2
 
-[node name="AutoSaveLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox/ExtraGridContainer" unique_id=1160393125]
+[node name="AutoSaveLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox/ExtraGridContainer" unique_id=1160393125]
 layout_mode = 2
 text = "Auto save:"
 
-[node name="CheckButton" type="CheckButton" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox/ExtraGridContainer" unique_id=403939418]
+[node name="CheckButton" type="CheckButton" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox/ExtraGridContainer" unique_id=403939418]
 layout_mode = 2
 size_flags_horizontal = 0
 
-[node name="EmptySpaceLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox/ExtraGridContainer" unique_id=1749389521]
+[node name="EmptySpaceLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox/ExtraGridContainer" unique_id=1749389521]
 layout_mode = 2
 text = "Empty space click action:"
 
-[node name="EmptySpaceOptionButton" type="OptionButton" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox/ExtraGridContainer" unique_id=1992847740]
+[node name="EmptySpaceOptionButton" type="OptionButton" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox/ExtraGridContainer" unique_id=1992847740]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 
-[node name="Spacer2" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox" unique_id=61645101]
+[node name="Spacer2" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox" unique_id=61645101]
 custom_minimum_size = Vector2(0, 30)
 layout_mode = 2
 
-[node name="TitleLabel2" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox" unique_id=285003657]
+[node name="TitleLabel2" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox" unique_id=285003657]
 layout_mode = 2
 theme_type_variation = &"title_label"
 text = "Default project settings"
 
-[node name="HSeparator3" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox" unique_id=1836123309]
+[node name="HSeparator3" type="HSeparator" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox" unique_id=1836123309]
 layout_mode = 2
 
-[node name="Label2" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox" unique_id=1519827904]
+[node name="Label2" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox" unique_id=1519827904]
 custom_minimum_size = Vector2(200, 0)
 custom_maximum_size = Vector2(600, -1)
 layout_mode = 2
 text = "GoZen has the option to quickly create new projects, those projects will use following settings. Quick creation of projects can be done by pressing outside of the start screen or by clicking the 2 icons next to the \"Create project\" button on the start screen."
 autowrap_mode = 3
 
-[node name="Spacer3" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox" unique_id=1402303277]
+[node name="Spacer3" type="Control" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox" unique_id=1402303277]
 custom_minimum_size = Vector2(0, 12)
 layout_mode = 2
 
-[node name="DefaultsGridContainer" type="GridContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox" unique_id=127934904]
+[node name="DefaultsGridContainer" type="GridContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox" unique_id=127934904]
 layout_mode = 2
 theme_override_constants/h_separation = 20
 columns = 2
 
-[node name="DefaultProjectResolutionLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox/DefaultsGridContainer" unique_id=1861384862]
+[node name="DefaultProjectResolutionLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox/DefaultsGridContainer" unique_id=1861384862]
 layout_mode = 2
 text = "Resolution:"
 
-[node name="DefaultProjectResolutionHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox/DefaultsGridContainer" unique_id=1428863793]
+[node name="DefaultProjectResolutionHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox/DefaultsGridContainer" unique_id=1428863793]
 layout_mode = 2
 
-[node name="XLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox/DefaultsGridContainer/DefaultProjectResolutionHBox" unique_id=152731997]
+[node name="XLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox/DefaultsGridContainer/DefaultProjectResolutionHBox" unique_id=152731997]
 auto_translate_mode = 2
 layout_mode = 2
 tooltip_auto_translate_mode = 2
 text = "x:"
 
-[node name="XSpinBox" type="SpinBox" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox/DefaultsGridContainer/DefaultProjectResolutionHBox" unique_id=1133413080]
+[node name="XSpinBox" type="SpinBox" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox/DefaultsGridContainer/DefaultProjectResolutionHBox" unique_id=1133413080]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -1353,13 +1358,13 @@ max_value = 100000.0
 value = 1920.0
 alignment = 2
 
-[node name="YLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox/DefaultsGridContainer/DefaultProjectResolutionHBox" unique_id=30084113]
+[node name="YLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox/DefaultsGridContainer/DefaultProjectResolutionHBox" unique_id=30084113]
 auto_translate_mode = 2
 layout_mode = 2
 tooltip_auto_translate_mode = 2
 text = "y:"
 
-[node name="YSpinBox" type="SpinBox" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox/DefaultsGridContainer/DefaultProjectResolutionHBox" unique_id=1597709554]
+[node name="YSpinBox" type="SpinBox" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox/DefaultsGridContainer/DefaultProjectResolutionHBox" unique_id=1597709554]
 custom_minimum_size = Vector2(100, 0)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -1368,11 +1373,11 @@ max_value = 100000.0
 value = 1080.0
 alignment = 2
 
-[node name="DefaultProjectFPSLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox/DefaultsGridContainer" unique_id=1534937462]
+[node name="DefaultProjectFPSLabel" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox/DefaultsGridContainer" unique_id=1534937462]
 layout_mode = 2
 text = "Framerate:"
 
-[node name="FPSSpinBox" type="SpinBox" parent="Margin/Control/PanelContainer/Margin/HBox/TabContainer/ExtrasVBox/DefaultsGridContainer" unique_id=1923524504]
+[node name="FPSSpinBox" type="SpinBox" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/ExtrasVBox/DefaultsGridContainer" unique_id=1923524504]
 custom_maximum_size = Vector2(100, -1)
 layout_mode = 2
 min_value = 1.0
