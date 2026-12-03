@@ -53,6 +53,13 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _gui_input(event: InputEvent) -> void:
+	if event is InputEventMouseButton:
+		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
+		if mouse_event.pressed and mouse_event.button_index == MouseButton.MOUSE_BUTTON_LEFT:
+			_close()
+
+
 func _on_command_line_edit_text_changed(command_text: String) -> void:
 	var buttons: Array[ButtonScore] = []
 	shown_buttons.clear()
