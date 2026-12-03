@@ -9,7 +9,7 @@ enum PopupAction {
 	CLIP_TOGGLE_VISIBLE, CLIP_TOGGLE_MUTE,
 	CLIP_GROUP, CLIP_UNGROUP,
 	# Track options.
-	REMOVE_EMPTY_SPACE, REMOVE_EMPTY_SPACE_ALL_TRACKS, TRACK_ADD, TRACK_REMOVE, TRACK_TOGGLE_VISIBLE,
+	REMOVE_EMPTY_SPACE, REMOVE_EMPTY_SPACE_ALL_TRACKS, TRACK_ADD_UP, TRACK_ADD_DOWN, TRACK_REMOVE, TRACK_TOGGLE_VISIBLE,
 	TRACK_TOGGLE_MUTE, TRACK_TOGGLE_LOCK }
 
 
@@ -446,7 +446,8 @@ func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 
 		var track_data: TrackData = TrackLogic.tracks[right_click_track]
 
-		target_menu.add_icon_item(load(Library.ICON_ADD) as Icon, tr("Add track"), PopupAction.TRACK_ADD)
+		target_menu.add_icon_item(load(Library.ICON_ADD) as Icon, tr("Add track above"), PopupAction.TRACK_ADD_UP)
+		target_menu.add_icon_item(load(Library.ICON_ADD) as Icon, tr("Add track below"), PopupAction.TRACK_ADD_DOWN)
 		if TrackLogic.tracks.size() != 1:
 			target_menu.add_icon_item(load(Library.ICON_DELETE) as Icon, tr("Remove track"), PopupAction.TRACK_REMOVE)
 
@@ -1240,7 +1241,8 @@ func _on_popup_menu_id_pressed(id: PopupAction) -> void:
 		PopupAction.CLIP_UNGROUP: ClipLogic.ungroup_clips(ClipLogic.active_clips)
 		PopupAction.REMOVE_EMPTY_SPACE: _on_popup_action_remove_empty_space()
 		PopupAction.REMOVE_EMPTY_SPACE_ALL_TRACKS: _on_popup_action_remove_empty_space_all_tracks()
-		PopupAction.TRACK_ADD: _on_popup_action_track_add()
+		PopupAction.TRACK_ADD_UP: _on_popup_action_track_add_up()
+		PopupAction.TRACK_ADD_DOWN: _on_popup_action_track_add_down()
 		PopupAction.TRACK_REMOVE: _on_popup_action_track_remove()
 		PopupAction.TRACK_TOGGLE_VISIBLE: _on_popup_action_track_toggle("is_visible")
 		PopupAction.TRACK_TOGGLE_MUTE: _on_popup_action_track_toggle("is_muted")
@@ -1334,7 +1336,8 @@ func _apply_clip_speed_change(anchor_clip: ClipData, new_speed: float, override_
 	ClipLogic.change_speed(requests)
 
 
-func _on_popup_action_track_add() -> void:    TrackLogic.add_track(right_click_track)
+func _on_popup_action_track_add_up() -> void: TrackLogic.add_track(right_click_track)
+func _on_popup_action_track_add_down() -> void:	TrackLogic.add_track(right_click_track + 1)
 func _on_popup_action_track_remove() -> void: TrackLogic.remove_track(right_click_track)
 
 
