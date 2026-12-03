@@ -896,9 +896,14 @@ func _commit_current_fade() -> void:
 
 	var clip: ClipData = Timeline.fade_target.clip
 	var is_visual: bool = Timeline.fade_target.is_visual
+	var has_both_fades: bool = clip.type == Type.VIDEO
 	var new_fade: Vector2i = clip.effects.fade_visual if is_visual else clip.effects.fade_audio
 	var old_fade: Vector2i = Timeline.fade_target.original_fade
-	if new_fade == old_fade and not Timeline.fade_target.has_dragged:
+	var new_other_fade: Vector2i = (clip.effects.fade_audio if is_visual else clip.effects.fade_visual) if has_both_fades else Vector2i.ZERO
+	var old_other_fade: Vector2i = Timeline.fade_target.original_other_fade
+	var sync_both_fades: bool = has_both_fades and Input.is_key_pressed(KEY_CTRL) and Input.is_key_pressed(KEY_SHIFT)
+
+	if new_fade == old_fade and (not has_both_fades or new_other_fade == old_other_fade) and not Timeline.fade_target.has_dragged:
 		var closest_dist: int = Utils.INT_32_MAX
 		var target_frames: int = 0
 
@@ -936,18 +941,36 @@ func _commit_current_fade() -> void:
 
 		if not Timeline.fade_target.is_end:
 			new_fade.x = target_frames if target_frames > 0 and old_fade.x != target_frames else 0
+			if sync_both_fades:
+				var max_other_frames: int = maxi(0, clip.duration - old_other_fade.y)
+				var other_target_frames: int = mini(target_frames, max_other_frames)
+				new_other_fade.x = other_target_frames if other_target_frames > 0 and new_fade.x > 0 else 0
 		else:
 			new_fade.y = target_frames if target_frames > 0 and old_fade.y != target_frames else 0
+			if sync_both_fades:
+				var max_other_frames: int = maxi(0, clip.duration - old_other_fade.x)
+				var other_target_frames: int = mini(target_frames, max_other_frames)
+				new_other_fade.y = other_target_frames if other_target_frames > 0 and new_fade.y > 0 else 0
 
-	if new_fade != old_fade:
+	var primary_changed: bool = new_fade != old_fade
+	var other_changed: bool = has_both_fades and new_other_fade != old_other_fade
+	if primary_changed or other_changed:
 		if is_visual:
 			clip.effects.fade_visual = old_fade
+			if has_both_fades:
+				clip.effects.fade_audio = old_other_fade
 		else:
 			clip.effects.fade_audio = old_fade
+			if has_both_fades:
+				clip.effects.fade_visual = old_other_fade
 
 		UndoManager.create_action("Change fade")
-		UndoManager.add_do(EffectsHandler._set_fade.bind(clip, is_visual, new_fade))
-		UndoManager.add_undo(EffectsHandler._set_fade.bind(clip, is_visual, old_fade))
+		if primary_changed:
+			UndoManager.add_do(EffectsHandler._set_fade.bind(clip, is_visual, new_fade))
+			UndoManager.add_undo(EffectsHandler._set_fade.bind(clip, is_visual, old_fade))
+		if other_changed:
+			UndoManager.add_do(EffectsHandler._set_fade.bind(clip, not is_visual, new_other_fade))
+			UndoManager.add_undo(EffectsHandler._set_fade.bind(clip, not is_visual, old_other_fade))
 		UndoManager.commit_action()
 	Timeline.fade_target = null
 	draw_clips.queue_redraw()
@@ -1075,6 +1098,9 @@ func _handle_resize_motion(mouse_pos: Vector2) -> void:
 func _handle_fade_motion(mouse_pos: Vector2) -> void:
 	var zoom: float = Timeline.zoom
 	var clip: ClipData = Timeline.fade_target.clip
+	var is_visual: bool = Timeline.fade_target.is_visual
+	var has_both_fades: bool = (clip.type & Type.GROUP_VISUAL) != 0 and (clip.type & Type.GROUP_AUDIO) != 0
+	var sync_both_fades: bool = has_both_fades and Input.is_key_pressed(KEY_CTRL) and Input.is_key_pressed(KEY_SHIFT)
 	var mouse_x: float = mouse_pos.x
 	var start_x: float = clip.start * zoom
 	var end_x: float = clip.end * zoom
@@ -1083,7 +1109,7 @@ func _handle_fade_motion(mouse_pos: Vector2) -> void:
 
 	if not Timeline.fade_target.is_end: # Fade In.
 		var max_frames: int = clip.duration
-		if Timeline.fade_target.is_visual:
+		if is_visual:
 			max_frames -= clip.effects.fade_visual.y
 		else:
 			max_frames -= clip.effects.fade_audio.y
@@ -1093,15 +1119,27 @@ func _handle_fade_motion(mouse_pos: Vector2) -> void:
 			var raw_frames: int = mini(unclamped_frames, max_frames)
 			var target_frame: int = clip.start + raw_frames
 			target_frame += Timeline.find_fade_snap_offset(
-				target_frame, snap_threshold, clip, Timeline.fade_target.is_visual)
+					target_frame, snap_threshold, clip, is_visual, sync_both_fades)
 			drag_frames = clampi(target_frame - clip.start, 0, max_frames)
-		if Timeline.fade_target.is_visual:
+		if is_visual:
 			clip.effects.fade_visual.x = drag_frames
+			if has_both_fades:
+				if sync_both_fades:
+					var max_audio_frames: int = maxi(0, clip.duration - clip.effects.fade_audio.y)
+					clip.effects.fade_audio.x = clampi(drag_frames, 0, max_audio_frames)
+				else:
+					clip.effects.fade_audio = Timeline.fade_target.original_other_fade
 		else:
 			clip.effects.fade_audio.x = drag_frames
+			if has_both_fades:
+				if sync_both_fades:
+					var max_visual_frames: int = maxi(0, clip.duration - clip.effects.fade_visual.y)
+					clip.effects.fade_visual.x = clampi(drag_frames, 0, max_visual_frames)
+				else:
+					clip.effects.fade_visual = Timeline.fade_target.original_other_fade
 	else: # Fade Out.
 		var max_frames: int = clip.duration
-		if Timeline.fade_target.is_visual:
+		if is_visual:
 			max_frames -= clip.effects.fade_visual.x
 		else:
 			max_frames -= clip.effects.fade_audio.x
@@ -1111,19 +1149,30 @@ func _handle_fade_motion(mouse_pos: Vector2) -> void:
 			var raw_frames: int = mini(unclamped_frames, max_frames)
 			var target_frame: int = clip.end - raw_frames
 			target_frame += Timeline.find_fade_snap_offset(
-					target_frame, snap_threshold, clip, Timeline.fade_target.is_visual)
+					target_frame, snap_threshold, clip, is_visual, sync_both_fades)
 			drag_frames = clampi(clip.end - target_frame, 0, max_frames)
-		if Timeline.fade_target.is_visual:
+		if is_visual:
 			clip.effects.fade_visual.y = drag_frames
+			if has_both_fades:
+				if sync_both_fades:
+					var max_audio_frames: int = maxi(0, clip.duration - clip.effects.fade_audio.x)
+					clip.effects.fade_audio.y = clampi(drag_frames, 0, max_audio_frames)
+				else:
+					clip.effects.fade_audio = Timeline.fade_target.original_other_fade
 		else:
 			clip.effects.fade_audio.y = drag_frames
-	var current_fade: Vector2i
-	if Timeline.fade_target.is_visual:
-		current_fade = clip.effects.fade_visual
-	else:
-		current_fade = clip.effects.fade_audio
+			if has_both_fades:
+				if sync_both_fades:
+					var max_visual_frames: int = maxi(0, clip.duration - clip.effects.fade_visual.x)
+					clip.effects.fade_visual.y = clampi(drag_frames, 0, max_visual_frames)
+				else:
+					clip.effects.fade_visual = Timeline.fade_target.original_other_fade
 
-	if current_fade != Timeline.fade_target.original_fade or mouse_pos.distance_to(_last_press_pos) > 3.0:
+	var current_fade: Vector2i = clip.effects.fade_visual if is_visual else clip.effects.fade_audio
+	var current_other_fade: Vector2i = (clip.effects.fade_audio if is_visual else clip.effects.fade_visual) if has_both_fades else Vector2i.ZERO
+	if current_fade != Timeline.fade_target.original_fade \
+			or (has_both_fades and current_other_fade != Timeline.fade_target.original_other_fade) \
+			or mouse_pos.distance_to(_last_press_pos) > 3.0:
 		Timeline.fade_target.has_dragged = true
 	draw_clips.queue_redraw()
 	EffectsHandler.effects_updated.emit()

@@ -98,7 +98,7 @@ func find_snap_offset(edges: Array[int], threshold: int, ignores: Array[int] = [
 	return 0
 
 
-func find_fade_snap_offset(target_frame: int, threshold: int, current_clip: ClipData, is_visual: bool) -> int:
+func find_fade_snap_offset(target_frame: int, threshold: int, current_clip: ClipData, is_visual: bool, ignore_self_fades: bool = false) -> int:
 	if not snap_enabled:
 		return 0
 
@@ -108,6 +108,8 @@ func find_fade_snap_offset(target_frame: int, threshold: int, current_clip: Clip
 
 	for track_data: TrackLogic.TrackClips in TrackLogic.track_clips:
 		for clip: ClipData in track_data.clips:
+			if ignore_self_fades and clip == current_clip:
+				continue
 			_find_fade_snap_offset(clip, current_clip, is_visual, snap_points)
 	var best_delta: int = 0
 	var min_distance: int = threshold + 1
@@ -425,6 +427,7 @@ class FadeTarget:
 	var is_end: bool
 	var is_visual: bool
 	var original_fade: Vector2i
+	var original_other_fade: Vector2i
 	var has_dragged: bool = false
 
 	func _init(clip_data: ClipData, _is_end: bool, _is_visual: bool) -> void:
@@ -432,3 +435,4 @@ class FadeTarget:
 		is_end = _is_end
 		is_visual = _is_visual
 		original_fade = clip.effects.fade_visual if is_visual else clip.effects.fade_audio
+		original_other_fade = clip.effects.fade_audio if is_visual else clip.effects.fade_visual
