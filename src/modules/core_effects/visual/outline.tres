@@ -20,7 +20,7 @@ id = "thickness"
 nickname = "Thickness"
 default_value = 10.0
 min_value = 0.0
-max_value = 100.0
+max_value = 40.0
 step = 0.5
 metadata/_custom_type_script = "uid://c68tgvx8rgvd4"
 
@@ -40,4 +40,5 @@ id = "outline"
 nickname = "Outline"
 params = Array[ExtResource("2_n6jyv")]([SubResource("Resource_xwecl"), SubResource("Resource_cot5s"), SubResource("Resource_n6jyv")])
 shader_path = "uid://dpiwlvbom01pi"
+shader_passes = 2
 metadata/_custom_type_script = "uid://jveevg12khsa"
