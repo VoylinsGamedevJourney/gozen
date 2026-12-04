@@ -29,7 +29,7 @@
 
         packages = {
           gde_gozen = pkgs.callPackage ./gde_gozen.nix {
-            version = "0-latest-${self.lastModifiedDate}-${self.shortRev or self.dirtyShortRev or "unknown"}";
+            version = "unstable";
           };
           gozen = pkgs.callPackage ./gozen.nix {
             gde_gozen = self'.packages.gde_gozen;

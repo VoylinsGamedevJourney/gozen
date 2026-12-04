@@ -2,7 +2,7 @@
   lib,
   stdenv,
 
-  version,
+  version ? "unstable",
 
   target ? "release",
 
