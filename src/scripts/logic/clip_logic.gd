@@ -573,12 +573,38 @@ func duplicate_clips(clips_to_duplicate: Array[ClipData], duplicate_files: bool 
 	var group_id_map: Dictionary = {}
 	var duplicated_file_ids: Dictionary[int, int] = {}
 
+	var selection_start: int = Utils.INT_32_MAX
+	var selection_end: int = 0
+	var sorted_clips: Array[ClipData] = []
 	for clip: ClipData in clips_to_duplicate:
-		if !clip: continue
+		if not clip:
+			continue
+		sorted_clips.append(clip)
+		selection_start = mini(selection_start, clip.start)
+		selection_end = maxi(selection_end, clip.end)
 
-		var target_frame: int = clip.end
+	if sorted_clips.is_empty():
+		return 0
+	sorted_clips.sort_custom(func(clip_a: ClipData, clip_b: ClipData) -> bool:
+			if clip_a.start != clip_b.start:
+				return clip_a.start < clip_b.start
+			return clip_a.track < clip_b.track)
+
+	var duplicate_offset: int = selection_end - selection_start
+	for clip: ClipData in sorted_clips:
+		if TrackLogic.tracks[clip.track].is_locked:
+			failed_duplicates += 1
+			continue
+
+		var target_frame: int = clip.start + duplicate_offset
 		var free_region: Vector2i = TrackLogic.get_free_region(clip.track, target_frame)
-		if free_region.y - target_frame >= clip.duration:
+		var has_space: bool = free_region.x != -1 and (free_region.y - target_frame) >= clip.duration
+		if has_space:
+			for placed_clip: ClipData in new_clips:
+				if placed_clip.track == clip.track and target_frame < placed_clip.end and (target_frame + clip.duration) > placed_clip.start:
+					has_space = false
+					break
+		if has_space:
 			var new_clip: ClipData = clip.duplicate(true)
 			var mapped_groups: Array[int] = []
 
@@ -625,7 +651,6 @@ func duplicate_clips(clips_to_duplicate: Array[ClipData], duplicate_files: bool 
 			new_clips.append(new_clip)
 		else:
 			failed_duplicates += 1
-
 	if not new_clips.is_empty():
 		insert_clips(new_clips, "Duplicate clip(s)", new_files)
 	return failed_duplicates
