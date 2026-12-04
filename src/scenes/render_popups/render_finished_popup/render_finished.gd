@@ -34,7 +34,7 @@ func _on_open_video_button_pressed() -> void:
 
 
 func _on_open_folder_button_pressed() -> void:
-	OS.shell_open(ProjectSettings.globalize_path(path))
+	OS.shell_open(ProjectSettings.globalize_path(path).get_base_dir())
 
 
 func _on_close_button_pressed() -> void:

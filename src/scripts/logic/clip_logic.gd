@@ -1057,30 +1057,137 @@ func _set_ato_active(effects: ClipEffects, value: bool) -> void:
 	updated.emit()
 
 
-func toggle_clip_visible(clip: ClipData, visible: bool) -> void:
-	UndoManager.create_action("Show clip" if visible else "Hide clip")
-	UndoManager.add_do(_set_clip_visible.bind(clip.effects, visible))
-	UndoManager.add_undo(_set_clip_visible.bind(clip.effects, !visible))
+func toggle_clip_visible(clip: ClipData, is_visible: bool) -> void:
+	UndoManager.create_action("Show clip" if is_visible else "Hide clip")
+	UndoManager.add_do(_set_clip_visible.bind(clip.effects, is_visible))
+	UndoManager.add_undo(_set_clip_visible.bind(clip.effects, !is_visible))
 	UndoManager.commit_action()
 
 
-func _set_clip_visible(effects: ClipEffects, visible: bool) -> void:
-	effects.is_showing = visible
+func toggle_clips_visible(clips_to_toggle: Array[ClipData], is_visible: bool) -> void:
+	var target_clips: Array[ClipData] = []
+	for clip: ClipData in clips_to_toggle:
+		if clip and (clip.type & Type.GROUP_VISUAL) and clip.effects.is_showing != is_visible:
+			target_clips.append(clip)
+	if target_clips.is_empty():
+		return
+
+	UndoManager.create_action("Show clips" if is_visible else "Hide clips")
+	for clip: ClipData in target_clips:
+		UndoManager.add_do(_set_clip_visible.bind(clip.effects, is_visible))
+		UndoManager.add_undo(_set_clip_visible.bind(clip.effects, clip.effects.is_showing))
+	UndoManager.commit_action()
+
+
+func _set_clip_visible(effects: ClipEffects, is_visible: bool) -> void:
+	effects.is_showing = is_visible
 	Project.unsaved_changes = true
 	updated.emit.call_deferred()
 
 
-func toggle_clip_mute(clip: ClipData, muted: bool) -> void:
-	UndoManager.create_action("Mute clip" if muted else "Unmute clip")
-	UndoManager.add_do(_set_clip_mute.bind(clip.effects, muted))
-	UndoManager.add_undo(_set_clip_mute.bind(clip.effects, !muted))
+func toggle_clip_mute(clip: ClipData, is_muted: bool) -> void:
+	UndoManager.create_action("Mute clip" if is_muted else "Unmute clip")
+	UndoManager.add_do(_set_clip_mute.bind(clip.effects, is_muted))
+	UndoManager.add_undo(_set_clip_mute.bind(clip.effects, !is_muted))
 	UndoManager.commit_action()
 
 
-func _set_clip_mute(effects: ClipEffects, muted: bool) -> void:
-	effects.is_muted = muted
+func toggle_clips_mute(clips_to_toggle: Array[ClipData], is_muted: bool) -> void:
+	var target_clips: Array[ClipData] = []
+	for clip: ClipData in clips_to_toggle:
+		if clip and (clip.type & Type.GROUP_AUDIO) and clip.effects.is_muted != is_muted:
+			target_clips.append(clip)
+	if target_clips.is_empty():
+		return
+
+	UndoManager.create_action("Mute clips" if is_muted else "Unmute clips")
+	for clip: ClipData in target_clips:
+		UndoManager.add_do(_set_clip_mute.bind(clip.effects, is_muted))
+		UndoManager.add_undo(_set_clip_mute.bind(clip.effects, clip.effects.is_muted))
+	UndoManager.commit_action()
+
+
+func _set_clip_mute(effects: ClipEffects, is_muted: bool) -> void:
+	effects.is_muted = is_muted
 	Project.unsaved_changes = true
 	updated.emit.call_deferred()
+
+
+func unlink_audio_from_visuals(video_clip: ClipData) -> bool:
+	if not video_clip or video_clip.type != Type.VIDEO:
+		return false
+	if TrackLogic.tracks[video_clip.track].is_locked:
+		NotificationManager.warning(tr("Cannot unlink audio: the current track is locked."))
+		return false
+
+	var source_file: FileData = FileLogic.get_data(video_clip.file)
+	var has_audio_streams: bool = not source_file.audio_streams.is_empty()
+	var has_audio_source: bool = has_audio_streams or source_file.ato_active or video_clip.effects.ato_active
+	if not has_audio_source:
+		NotificationManager.warning(tr("This video clip has no audio to unlink."))
+		# Should NOT happen, if this pops up there's a mistake somewhere.
+		return false
+
+	var target_track: int = video_clip.track + 1
+	if target_track < TrackLogic.tracks.size():
+		if TrackLogic.tracks[target_track].is_locked:
+			NotificationManager.warning(tr("No space available underneath: the track below is locked."))
+			return false
+		var free_region: Vector2i = TrackLogic.get_free_region(target_track, video_clip.start)
+		if free_region.x == -1 or free_region.y < video_clip.end:
+			NotificationManager.warning(tr("No space available on the track underneath to unlink audio!"))
+			return false
+
+	var audio_clip: ClipData = ClipData.new()
+	audio_clip.id = get_new_id()
+	audio_clip.track = target_track
+	audio_clip.type = Type.AUDIO
+	audio_clip.file = video_clip.file
+	audio_clip.start = video_clip.start
+	audio_clip.begin = video_clip.begin
+	audio_clip.duration = video_clip.duration
+	audio_clip.speed = video_clip.speed
+	audio_clip.preserve_pitch = video_clip.preserve_pitch
+
+	audio_clip.effects = ClipEffects.new()
+	audio_clip.effects.fade_audio = video_clip.effects.fade_audio
+	audio_clip.effects.ato_active = video_clip.effects.ato_active
+	audio_clip.effects.ato_offset = video_clip.effects.ato_offset
+	audio_clip.effects.ato_file = video_clip.effects.ato_file
+	audio_clip.effects.is_muted = video_clip.effects.is_muted
+	audio_clip.effects.audio_stream_index = video_clip.effects.audio_stream_index
+	audio_clip.effects.audio.assign(_copy_effects(video_clip.effects.audio, 0))
+	if audio_clip.effects.audio.is_empty():
+		var volume_effect: Effect = (load(Library.EFFECT_AUDIO_VOLUME) as Effect).deep_copy()
+		volume_effect.set_default_keyframe()
+		audio_clip.effects.audio.append(volume_effect)
+	audio_clip.effects.transition_left = _create_default_transition()
+	audio_clip.effects.transition_right = _create_default_transition()
+
+	var previous_is_muted: bool = video_clip.effects.is_muted
+	var previous_fade_audio: Vector2i = video_clip.effects.fade_audio
+	var previous_ato_active: bool = video_clip.effects.ato_active
+	var previous_ato_file: int = video_clip.effects.ato_file
+	var previous_ato_offset: float = video_clip.effects.ato_offset
+	var current_track_count: int = TrackLogic.tracks.size()
+
+	UndoManager.create_action("Unlink audio from visuals")
+	for track_index: int in range(current_track_count, target_track + 1):
+		UndoManager.add_do(TrackLogic._add_track.bind(track_index))
+
+	UndoManager.add_do(_set_clip_mute.bind(video_clip.effects, true))
+	UndoManager.add_do(EffectsHandler._set_fade.bind(video_clip, false, Vector2i.ZERO))
+	UndoManager.add_do(_apply_replace_audio.bind(video_clip, false, -1, 0.0))
+	UndoManager.add_do(_restore_clip.bind(audio_clip))
+
+	UndoManager.add_undo(_delete.bind(audio_clip))
+	UndoManager.add_undo(_apply_replace_audio.bind(video_clip, previous_ato_active, previous_ato_file, previous_ato_offset))
+	UndoManager.add_undo(EffectsHandler._set_fade.bind(video_clip, false, previous_fade_audio))
+	UndoManager.add_undo(_set_clip_mute.bind(video_clip.effects, previous_is_muted))
+	for track_index: int in range(target_track, current_track_count - 1, -1):
+		UndoManager.add_undo(TrackLogic._remove_track.bind(track_index))
+	UndoManager.commit_action()
+	return true
 
 
 func _set_audio_stream(effects: ClipEffects, stream_index: int) -> void:

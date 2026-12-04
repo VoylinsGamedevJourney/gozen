@@ -4,10 +4,12 @@ extends PanelContainer
 enum PopupAction {
 	# Clip options.
 	CLIP_DELETE, CLIP_RIPPLE_DELETE, CLIP_RIPPLE_DELETE_ALL_TRACKS,
-	CLIP_SPLIT, CLIP_SPLIT_AT_PLAYHEAD, CLIP_REPLACE_AUDIO, CLIP_AUTO_CUT,
+	CLIP_SPLIT, CLIP_SPLIT_AT_PLAYHEAD, CLIP_REPLACE_AUDIO, CLIP_UNLINK_AUDIO, CLIP_AUTO_CUT,
 	CLIP_CHANGE_SPEED, CLIP_RESET_SPEED,
 	CLIP_TOGGLE_VISIBLE, CLIP_TOGGLE_MUTE,
 	CLIP_GROUP, CLIP_UNGROUP,
+	# Clips options (multi-selection).
+	CLIPS_MUTE_ALL, CLIPS_HIDE_ALL, CLIPS_DELETE_ALL,
 	# Track options.
 	REMOVE_EMPTY_SPACE, REMOVE_EMPTY_SPACE_ALL_TRACKS, TRACK_ADD_UP, TRACK_ADD_DOWN, TRACK_REMOVE, TRACK_TOGGLE_VISIBLE,
 	TRACK_TOGGLE_MUTE, TRACK_TOGGLE_LOCK }
@@ -428,6 +430,8 @@ func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 		if right_click_clip:
 			_add_popup_menu_items_clip(popup)
 			popup.add_separator()
+			if ClipLogic.active_clips.size() > 1:
+				_add_clips_options_submenu(popup)
 			var track_submenu: PopupMenu = PopupMenu.new()
 			track_submenu.name = "TrackSubMenu"
 			track_submenu.add_theme_constant_override("icon_max_width", 20)
@@ -436,6 +440,9 @@ func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 			target_menu = track_submenu
 			track_submenu.id_pressed.connect(_on_popup_menu_id_pressed)
 		else:
+			if ClipLogic.active_clips.size() > 1:
+				_add_clips_options_submenu(popup)
+				popup.add_separator()
 			popup.add_item(tr("Remove empty space"), PopupAction.REMOVE_EMPTY_SPACE)
 			Utils.set_menu_action_shortcut(popup, PopupAction.REMOVE_EMPTY_SPACE, "remove_empty_space")
 			popup.add_item(tr("Remove empty space (all tracks)"), PopupAction.REMOVE_EMPTY_SPACE_ALL_TRACKS)
@@ -1246,9 +1253,15 @@ func _add_popup_menu_items_clip(popup: PopupMenu) -> void:
 	if right_click_clip.type == Type.VIDEO:
 		var file: FileData = FileLogic.get_data(right_click_clip.file)
 		var is_lite: bool = OS.has_feature("lite")
-		var audio_streams_size: int = file.audio_streams.size()
-		if not is_lite or audio_streams_size > 1:
+		var audio_streams_size: int = file.audio_streams.size() if file else 0
+		var has_audio_source: bool = audio_streams_size > 0 or right_click_clip.effects.ato_active or (file != null and file.ato_active)
+		if not is_lite or has_audio_source:
 			popup.add_separator(tr("Video options"))
+
+		if has_audio_source:
+			popup.add_item(tr("Split audio from visuals"), PopupAction.CLIP_UNLINK_AUDIO)
+			if TrackLogic.tracks[right_click_clip.track].is_locked:
+				popup.set_item_disabled(popup.get_item_index(PopupAction.CLIP_UNLINK_AUDIO), true)
 
 		if not is_lite:
 			popup.add_item(tr("Clip replace audio"), PopupAction.CLIP_REPLACE_AUDIO)
@@ -1279,6 +1292,7 @@ func _on_popup_menu_id_pressed(id: PopupAction) -> void:
 		PopupAction.CLIP_SPLIT: _on_popup_action_clip_split()
 		PopupAction.CLIP_SPLIT_AT_PLAYHEAD: _on_popup_action_clip_split_at_playhead()
 		PopupAction.CLIP_REPLACE_AUDIO: _on_popup_action_clip_ato()
+		PopupAction.CLIP_UNLINK_AUDIO: ClipLogic.unlink_audio_from_visuals(right_click_clip)
 		PopupAction.CLIP_AUTO_CUT: _on_popup_action_clip_auto_cut()
 		PopupAction.CLIP_CHANGE_SPEED: _on_popup_action_clip_change_speed()
 		PopupAction.CLIP_RESET_SPEED: _on_popup_action_clip_reset_speed()
@@ -1288,6 +1302,12 @@ func _on_popup_menu_id_pressed(id: PopupAction) -> void:
 			ClipLogic.toggle_clip_mute(right_click_clip, not right_click_clip.effects.is_muted)
 		PopupAction.CLIP_GROUP: ClipLogic.group_clips(ClipLogic.active_clips)
 		PopupAction.CLIP_UNGROUP: ClipLogic.ungroup_clips(ClipLogic.active_clips)
+		PopupAction.CLIPS_MUTE_ALL:
+			ClipLogic.toggle_clips_mute(ClipLogic.active_clips, not _are_all_selected_clips_muted())
+		PopupAction.CLIPS_HIDE_ALL:
+			ClipLogic.toggle_clips_visible(ClipLogic.active_clips, _are_all_selected_clips_hidden())
+		PopupAction.CLIPS_DELETE_ALL:
+			ClipLogic.delete(ClipLogic.active_clips)
 		PopupAction.REMOVE_EMPTY_SPACE: _on_popup_action_remove_empty_space()
 		PopupAction.REMOVE_EMPTY_SPACE_ALL_TRACKS: _on_popup_action_remove_empty_space_all_tracks()
 		PopupAction.TRACK_ADD_UP: _on_popup_action_track_add_up()
@@ -1707,6 +1727,60 @@ func _on_files_dropped_and_loaded(files: Array[FileData], screen_pos: Vector2) -
 			ClipLogic.add(requests)
 		Timeline.draggable = null
 		Timeline.current_state = Timeline.State.SELECT
+
+
+func _add_clips_options_submenu(parent_popup: PopupMenu) -> void:
+	var clips_submenu: PopupMenu = PopupMenu.new()
+	clips_submenu.name = "ClipsSubMenu"
+	clips_submenu.add_theme_constant_override("icon_max_width", 20)
+
+	var has_visual_clip: bool = false
+	var has_audio_clip: bool = false
+	for clip: ClipData in ClipLogic.active_clips:
+		if not clip:
+			continue
+		if clip.type & Type.GROUP_VISUAL:
+			has_visual_clip = true
+		if clip.type & Type.GROUP_AUDIO:
+			has_audio_clip = true
+
+	clips_submenu.add_check_item(tr("Mute all"), PopupAction.CLIPS_MUTE_ALL)
+	var mute_all_index: int = clips_submenu.get_item_index(PopupAction.CLIPS_MUTE_ALL)
+	clips_submenu.set_item_checked(mute_all_index, _are_all_selected_clips_muted())
+	clips_submenu.set_item_disabled(mute_all_index, not has_audio_clip)
+
+	clips_submenu.add_check_item(tr("Hide all"), PopupAction.CLIPS_HIDE_ALL)
+	var hide_all_index: int = clips_submenu.get_item_index(PopupAction.CLIPS_HIDE_ALL)
+	clips_submenu.set_item_checked(hide_all_index, _are_all_selected_clips_hidden())
+	clips_submenu.set_item_disabled(hide_all_index, not has_visual_clip)
+
+	clips_submenu.add_separator()
+	clips_submenu.add_icon_item(load(Library.ICON_DELETE) as Icon, tr("Delete all"), PopupAction.CLIPS_DELETE_ALL)
+	Utils.set_menu_action_shortcut(clips_submenu, PopupAction.CLIPS_DELETE_ALL, "delete_clips")
+
+	clips_submenu.id_pressed.connect(_on_popup_menu_id_pressed)
+	parent_popup.add_child(clips_submenu)
+	parent_popup.add_submenu_node_item(tr("Clips options"), clips_submenu)
+
+
+func _are_all_selected_clips_muted() -> bool:
+	var has_audio_clip: bool = false
+	for clip: ClipData in ClipLogic.active_clips:
+		if clip and (clip.type & Type.GROUP_AUDIO):
+			has_audio_clip = true
+			if not clip.effects.is_muted:
+				return false
+	return has_audio_clip
+
+
+func _are_all_selected_clips_hidden() -> bool:
+	var has_visual_clip: bool = false
+	for clip: ClipData in ClipLogic.active_clips:
+		if clip and (clip.type & Type.GROUP_VISUAL):
+			has_visual_clip = true
+			if clip.effects.is_showing:
+				return false
+	return has_visual_clip
 
 
 func draw_all() -> void:
