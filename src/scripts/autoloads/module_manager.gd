@@ -23,6 +23,12 @@ func _enter_tree() -> void:
 
 	_load_config()
 	_apply_modules()
+	_check_module_updates()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_check_module_updates()
 
 
 func _load_config() -> void:
@@ -79,13 +85,23 @@ func _apply_modules() -> void:
 	if not OS.has_feature("lite"):
 		var config_changed: bool = false
 		for filename: String in loaded_modules.keys():
-			var data: Dictionary = loaded_modules[filename]
-			if data.get("enabled", false) and data.get("name") == filename:
+			var module_config: Dictionary = loaded_modules[filename]
+			var installed_module_path: String = get_modules_global_path().path_join(filename)
+			if FileAccess.file_exists(installed_module_path):
+				var current_md5: String = FileAccess.get_md5(installed_module_path)
+				if not current_md5.is_empty() and str(module_config.get("md5", "")) != current_md5:
+					module_config["md5"] = current_md5
+					config_changed = true
+
+			if module_config.get("enabled", false):
 				for module: GoZenModule in loaded_gozen_modules:
 					if module.resource_path.get_base_dir().get_file() == filename.get_basename() or module.name.to_lower().replace(" ", "_") == filename.get_basename():
-						data["name"] = module.name
-						data["description"] = module.description
-						config_changed = true
+						var module_version: String = module.get_version()
+						if module_config.get("name") == filename or str(module_config.get("version", "")) != module_version or str(module_config.get("description", "")) != module.description:
+							module_config["name"] = module.name
+							module_config["description"] = module.description
+							module_config["version"] = module_version
+							config_changed = true
 						break
 		if config_changed:
 			_save_config()
@@ -159,15 +175,18 @@ func _register_theme(module_theme: GoZenModuleTheme) -> void:
 
 
 func install_module(path: String) -> bool:
-	var filename: String = path.get_file()
+	var source_path: String = ProjectSettings.globalize_path(path)
+	var filename: String = source_path.get_file()
 	var target_path: String = get_modules_global_path().path_join(filename)
-	var err: int = DirAccess.copy_absolute(path, target_path)
+	var err: int = DirAccess.copy_absolute(source_path, target_path)
 	if err != OK:
 		printerr("ModuleManager: Failed to copy module to: ", target_path)
 		return false
 
 	var module_name: String = filename
 	var module_desc: String = "Custom module"
+	var module_version: String = "1.0"
+	var module_md5: String = FileAccess.get_md5(target_path)
 	var module_loaded: bool = false
 
 	var existing_dirs: Array[String] = []
@@ -205,9 +224,12 @@ func install_module(path: String) -> bool:
 		if ResourceLoader.exists(module_tres):
 			var module: Resource = ResourceLoader.load(module_tres, "", ResourceLoader.CACHE_MODE_REPLACE)
 			if module is GoZenModule:
+				var gozen_module: GoZenModule = module as GoZenModule
 				module_loaded = true
-				module_name = module.name
-				module_desc = module.description
+				module_name = gozen_module.name
+				module_desc = gozen_module.description
+				module_version = gozen_module.get_version()
+
 
 				if already_loaded_mod != null:
 					loaded_gozen_modules[already_loaded_idx] = module
@@ -243,7 +265,10 @@ func install_module(path: String) -> bool:
 	loaded_modules[filename] = {
 			"enabled": true,
 			"name": module_name,
-			"description": module_desc }
+			"description": module_desc,
+			"version": module_version,
+			"source_path": source_path,
+			"md5": module_md5 }
 	_save_config()
 	return true
 
@@ -375,3 +400,64 @@ func _register_uid(uid_text: String, resource_path: String) -> void:
 				ResourceUID.add_id(uid_id, resource_path)
 			elif ResourceUID.get_id_path(uid_id) != resource_path:
 				ResourceUID.set_id(uid_id, resource_path)
+
+
+#--- Auto-module updating ---
+
+func _check_module_updates() -> void:
+	if OS.has_feature("lite") or not is_node_ready():
+		return
+
+	for filename: String in loaded_modules.keys():
+		var module_config: Dictionary = loaded_modules[filename]
+		if not module_config.get("enabled", false):
+			continue
+
+		var source_path: String = str(module_config.get("source_path", ""))
+		if source_path.is_empty() or not FileAccess.file_exists(source_path):
+			continue
+
+		var new_md5: String = FileAccess.get_md5(source_path)
+		var old_md5: String = str(module_config.get("md5", ""))
+		if new_md5.is_empty() or new_md5 == old_md5:
+			continue
+
+		var base_filename: String = filename.get_basename()
+		var module_tres_path: String = PATH_MODULES_LOCAL.path_join(base_filename).path_join("module.tres")
+		for module: GoZenModule in loaded_gozen_modules:
+			var module_dir: String = module.resource_path.get_base_dir().get_file()
+			var module_name_normalized: String = module.name.to_lower().replace(" ", "_")
+			if module_dir == base_filename or module_name_normalized == base_filename:
+				module_tres_path = module.resource_path
+				break
+
+		if not ProjectSettings.load_resource_pack(source_path):
+			continue
+
+		var loaded_resource: Resource = ResourceLoader.load(module_tres_path, "", ResourceLoader.CACHE_MODE_IGNORE)
+		var updated: bool = false
+		if loaded_resource is GoZenModule:
+			var candidate_module: GoZenModule = loaded_resource as GoZenModule
+			var old_version: String = str(module_config.get("version", "1.0"))
+			var new_version: String = candidate_module.get_version()
+			if _is_version_higher(new_version, old_version) and install_module(source_path):
+				var display_name: String = candidate_module.name if not candidate_module.name.is_empty() else base_filename
+				NotificationManager.info(tr("Updated module '%s' to v%s.") % [display_name, new_version])
+				updated = true
+
+		if not updated:
+			var installed_path: String = get_modules_global_path().path_join(filename)
+			if FileAccess.file_exists(installed_path):
+				ProjectSettings.load_resource_pack(installed_path)
+
+
+func _is_version_higher(new_version: String, old_version: String) -> bool:
+	var new_parts: PackedStringArray = new_version.strip_edges().trim_prefix("v").trim_prefix("V").split(".")
+	var old_parts: PackedStringArray = old_version.strip_edges().trim_prefix("v").trim_prefix("V").split(".")
+	var max_count: int = maxi(new_parts.size(), old_parts.size())
+	for i: int in max_count:
+		var new_num: int = new_parts[i].to_int() if i < new_parts.size() and new_parts[i].is_valid_int() else 0
+		var old_num: int = old_parts[i].to_int() if i < old_parts.size() and old_parts[i].is_valid_int() else 0
+		if new_num != old_num:
+			return new_num > old_num
+	return false
