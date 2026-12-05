@@ -31,6 +31,7 @@ const DEFAULT_PROFILES_PATH: String = "res://profiles/project/"
 @export_category("Startup image")
 @export var startup_image: TextureRect
 @export var startup_image_credit_label: RichTextLabel
+@export var module_manager_button: TextureButton
 
 
 var startup_images_data: Array[PackedStringArray] = [ ## [ Image UID, unsplash image id ]
@@ -75,6 +76,9 @@ func _ready() -> void:
 	startup_image_credit_label.text = tr("Image by")
 	startup_image_credit_label.text += " [url=https://unsplash.com/photos/%s][u]%s[/u][/url]" % [image_data[1], image_author] # NO_TRANSLATE
 	startup_image.texture = load(image_data[0])
+
+	if OS.has_feature("lite"):
+		module_manager_button.visible = false
 
 
 func _input(event: InputEvent) -> void:
@@ -352,6 +356,10 @@ func _on_editor_settings_button_pressed() -> void:
 	PopupManager.open(PopupManager.EDITOR_SETTINGS)
 
 
+func _on_module_manager_button_pressed() -> void:
+	PopupManager.open(PopupManager.MODULE_MANAGER)
+
+
 func _on_image_author_meta_clicked(meta: Variant) -> void:  URL.open(str(meta))
 
 
@@ -618,6 +626,7 @@ func _scan_folder_for_projects(folder_path: String) -> void:
 
 func _on_welcome_button_pressed() -> void:
 	PopupManager.open(PopupManager.WELCOME_SCREEN)
+
 
 
 

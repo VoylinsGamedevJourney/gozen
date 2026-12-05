@@ -5,6 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://sh8txndv1wtu" path="res://assets/startup_images/clay_banks.png" id="2_5viva"]
 [ext_resource type="Texture2D" uid="uid://cwv5gaisvmwv7" path="res://icon.svg" id="3_gatud"]
 [ext_resource type="Texture2D" uid="uid://dnu8bvnwyip72" path="res://assets/icons/settings_static.tres" id="5_gatud"]
+[ext_resource type="Texture2D" uid="uid://dfxltgi71luah" path="res://assets/icons/brick_static.tres" id="6_j711k"]
 [ext_resource type="Texture2D" uid="uid://dmqhsyh4vjsnp" path="res://assets/icons/search.tres" id="7_80ee3"]
 [ext_resource type="Texture2D" uid="uid://xemajw5h1gsg" path="res://assets/icons/horizontal.tres" id="8_pcyft"]
 [ext_resource type="Texture2D" uid="uid://do34v1pyahi2u" path="res://assets/icons/vertical.tres" id="9_j711k"]
@@ -17,7 +18,7 @@
 [ext_resource type="Texture2D" uid="uid://cm8roaxbwvyv8" path="res://assets/icons/delete.tres" id="15_pcyft"]
 [ext_resource type="Texture2D" uid="uid://17gcpvhkgkjl" path="res://assets/icons/open.tres" id="16_pcyft"]
 
-[node name="StartupPanel" type="PanelContainer" unique_id=234120789 node_paths=PackedStringArray("panel", "version_label", "tab_container", "recent_projects_flow", "sort_option_button", "create_new_project_button", "project_presets_option_button", "project_path_line_edit", "resolution_x_spinbox", "resolution_y_spinbox", "framerate_spinbox", "warning_label", "advanced_options_button", "advanced_options", "background_color_picker", "track_amount_spinbox", "save_profile_preset_button", "delete_profile_preset_button", "startup_image", "startup_image_credit_label")]
+[node name="StartupPanel" type="PanelContainer" unique_id=234120789 node_paths=PackedStringArray("panel", "version_label", "tab_container", "recent_projects_flow", "sort_option_button", "create_new_project_button", "project_presets_option_button", "project_path_line_edit", "resolution_x_spinbox", "resolution_y_spinbox", "framerate_spinbox", "warning_label", "advanced_options_button", "advanced_options", "background_color_picker", "track_amount_spinbox", "save_profile_preset_button", "delete_profile_preset_button", "startup_image", "startup_image_credit_label", "module_manager_button")]
 material = ExtResource("1_80ee3")
 anchors_preset = 15
 anchor_right = 1.0
@@ -46,6 +47,7 @@ save_profile_preset_button = NodePath("Margin/Control/Panel/VBox/StartupTabConta
 delete_profile_preset_button = NodePath("Margin/Control/Panel/VBox/StartupTabContainer/NewProject/NewProjectTopHBox/DeleteProfilePresetButton")
 startup_image = NodePath("Margin/Control/Panel/VBox/StartupImage")
 startup_image_credit_label = NodePath("Margin/Control/Panel/VBox/StartupImage/OverlayHBox/ImageAuthor")
+module_manager_button = NodePath("Margin/Control/Panel/VBox/StartupImage/ModuleManager")
 metadata/_edit_lock_ = true
 
 [node name="Margin" type="MarginContainer" parent="." unique_id=1031554955]
@@ -107,6 +109,24 @@ grow_horizontal = 0
 tooltip_text = "Editor settings"
 mouse_default_cursor_shape = 2
 texture_normal = ExtResource("5_gatud")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="ModuleManager" type="TextureButton" parent="Margin/Control/Panel/VBox/StartupImage" unique_id=1524117079]
+modulate = Color(1, 1, 1, 0.8862745)
+custom_minimum_size = Vector2(20, 20)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -50.0
+offset_top = 5.0
+offset_right = -30.0
+offset_bottom = 25.0
+grow_horizontal = 0
+tooltip_text = "Editor settings"
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("6_j711k")
 ignore_texture_size = true
 stretch_mode = 5
 
@@ -509,6 +529,7 @@ text = "Create new project"
 
 [connection signal="pressed" from="Margin/Control/Panel/VBox/StartupImage/GoZenLogoButton" to="." method="_on_gozen_logo_button_pressed"]
 [connection signal="pressed" from="Margin/Control/Panel/VBox/StartupImage/EditorSettingsButton" to="." method="_on_editor_settings_button_pressed"]
+[connection signal="pressed" from="Margin/Control/Panel/VBox/StartupImage/ModuleManager" to="." method="_on_module_manager_button_pressed"]
 [connection signal="meta_clicked" from="Margin/Control/Panel/VBox/StartupImage/OverlayHBox/ImageAuthor" to="." method="_on_image_author_meta_clicked"]
 [connection signal="pressed" from="Margin/Control/Panel/VBox/StartupTabContainer/MainMenu/MenuVBox/OpenProjectButton" to="." method="_on_open_project_button_pressed"]
 [connection signal="pressed" from="Margin/Control/Panel/VBox/StartupTabContainer/MainMenu/MenuVBox/ScanProjectsButton" to="." method="_on_scan_projects_button_pressed"]
