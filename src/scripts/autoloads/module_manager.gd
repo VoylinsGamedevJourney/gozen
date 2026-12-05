@@ -176,6 +176,9 @@ func _register_theme(module_theme: GoZenModuleTheme) -> void:
 
 func install_module(path: String) -> bool:
 	var source_path: String = ProjectSettings.globalize_path(path)
+	if not _is_uncompressed_pck(source_path):
+		printerr("ModuleManager: File '%s' is compressed or not a valid PCK package!" % source_path)
+		return false
 	var filename: String = source_path.get_file()
 	var target_path: String = get_modules_global_path().path_join(filename)
 	var err: int = DirAccess.copy_absolute(source_path, target_path)
@@ -414,7 +417,7 @@ func _check_module_updates() -> void:
 			continue
 
 		var source_path: String = str(module_config.get("source_path", ""))
-		if source_path.is_empty() or not FileAccess.file_exists(source_path):
+		if source_path.is_empty() or not _is_uncompressed_pck(source_path):
 			continue
 
 		var new_md5: String = FileAccess.get_md5(source_path)
@@ -461,3 +464,12 @@ func _is_version_higher(new_version: String, old_version: String) -> bool:
 		if new_num != old_num:
 			return new_num > old_num
 	return false
+
+
+func _is_uncompressed_pck(file_path: String) -> bool:
+	var file: FileAccess = FileAccess.open(file_path, FileAccess.READ)
+	if file == null or file.get_length() < 4:
+		return false
+	var magic_bytes: PackedByteArray = file.get_buffer(4)
+	file.close()
+	return magic_bytes == PackedByteArray([0x47, 0x44, 0x50, 0x43]) # "GDPC"
