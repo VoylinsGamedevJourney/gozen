@@ -107,74 +107,8 @@ func _apply_modules() -> void:
 			_save_config()
 
 
-func register_panels() -> void:
-	for module: GoZenModule in loaded_gozen_modules:
-		for module_panel: GoZenModulePanel in module.custom_panels:
-			if !module_panel or !module_panel.scene: continue
-			var panel: Node = module_panel.scene.instantiate()
-			if panel is Control:
-				WorkspaceManager.register_panel(panel.name, panel as Control)
-
-
-func register_effects() -> void:
-	for module: GoZenModule in loaded_gozen_modules:
-		for module_effect: GoZenModuleEffect in module.custom_effects:
-			if module_effect and module_effect.effect:
-				_register_effect(module_effect)
-		for module_transition: GoZenModuleTransition in module.custom_transitions:
-			if module_transition and module_transition.transition:
-				_register_transition(module_transition)
-
-
-func _register_effect(module_effect: GoZenModuleEffect) -> void:
-	var effect: Effect = module_effect.effect
-	if !effect.audio_effect: # Visual.
-		if not EffectsHandler.visual_effect_instances.has(effect.id):
-			EffectsHandler.visual_effects[effect.nickname] = effect.id
-			EffectsHandler.visual_effect_instances[effect.id] = effect
-			if effect.shader_path.is_empty():
-				EffectsHandler.shader_cache[effect.shader_path] = null
-			else:
-				var loaded_shader: Resource = load(effect.shader_path)
-				if loaded_shader is RDShaderFile:
-					EffectsHandler.shader_cache[effect.shader_path] = loaded_shader as RDShaderFile
-				else:
-					printerr("ModuleManager: Failed to load shader '%s' for effect '%s'!" % [effect.shader_path, effect.id])
-	else: # Audio.
-		if not EffectsHandler.audio_effect_instances.has(effect.id):
-			EffectsHandler.audio_effects[effect.nickname] = effect.id
-			EffectsHandler.audio_effect_instances[effect.id] = effect
-
-
-func _register_transition(module_transition: GoZenModuleTransition) -> void:
-	var transition: Effect = module_transition.transition
-	if not EffectsHandler.transition_instances.has(transition.id):
-		EffectsHandler.transitions[transition.nickname] = transition.id
-		EffectsHandler.transition_instances[transition.id] = transition
-		if not transition.shader_path.is_empty():
-			var loaded_shader: Resource = load(transition.shader_path)
-			if loaded_shader is RDShaderFile:
-				EffectsHandler.shader_cache[transition.shader_path] = loaded_shader as RDShaderFile
-			else:
-				printerr("ModuleManager: Failed to load shader '%s' for transition '%s'!" % [transition.shader_path, transition.id])
-
-
-func register_themes() -> void:
-	for module: GoZenModule in loaded_gozen_modules:
-		for module_theme: GoZenModuleTheme in module.custom_themes:
-			if module_theme and module_theme.theme:
-				_register_theme(module_theme)
-
-
-func _register_theme(module_theme: GoZenModuleTheme) -> void:
-	var theme: Theme = module_theme.theme
-	var theme_name: String = theme.resource_name
-	if theme_name.is_empty():
-		theme_name = theme.resource_path.get_file().get_basename().capitalize()
-	Settings.custom_themes[theme_name] = theme.resource_path
-
-
 func install_module(path: String, from_update: bool = false) -> bool:
+	print("ModuleManager: Installing from", path)
 	var source_path: String = ProjectSettings.globalize_path(path)
 	if not _is_uncompressed_pck(source_path):
 		printerr("ModuleManager: File '%s' is compressed or not a valid PCK package!" % source_path)
@@ -278,6 +212,8 @@ func install_module(path: String, from_update: bool = false) -> bool:
 	return true
 
 
+#--- Delete logic ---
+
 func delete_module(filename: String) -> void:
 	if !loaded_modules.has(filename):
 		return
@@ -348,66 +284,6 @@ func set_module_enabled(filename: String, enabled: bool) -> void:
 		_save_config()
 
 
-#--- UID handling ---
-
-func register_module_uids(dir_path: String) -> void:
-	var dir: DirAccess = DirAccess.open(dir_path)
-	if dir:
-		dir.list_dir_begin()
-		var entry: String = dir.get_next()
-		while entry != "":
-			if entry not in [".", ".."]:
-				var full_path: String = dir_path.path_join(entry)
-				if dir.current_is_dir():
-					register_module_uids(full_path)
-				elif entry.ends_with(".uid"):
-					_register_uid_file(full_path)
-				elif entry.ends_with(".import"):
-					_register_import_uid(full_path)
-				elif entry.ends_with(".tres") or entry.ends_with(".tscn"):
-					_register_text_resource_uid(full_path)
-			entry = dir.get_next()
-		dir.list_dir_end()
-
-
-func _register_uid_file(uid_file_path: String) -> void:
-	var file: FileAccess = FileAccess.open(uid_file_path, FileAccess.READ)
-	if file:
-		var uid_text: String = file.get_as_text().strip_edges()
-		file.close()
-		_register_uid(uid_text, uid_file_path.trim_suffix(".uid"))
-
-
-func _register_import_uid(import_file_path: String) -> void:
-	var config: ConfigFile = ConfigFile.new()
-	if config.load(import_file_path) == OK:
-		var uid_text: String = str(config.get_value("remap", "uid", ""))
-		_register_uid(uid_text, import_file_path.trim_suffix(".import"))
-
-
-func _register_text_resource_uid(resource_file_path: String) -> void:
-	var file: FileAccess = FileAccess.open(resource_file_path, FileAccess.READ)
-	if file:
-		var header_line: String = file.get_line()
-		file.close()
-		var uid_marker_index: int = header_line.find("uid=\"uid://")
-		if uid_marker_index != -1:
-			var uid_start: int = uid_marker_index + 5
-			var uid_end: int = header_line.find("\"", uid_start)
-			if uid_end != -1:
-				_register_uid(header_line.substr(uid_start, uid_end - uid_start), resource_file_path)
-
-
-func _register_uid(uid_text: String, resource_path: String) -> void:
-	if uid_text.begins_with("uid://"):
-		var uid_id: int = ResourceUID.text_to_id(uid_text)
-		if uid_id != ResourceUID.INVALID_ID:
-			if !ResourceUID.has_id(uid_id):
-				ResourceUID.add_id(uid_id, resource_path)
-			elif ResourceUID.get_id_path(uid_id) != resource_path:
-				ResourceUID.set_id(uid_id, resource_path)
-
-
 #--- Auto-module updating ---
 
 func _check_module_updates() -> void:
@@ -476,3 +352,132 @@ func _is_uncompressed_pck(file_path: String) -> bool:
 	var magic_bytes: PackedByteArray = file.get_buffer(4)
 	file.close()
 	return magic_bytes == PackedByteArray([0x47, 0x44, 0x50, 0x43]) # "GDPC"
+
+
+#--- Registering logic ---
+
+func register_panels() -> void:
+	for module: GoZenModule in loaded_gozen_modules:
+		for module_panel: GoZenModulePanel in module.custom_panels:
+			if !module_panel or !module_panel.scene: continue
+			var panel: Node = module_panel.scene.instantiate()
+			if panel is Control:
+				WorkspaceManager.register_panel(panel.name, panel as Control)
+
+
+func register_effects() -> void:
+	for module: GoZenModule in loaded_gozen_modules:
+		for module_effect: GoZenModuleEffect in module.custom_effects:
+			if module_effect and module_effect.effect:
+				_register_effect(module_effect)
+		for module_transition: GoZenModuleTransition in module.custom_transitions:
+			if module_transition and module_transition.transition:
+				_register_transition(module_transition)
+
+
+func _register_effect(module_effect: GoZenModuleEffect) -> void:
+	var effect: Effect = module_effect.effect
+	if !effect.audio_effect: # Visual.
+		if not EffectsHandler.visual_effect_instances.has(effect.id):
+			EffectsHandler.visual_effects[effect.nickname] = effect.id
+			EffectsHandler.visual_effect_instances[effect.id] = effect
+			if effect.shader_path.is_empty():
+				EffectsHandler.shader_cache[effect.shader_path] = null
+			else:
+				var loaded_shader: Resource = load(effect.shader_path)
+				if loaded_shader is RDShaderFile:
+					EffectsHandler.shader_cache[effect.shader_path] = loaded_shader as RDShaderFile
+				else:
+					printerr("ModuleManager: Failed to load shader '%s' for effect '%s'!" % [effect.shader_path, effect.id])
+	else: # Audio.
+		if not EffectsHandler.audio_effect_instances.has(effect.id):
+			EffectsHandler.audio_effects[effect.nickname] = effect.id
+			EffectsHandler.audio_effect_instances[effect.id] = effect
+
+
+func _register_transition(module_transition: GoZenModuleTransition) -> void:
+	var transition: Effect = module_transition.transition
+	if not EffectsHandler.transition_instances.has(transition.id):
+		EffectsHandler.transitions[transition.nickname] = transition.id
+		EffectsHandler.transition_instances[transition.id] = transition
+		if not transition.shader_path.is_empty():
+			var loaded_shader: Resource = load(transition.shader_path)
+			if loaded_shader is RDShaderFile:
+				EffectsHandler.shader_cache[transition.shader_path] = loaded_shader as RDShaderFile
+			else:
+				printerr("ModuleManager: Failed to load shader '%s' for transition '%s'!" % [transition.shader_path, transition.id])
+
+
+func register_themes() -> void:
+	for module: GoZenModule in loaded_gozen_modules:
+		for module_theme: GoZenModuleTheme in module.custom_themes:
+			if module_theme and module_theme.theme:
+				_register_theme(module_theme)
+
+
+func _register_theme(module_theme: GoZenModuleTheme) -> void:
+	var theme: Theme = module_theme.theme
+	var theme_name: String = theme.resource_name
+	if theme_name.is_empty():
+		theme_name = theme.resource_path.get_file().get_basename().capitalize()
+	Settings.custom_themes[theme_name] = theme.resource_path
+
+
+#--- UID handling ---
+
+func register_module_uids(dir_path: String) -> void:
+	var dir: DirAccess = DirAccess.open(dir_path)
+	if dir:
+		dir.list_dir_begin()
+		var entry: String = dir.get_next()
+		while entry != "":
+			if entry not in [".", ".."]:
+				var full_path: String = dir_path.path_join(entry)
+				if dir.current_is_dir():
+					register_module_uids(full_path)
+				elif entry.ends_with(".uid"):
+					_register_uid_file(full_path)
+				elif entry.ends_with(".import"):
+					_register_import_uid(full_path)
+				elif entry.ends_with(".tres") or entry.ends_with(".tscn"):
+					_register_text_resource_uid(full_path)
+			entry = dir.get_next()
+		dir.list_dir_end()
+
+
+func _register_uid_file(uid_file_path: String) -> void:
+	var file: FileAccess = FileAccess.open(uid_file_path, FileAccess.READ)
+	if file:
+		var uid_text: String = file.get_as_text().strip_edges()
+		file.close()
+		_register_uid(uid_text, uid_file_path.trim_suffix(".uid"))
+
+
+func _register_import_uid(import_file_path: String) -> void:
+	var config: ConfigFile = ConfigFile.new()
+	if config.load(import_file_path) == OK:
+		var uid_text: String = str(config.get_value("remap", "uid", ""))
+		_register_uid(uid_text, import_file_path.trim_suffix(".import"))
+
+
+func _register_text_resource_uid(resource_file_path: String) -> void:
+	var file: FileAccess = FileAccess.open(resource_file_path, FileAccess.READ)
+	if file:
+		var header_line: String = file.get_line()
+		file.close()
+		var uid_marker_index: int = header_line.find("uid=\"uid://")
+		if uid_marker_index != -1:
+			var uid_start: int = uid_marker_index + 5
+			var uid_end: int = header_line.find("\"", uid_start)
+			if uid_end != -1:
+				_register_uid(header_line.substr(uid_start, uid_end - uid_start), resource_file_path)
+
+
+func _register_uid(uid_text: String, resource_path: String) -> void:
+	if uid_text.begins_with("uid://"):
+		var uid_id: int = ResourceUID.text_to_id(uid_text)
+		if uid_id != ResourceUID.INVALID_ID:
+			if !ResourceUID.has_id(uid_id):
+				ResourceUID.add_id(uid_id, resource_path)
+			elif ResourceUID.get_id_path(uid_id) != resource_path:
+				ResourceUID.set_id(uid_id, resource_path)

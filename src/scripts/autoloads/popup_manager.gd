@@ -144,6 +144,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if _open_popups.has(EDITOR_SETTINGS) and _open_popups[EDITOR_SETTINGS].get("_active_dialog") != null:
 			return
+		if _open_popups.has(MODULE_MANAGER) and _open_popups[MODULE_MANAGER].get("_active_file_dialog") != null:
+			return
 		close_all()
 		get_viewport().set_input_as_handled()
 

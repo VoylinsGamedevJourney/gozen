@@ -5,6 +5,9 @@ extends Control
 @export var close_button: Button
 
 
+var _active_file_dialog: FileDialog = null
+
+
 
 func _ready() -> void:
 	tree.columns = 3
@@ -26,6 +29,8 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _active_file_dialog != null:
+		return
 	if event.is_action_pressed("ui_cancel"):
 		_on_close_pressed()
 		get_viewport().set_input_as_handled()
@@ -97,6 +102,10 @@ func _on_button_clicked(item: TreeItem, column: int, id: int, _index: int) -> vo
 
 
 func _on_install_pressed() -> void:
+	if _active_file_dialog != null:
+		return
+
+	print("ModulesPopup: Opening install file dialog...")
 	var dialog: FileDialog = PopupManager.create_file_dialog(
 			tr("Install Module"),
 			FileDialog.FILE_MODE_OPEN_FILE,
@@ -109,12 +118,22 @@ func _on_install_pressed() -> void:
 		dialog.current_dir = folder_documents
 	else:
 		dialog.current_dir = OS.get_environment("USERPROFILE") if OS.has_feature("windows") else OS.get_environment("HOME")
-	dialog.file_selected.connect(_on_file_selected)
+
+	_active_file_dialog = dialog
+	dialog.file_selected.connect(func(selected_path: String) -> void:
+			_clear_active_file_dialog.call_deferred(dialog)
+			_on_file_selected.call_deferred(selected_path))
+	dialog.canceled.connect(_clear_active_file_dialog.bind(dialog), CONNECT_DEFERRED)
+	dialog.visibility_changed.connect(func() -> void:
+			if not dialog.visible:
+				_clear_active_file_dialog.call_deferred(dialog))
+
 	add_child(dialog)
 	dialog.popup_centered()
 
 
 func _on_file_selected(path: String) -> void:
+	print("ModulesPopup: File selected", path)
 	if ModuleManager.install_module(path):
 		_populate_tree()
 		NotificationManager.info("Module installed. A restart might be required to apply all extensions.")
@@ -122,5 +141,11 @@ func _on_file_selected(path: String) -> void:
 		NotificationManager.error("Failed to install module. Check logs for details.")
 
 
+func _clear_active_file_dialog(dialog: FileDialog) -> void:
+	if _active_file_dialog == dialog:
+		_active_file_dialog = null
+
+
 func _on_close_pressed() -> void:
-	PopupManager.close(PopupManager.MODULE_MANAGER)
+	if _active_file_dialog == null:
+		PopupManager.close(PopupManager.MODULE_MANAGER)
