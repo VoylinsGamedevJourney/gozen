@@ -7,7 +7,7 @@ extends Resource
 @export var name: String = ""
 @export var description: String = ""
 @export var author: String = ""
-@export var version: String = "1.0"
+@export var version: String = ""
 @export var settings: Array[GoZenModuleSetting] = []
 
 @export_group("Content")
@@ -16,3 +16,8 @@ extends Resource
 @export var custom_effects: Array[GoZenModuleEffect] = []
 @export var custom_transitions: Array[GoZenModuleTransition] = []
 @export var custom_themes: Array[GoZenModuleTheme] = []
+
+
+
+func get_version() -> String:
+	return "1.0" if version.is_empty() else version

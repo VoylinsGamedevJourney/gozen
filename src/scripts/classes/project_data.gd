@@ -65,7 +65,7 @@ func serialize() -> Dictionary:
 
 	var mod_versions: Dictionary = {}
 	for module: GoZenModule in ModuleManager.loaded_gozen_modules:
-		mod_versions[module.name] = module.version
+		mod_versions[module.name] = module.get_version()
 	data["module_versions"] = mod_versions
 
 	return data
