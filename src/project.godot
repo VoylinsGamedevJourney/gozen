@@ -73,7 +73,7 @@ window/size/mode.editor=0
 
 [extensions]
 
-audio=PackedStringArray("wav", "mp3", "ogg")
+audio=PackedStringArray("wav", "mp3", "ogg", "flac")
 video=PackedStringArray("mpeg", "mp4", "mkv", "mlt", "ogv", "webm", "vp9", "av1", "mov", "mts", "gif")
 image=PackedStringArray("jpg", "jpeg", "png", "svg", "webp")
 scene=PackedStringArray("gzscene")
