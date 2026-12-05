@@ -95,6 +95,7 @@ script = ExtResource("34_xak6b")
 name = "Extra Effects"
 description = "Extra effects (full version addition)."
 author = "Voylin"
+version = "1.0"
 custom_effects = Array[ExtResource("1_ceq06")]([SubResource("Resource_eff_6"), SubResource("Resource_eff_15"), SubResource("Resource_eff_19"), SubResource("Resource_eff_21"), SubResource("Resource_464ft"), SubResource("Resource_qhdrf"), SubResource("Resource_3s3x1"), SubResource("Resource_lo652"), SubResource("Resource_svwnf"), SubResource("Resource_g6lje"), SubResource("Resource_ymuub")])
 custom_transitions = Array[ExtResource("29_ovaqm")]([SubResource("Resource_trans_1"), SubResource("Resource_trans_2"), SubResource("Resource_trans_3"), SubResource("Resource_trans_4")])
 metadata/_custom_type_script = "uid://bupjtpen4yap5"

@@ -18,4 +18,5 @@ script = ExtResource("2_mod")
 name = "Core Render Options Panel"
 description = "The default render options panel for GoZen."
 author = "Voylin"
+version = "1.0"
 custom_panels = Array[ExtResource("1_panel")]([SubResource("Resource_panel")])

@@ -13,5 +13,6 @@
 script = ExtResource("6_sjkta")
 name = "Dark theme"
 author = "Voylin"
+version = "1.0"
 custom_themes = Array[ExtResource("4_xitvn")]([ExtResource("5_1u477")])
 metadata/_custom_type_script = "uid://bupjtpen4yap5"
