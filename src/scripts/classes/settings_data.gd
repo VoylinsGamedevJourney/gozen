@@ -53,6 +53,7 @@ var marker_colors: Array[Color] = [ Color.PURPLE, Color.GREEN, Color.BLUE, Color
 
 # Extra
 var auto_save: bool = true
+var auto_update_modules: bool = true
 
 # Input
 var shortcuts: Dictionary = {} # { action_name: [InputEvent, InputEvent] }

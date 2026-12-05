@@ -555,6 +555,14 @@ func get_auto_save() -> bool:
 	return data.auto_save
 
 
+func set_auto_update_modules(value: bool) -> void:
+	data.auto_update_modules = value
+
+
+func get_auto_update_modules() -> bool:
+	return data.auto_update_modules
+
+
 #--- Input set/get ---
 
 func load_new_shortcuts(reset: bool = false) -> void:

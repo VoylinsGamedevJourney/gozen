@@ -408,7 +408,7 @@ func _register_uid(uid_text: String, resource_path: String) -> void:
 #--- Auto-module updating ---
 
 func _check_module_updates() -> void:
-	if OS.has_feature("lite") or not is_node_ready():
+	if OS.has_feature("lite") or not is_node_ready() or not Settings.get_auto_update_modules():
 		return
 
 	for filename: String in loaded_modules.keys():
