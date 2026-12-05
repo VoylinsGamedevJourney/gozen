@@ -26,6 +26,7 @@ extern "C" {
 
 #include "ffmpeg_helpers.hpp"
 
+#include <functional>
 #include <godot_cpp/classes/audio_stream_wav.hpp>
 #include <godot_cpp/classes/object.hpp>
 #include <godot_cpp/classes/os.hpp>
@@ -57,7 +58,8 @@ class FFmpeg : public Object {
 	static void enable_multithreading(AVCodecContext* codec_ctx, const AVCodec* codec,
 									  int thread_count = decoder_thread_count);
 	static int get_frame(AVFormatContext* format_ctx, AVCodecContext* codec_ctx, int stream_id, AVFrame* frame,
-						 AVPacket* packet);
+						 AVPacket* packet, const std::function<void(const AVPacket*)>& on_send = nullptr);
+	static int64_t get_start_time(AVFormatContext* format_ctx);
 	static enum AVPixelFormat get_hw_format(const enum AVPixelFormat* pix_fmt, enum AVPixelFormat* hw_pix_fmt);
 
 	static int read_buffer_packet(void* opaque, uint8_t* buffer, int buffer_size);

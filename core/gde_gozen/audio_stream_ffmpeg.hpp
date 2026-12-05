@@ -33,7 +33,7 @@ class AudioStreamFFmpeg : public AudioStream {
 	bool stereo = true;
 	int bytes_per_sample = 0;
 	int sample_rate = 44100;
-	int start_time = 0;
+	int64_t start_time = 0;
 	double length = 0;
 
 	Mutex* mutex = nullptr; // We need thread safety

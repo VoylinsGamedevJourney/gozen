@@ -31,6 +31,7 @@ PackedByteArray Audio::_get_audio(AVFormatContext*& format_ctx, AVStream*& strea
 	}
 
 	FFmpeg::enable_multithreading(codec_ctx.get(), codec);
+	codec_ctx->pkt_timebase = stream->time_base;
 	codec_ctx->request_sample_fmt = TARGET_FORMAT;
 	if (avcodec_open2(codec_ctx.get(), codec, NULL)) {
 		_log_err("Couldn't open audio codec!");
@@ -41,9 +42,12 @@ PackedByteArray Audio::_get_audio(AVFormatContext*& format_ctx, AVStream*& strea
 		av_channel_layout_default(&codec_ctx->ch_layout, 2);
 	}
 
+	const int64_t container_start = FFmpeg::get_start_time(format_ctx);
+	const double start_offset = container_start == AV_NOPTS_VALUE ? 0.0 : (double)container_start / AV_TIME_BASE;
 	if (start_time > 0) {
-		int64_t seek_target = av_rescale_q(start_time * AV_TIME_BASE, AV_TIME_BASE_Q, stream->time_base);
-		if (av_seek_frame(format_ctx, -1, (int64_t)(start_time * AV_TIME_BASE),
+		int64_t seek_target =
+			av_rescale_q((start_time + start_offset) * AV_TIME_BASE, AV_TIME_BASE_Q, stream->time_base);
+		if (av_seek_frame(format_ctx, -1, (int64_t)((start_time + start_offset) * AV_TIME_BASE),
 						  AVSEEK_FLAG_BACKWARD | AVSEEK_FLAG_ANY) < 0) {
 			av_seek_frame(format_ctx, stream->index, seek_target, AVSEEK_FLAG_BACKWARD | AVSEEK_FLAG_ANY);
 		}
@@ -110,7 +114,7 @@ PackedByteArray Audio::_get_audio(AVFormatContext*& format_ctx, AVStream*& strea
 			int64_t frame_pts =
 				av_frame->best_effort_timestamp != AV_NOPTS_VALUE ? av_frame->best_effort_timestamp : av_frame->pts;
 			if (frame_pts != AV_NOPTS_VALUE) {
-				double frame_time = frame_pts * av_q2d(stream->time_base);
+				double frame_time = frame_pts * av_q2d(stream->time_base) - start_offset;
 				if (start_time > frame_time) {
 					samples_to_discard = (int64_t)((start_time - frame_time) * TARGET_SAMPLE_RATE);
 				} else if (frame_time > start_time) {
@@ -215,7 +219,7 @@ PackedByteArray Audio::get_audio_data(String file_path, int stream_index, double
 		pre_padding_bytes = (int64_t)(-start_time * 44100) * 4;
 		fetch_start_time = 0;
 		if (duration > 0) {
-			fetch_duration = Math::max(0.0, duration - start_time);
+			fetch_duration = Math::max(0.0, duration + start_time);
 		}
 	}
 
@@ -291,7 +295,8 @@ PackedByteArray Audio::get_audio_data(String file_path, int stream_index, double
 
 	if (stream_index >= 0 && stream_index < format_ctx->nb_streams) {
 		AVCodecParameters* av_codec_params = format_ctx->streams[stream_index]->codecpar;
-		if (av_codec_params->codec_type == AVMEDIA_TYPE_AUDIO) {
+		// Nothing to fetch when only silence before the start was requested, padding takes care of that.
+		if (av_codec_params->codec_type == AVMEDIA_TYPE_AUDIO && (duration <= 0 || fetch_duration > 0)) {
 			data = _get_audio(format_ctx, format_ctx->streams[stream_index], fetch_start_time, fetch_duration);
 		}
 	} else if (stream_index != -1) {
@@ -692,6 +697,7 @@ Error Audio::open(String file_path, int stream_index) {
 	}
 
 	FFmpeg::enable_multithreading(codec_ctx_inst.get(), codec);
+	codec_ctx_inst->pkt_timebase = stream_inst->time_base;
 	codec_ctx_inst->request_sample_fmt = AV_SAMPLE_FMT_S16;
 	if (avcodec_open2(codec_ctx_inst.get(), codec, NULL)) {
 		_log_err("Couldn't open audio codec!");
@@ -738,7 +744,7 @@ PackedByteArray Audio::get_audio_data_chunk(double start_time, double duration) 
 		pre_padding_bytes = (int64_t)(-start_time * 44100) * 4;
 		fetch_start_time = 0;
 		if (duration > 0) {
-			fetch_duration = Math::max(0.0, duration - start_time);
+			fetch_duration = Math::max(0.0, duration + start_time);
 		}
 	}
 
@@ -753,13 +759,16 @@ PackedByteArray Audio::get_audio_data_chunk(double start_time, double duration) 
 	bool needs_seek = false;
 	if (last_returned_time < 0.0) {
 		needs_seek = true;
-	} else if (fetch_start_time > 0 && Math::abs(fetch_start_time - last_returned_time) > 0.05) {
+	} else if (Math::abs(fetch_start_time - last_returned_time) > 0.05) {
 		needs_seek = true;
 	}
 
+	const int64_t container_start = FFmpeg::get_start_time(format_ctx_inst.get());
+	const double start_offset = container_start == AV_NOPTS_VALUE ? 0.0 : (double)container_start / AV_TIME_BASE;
 	if (needs_seek) {
-		int64_t seek_target = av_rescale_q(fetch_start_time * AV_TIME_BASE, AV_TIME_BASE_Q, stream_inst->time_base);
-		if (av_seek_frame(format_ctx_inst.get(), -1, (int64_t)(fetch_start_time * AV_TIME_BASE),
+		int64_t seek_target =
+			av_rescale_q((fetch_start_time + start_offset) * AV_TIME_BASE, AV_TIME_BASE_Q, stream_inst->time_base);
+		if (av_seek_frame(format_ctx_inst.get(), -1, (int64_t)((fetch_start_time + start_offset) * AV_TIME_BASE),
 						  AVSEEK_FLAG_BACKWARD | AVSEEK_FLAG_ANY) < 0) {
 			av_seek_frame(format_ctx_inst.get(), stream_inst->index, seek_target,
 						  AVSEEK_FLAG_BACKWARD | AVSEEK_FLAG_ANY);
@@ -769,31 +778,39 @@ PackedByteArray Audio::get_audio_data_chunk(double start_time, double duration) 
 		last_returned_time = fetch_start_time;
 	}
 
+	// Whole samples only, else the leftover of the next chunk starts halfway a sample.
+	const int64_t max_allowed_bytes = 2147483600 - 4; // Max PackedByteArray size, kept to whole samples.
 	size_t current_size = 0;
-	int64_t max_bytes = -1;
-	if (fetch_duration > 0) {
-		max_bytes = (int64_t)(fetch_duration * TARGET_SAMPLE_RATE * bytes_per_sample_inst * 2);
+	int64_t max_bytes = max_allowed_bytes;
+	if (duration > 0) {
+		max_bytes =
+			Math::min(max_allowed_bytes, (int64_t)(fetch_duration * TARGET_SAMPLE_RATE) * bytes_per_sample_inst * 2);
 		audio_data.resize(max_bytes);
-	} else {
-		double stream_duration_sec = 0.0;
+	} else { // Read the rest of the stream, preallocating from metadata if available.
+		double stream_end = 0.0;
 		if (stream_inst->duration != AV_NOPTS_VALUE && stream_inst->duration > 0) {
-			stream_duration_sec = stream_inst->duration * av_q2d(stream_inst->time_base);
+			int64_t stream_start = stream_inst->start_time == AV_NOPTS_VALUE ? 0 : stream_inst->start_time;
+			stream_end = (stream_start + stream_inst->duration) * av_q2d(stream_inst->time_base) - start_offset;
 		} else if (format_ctx_inst->duration != AV_NOPTS_VALUE && format_ctx_inst->duration > 0) {
-			stream_duration_sec = (double)format_ctx_inst->duration / AV_TIME_BASE;
+			int64_t format_start = format_ctx_inst->start_time == AV_NOPTS_VALUE ? 0 : format_ctx_inst->start_time;
+			stream_end = (double)(format_start + format_ctx_inst->duration) / AV_TIME_BASE - start_offset;
 		}
-
-		int64_t total_size = 0;
-		if (stream_duration_sec > 0.0) {
-			total_size = (int64_t)(stream_duration_sec * TARGET_SAMPLE_RATE) * bytes_per_sample_inst * 2;
-			if (total_size >= 2147483600) {
-				total_size = 2147483600 - 1;
-			}
-		}
-		audio_data.resize(total_size);
+		int64_t est_bytes =
+			(int64_t)(Math::max(0.0, stream_end - fetch_start_time) * TARGET_SAMPLE_RATE) * bytes_per_sample_inst * 2;
+		audio_data.resize(Math::min(max_allowed_bytes, est_bytes));
 	}
+
+	auto ensure_capacity = [&](size_t needed) {
+		if (needed > (size_t)audio_data.size()) {
+			size_t grown =
+				Math::min((size_t)max_bytes, needed + (size_t)(TARGET_SAMPLE_RATE * bytes_per_sample_inst * 2));
+			audio_data.resize(grown);
+		}
+	};
 
 	if (leftover_buffer_inst.size() > 0) {
 		size_t copy_size = Math::min((size_t)leftover_buffer_inst.size(), (size_t)(max_bytes - current_size));
+		ensure_capacity(current_size + copy_size);
 		memcpy(audio_data.ptrw(), leftover_buffer_inst.ptr(), copy_size);
 		current_size += copy_size;
 
@@ -825,7 +842,7 @@ PackedByteArray Audio::get_audio_data_chunk(double start_time, double duration) 
 			}
 
 			if (frame_pts != AV_NOPTS_VALUE) {
-				double frame_time = frame_pts * av_q2d(stream_inst->time_base);
+				double frame_time = frame_pts * av_q2d(stream_inst->time_base) - start_offset;
 				if (fetch_start_time > frame_time) {
 					samples_to_discard = (int64_t)((fetch_start_time - frame_time) * TARGET_SAMPLE_RATE);
 				} else if (frame_time > fetch_start_time) {
@@ -836,6 +853,7 @@ PackedByteArray Audio::get_audio_data_chunk(double start_time, double duration) 
 					size_t silence_to_write = Math::min((size_t)total_silence_bytes, bytes_needed);
 
 					if (silence_to_write > 0) {
+						ensure_capacity(current_size + silence_to_write);
 						memset(audio_data.ptrw() + current_size, 0, silence_to_write);
 						current_size += silence_to_write;
 					}
@@ -844,7 +862,7 @@ PackedByteArray Audio::get_audio_data_chunk(double start_time, double duration) 
 					if (remaining_silence > 0) {
 						size_t old_leftover_size = leftover_buffer_inst.size();
 						leftover_buffer_inst.resize(old_leftover_size + remaining_silence);
-						memset(leftover_buffer_inst.ptrw(), 0, remaining_silence);
+						memset(leftover_buffer_inst.ptrw() + old_leftover_size, 0, remaining_silence);
 					}
 				}
 			}
@@ -895,9 +913,11 @@ PackedByteArray Audio::get_audio_data_chunk(double start_time, double duration) 
 		size_t byte_size = samples_to_copy * bytes_per_sample_inst * 2;
 		size_t bytes_needed = max_bytes - current_size;
 		if (byte_size <= bytes_needed) {
+			ensure_capacity(current_size + byte_size);
 			memcpy(audio_data.ptrw() + current_size, data_ptr, byte_size);
 			current_size += byte_size;
 		} else {
+			ensure_capacity(current_size + bytes_needed);
 			memcpy(audio_data.ptrw() + current_size, data_ptr, bytes_needed);
 			current_size += bytes_needed;
 			size_t excess_bytes = byte_size - bytes_needed;
@@ -938,7 +958,11 @@ PackedByteArray Audio::get_audio_data_chunk(double start_time, double duration) 
 		}
 	}
 
-	last_returned_time += fetch_duration;
+	if (duration > 0) {
+		last_returned_time += fetch_duration;
+	} else {
+		last_returned_time += (double)current_size / (TARGET_SAMPLE_RATE * bytes_per_sample_inst * 2);
+	}
 	return audio_data;
 }
 

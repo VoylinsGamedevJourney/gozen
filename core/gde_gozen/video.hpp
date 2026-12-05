@@ -45,6 +45,7 @@ class Video : public Resource {
 
 	UniqueAVPacket av_packet;
 	UniqueAVFrame av_frame;
+	UniqueAVFrame av_next_frame;
 	UniqueAVFrame av_sws_frame;
 	UniqueSwsCtx sws_ctx;
 
@@ -69,8 +70,8 @@ class Video : public Resource {
 	int64_t frame_count = 0;
 
 	int64_t start_time_video = 0;
+	int64_t first_frame_ticks = AV_NOPTS_VALUE; // First frame that could be decoded, can come after the stream start.
 	int64_t frame_timestamp = 0;
-	int64_t current_pts = 0;
 
 	double average_frame_duration = 0;
 	double stream_time_base_video = 0;
@@ -81,6 +82,10 @@ class Video : public Resource {
 	bool loaded = false;	// Is true after open().
 	bool using_sws = false; // This is set for when the pixel format is foreign and not directly supported by the addon.
 	bool full_color_range = true;
+	bool frame_dirty = false;
+	bool at_eof = false;
+	bool has_timestamps = true;
+	bool ts_format = false; // MPEG-TS/PS, their index only has the keyframes they ran into while seeking.
 
 	int sws_flag = SWS_BILINEAR;
 	int smart_seek_threshold = 100;
@@ -91,6 +96,8 @@ class Video : public Resource {
 	int max_cache_size = 100;
 
 	std::vector<Keyframe> keyframes;
+	int keyframe_index_size = -1;
+	int64_t index_end_pts = 0; // Last timestamp in the demuxer index, not just keyframes.
 
 	// Godot classes.
 	String path = "";
@@ -116,13 +123,20 @@ class Video : public Resource {
 	void _clean_frame_data();
 
 	int _seek_frame(int frame_nr);
+	int _decode_to_frame(int frame_nr, bool skip_non_ref);
+	const Keyframe* _find_keyframe(int64_t target_timestamp) const;
+	int64_t _get_frame_pts_ticks(const AVFrame* frame) const;
+	inline int64_t _get_ticks(int64_t pts) const { return (int64_t)(pts * stream_time_base_video) - start_time_video; }
+	inline int64_t _get_frame_end_ticks(int frame_nr) const {
+		return (int64_t)((frame_nr + 0.5) * average_frame_duration);
+	}
 	void _populate_keyframes();
 	int _get_discard_margin() const;
 
 	Ref<Image> _generate_thumb_image();
 
 	void _add_to_cache(int frame_nr);
-	bool _load_from_cache(int frame_nr);
+	bool _load_from_cache(int frame_nr, bool copy_data = true);
 	void _clear_cache();
 
 	inline bool _log_err(const String& message) {

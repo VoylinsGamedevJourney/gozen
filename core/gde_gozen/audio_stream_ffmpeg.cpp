@@ -95,11 +95,22 @@ int AudioStreamFFmpeg::open(const String& path, int stream_index) {
 		return ERR_CANT_OPEN;
 	}
 
+	int64_t container_start = FFmpeg::get_start_time(av_format_ctx.get());
+	start_time =
+		container_start == AV_NOPTS_VALUE ? 0 : av_rescale_q(container_start, AV_TIME_BASE_Q, av_stream->time_base);
+
 	// Getting the length (average).
 	if (av_stream->duration != AV_NOPTS_VALUE) {
-		length = av_stream->duration * av_q2d(av_stream->time_base);
+		int64_t stream_end = av_stream->duration;
+		if (av_stream->start_time != AV_NOPTS_VALUE)
+			stream_end += av_stream->start_time - start_time;
+		length = std::max<int64_t>(0, stream_end) * av_q2d(av_stream->time_base);
 	} else if (av_format_ctx->duration != AV_NOPTS_VALUE) {
-		length = av_format_ctx->duration / (double)AV_TIME_BASE;
+		// The container duration can include a lead from streams which don't get played.
+		int64_t lead = container_start == AV_NOPTS_VALUE || av_format_ctx->start_time == AV_NOPTS_VALUE
+						   ? 0
+						   : container_start - av_format_ctx->start_time;
+		length = std::max<int64_t>(0, av_format_ctx->duration - lead) / (double)AV_TIME_BASE;
 	}
 
 	// Discard all non-audio streams.
@@ -127,6 +138,7 @@ int AudioStreamFFmpeg::open(const String& path, int stream_index) {
 		return ERR_CANT_OPEN;
 	}
 
+	av_codec_ctx->pkt_timebase = av_stream->time_base;
 	av_codec_ctx->request_sample_fmt = AV_SAMPLE_FMT_S16;
 	if (avcodec_open2(av_codec_ctx.get(), codec, nullptr)) {
 		mutex->unlock();
@@ -153,12 +165,6 @@ int AudioStreamFFmpeg::open(const String& path, int stream_index) {
 		mutex->unlock();
 		_log_err("Failed to initialize SWR");
 		return ERR_CANT_OPEN;
-	}
-
-	if (av_stream->start_time != AV_NOPTS_VALUE) {
-		start_time = av_stream->start_time;
-	} else {
-		start_time = 0;
 	}
 
 	loaded = true;
@@ -214,15 +220,22 @@ void AudioStreamFFmpegPlayback::_seek(double p_position) {
 	audio_stream_ffmpeg->mutex->lock();
 	int response = 0;
 	buffer_fill = 0;
+	p_position = std::max(p_position, 0.0);
 
+	AVRational time_base = audio_stream_ffmpeg->av_stream->time_base;
 	int64_t target_ts =
-		av_rescale_q(p_position * AV_TIME_BASE, AV_TIME_BASE_Q, audio_stream_ffmpeg->av_stream->time_base);
+		audio_stream_ffmpeg->start_time + av_rescale_q(p_position * AV_TIME_BASE, AV_TIME_BASE_Q, time_base);
 
+	mixed = static_cast<int64_t>(p_position * mix_rate);
+
+	AVFormatContext* format_ctx = audio_stream_ffmpeg->av_format_ctx.get();
+	int stream_index = audio_stream_ffmpeg->av_stream->index;
 	avcodec_flush_buffers(audio_stream_ffmpeg->av_codec_ctx.get());
-	if (av_seek_frame(audio_stream_ffmpeg->av_format_ctx.get(), -1, (int64_t)(p_position * AV_TIME_BASE),
-					  AVSEEK_FLAG_BACKWARD | AVSEEK_FLAG_ANY)) {
-		if (int err = av_seek_frame(audio_stream_ffmpeg->av_format_ctx.get(), audio_stream_ffmpeg->av_stream->index,
-									target_ts, AVSEEK_FLAG_BACKWARD | AVSEEK_FLAG_ANY)) {
+	if (av_seek_frame(format_ctx, -1, av_rescale_q(target_ts, time_base, AV_TIME_BASE_Q),
+					  AVSEEK_FLAG_BACKWARD | AVSEEK_FLAG_ANY) < 0 &&
+		av_seek_frame(format_ctx, stream_index, target_ts, AVSEEK_FLAG_BACKWARD | AVSEEK_FLAG_ANY) < 0) {
+		int err = av_seek_frame(format_ctx, stream_index, target_ts, AVSEEK_FLAG_ANY);
+		if (err < 0) {
 			FFmpeg::print_av_error("AudioStreamFFmpeg: audio_decoder: Error while seeking", err);
 			audio_stream_ffmpeg->mutex->unlock();
 			return;
@@ -244,7 +257,7 @@ void AudioStreamFFmpegPlayback::_seek(double p_position) {
 		int64_t frame_duration = av_rescale_q(av_frame->nb_samples, AVRational{1, av_frame->sample_rate},
 											  audio_stream_ffmpeg->av_stream->time_base);
 
-		if (frame_pts + frame_duration > target_ts) {
+		if (frame_pts == AV_NOPTS_VALUE || frame_pts + frame_duration > target_ts) {
 			found_target = true;
 
 			av_decoded_frame->format = AV_SAMPLE_FMT_S16;
@@ -280,9 +293,10 @@ void AudioStreamFFmpegPlayback::_seek(double p_position) {
 
 			size_t byte_size = av_decoded_frame->nb_samples * audio_stream_ffmpeg->bytes_per_sample;
 			byte_size *= 2;
+			mix_rate = av_frame->sample_rate;
 
 			int64_t silence_samples = 0;
-			if (frame_pts > target_ts) {
+			if (frame_pts != AV_NOPTS_VALUE && frame_pts > target_ts) {
 				silence_samples = av_rescale_q(frame_pts - target_ts, audio_stream_ffmpeg->av_stream->time_base,
 											   AVRational{1, static_cast<int>(mix_rate)});
 			}
@@ -304,13 +318,12 @@ void AudioStreamFFmpegPlayback::_seek(double p_position) {
 
 			std::memcpy(buffer + buffer_fill, av_decoded_frame->extended_data[0], byte_size);
 			buffer_fill += av_decoded_frame->nb_samples;
-			mix_rate = av_frame->sample_rate;
 
-			if (frame_pts < target_ts) {
+			if (frame_pts != AV_NOPTS_VALUE && frame_pts < target_ts) {
 				int64_t samples_to_skip = av_rescale_q(target_ts - frame_pts, audio_stream_ffmpeg->av_stream->time_base,
 													   AVRational{1, static_cast<int>(mix_rate)});
 
-				if (samples_to_skip < buffer_fill) {
+				if (samples_to_skip < static_cast<int64_t>(buffer_fill)) {
 					buffer_fill -= samples_to_skip;
 					std::memmove(buffer, buffer + samples_to_skip, buffer_fill * sizeof(sint16_stereo));
 				} else {
