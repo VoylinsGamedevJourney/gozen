@@ -1210,11 +1210,10 @@ func _scale_image_to_fit(image: Image, target_size: Vector2i) -> void:
 	image.resize(new_size.x, new_size.y, Image.INTERPOLATE_BILINEAR)
 
 	var padded_image: Image = Image.create_empty(target_size.x, target_size.y, false, Image.FORMAT_RGBA8)
-	padded_image.fill(Color.TRANSPARENT)
 	var offset: Vector2i = Vector2i(
 			int((target_size.x - new_size.x) / 2.0),
 			int((target_size.y - new_size.y) / 2.0))
-	padded_image.blend_rect(image, Rect2i(Vector2i.ZERO, new_size), offset)
+	padded_image.blit_rect(image, Rect2i(Vector2i.ZERO, new_size), offset)
 	image.copy_from(padded_image)
 
 

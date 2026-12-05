@@ -52,6 +52,15 @@ mat3 euler_to_matrix(float pitch, float yaw, float roll) {
 }
 
 
+vec4 sample_premultiplied_texel(ivec2 texel_coord, ivec2 source_size) {
+	if (texel_coord.x < 0 || texel_coord.x >= source_size.x || texel_coord.y < 0 || texel_coord.y >= source_size.y) {
+		return vec4(0.0);
+	}
+	vec4 texel_color = texelFetch(source_image, texel_coord, 0);
+	return vec4(texel_color.rgb * texel_color.a, texel_color.a);
+}
+
+
 void main() {
 	ivec2 id = ivec2(gl_GlobalInvocationID.xy);
 	ivec2 out_size = imageSize(output_image);
@@ -89,11 +98,27 @@ void main() {
 			vec2 source_uv = vec2(local_pos.x / aspect, local_pos.y);
 			source_uv += params.pivot / resolution;
 
-			if (source_uv.x >= 0.0 && source_uv.x <= 1.0 && source_uv.y >= 0.0 && source_uv.y <= 1.0) {
-				color = textureLod(source_image, source_uv, 0.0);
-				color.a *= params.alpha;
-				if (ray_plane_dot > 0.0) {
-					color.rgb *= 0.8;
+			ivec2 source_size = textureSize(source_image, 0);
+			vec2 sample_coord = source_uv * vec2(source_size) - 0.5;
+
+			if (sample_coord.x > -1.0 && sample_coord.x < float(source_size.x) && sample_coord.y > -1.0 && sample_coord.y < float(source_size.y)) {
+				ivec2 base_coord = ivec2(floor(sample_coord));
+				vec2 fract_coord = sample_coord - vec2(base_coord);
+
+				vec4 texel_00 = sample_premultiplied_texel(base_coord + ivec2(0, 0), source_size);
+				vec4 texel_10 = sample_premultiplied_texel(base_coord + ivec2(1, 0), source_size);
+				vec4 texel_01 = sample_premultiplied_texel(base_coord + ivec2(0, 1), source_size);
+				vec4 texel_11 = sample_premultiplied_texel(base_coord + ivec2(1, 1), source_size);
+
+				vec4 premult_color = mix(
+						mix(texel_00, texel_10, fract_coord.x),
+						mix(texel_01, texel_11, fract_coord.x),
+						fract_coord.y);
+				if (premult_color.a > 0.0001) {
+					color = vec4(clamp(premult_color.rgb / premult_color.a, 0.0, 1.0), premult_color.a * params.alpha);
+					if (ray_plane_dot > 0.0) {
+						color.rgb *= 0.8;
+					}
 				}
 			}
 		}
