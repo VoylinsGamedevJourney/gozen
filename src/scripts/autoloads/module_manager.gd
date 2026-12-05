@@ -174,7 +174,7 @@ func _register_theme(module_theme: GoZenModuleTheme) -> void:
 	Settings.custom_themes[theme_name] = theme.resource_path
 
 
-func install_module(path: String) -> bool:
+func install_module(path: String, from_update: bool = false) -> bool:
 	var source_path: String = ProjectSettings.globalize_path(path)
 	if not _is_uncompressed_pck(source_path):
 		printerr("ModuleManager: File '%s' is compressed or not a valid PCK package!" % source_path)
@@ -273,6 +273,8 @@ func install_module(path: String) -> bool:
 			"source_path": source_path,
 			"md5": module_md5 }
 	_save_config()
+	if !from_update:
+		NotificationManager.info(tr("Installed module '%s' - v%s.") % [module_name, module_version])
 	return true
 
 
@@ -291,8 +293,8 @@ func delete_module(filename: String) -> void:
 	for i: int in range(loaded_gozen_modules.size() - 1, -1, -1):
 		var module: GoZenModule = loaded_gozen_modules[i]
 		var module_dir: String = module.resource_path.get_base_dir().get_file()
-		var module_name_normalized: String = module.name.to_lower().replace(" ", "_")
-		if module_dir != base_filename and module_name_normalized != base_filename:
+		var module_name: String = module.name.to_lower().replace(" ", "_")
+		if module_dir != base_filename and module_name != base_filename:
 			continue
 
 		for module_theme: GoZenModuleTheme in module.custom_themes:
@@ -306,6 +308,7 @@ func delete_module(filename: String) -> void:
 			if module_transition and module_transition.transition:
 				_delete_transition(module_transition)
 		loaded_gozen_modules.remove_at(i)
+		NotificationManager.info(tr("Removed module '%s'.") % module_name)
 		break
 
 
@@ -443,7 +446,7 @@ func _check_module_updates() -> void:
 			var candidate_module: GoZenModule = loaded_resource as GoZenModule
 			var old_version: String = str(module_config.get("version", "1.0"))
 			var new_version: String = candidate_module.get_version()
-			if _is_version_higher(new_version, old_version) and install_module(source_path):
+			if _is_version_higher(new_version, old_version) and install_module(source_path, true):
 				var display_name: String = candidate_module.name if not candidate_module.name.is_empty() else base_filename
 				NotificationManager.info(tr("Updated module '%s' to v%s.") % [display_name, new_version])
 				updated = true
