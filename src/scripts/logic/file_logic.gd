@@ -422,6 +422,8 @@ func dropped(dropped_file_paths: Array[String]) -> void:
 					current_path += part + "/"
 					if not FolderLogic.folders.has(current_path) and not missing_folders.has(current_path):
 						missing_folders[current_path] = true
+		else:
+			NotificationManager.info("File with path '%s' has already been added to the project!" % path)
 
 	if paths_to_process.is_empty():
 		files_dropping = false
@@ -1111,7 +1113,7 @@ func _check_external_modifications() -> void:
 		if file.path.begins_with("temp://"):
 			continue
 		elif not FileAccess.file_exists(file.path):
-			if data.has(file.id):
+			if data.has(file.id) and !missing_files.has(file.id):
 				missing_files.append(file.id)
 			continue
 

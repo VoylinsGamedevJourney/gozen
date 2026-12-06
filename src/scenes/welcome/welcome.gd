@@ -61,7 +61,7 @@ func _ready() -> void:
 	button_flow_discord.pressed.connect(URL.open_discord)
 	button_flow_source_code.pressed.connect(URL.open_repo)
 	button_steam_workshop.pressed.connect(URL.open_steam_workshop)
-	button_gozen_module_repo.pressed.connect(URL.open_repo_module)
+	button_gozen_module_repo.pressed.connect(URL.open_module_repo)
 
 	_setup_welcome_tab()
 	_setup_basics_tab()
