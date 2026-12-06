@@ -65,15 +65,18 @@ func _set_wave_source(clip: ClipData) -> void:
 
 func _handle_draggable() -> void:
 	draggable = Timeline.draggable
+	var default_split: bool = Settings.get_module_setting("core_timeline_panel", "video_drag_default_split", false)
 	if draggable.is_file:
-		var default_split: bool = Settings.get_module_setting("core_timeline_panel", "video_drag_default_split", false)
-		if Input.is_key_pressed(KEY_SHIFT):
-			split_audio = SPLIT_AUDIO.NONE if default_split else SPLIT_AUDIO.SHIFT
-		elif Input.is_key_pressed(KEY_CTRL):
-			split_audio = SPLIT_AUDIO.CTRL
-		else:
-			split_audio = SPLIT_AUDIO.SHIFT if default_split else SPLIT_AUDIO.NONE
+		var split_all_audio: bool = Input.is_key_pressed(KEY_SHIFT)
+		if default_split:
+			split_all_audio = not split_all_audio
 
+		if split_all_audio:
+			split_audio = SPLIT_AUDIO.SHIFT
+		elif Input.is_key_pressed(KEY_CTRL):
+			split_audio = SPLIT_AUDIO.NONE
+		else:
+			split_audio = SPLIT_AUDIO.CTRL
 		offset_frames = 0
 		for file_id: int in draggable.ids:
 			offset_frames += _handle_draggable_file(FileLogic.get_data(file_id))

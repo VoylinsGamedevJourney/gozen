@@ -74,6 +74,7 @@ var _edge_scroll_speed: float = 0.0
 
 
 
+
 func _ready() -> void:
 	Project.project_ready.connect(_project_ready)
 	Project.framerate_changed.connect(draw_all)
@@ -173,12 +174,9 @@ func _process(delta: float) -> void:
 		draw_clips.queue_redraw()
 		draw_preview.queue_redraw()
 	elif Timeline.current_state == Timeline.State.DROPPING and Timeline.draggable != null:
-		var default_split: bool = Settings.get_module_setting("core_timeline_panel", "video_drag_default_split", false)
-		var split_audio: bool = Input.is_key_pressed(KEY_SHIFT)
-		if default_split:
-			split_audio = not split_audio
-		var split_extra_audio: bool = Input.is_key_pressed(KEY_CTRL) and not split_audio
-		Timeline.drop_valid = Timeline.can_drop_new_clips(get_track_from_mouse(), get_frame_from_mouse(), SAFE_ZONE, split_audio, split_extra_audio)
+		var split_flags: Array[bool] = _get_drop_split_flags()
+		Timeline.drop_valid = Timeline.can_drop_new_clips(
+				get_track_from_mouse(), get_frame_from_mouse(), SAFE_ZONE, split_flags[0], split_flags[1])
 		draw_clips.queue_redraw()
 		draw_preview.queue_redraw()
 	elif Timeline.current_state in [Timeline.State.RESIZING, Timeline.State.SPEEDING] and Timeline.resize_target != null:
@@ -738,12 +736,9 @@ func _can_drop_data(_pos: Vector2, data: Variant) -> bool:
 	Timeline.draggable = data
 	if Timeline.draggable.is_file:
 		Timeline.current_state = Timeline.State.DROPPING
-		var default_split: bool = Settings.get_module_setting("core_timeline_panel", "video_drag_default_split", false)
-		var split_audio: bool = Input.is_key_pressed(KEY_SHIFT)
-		if default_split:
-			split_audio = not split_audio
-		var split_extra_audio: bool = Input.is_key_pressed(KEY_CTRL) and not split_audio
-		result = Timeline.can_drop_new_clips(get_track_from_mouse(), get_frame_from_mouse(), SAFE_ZONE, split_audio, split_extra_audio)
+		var split_flags: Array[bool] = _get_drop_split_flags()
+		result = Timeline.can_drop_new_clips(
+				get_track_from_mouse(), get_frame_from_mouse(), SAFE_ZONE, split_flags[0], split_flags[1])
 	else:
 		Timeline.current_state = Timeline.State.MOVING
 		result = Timeline.can_move_clips(get_track_from_mouse(), get_frame_from_mouse(), SAFE_ZONE)
@@ -771,51 +766,8 @@ func _drop_data(_p: Vector2, data: Variant) -> void:
 	elif data is not Draggable or Timeline.current_state not in [Timeline.State.DROPPING, Timeline.State.MOVING]:
 		return
 	elif Timeline.draggable.is_file: # Creating new clips (ids are file ids!)
-		var requests: Array[RequestClipAdd] = []
-		var total_duration: int = 0
-		var default_split: bool = Settings.get_module_setting("core_timeline_panel", "video_drag_default_split", false)
-		var split_audio: bool = Input.is_key_pressed(KEY_SHIFT)
-		if default_split:
-			split_audio = not split_audio
-		var split_extra_audio: bool = Input.is_key_pressed(KEY_CTRL) and not split_audio
-		var existing_group_ids: Array[int] = ClipLogic._get_all_group_ids()
-
-		for file_id: int in Timeline.draggable.ids:
-			var file: FileData = FileLogic.get_data(file_id)
-			var target_frame: int = Timeline.draggable.frame_offset + total_duration
-			var is_split: bool = split_audio or split_extra_audio
-
-			var video_request: RequestClipAdd = RequestClipAdd.new()
-			video_request.file = file
-			video_request.frame = target_frame
-			video_request.track = Timeline.draggable.track_offset
-			video_request.type =  FileLogic.get_data(file.id).type
-
-			if is_split and file.type == Type.VIDEO and file.audio_streams.size() > 0:
-				var group_id: int = Utils.get_unique_id(existing_group_ids)
-				existing_group_ids.append(group_id)
-
-				video_request.type = Type.VIDEO
-				video_request.group_id = group_id
-				video_request.is_muted = split_audio
-				if split_extra_audio:
-					video_request.audio_index = file.audio_streams[0]
-
-				requests.append(video_request)
-
-				var start_i: int = 0 if split_audio else 1
-				for i: int in range(start_i, file.audio_streams.size()):
-					var audio_track_idx: int = Timeline.draggable.track_offset + 1 + (i - start_i)
-					var audio_request: RequestClipAdd = RequestClipAdd.new()
-					audio_request.file = file
-					audio_request.group_id = group_id
-					audio_request.track = audio_track_idx
-					audio_request.frame = target_frame
-					audio_request.audio_index = file.audio_streams[i]
-					audio_request.type = Type.AUDIO
-					requests.append(audio_request)
-			else: requests.append(video_request)
-			total_duration += file.duration
+		var requests: Array[RequestClipAdd] = _build_file_drop_requests(
+				Timeline.draggable.ids, Timeline.draggable.track_offset, Timeline.draggable.frame_offset)
 		ClipLogic.add(requests)
 	else: # Moving clips.
 		var move_requests: Array[RequestClipMove] = []
@@ -1681,49 +1633,13 @@ func _on_files_dropped_and_loaded(files: Array[FileData], screen_pos: Vector2) -
 		drag_data.mouse_offset = 0
 
 		Timeline.draggable = drag_data
-		var default_split: bool = Settings.get_module_setting("core_timeline_panel", "video_drag_default_split", false)
-		var split_audio: bool = Input.is_key_pressed(KEY_SHIFT)
-		if default_split:
-			split_audio = not split_audio
-
-		var split_extra_audio: bool = Input.is_key_pressed(KEY_CTRL) and not split_audio
-		if Timeline.can_drop_new_clips(track_idx, frame_nr, SAFE_ZONE, split_audio, split_extra_audio):
-			var requests: Array[RequestClipAdd] = []
-			var total_duration: int = 0
-			var existing_group_ids: Array[int] = ClipLogic._get_all_group_ids()
-
+		var split_flags: Array[bool] = _get_drop_split_flags()
+		if Timeline.can_drop_new_clips(track_idx, frame_nr, SAFE_ZONE, split_flags[0], split_flags[1]):
+			var file_ids: Array[int] = []
 			for file: FileData in files:
-				var target_frame: int = Timeline.draggable.frame_offset + total_duration
-				var video_request: RequestClipAdd = RequestClipAdd.new()
-				video_request.file = file
-				video_request.track = track_idx
-				video_request.frame = target_frame
-				video_request.type =  FileLogic.get_data(file.id).type
-
-				if (split_audio or split_extra_audio) and file.type == Type.VIDEO and file.audio_streams.size() > 0:
-					var group_id: int = Utils.get_unique_id(existing_group_ids)
-					existing_group_ids.append(group_id)
-
-					video_request.group_id = group_id
-					video_request.is_muted = split_audio
-					if split_extra_audio:
-						video_request.audio_index = file.audio_streams[0]
-					requests.append(video_request)
-
-					var start_i: int = 0 if split_audio else 1
-					for i: int in range(start_i, file.audio_streams.size()):
-						var audio_track_idx: int = track_idx + 1 + (i - start_i)
-						var audio_request: RequestClipAdd = RequestClipAdd.new()
-						audio_request.file = file
-						audio_request.track = audio_track_idx
-						audio_request.frame = target_frame
-						audio_request.group_id = group_id
-						audio_request.audio_index = file.audio_streams[i]
-						audio_request.is_muted = (i != start_i)
-						audio_request.type = Type.AUDIO
-						requests.append(audio_request)
-				else: requests.append(video_request)
-				total_duration += file.duration
+				file_ids.append(file.id)
+			var requests: Array[RequestClipAdd] = _build_file_drop_requests(
+					file_ids, track_idx, Timeline.draggable.frame_offset)
 			ClipLogic.add(requests)
 		Timeline.draggable = null
 		Timeline.current_state = Timeline.State.SELECT
@@ -1781,6 +1697,67 @@ func _are_all_selected_clips_hidden() -> bool:
 			if clip.effects.is_showing:
 				return false
 	return has_visual_clip
+
+
+func _get_drop_split_flags() -> Array[bool]:
+	var default_split: bool = Settings.get_module_setting("core_timeline_panel", "video_drag_default_split", false)
+	var split_all_audio: bool = Input.is_key_pressed(KEY_SHIFT)
+	if default_split:
+		split_all_audio = not split_all_audio
+	var split_extra_audio: bool = not split_all_audio and not Input.is_key_pressed(KEY_CTRL)
+	return [split_all_audio, split_extra_audio]
+
+
+func _build_file_drop_requests(file_ids: Array[int], base_track: int, base_frame: int) -> Array[RequestClipAdd]:
+	var split_flags: Array[bool] = _get_drop_split_flags()
+	var split_all_audio: bool = split_flags[0]
+	var split_extra_audio: bool = split_flags[1]
+
+	var requests: Array[RequestClipAdd] = []
+	var total_duration: int = 0
+	var existing_group_ids: Array[int] = ClipLogic._get_all_group_ids()
+
+	for file_id: int in file_ids:
+		var file: FileData = FileLogic.get_data(file_id)
+		var target_frame: int = base_frame + total_duration
+		var minimum_streams_to_split: int = 0 if split_all_audio else 1
+		var should_split: bool = (
+				(split_all_audio or split_extra_audio)
+				and file.type == Type.VIDEO
+				and file.audio_streams.size() > minimum_streams_to_split)
+
+		var video_request: RequestClipAdd = RequestClipAdd.new()
+		video_request.file = file
+		video_request.frame = target_frame
+		video_request.track = base_track
+		video_request.type = file.type
+
+		if should_split:
+			var group_id: int = Utils.get_unique_id(existing_group_ids)
+			existing_group_ids.append(group_id)
+
+			video_request.type = Type.VIDEO
+			video_request.group_id = group_id
+			video_request.is_muted = split_all_audio
+			if split_extra_audio:
+				video_request.audio_index = file.audio_streams[0]
+			requests.append(video_request)
+
+			var start_stream_index: int = 0 if split_all_audio else 1
+			for stream_list_index: int in range(start_stream_index, file.audio_streams.size()):
+				var audio_track_index: int = base_track + 1 + (stream_list_index - start_stream_index)
+				var audio_request: RequestClipAdd = RequestClipAdd.new()
+				audio_request.file = file
+				audio_request.group_id = group_id
+				audio_request.track = audio_track_index
+				audio_request.frame = target_frame
+				audio_request.audio_index = file.audio_streams[stream_list_index]
+				audio_request.type = Type.AUDIO
+				requests.append(audio_request)
+		else:
+			requests.append(video_request)
+		total_duration += file.duration
+	return requests
 
 
 func draw_all() -> void:
