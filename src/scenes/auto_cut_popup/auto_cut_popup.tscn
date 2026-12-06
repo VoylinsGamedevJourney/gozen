@@ -4,11 +4,13 @@
 [ext_resource type="Script" uid="uid://drxwwlsm6dehq" path="res://scenes/auto_cut_popup/auto_cut_popup.gd" id="1_scripts"]
 [ext_resource type="Texture2D" uid="uid://mk4pnxw14y5q" path="res://assets/icons/playback/play.tres" id="2_0do6h"]
 [ext_resource type="Script" uid="uid://c1iy4cj7tl12s" path="res://scenes/auto_cut_popup/auto_cut_wave.gd" id="2_wave"]
+[ext_resource type="Texture2D" uid="uid://68jlumpok6fc" path="res://assets/icons/save.tres" id="3_r25jx"]
+[ext_resource type="Texture2D" uid="uid://cm8roaxbwvyv8" path="res://assets/icons/delete.tres" id="4_go0mm"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_r25jx"]
 shader = ExtResource("1_r672j")
 
-[node name="AutoCutPopup" type="PanelContainer" unique_id=1716343517 node_paths=PackedStringArray("threshold_spinbox", "min_duration_spinbox", "padding_spinbox", "apply_group_checkbox", "ripple_checkbox", "wave_preview", "audio_play_button", "audio_player")]
+[node name="AutoCutPopup" type="PanelContainer" unique_id=1716343517 node_paths=PackedStringArray("threshold_spinbox", "min_duration_spinbox", "padding_spinbox", "apply_group_checkbox", "ripple_checkbox", "wave_preview", "audio_play_button", "audio_player", "waveform_amplifier", "preset_option_button", "preset_save_button", "preset_delete_button")]
 material = SubResource("ShaderMaterial_r25jx")
 anchors_preset = 15
 anchor_right = 1.0
@@ -23,8 +25,12 @@ padding_spinbox = NodePath("Panel/Margin/PanelContainer/Margin/VBox/OptionsGrid/
 apply_group_checkbox = NodePath("Panel/Margin/PanelContainer/Margin/VBox/TogglesHBox/GroupCheckButton")
 ripple_checkbox = NodePath("Panel/Margin/PanelContainer/Margin/VBox/TogglesHBox/RippleCheckButton")
 wave_preview = NodePath("Panel/Margin/PanelContainer/Margin/VBox/WaveColorRect")
-audio_play_button = NodePath("Panel/Margin/PanelContainer/Margin/VBox/TopHBox/PlayAudioButton")
+audio_play_button = NodePath("Panel/Margin/PanelContainer/Margin/VBox/PlayWaveHBox/PlayAudioButton")
 audio_player = NodePath("AudioStreamPlayer")
+waveform_amplifier = NodePath("Panel/Margin/PanelContainer/Margin/VBox/PlayWaveHBox/AudioWaveModifierSpinBox")
+preset_option_button = NodePath("Panel/Margin/PanelContainer/Margin/VBox/TopHBox/PresetsOptionButton")
+preset_save_button = NodePath("Panel/Margin/PanelContainer/Margin/VBox/TopHBox/PresetSaveButton")
+preset_delete_button = NodePath("Panel/Margin/PanelContainer/Margin/VBox/TopHBox/PresetDeleteButton")
 
 [node name="Panel" type="PanelContainer" parent="." unique_id=1183935874]
 custom_minimum_size = Vector2(650, 300)
@@ -55,29 +61,32 @@ size_flags_horizontal = 3
 theme_type_variation = &"title_label"
 text = "Auto-Cut Silence"
 
-[node name="AudioWaveModifier" type="Label" parent="Panel/Margin/PanelContainer/Margin/VBox/TopHBox" unique_id=456178457]
-layout_mode = 2
-size_flags_horizontal = 8
-theme_type_variation = &"title_label"
-text = "Waveform modifier"
-
-[node name="AudioWaveModifierSpinBox" type="SpinBox" parent="Panel/Margin/PanelContainer/Margin/VBox/TopHBox" unique_id=613257622]
-layout_mode = 2
-size_flags_horizontal = 4
-min_value = 1.0
-max_value = 40.0
-value = 10.0
-rounded = true
-alignment = 1
-
 [node name="Spacer" type="Control" parent="Panel/Margin/PanelContainer/Margin/VBox/TopHBox" unique_id=979438703]
 custom_minimum_size = Vector2(10, 0)
 layout_mode = 2
 
-[node name="PlayAudioButton" type="TextureButton" parent="Panel/Margin/PanelContainer/Margin/VBox/TopHBox" unique_id=979822767]
+[node name="PresetSaveButton" type="TextureButton" parent="Panel/Margin/PanelContainer/Margin/VBox/TopHBox" unique_id=1641626146]
 custom_minimum_size = Vector2(24, 0)
 layout_mode = 2
-texture_normal = ExtResource("2_0do6h")
+tooltip_text = "Save current settings as a preset."
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("3_r25jx")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="PresetsOptionButton" type="OptionButton" parent="Panel/Margin/PanelContainer/Margin/VBox/TopHBox" unique_id=405801432]
+custom_minimum_size = Vector2(150, 0)
+custom_maximum_size = Vector2(150, -1)
+layout_mode = 2
+tooltip_text = "Select a preset."
+mouse_default_cursor_shape = 2
+
+[node name="PresetDeleteButton" type="TextureButton" parent="Panel/Margin/PanelContainer/Margin/VBox/TopHBox" unique_id=473430544]
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+tooltip_text = "Delete the selected preset."
+mouse_default_cursor_shape = 2
+texture_normal = ExtResource("4_go0mm")
 ignore_texture_size = true
 stretch_mode = 5
 
@@ -126,6 +135,42 @@ value = 5.0
 alignment = 1
 suffix = "frames"
 
+[node name="PlayWaveHBox" type="HBoxContainer" parent="Panel/Margin/PanelContainer/Margin/VBox" unique_id=82382426]
+layout_mode = 2
+
+[node name="PlayAudioButton" type="Button" parent="Panel/Margin/PanelContainer/Margin/VBox/PlayWaveHBox" unique_id=757902049]
+layout_mode = 2
+theme_override_constants/icon_max_width = 24
+text = "Play audio"
+icon = ExtResource("2_0do6h")
+
+[node name="Spacer" type="Control" parent="Panel/Margin/PanelContainer/Margin/VBox/PlayWaveHBox" unique_id=1365450208]
+custom_minimum_size = Vector2(25, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="AudioWaveModifier" type="Label" parent="Panel/Margin/PanelContainer/Margin/VBox/PlayWaveHBox" unique_id=456178457]
+layout_mode = 2
+size_flags_horizontal = 8
+theme_type_variation = &"title_label"
+text = "Waveform modifier"
+
+[node name="AudioWaveModifierSpinBox" type="SpinBox" parent="Panel/Margin/PanelContainer/Margin/VBox/PlayWaveHBox" unique_id=613257622]
+layout_mode = 2
+size_flags_horizontal = 4
+min_value = 1.0
+max_value = 40.0
+value = 10.0
+rounded = true
+alignment = 1
+
+[node name="WaveColorRect" type="ColorRect" parent="Panel/Margin/PanelContainer/Margin/VBox" unique_id=641102045]
+custom_minimum_size = Vector2(0, 80)
+layout_mode = 2
+size_flags_vertical = 3
+color = Color(0.478431, 0.478431, 0.478431, 1)
+script = ExtResource("2_wave")
+
 [node name="TogglesHBox" type="HBoxContainer" parent="Panel/Margin/PanelContainer/Margin/VBox" unique_id=477897858]
 layout_mode = 2
 alignment = 1
@@ -139,13 +184,6 @@ text = "Apply to Grouped Clips"
 layout_mode = 2
 button_pressed = true
 text = "Ripple Delete"
-
-[node name="WaveColorRect" type="ColorRect" parent="Panel/Margin/PanelContainer/Margin/VBox" unique_id=641102045]
-custom_minimum_size = Vector2(0, 80)
-layout_mode = 2
-size_flags_vertical = 3
-color = Color(0.478431, 0.478431, 0.478431, 1)
-script = ExtResource("2_wave")
 
 [node name="ButtonsHBox" type="HBoxContainer" parent="Panel/Margin/PanelContainer/Margin/VBox" unique_id=49831888]
 layout_mode = 2
@@ -166,11 +204,16 @@ text = "Confirm Auto-Cut"
 
 [node name="AudioStreamPlayer" type="AudioStreamPlayer" parent="." unique_id=1609794611]
 
-[connection signal="value_changed" from="Panel/Margin/PanelContainer/Margin/VBox/TopHBox/AudioWaveModifierSpinBox" to="." method="_on_audio_wave_modifier_spin_box_value_changed"]
-[connection signal="pressed" from="Panel/Margin/PanelContainer/Margin/VBox/TopHBox/PlayAudioButton" to="." method="_on_play_audio_button_pressed"]
+[connection signal="pressed" from="Panel/Margin/PanelContainer/Margin/VBox/TopHBox/PresetSaveButton" to="." method="_on_preset_save_button_pressed"]
+[connection signal="item_selected" from="Panel/Margin/PanelContainer/Margin/VBox/TopHBox/PresetsOptionButton" to="." method="_on_preset_option_button_item_selected"]
+[connection signal="pressed" from="Panel/Margin/PanelContainer/Margin/VBox/TopHBox/PresetDeleteButton" to="." method="_on_preset_delete_button_pressed"]
 [connection signal="value_changed" from="Panel/Margin/PanelContainer/Margin/VBox/OptionsGrid/ThresholdSpinBox" to="." method="_on_settings_changed"]
 [connection signal="value_changed" from="Panel/Margin/PanelContainer/Margin/VBox/OptionsGrid/MinDurationSpinBox" to="." method="_on_settings_changed"]
 [connection signal="value_changed" from="Panel/Margin/PanelContainer/Margin/VBox/OptionsGrid/PaddingSpinBox" to="." method="_on_settings_changed"]
+[connection signal="pressed" from="Panel/Margin/PanelContainer/Margin/VBox/PlayWaveHBox/PlayAudioButton" to="." method="_on_play_audio_button_pressed"]
+[connection signal="value_changed" from="Panel/Margin/PanelContainer/Margin/VBox/PlayWaveHBox/AudioWaveModifierSpinBox" to="." method="_on_audio_wave_modifier_spin_box_value_changed"]
 [connection signal="seek_requested" from="Panel/Margin/PanelContainer/Margin/VBox/WaveColorRect" to="." method="_on_wave_seek_request"]
+[connection signal="toggled" from="Panel/Margin/PanelContainer/Margin/VBox/TogglesHBox/GroupCheckButton" to="." method="_on_toggle_setting_changed"]
+[connection signal="toggled" from="Panel/Margin/PanelContainer/Margin/VBox/TogglesHBox/RippleCheckButton" to="." method="_on_toggle_setting_changed"]
 [connection signal="pressed" from="Panel/Margin/PanelContainer/Margin/VBox/ButtonsHBox/CancelButton" to="." method="_on_cancel_pressed"]
 [connection signal="pressed" from="Panel/Margin/PanelContainer/Margin/VBox/ButtonsHBox/ConfirmButton" to="." method="_on_confirm_pressed"]
