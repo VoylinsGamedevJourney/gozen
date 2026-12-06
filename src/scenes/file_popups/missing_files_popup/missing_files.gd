@@ -5,7 +5,8 @@ extends Control
 
 @export var vbox: VBoxContainer
 
-var _active_file_dialog: FileDialog = null
+var _active_dialog: FileDialog = null
+
 
 
 
@@ -30,7 +31,7 @@ func set_data(missing_files: Array[FileData]) -> void:
 		hbox.add_child(button_relink)
 
 		button_relink.pressed.connect(func() -> void:
-			if _active_file_dialog != null:
+			if _active_dialog != null:
 				return
 
 			var file_dialog: FileDialog = PopupManager.create_file_dialog(
@@ -41,7 +42,7 @@ func set_data(missing_files: Array[FileData]) -> void:
 			else:
 				file_dialog.current_dir = Project.get_picker_path(OS.SYSTEM_DIR_MOVIES)
 
-			_active_file_dialog = file_dialog
+			_active_dialog = file_dialog
 			file_dialog.file_selected.connect(func(path: String) -> void:
 				_clear_active_file_dialog.call_deferred(file_dialog)
 				FileLogic.relink_file(file, path)
@@ -62,12 +63,12 @@ func set_data(missing_files: Array[FileData]) -> void:
 
 
 func _clear_active_file_dialog(dialog: FileDialog) -> void:
-	if _active_file_dialog == dialog:
-		_active_file_dialog = null
+	if _active_dialog == dialog:
+		_active_dialog = null
 
 
 func _input(event: InputEvent) -> void:
-	if _active_file_dialog != null:
+	if _active_dialog != null:
 		return
 	if event.is_action_pressed("ui_cancel", false, true):
 		_on_close_button_pressed()
@@ -80,7 +81,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if _active_file_dialog != null:
+	if _active_dialog != null:
 		return
 	if event is InputEventMouseButton:
 		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
@@ -89,5 +90,5 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _on_close_button_pressed() -> void:
-	if _active_file_dialog == null:
+	if _active_dialog == null:
 		PopupManager.close(PopupManager.FILES_MISSING)

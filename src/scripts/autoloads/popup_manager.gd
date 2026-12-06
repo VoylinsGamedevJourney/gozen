@@ -60,6 +60,12 @@ enum {
 
 var control: Control = Control.new()
 
+## For popups which have separate dialogs so `close_all` shouldn't be called.
+## If you have a popup in your module which has an extra dialog, append it.
+var exceptions: Array = [
+	FILES_MISSING, RENDER_PROFILE_SAVE_CUSTOM, EDITOR_SETTINGS,
+	 MODULE_MANAGER, AUTO_CUT]
+
 
 var _open_popups: Dictionary [int, Control] = {}
 var _popup_uids: Dictionary [int, String] = {
@@ -134,18 +140,8 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and not _open_popups.is_empty():
-		# There are exceptions. :p
-		# TODO: Find a better way of handling exceptions.
 		if _open_popups.has(PROGRESS) and _open_popups.size() == 1:
-			return
-		if _open_popups.has(FILES_MISSING) and _open_popups[FILES_MISSING].get("_active_file_dialog") != null:
-			return
-		if _open_popups.has(RENDER_PROFILE_SAVE_CUSTOM) and _open_popups[RENDER_PROFILE_SAVE_CUSTOM].get("_active_file_dialog") != null:
-			return
-		if _open_popups.has(EDITOR_SETTINGS) and _open_popups[EDITOR_SETTINGS].get("_active_dialog") != null:
-			return
-		if _open_popups.has(MODULE_MANAGER) and _open_popups[MODULE_MANAGER].get("_active_file_dialog") != null:
-			return
+			return # Can't be added to exceptions as there is no active dialog.
 		close_all()
 		get_viewport().set_input_as_handled()
 

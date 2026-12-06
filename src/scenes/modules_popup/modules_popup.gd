@@ -5,7 +5,7 @@ extends Control
 @export var close_button: Button
 
 
-var _active_file_dialog: FileDialog = null
+var _active_dialog: FileDialog = null
 
 
 
@@ -29,7 +29,7 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _active_file_dialog != null:
+	if _active_dialog != null:
 		return
 	if event.is_action_pressed("ui_cancel"):
 		_on_close_pressed()
@@ -100,7 +100,7 @@ func _on_button_clicked(item: TreeItem, column: int, id: int, _index: int) -> vo
 
 
 func _on_install_pressed() -> void:
-	if _active_file_dialog != null:
+	if _active_dialog != null:
 		return
 
 	_debug("Opening install file dialog...")
@@ -117,7 +117,7 @@ func _on_install_pressed() -> void:
 	else:
 		dialog.current_dir = OS.get_environment("USERPROFILE") if OS.has_feature("windows") else OS.get_environment("HOME")
 
-	_active_file_dialog = dialog
+	_active_dialog = dialog
 	dialog.file_selected.connect(_on_file_selected)
 	dialog.canceled.connect(_clear_active_file_dialog, CONNECT_DEFERRED)
 	add_child(dialog)
@@ -133,11 +133,11 @@ func _on_file_selected(path: String) -> void:
 
 
 func _clear_active_file_dialog() -> void:
-	_active_file_dialog = null
+	_active_dialog = null
 
 
 func _on_close_pressed() -> void:
-	if _active_file_dialog == null:
+	if _active_dialog == null:
 		PopupManager.close(PopupManager.MODULE_MANAGER)
 
 

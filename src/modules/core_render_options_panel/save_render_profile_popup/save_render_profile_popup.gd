@@ -8,7 +8,7 @@ extends Control
 
 var callback: Callable
 var _icon_path: String = Library.ICON_CUSTOM_RENDER_PROFILE
-var _active_file_dialog: FileDialog = null
+var _active_dialog: FileDialog = null
 
 
 
@@ -22,7 +22,7 @@ func set_data(function: Callable) -> void:
 #--- Input handling ---
 
 func _input(event: InputEvent) -> void:
-	if _active_file_dialog != null:
+	if _active_dialog != null:
 		return
 	if event.is_action_pressed("ui_cancel", false, true):
 		_on_cancel_button_pressed()
@@ -30,7 +30,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if _active_file_dialog != null:
+	if _active_dialog != null:
 		return
 	if event is InputEventMouseButton:
 		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
@@ -45,7 +45,7 @@ func _on_name_line_edit_text_submitted(_new_text: String) -> void:
 
 
 func _on_select_icon_button_pressed() -> void:
-	if _active_file_dialog != null:
+	if _active_dialog != null:
 		return
 
 	var dialog: FileDialog = PopupManager.create_file_dialog(
@@ -53,7 +53,7 @@ func _on_select_icon_button_pressed() -> void:
 			FileDialog.FILE_MODE_OPEN_FILE,
 			["*.png,*.jpg,*.jpeg,*.webp,*.svg;" + tr("Image files")])
 	dialog.current_dir = Project.get_picker_path(OS.SYSTEM_DIR_PICTURES)
-	_active_file_dialog = dialog
+	_active_dialog = dialog
 
 	dialog.file_selected.connect(func(selected_path: String) -> void:
 			_clear_active_file_dialog.call_deferred(dialog)
@@ -98,5 +98,5 @@ func _reset_icon() -> void:
 
 
 func _clear_active_file_dialog(dialog: FileDialog) -> void:
-	if _active_file_dialog == dialog:
-		_active_file_dialog = null
+	if _active_dialog == dialog:
+		_active_dialog = null
