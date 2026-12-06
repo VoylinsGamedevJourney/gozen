@@ -132,8 +132,7 @@ func _gui_input_mouse_button_left(event: InputEventMouseButton) -> void:
 		var marker: MarkerData = MarkerLogic.dragged_marker
 		if marker:
 			var is_dragged: bool = get_local_mouse_position().distance_to(_drag_start_pos) > MARKER_DRAG_THRESHOLD
-			var new_frame_nr: int = roundi(MarkerLogic.dragged_marker_offset / Timeline.zoom)
-
+			var new_frame_nr: int = maxi(0, roundi(MarkerLogic.dragged_marker_offset / Timeline.zoom))
 			if is_dragged and new_frame_nr != marker.frame_nr:
 				MarkerLogic.update(new_frame_nr, marker.text, marker.type, marker)
 			else:
@@ -288,7 +287,7 @@ func _draw() -> void:
 
 		if is_being_dragged:
 			if get_local_mouse_position().distance_to(_drag_start_pos) > MARKER_DRAG_THRESHOLD:
-				MarkerLogic.dragged_marker_offset = _get_frame_on_mouse() * Timeline.zoom + _drag_offset
+				MarkerLogic.dragged_marker_offset = maxf(0.0, _get_frame_on_mouse() * Timeline.zoom + _drag_offset)
 				pos_x = MarkerLogic.dragged_marker_offset
 			else:
 				MarkerLogic.dragged_marker_offset = marker.frame_nr * Timeline.zoom
