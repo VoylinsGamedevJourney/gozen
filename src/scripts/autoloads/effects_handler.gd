@@ -45,7 +45,7 @@ func _get_effect(clip: ClipData, index: int, is_visual: bool) -> Effect:
 	var effects: Array = clip.effects.video if is_visual else clip.effects.audio
 
 	if index >= effects.size():
-		printerr("EffectsHandler: Trying to access invalid effect! ", index)
+		_error("Trying to access invalid effect! ", index)
 		return null
 	return effects[index]
 
@@ -577,3 +577,9 @@ func _switch_enabled(clip: ClipData, index: int, is_visual: bool, value: bool) -
 	else:
 		clip.effects.audio[index].is_enabled = value
 	effects_updated.emit()
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

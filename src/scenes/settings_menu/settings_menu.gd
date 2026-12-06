@@ -237,7 +237,7 @@ func get_settings_menu_options() -> Dictionary: ## { String: Array }
 			create_label(tr("Editor theme")),
 			create_option_button(
 					Settings.get_themes(),
-					Settings.get_themes().values().find(Settings.get_theme_path()),
+					Settings.get_themes().values().find(Settings.get_custom_theme_path()),
 					Settings.get_themes().values().find(Library.THEME_DEFAULT),
 					Settings.set_theme_path,
 					TYPE_STRING)
@@ -341,6 +341,25 @@ func get_settings_menu_options() -> Dictionary: ## { String: Array }
 		create_cache_clear_row(Settings.get_proxies_path(), _clear_proxies)
 	]
 
+	var extras_options: Array = [
+		create_header(tr("Extras")), Control.new(),
+		create_label(tr("Auto save")),
+		create_check_button(
+				Settings.get_auto_save(),
+				default_settings.auto_save,
+				Settings.set_auto_save),
+	]
+
+	if not OS.has_feature("lite"):
+		extras_options.append_array([
+			create_label(tr("Auto update modules")),
+			create_check_button(
+					Settings.get_auto_update_modules(),
+					default_settings.auto_update_modules,
+					Settings.set_auto_update_modules,
+					tr("Automatically check for updates to installed modules when refocusing the editor.")),
+		])
+
 	var options: Dictionary = {
 		tr("Appearance"): appearance_options,
 
@@ -425,14 +444,7 @@ func get_settings_menu_options() -> Dictionary: ## { String: Array }
 
 		tr("Markers"): marker_nodes,
 
-		tr("Extras"): [
-			create_header(tr("Extras")), Control.new(),
-			create_label(tr("Auto save")),
-			create_check_button(
-					Settings.get_auto_save(),
-					default_settings.auto_save,
-					Settings.set_auto_save)
-		],
+		tr("Extras"): extras_options,
 
 		tr("Shortcuts"): shortcut_nodes,
 		tr("Cache"): cache,
@@ -898,7 +910,6 @@ func _get_shortcut_groups() -> Array[Dictionary]:
 			"title": tr("Debug"),
 			"actions": [
 				"breakpoint",
-				"print_debug",
 			],
 		},
 	]

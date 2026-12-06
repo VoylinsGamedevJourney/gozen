@@ -16,7 +16,7 @@ static func get_config_dir() -> String:
 	var app_dir: String = OS.get_config_dir().path_join("gozen")
 	if not DirAccess.dir_exists_absolute(app_dir):
 		if DirAccess.make_dir_recursive_absolute(app_dir):
-			printerr("Utils: Couldn't create config folder!")
+			_error("Couldn't create config folder!")
 	return app_dir
 
 
@@ -39,7 +39,7 @@ static func get_video_extension(video_codec: Encoder.VideoCodec) -> String:
 		Encoder.VideoCodec.V_AV1: return ".webm"
 		Encoder.VideoCodec.V_VP9: return ".webm"
 		Encoder.VideoCodec.V_VP8: return ".webm"
-	printerr("Utils: Unrecognized codec! ", video_codec)
+	_error("Unrecognized codec! ", video_codec)
 	return ""
 
 
@@ -163,3 +163,10 @@ static func set_menu_action_shortcut(popup: PopupMenu, item_id: int, action: Str
 		return
 
 	popup.set_item_accelerator(popup.get_item_index(item_id), (base_key | key_event.get_modifiers_mask()) as Key)
+
+
+
+#--- Print logic ---
+
+static func _debug(...args: Array) -> void: print_rich(Format.DEBUG % ["Utils", " ".join(args)])
+static func _error(...args: Array) -> void: push_error(Format.ERROR % ["Utils", " ".join(args)])

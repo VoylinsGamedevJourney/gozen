@@ -127,7 +127,7 @@ func _create_file(path: String) -> FileData:
 		file.type = Type.SCENE
 		file.duration = 300 # Temporary default.
 	elif !path.contains("temp://"):
-		printerr("FileLogic: Invalid file:", path)
+		_error("Invalid file:", path)
 
 	if !path.contains("temp://"):
 		# This is the same function for all actual files, so we put it once here.
@@ -181,7 +181,7 @@ func _delete(file: FileData) -> void:
 
 	_mutex.lock()
 	if !files.erase(file.id) or !data.erase(file.id):
-		printerr("FileLogic: File id '%s' isn't present in files/data!" % file.id)
+		_error("File id '%s' isn't present in files/data!" % file.id)
 
 	if video_pools.has(file.id):
 		video_pools.erase(file.id)
@@ -315,7 +315,7 @@ func _move_cached_image(file: FileData, folder: String) -> void:
 			DirAccess.remove_absolute(file.path)
 			image_moved = true
 		else:
-			printerr("FileLogic: Failed to move cached image '%s' to '%s'!" % [file.path, target_path])
+			_error("Failed to move cached image '%s' to '%s'!" % [file.path, target_path])
 
 	if image_moved:
 		file.path = target_path
@@ -556,7 +556,7 @@ func load_data(file: FileData) -> void:
 					_scale_image_to_fit(image, Project.data.resolution)
 				data[file.id] = ImageTexture.create_from_image(image)
 			else:
-				printerr("FileLogic: Couldn't load image at path '%s'!" % file.path)
+				_error("Couldn't load image at path '%s'!" % file.path)
 				data[file.id] = null
 		Type.VIDEO:
 			if not _video_load_queue.has(file):
@@ -575,7 +575,7 @@ func load_data(file: FileData) -> void:
 				existing_dirs.assign(DirAccess.get_directories_at(ModuleManager.PATH_MODULES_LOCAL))
 
 			if !ProjectSettings.load_resource_pack(file.path):
-				printerr("FileLogic: Something went wrong loading scene data from '%s'!" % file.path)
+				_error("Something went wrong loading scene data from '%s'!" % file.path)
 				data[file.id] = null
 				return
 
@@ -606,7 +606,7 @@ func load_data(file: FileData) -> void:
 						break
 
 			if !ResourceLoader.exists(module_path):
-				printerr("FileLogic: Scene is missing the required `module.tres` for '%s'!" % module_name)
+				_error("Scene is missing the required `module.tres` for '%s'!" % module_name)
 				data[file.id] = null
 				return
 
@@ -615,7 +615,7 @@ func load_data(file: FileData) -> void:
 			var module_data: GoZenModule = ResourceLoader.load(
 					module_path, "", ResourceLoader.CACHE_MODE_REPLACE_DEEP) as GoZenModule
 			if !module_data or module_data.custom_scenes.is_empty():
-				printerr("FileLogic: Failed to load `module.tres` or it isn't a GoZenModule with scenes!")
+				_error("Failed to load `module.tres` or it isn't a GoZenModule with scenes!")
 				data[file.id] = null
 				return
 
@@ -638,13 +638,13 @@ func _load_video(file: FileData) -> void:
 		if FileAccess.file_exists(file.proxy_path) and temp_video.open(file.proxy_path) == OK:
 			is_proxy_loaded = true
 		else:
-			printerr("FileLogic: Couldn't open proxy video at path '%s'!" % file.proxy_path)
+			_error("Couldn't open proxy video at path '%s'!" % file.proxy_path)
 
 	if !is_proxy_loaded and temp_video.open(path_to_load) != OK:
 		_mutex.lock()
 		data[file.id] = null
 		_mutex.unlock()
-		return printerr("FileLogic: Couldn't open video at path '%s'!" % file.path)
+		return _error("Couldn't open video at path '%s'!" % file.path)
 
 	temp_video.set_smart_seek_threshold(Settings.get_video_smart_seek_threshold())
 	temp_video.set_cache_size(Settings.get_video_cache_size())
@@ -713,7 +713,7 @@ func _load_audio(file: FileData) -> void:
 		_mutex.unlock()
 		Threader.add_task(_create_wave.bind(file), _on_wave_ready.bind(file))
 	else:
-		printerr("FileLogic: Couldn't open audio stream!")
+		_error("Couldn't open audio stream!")
 		_mutex.lock()
 		data[file.id] = AudioStreamWAV.new()
 		_mutex.unlock()
@@ -740,7 +740,7 @@ func _create_wave(file: FileData) -> void:
 
 func _create_wave_for_stream(file: FileData, stream_index: int, current_index: int = 0, num_streams: int = 1) -> void:
 	if !DirAccess.dir_exists_absolute(wave_folder) and DirAccess.make_dir_recursive_absolute(wave_folder):
-		printerr("FileLogic: Couldn't create folder '%s'!" % wave_folder)
+		_error("Couldn't create folder '%s'!" % wave_folder)
 
 	var cache_path: String = wave_folder.path_join(file.path.md5_text() + "_" + str(file.modified_time) + "_" + str(Project.data.framerate) + "_" + str(stream_index) + ".wave")
 	if FileAccess.file_exists(cache_path):
@@ -779,7 +779,7 @@ func _create_wave_for_stream(file: FileData, stream_index: int, current_index: i
 	var local_wave_4: PackedFloat32Array = PackedFloat32Array()
 	var local_wave_16: PackedFloat32Array = PackedFloat32Array()
 	if local_wave_1.resize(total_blocks) or local_wave_4.resize(ceili(total_blocks / 4.0)) or local_wave_16.resize(ceili(total_blocks / 16.0)):
-		printerr("FileLogic: Couldn't resize local wave array's!")
+		_error("Couldn't resize local wave array's!")
 	audio_wave[file.id][stream_index] = { 1: local_wave_1, 4: local_wave_4, 16: local_wave_16 }
 
 	var chunk_duration: float = 10.0 # 10 seconds.
@@ -840,7 +840,7 @@ func _create_wave_for_stream(file: FileData, stream_index: int, current_index: i
 
 	var save_file: FileAccess = FileAccess.open(cache_path, FileAccess.WRITE)
 	if !save_file or !save_file.store_var(audio_wave[file.id][stream_index]) or save_file.get_error():
-		printerr("FileLogic: Couldn't save wave file for file '%s'!" % file.path)
+		_error("Couldn't save wave file for file '%s'!" % file.path)
 	audio_reader.close()
 
 
@@ -970,14 +970,14 @@ func get_video_reader(file: FileData, instance_index: int) -> Video:
 	var new_video: Video = Video.new()
 	if Settings.get_use_proxies() and !file.proxy_path.is_empty() and FileAccess.file_exists(file.proxy_path):
 		if new_video.open(file.proxy_path) != OK:
-			printerr("FileLogic: Failed to create pool instance for '%s'!" % file.proxy_path)
+			_error("Failed to create pool instance for '%s'!" % file.proxy_path)
 			_mutex.lock()
 			var res: Video = data.get(file.id) as Video
 			_mutex.unlock()
 			return res # Return main video as fallback.
 
 	if !new_video.is_open() and new_video.open(file.path) != OK:
-			printerr("FileLogic: Failed to create pool instance for '%s'!" % file.path)
+			_error("Failed to create pool instance for '%s'!" % file.path)
 			_mutex.lock()
 			var res: Video = data.get(file.id) as Video
 			_mutex.unlock()
@@ -1048,7 +1048,7 @@ func get_audio_stream(file: FileData, instance_index: int, stream_index: int = -
 
 	var new_stream: AudioStreamFFmpeg = AudioStreamFFmpeg.new()
 	if new_stream.open(file.path, stream_index) != OK:
-		printerr("FileLogic: Failed to create audio pool instance for '%s'!" % file.path)
+		_error("Failed to create audio pool instance for '%s'!" % file.path)
 		return null
 
 	_mutex.lock()
@@ -1064,22 +1064,22 @@ func get_audio_stream(file: FileData, instance_index: int, stream_index: int = -
 
 ## Save the image (from temp_file) and replace the path in the file data to point to the new image file.
 func save_image_to_file(file: FileData, path: String) -> void:
-	const ERROR_MESSAGE: String = "FileLogic: Couldn't save image to %s!\n"
+	const ERROR_MESSAGE: String = "Couldn't save image to %s!\n"
 	var image_texture: Variant = data.get(file.id)
 	if image_texture is not ImageTexture:
-		return printerr("FileLogic: No image data found for file '%s'!" % file.id)
+		return _error("No image data found for file '%s'!" % file.id)
 	var image: Image = (image_texture as ImageTexture).get_image()
 
 	match path.get_extension().to_lower():
 		"png":
 			if image.save_png(path):
-				return printerr(ERROR_MESSAGE % "png", get_stack())
+				return _error(ERROR_MESSAGE % "png", get_stack())
 		"webp":
 			if image.save_webp(path, false, 1.0):
-				return printerr(ERROR_MESSAGE % "webp", get_stack())
+				return _error(ERROR_MESSAGE % "webp", get_stack())
 		_: # JPG is default.
 			if image.save_jpg(path, 1.0):
-				return printerr(ERROR_MESSAGE % "jpg", get_stack())
+				return _error(ERROR_MESSAGE % "jpg", get_stack())
 	file.path = path
 	file.modified_time = FileAccess.get_modified_time(path)
 	load_data(file)
@@ -1094,7 +1094,7 @@ func save_audio_to_wav(file: FileData, save_path: String) -> void:
 	audio_stream.mix_rate = int(RenderManager.MIX_RATE)
 	audio_stream.data = Audio.get_audio_data(file.path, -1)
 	if audio_stream.save_to_wav(save_path):
-		printerr("FileLogic: Error occured when saving to WAV!")
+		_error("Error occured when saving to WAV!")
 
 
 #--- Private functions ---
@@ -1510,67 +1510,7 @@ func _find_subfolder_files_async(dropped_paths: Array[String], progress: Progres
 	return result
 
 
-func print_memory_debug() -> void:
-	var total_video_mem: int = 0
-	var total_audio_mem: int = 0
-	var total_video_instances: int = 0
-	var total_audio_instances: int = 0
-	var video_stats: Array[Dictionary] = [] # { name: String, instances: int, mem: int }
+#--- Print logic ---
 
-	_mutex.lock()
-	for file_id: int in video_pools.keys():
-		var file_name: String = "Unknown"
-		if files.has(file_id):
-			file_name = files[file_id].nickname
-
-		var instances: int = 0
-		var memory: int = 0
-
-		# Main instance.
-		if data.has(file_id) and data[file_id] is Video:
-			instances += 1
-			memory += (data[file_id] as Video).get_memory_usage()
-
-		# Pool instances.
-		for video: Video in video_pools[file_id]:
-			if video != null:
-				instances += 1
-				memory += video.get_memory_usage()
-
-		if instances > 0:
-			total_video_instances += instances
-			total_video_mem += memory
-			video_stats.append({ "name": file_name, "instances": instances, "mem": memory })
-
-	for file_id: int in audio_pools.keys():
-		# Main instance.
-		if data.has(file_id) and data[file_id] is AudioStreamFFmpeg:
-			total_audio_instances += 1
-			total_audio_mem += (data[file_id] as AudioStreamFFmpeg).get_memory_usage()
-
-		# Pool instances.
-		for audio: AudioStreamFFmpeg in audio_pools[file_id]:
-			if audio != null:
-				total_audio_instances += 1
-				total_audio_mem += audio.get_memory_usage()
-
-	var total_wave_mem: int = 0
-	for file_id: int in audio_wave.keys():
-		for stream_index: Variant in audio_wave[file_id]:
-			for lod: Variant in audio_wave[file_id][stream_index]:
-				total_wave_mem += (audio_wave[file_id][stream_index][lod] as PackedFloat32Array).size() * 4
-
-	_mutex.unlock()
-	video_stats.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a.mem > b.mem)
-
-	Print.header("--==  Memory debug info  ==--")
-	if OS.is_debug_build():
-		Print.info("Godot instance", String.humanize_size(OS.get_static_memory_usage())) # NO_TRANSLATE
-	Print.info("Video instances", "%d - %s" % [total_video_instances, String.humanize_size(total_video_mem)]) # NO_TRANSLATE
-	Print.info("Audio instances", "%d - %s" % [total_audio_instances, String.humanize_size(total_audio_mem)]) # NO_TRANSLATE
-	Print.info("Wave cache", String.humanize_size(total_wave_mem)) # NO_TRANSLATE
-	Print.info("Top 5 video memory consumers") # NO_TRANSLATE
-	for i: int in mini(5, video_stats.size()):
-		var video_stat: Dictionary = video_stats[i]
-		print("  %2d. %s: %d instances - %s" % [i + 1, video_stat.name, video_stat.instances, String.humanize_size(video_stat.mem as int)]) # NO_TRANSLATE
-	Print.header("--==--================--==--")
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

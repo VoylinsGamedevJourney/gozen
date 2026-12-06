@@ -44,7 +44,7 @@ func add(requests: Array[RequestClipAdd]) -> void:
 
 		new_clip.type = request.type
 		if new_clip.type == Type.EMPTY:
-			printerr("ClipLogic: Clip to add has type 'EMPTY'!")
+			_error("Clip to add has type 'EMPTY'!")
 
 		new_clip.file = request.file.id
 		new_clip.track = request.track
@@ -98,7 +98,7 @@ func delete(clips_to_delete: Array[ClipData]) -> void:
 func _delete(clip: ClipData) -> void:
 	TrackLogic.remove_clip_from_track(clip.track, clip)
 	if !clips.erase(clip.id):
-		printerr("ClipLogic: Couldn't erase clip '%s' in clips!" % clip.id)
+		_error("Couldn't erase clip '%s' in clips!" % clip.id)
 
 	active_clips.erase(clip)
 	Project.unsaved_changes = true
@@ -1283,3 +1283,10 @@ func _create_default_effects(file_type: int, file_id: int = -1) -> ClipEffects:
 func clear_selection() -> void:
 	active_clips.clear()
 	selected.emit(null)
+
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

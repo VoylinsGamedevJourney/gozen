@@ -27,7 +27,7 @@ func _ready() -> void:
 		button.button_group = button_group
 		button.toggle_mode = true
 		if button.pressed.connect(_on_button_pressed.bind(index)):
-			printerr("CommandBar: Couldn't connect command button to '_on_button_pressed'!")
+			_error("Couldn't connect command button to '_on_button_pressed'!")
 
 		if command_buttons.get_child_count() >= MAX_COMMANDS:
 			button.visible = false
@@ -113,3 +113,11 @@ class ButtonScore:
 
 	static func sort_scores(a: ButtonScore, b: ButtonScore) -> bool:
 		return a.score > b.score
+
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])
+

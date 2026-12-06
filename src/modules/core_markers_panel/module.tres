@@ -34,5 +34,6 @@ script = ExtResource("2_mod")
 name = "Core Markers Panel"
 description = "The default markers panel for GoZen."
 author = "Voylin"
+version = "1.0"
 settings = Array[ExtResource("8_1r3k1")]([SubResource("Resource_uveyq"), SubResource("Resource_n6cfw")])
 custom_panels = Array[ExtResource("1_panel")]([SubResource("Resource_panel")])

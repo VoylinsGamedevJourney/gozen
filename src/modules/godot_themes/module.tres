@@ -15,5 +15,6 @@ script = ExtResource("6_c5aan")
 name = "Godot themes"
 description = "Godot 3 & 4 themes for GoZen."
 author = "Voylin"
+version = "1.0"
 custom_themes = Array[ExtResource("4_jkdjm")]([ExtResource("5_nabe1"), ExtResource("6_jkdjm")])
 metadata/_custom_type_script = "uid://bupjtpen4yap5"

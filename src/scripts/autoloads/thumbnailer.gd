@@ -23,13 +23,13 @@ func _ready() -> void:
 	if !DirAccess.dir_exists_absolute(folder_files):
 		var base_cache_dir: String = folder_files.get_base_dir()
 		if DirAccess.make_dir_absolute(base_cache_dir):
-			printerr("FilePanel: Couldn't create folder at %s!" % base_cache_dir)
+			_error("Couldn't create folder at %s!" % base_cache_dir)
 		if DirAccess.make_dir_absolute(folder_files):
-			printerr("FilePanel: Couldn't create folder at %s!" % folder_files)
+			_error("Couldn't create folder at %s!" % folder_files)
 
 	if !DirAccess.dir_exists_absolute(folder_projects):
 		if DirAccess.make_dir_recursive_absolute(folder_projects):
-			printerr("Thumbnailer: Couldn't create folder at %s!" % folder_projects)
+			_error("Couldn't create folder at %s!" % folder_projects)
 
 	# Create the thumb data file if not existing.
 	var data_path: String = folder_files.path_join(DATA_NAME)
@@ -83,7 +83,7 @@ func get_thumb(file: FileData) -> Texture2D:
 	Threader.mutex.lock()
 	if data.has(file.path) and !FileAccess.file_exists(folder_files.path_join(FILE_NAME % data[file.path])):
 		if !data.erase(file.path):
-			printerr("Thumbnailer: Couldn't erase '%s' from data!" % file.path)
+			_error("Couldn't erase '%s' from data!" % file.path)
 		_save_data()
 
 	# Not thumb has been made yet, return default and put id in waiting line.
@@ -121,7 +121,7 @@ func _process(_delta: float) -> void:
 func _save_data() -> void:
 	var file: FileAccess = FileAccess.open(folder_files.path_join(DATA_NAME), FileAccess.WRITE)
 	if !file.store_var(data) or file.get_error():
-		printerr("Thumbnailer: Error happened when storing empty thumb data!")
+		_error("Error happened when storing empty thumb data!")
 
 
 func _get_default_thumb(icon_uid: String) -> Texture2D:
@@ -171,7 +171,7 @@ func _generate_thumb(file: FileData, try: int = 0) -> void:
 		if file.type != Type.AUDIO:
 			image = scale_thumbnail(image)
 		if image.save_webp(folder_files.path_join(FILE_NAME % file.id)):
-			return printerr("Thumbnailer: Something went wrong saving thumb!")
+			return _error("Something went wrong saving thumb!")
 
 		Threader.mutex.lock()
 		data[file.path] = file.id
@@ -185,7 +185,7 @@ func _on_audio_wave_generated(file: FileData) -> void:
 		Threader.mutex.lock()
 		if data.has(file.path):
 			if !data.erase(file.path):
-				printerr("Thumbnailer: Couldn't erase '%s' from data!" % file.path)
+				_error("Couldn't erase '%s' from data!" % file.path)
 			_save_data()
 		Threader.mutex.unlock()
 
@@ -219,9 +219,15 @@ func _on_file_reloaded(file: FileData) -> void:
 		if FileAccess.file_exists(thumb_path):
 			DirAccess.remove_absolute(thumb_path)
 		if !data.erase(file.path):
-			printerr("Thumbnailer: Couldn't erase '%s' from data!" % file.path)
+			_error("Couldn't erase '%s' from data!" % file.path)
 		_save_data()
 	Threader.mutex.unlock()
 
 	if not thumbs_todo.has(file):
 		thumbs_todo.insert(0, file)
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

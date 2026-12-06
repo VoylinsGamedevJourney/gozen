@@ -87,7 +87,7 @@ func get_buffer_data(effect: Effect, frame_nr: int, resolution: Vector2i, pass_i
 						stream.put_float(0.0)
 					stream.put_float(0.0) # Padding for vec4.
 					stream.put_float(0.0) # Padding for vec4.
-			_: printerr("EffectCache: Unsupported type! %s-%s" % [value, typeof(value)])
+			_: _error("Unsupported type! %s-%s" % [value, typeof(value)])
 
 	_pad_stream(stream, 4)
 	stream.put_32(pass_index)
@@ -99,7 +99,7 @@ func get_buffer_data(effect: Effect, frame_nr: int, resolution: Vector2i, pass_i
 	if remainder != 0:
 		var padding: int = 16 - remainder
 		if buffer_data.resize(buffer_data.size() + padding):
-			printerr("EffectCache: Couldn't resize buffer_data!")
+			_error("Couldn't resize buffer_data!")
 	return buffer_data
 
 
@@ -121,7 +121,7 @@ func _handle_matrix(type: Matrix.M_Type) -> PackedFloat32Array:
 					data[key] = Vector2(data[key] as Vector2i) * ratio
 			return Matrix.calculate_transform_matrix(data)
 		_:
-			printerr("EffectCache: Invalid matrix data type! %s" % type)
+			_error("Invalid matrix data type! %s" % type)
 			return []
 
 
@@ -142,3 +142,9 @@ func _pad_stream(stream_buffer: StreamPeerBuffer, alignment: int) -> void:
 
 func _to_string() -> String:
 	return "<EffectCache:%s-%s>" % [nickname, get_instance_id()]
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

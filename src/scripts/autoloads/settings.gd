@@ -31,11 +31,11 @@ func _ready() -> void:
 	else:
 		var response: int = DataManager.load_data(get_settings_path(), data)
 		if response != OK:
-			printerr("Settings: Couldn't load settings! ", response)
+			_error("Couldn't load settings!", response)
 		data.check_version()
 
 	if !DirAccess.dir_exists_absolute(get_themes_path()) and DirAccess.make_dir_absolute(get_themes_path()):
-		printerr("Settings: Couldn't create directory at '%s'!" % get_themes_path())
+		_error("Couldn't create directory at '%s'!" % get_themes_path())
 
 	load_system_fonts()
 	load_custom_themes()
@@ -63,7 +63,7 @@ func get_themes_path() -> String:
 func save() -> void:
 	var response: int = DataManager.save_data(get_settings_path(), data)
 	if response != OK:
-		printerr("Settings: Something went wrong saving settings! ", response)
+		_error("Something went wrong saving settings!", response)
 
 
 func load_system_fonts() -> void:
@@ -184,8 +184,8 @@ func apply_display_scale() -> void:
 
 func get_display_scale() -> float:
 	var screen: int = DisplayServer.window_get_current_screen()
-	var size: Vector2 = DisplayServer.screen_get_size(screen)
-	var auto_scale: float = snappedf(float(size.y) / 1080.0, 0.25)
+	var display_size: Vector2 = DisplayServer.screen_get_size(screen)
+	var auto_scale: float = snappedf(float(display_size.y) / 1080.0, 0.25)
 	return clampf(auto_scale, 0.75, 2.5)
 
 
@@ -210,18 +210,18 @@ func set_theme_path(new_path: String) -> void:
 
 
 func apply_theme() -> void:
-	var theme: Theme
+	var custom_theme: Theme
 
 	if not data.theme.is_empty() and ResourceLoader.exists(data.theme):
-		theme = load(data.theme).duplicate(true)
+		custom_theme = load(data.theme).duplicate(true)
 	else: # Default theme.
-		theme = load(Library.THEME_DEFAULT).duplicate(true)
+		custom_theme = load(Library.THEME_DEFAULT).duplicate(true)
 
-	get_tree().root.theme = theme
+	get_tree().root.theme = custom_theme
 
 
-func get_theme() -> Theme:  return get_tree().root.theme if is_node_ready() else load(data.theme)
-func get_theme_path() -> String: return data.theme
+func get_custom_theme() -> Theme:  return get_tree().root.theme if is_node_ready() else load(data.theme)
+func get_custom_theme_path() -> String: return data.theme
 
 
 func get_theme_accent_color() -> Color:
@@ -467,7 +467,7 @@ func set_video_decoder_threads(value: int) -> void:
 		# opening the codec. Yey! -_-
 		for video_id: int in EditorCore.active_tasks:
 			if WorkerThreadPool.wait_for_task_completion(EditorCore.active_tasks[video_id] as int):
-				printerr("EditorCore: Something went wrong waiting for task completion!")
+				_error("Something went wrong waiting for task completion!")
 		EditorCore.active_tasks.clear()
 		FileLogic.reload_videos()
 
@@ -484,7 +484,7 @@ func set_use_proxies(value: bool) -> void:
 	data.use_proxies = value
 	for video_id: int in EditorCore.active_tasks:
 		if WorkerThreadPool.wait_for_task_completion(EditorCore.active_tasks[video_id] as int):
-			printerr("EditorCore: Something went wrong waiting for task completion!")
+			_error("Something went wrong waiting for task completion!")
 	EditorCore.active_tasks.clear()
 	FileLogic.reload_videos()
 
@@ -505,7 +505,7 @@ func get_auto_generate_proxies() -> bool:
 
 func set_proxies_path(new_path: String) -> void:
 	if !DirAccess.dir_exists_absolute(new_path):
-		printerr("Settings: Invalid new path '%s'!" % new_path)
+		_error("Invalid new path '%s'!" % new_path)
 		return
 	data.proxies_path = new_path
 	FileLogic.reload_videos()
@@ -553,6 +553,14 @@ func set_auto_save(value: bool) -> void:
 
 func get_auto_save() -> bool:
 	return data.auto_save
+
+
+func set_auto_update_modules(value: bool) -> void:
+	data.auto_update_modules = value
+
+
+func get_auto_update_modules() -> bool:
+	return data.auto_update_modules
 
 
 #--- Input set/get ---
@@ -738,7 +746,7 @@ func _apply_all_settings(prev_threads: int, prev_use_proxies: bool, prev_languag
 	if Project.is_loaded and (prev_threads != data.video_decoder_threads or prev_use_proxies != data.use_proxies):
 		for video_id: int in EditorCore.active_tasks:
 			if WorkerThreadPool.wait_for_task_completion(EditorCore.active_tasks[video_id] as int):
-				printerr("EditorCore: Something went wrong waiting for task completion!")
+				_error("Something went wrong waiting for task completion!")
 		EditorCore.active_tasks.clear()
 		FileLogic.reload_videos()
 
@@ -753,3 +761,9 @@ func _apply_all_settings(prev_threads: int, prev_use_proxies: bool, prev_languag
 			for setting: GoZenModuleSetting in module.settings:
 				var module_value: Variant = get_module_setting(folder_name, setting.id, setting.default_value)
 				on_module_setting_changed.emit(folder_name, setting.id, module_value)
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

@@ -88,11 +88,11 @@ func _process(delta: float) -> void:
 	for video_id: int in active_tasks:
 		if !WorkerThreadPool.is_task_completed(active_tasks[video_id] as int): continue
 		if WorkerThreadPool.wait_for_task_completion(active_tasks[video_id] as int):
-			printerr("EditorCore: Something went wrong waiting for task completion!")
+			_error("Something went wrong waiting for task completion!")
 		completed.append(video_id)
 	for video_id: int in completed:
 		if !active_tasks.erase(video_id):
-			printerr("EditorCore: Couldn't erase '%s' from active_tasks!" % video_id)
+			_error("Couldn't erase '%s' from active_tasks!" % video_id)
 
 	if _scrub_frame != -1 and Time.get_ticks_msec() - _last_scrub_time > 50:
 		if frame_nr != _scrub_frame:
@@ -261,7 +261,7 @@ func _cleanup_unused_instances(current_frame: int) -> void:
 	var keys: Array = clip_instances.keys()
 	for key: int in keys:
 		if key not in needed_clips and !clip_instances.erase(key):
-			printerr("EditorCore: Couldn't erase '%s' from clip_instances!" % key)
+			_error("Couldn't erase '%s' from clip_instances!" % key)
 
 
 func _prefetch_upcoming_clips() -> void:
@@ -308,7 +308,7 @@ func _prefetch_upcoming_clips() -> void:
 func _on_closing_editor() -> void:
 	for video_id: int in active_tasks:
 		if WorkerThreadPool.wait_for_task_completion(active_tasks[video_id] as int):
-			printerr("EditorCore: Failed waiting for task completion on exit.")
+			_error("Failed waiting for task completion on exit.")
 	active_tasks.clear()
 
 	for player: AudioPlayer in audio_players:
@@ -666,11 +666,11 @@ func set_is_playing(value: bool) -> void:
 			for video_id: int in active_tasks:
 				var task_id: int = active_tasks[video_id]
 				if WorkerThreadPool.wait_for_task_completion(task_id):
-					printerr("EditorCore: Something went wrong waiting for task completion!")
+					_error("Something went wrong waiting for task completion!")
 				completed.append(video_id)
 			for video_id: int in completed:
 				if !active_tasks.erase(video_id):
-					printerr("EditorCore: Couldn't erase '%s' from active_tasks!" % video_id)
+					_error("Couldn't erase '%s' from active_tasks!" % video_id)
 			done_prefetching_before_play.emit()
 
 	is_playing = value
@@ -742,9 +742,15 @@ func load_video_frame(clip: ClipData, frame: int, instance_index: int = 0) -> vo
 	if active_tasks.has(video_id):
 		var task_id: int = active_tasks[video_id]
 		if WorkerThreadPool.wait_for_task_completion(task_id):
-			printerr("EditorCore: Something went wrong waiting for task completion!")
+			_error("Something went wrong waiting for task completion!")
 		if !active_tasks.erase(video_id):
-			printerr("EditorCore: Couldn't erase '%s' from active_tasks!" % video_id)
+			_error("Couldn't erase '%s' from active_tasks!" % video_id)
 
 	if video.get_current_frame() != target_frame_nr and !video.seek_frame(target_frame_nr):
-		printerr("EditorCore: Error occured when seeking video frame!")
+		_error("Error occured when seeking video frame!")
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

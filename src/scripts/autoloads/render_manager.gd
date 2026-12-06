@@ -133,7 +133,7 @@ func start_cli_render(export_path: String, profile_name: String, video_only: boo
 	var profile: RenderProfile = get_render_profile(profile_name)
 	if not profile:
 		profile = get_render_profile("YouTube")
-		printerr("RenderManager: Profile '%s' not found, falling back to 'YouTube'." % profile_name)
+		_error("Profile '%s' not found, falling back to 'YouTube'." % profile_name)
 
 	if video_only:
 		profile.audio_codec = Encoder.AudioCodec.A_NONE
@@ -157,7 +157,7 @@ func start_cli_render(export_path: String, profile_name: String, video_only: boo
 		start_frame = Project.data.render_region.x
 		end_frame = Project.data.render_region.y
 		if start_frame > end_frame:
-			printerr("RenderManager: Render region start frame cannot be after the end frame.")
+			_error("Render region start frame cannot be after the end frame.")
 			return
 
 	await start_render(export_path, profile, OS.get_processor_count() - 1, start_frame, end_frame, draft)
@@ -173,7 +173,7 @@ func start_render(export_path: String, profile: RenderProfile, threads: int, sta
 		var target_height: int = 480
 		var aspect: float = float(render_resolution.x) / float(render_resolution.y)
 		render_resolution = Vector2i(int(target_height * aspect), target_height)
-		Print.info("RenderManager", "Draft mode enabled. Scaling to ", render_resolution)
+		_debug("Draft mode enabled. Scaling to ", render_resolution)
 
 	if render_resolution.x % 2 != 0:
 		render_resolution.x += 1
@@ -182,22 +182,21 @@ func start_render(export_path: String, profile: RenderProfile, threads: int, sta
 
 	current_render_resolution = render_resolution
 
-	print("--------------------")
-	Print.header("Rendering process started")
-	Print.info("Path", export_path)
-	Print.info("Resolution", render_resolution)
-	Print.info("Framerate", project_data.framerate)
-	Print.info("Video codec", profile.video_codec)
-	Print.info("CRF", profile.crf)
-	Print.info("GOP", profile.gop)
-	Print.info("B-frames", profile.b_frames)
+	_header("Rendering process started")
+	_info("Path", export_path)
+	_info("Resolution", render_resolution)
+	_info("Framerate", project_data.framerate)
+	_info("Video codec", profile.video_codec)
+	_info("CRF", profile.crf)
+	_info("GOP", profile.gop)
+	_info("B-frames", profile.b_frames)
 	if profile.video_codec == Encoder.VideoCodec.V_H264:
-		Print.info("h264 preset", profile.h264_preset)
-	Print.info("Audio codec", profile.audio_codec)
-	Print.info("Audio channels", profile.audio_channels)
-	Print.info("Cores/threads", threads)
-	Print.info("Frames to process", end_frame - start_frame + 1)
-	print("--------------------")
+		_info("h264 preset", profile.h264_preset)
+	_info("Audio codec", profile.audio_codec)
+	_info("Audio channels", profile.audio_channels)
+	_info("Cores/threads", threads)
+	_info("Frames to process", end_frame - start_frame + 1)
+	_footer()
 
 	# Resetting progress values.
 	progress_frame_increase = 94.0 / maxi(1, end_frame - start_frame)
@@ -305,7 +304,7 @@ func start_encoder(start_frame: int = 0, end_frame: int = -1) -> void:
 		end_frame = project_data.timeline_end
 	if encoder != null and encoder.is_open():
 		is_encoding = false
-		return printerr("RenderManager: Can't encode whilst another encoder is still busy!")
+		return _error("Can't encode whilst another encoder is still busy!")
 	if viewport == null:
 		viewport = EditorCore.viewport.get_texture()
 
@@ -340,7 +339,7 @@ func start_encoder(start_frame: int = 0, end_frame: int = -1) -> void:
 		update_encoder_status.emit(Status.ERROR_OPEN)
 		await RenderingServer.frame_post_draw
 		is_encoding = false
-		return printerr("RenderManager: Couldn't open encoder!")
+		return _error("Couldn't open encoder!")
 
 	var use_audio: bool = encoder.audio_codec_set()
 	var use_video: bool = encoder.video_codec_set()
@@ -374,7 +373,7 @@ func start_encoder(start_frame: int = 0, end_frame: int = -1) -> void:
 			0.062745,  0.500000,  0.500000, 1.0 ])
 		var params_bytes: PackedByteArray = PackedByteArray()
 		if params_bytes.resize(80):
-			printerr("RenderManager: Couldn't resize params_bytes array!")
+			_error("Couldn't resize params_bytes array!")
 
 		for index: int in 16:
 			params_bytes.encode_float(index * 4, bt709_rgb_to_yuv[index])
@@ -390,7 +389,7 @@ func start_encoder(start_frame: int = 0, end_frame: int = -1) -> void:
 	stop_encoding = false
 	thread = Thread.new()
 	if thread.start(_encoding_loop.bind(use_audio, use_video)):
-		printerr("RenderManager: Couldn't start encoder thread!")
+		_error("Couldn't start encoder thread!")
 		stop_encoder()
 		update_encoder_status.emit(Status.ERROR_CANCELED)
 		await EditorCore.frame_changed
@@ -528,13 +527,13 @@ func _encoding_loop(use_audio: bool, use_video: bool) -> void:
 					Threader.mutex.lock()
 					encoding_error = Status.ERROR_AUDIO
 					Threader.mutex.unlock()
-					printerr("RenderManager: Something went wrong sending audio frame!")
+					_error("Something went wrong sending audio frame!")
 					break
 			if use_video and not frame_data.is_empty() and not encoder.send_frame(frame_data):
 				Threader.mutex.lock()
 				encoding_error = Status.ERROR_VIDEO
 				Threader.mutex.unlock()
-				printerr("RenderManager: Something went wrong sending frame(s)!")
+				_error("Something went wrong sending frame(s)!")
 				break # Error happened in encoder.
 
 		if stop_encoding:
@@ -579,7 +578,7 @@ func _get_audio_for_frame(frame_nr: int, active_audio_tracks: Array[Dictionary])
 
 	var master_audio: PackedByteArray = []
 	if master_audio.resize(length_bytes):
-		printerr("RenderManager: Couldn't resize master_audio")
+		_error("Couldn't resize master_audio")
 
 	for track: int in TrackLogic.tracks.size():
 		if TrackLogic.tracks[track].is_muted: continue
@@ -619,7 +618,7 @@ func _get_audio_for_frame(frame_nr: int, active_audio_tracks: Array[Dictionary])
 					var padding: int = expected_bytes - audio_data.size()
 					var zeros: PackedByteArray = []
 					if zeros.resize(padding):
-						printerr("RenderManager: Couldn't resize zeros array!")
+						_error("Couldn't resize zeros array!")
 					audio_data.append_array(zeros)
 				elif audio_data.size() > expected_bytes:
 					audio_data = audio_data.slice(0, expected_bytes)
@@ -658,7 +657,7 @@ func _get_audio_for_frame(frame_nr: int, active_audio_tracks: Array[Dictionary])
 						var padding: int = bytes_to_copy - frame_audio.size()
 						var zeros: PackedByteArray = []
 						if zeros.resize(padding):
-							printerr("RenderManager: Couldn't resize zeros array!")
+							_error("Couldn't resize zeros array!")
 						frame_audio.append_array(zeros)
 
 					# Apply per-frame effects.
@@ -736,3 +735,12 @@ func _convert_rgba_to_yuv(input_texture_rid: RID, res: Vector2i) -> PackedByteAr
 	rendering_device.compute_list_dispatch(compute_list, ceili(res.x / 8.0), ceili(res.y / 8.0), 1)
 	rendering_device.compute_list_end()
 	return rendering_device.texture_get_data(yuv_output_tex, 0)
+
+
+#--- Print logic ---
+
+func _info(title: String, ...args: Array) -> void: print_rich(Format.DEBUG % [title, " ".join(args)])
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])
+func _header(title: String) -> void: print_rich(Format.HEADER % ["purple", title])
+func _footer() -> void: print_rich(Format.FOOTER % "purple")

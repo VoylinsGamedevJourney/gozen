@@ -40,8 +40,8 @@ func _gui_input(event: InputEvent) -> void:
 			_on_close_button_pressed()
 
 
-func _on_links_label_meta_clicked(meta: Variant) -> void:
-	URL.open(str(meta))
+func _on_links_label_meta_clicked(url: Variant) -> void:
+	OS.shell_open(str(url))
 
 
 func _on_close_button_pressed() -> void:

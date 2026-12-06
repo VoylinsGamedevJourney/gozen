@@ -14,7 +14,7 @@ var active_generations: Array[int] = []
 func _ready() -> void:
 	var proxy_path: String = Settings.get_proxies_path()
 	if !DirAccess.dir_exists_absolute(proxy_path) and DirAccess.make_dir_absolute(proxy_path):
-		printerr("ProxyHandler: Couldn't create directory at '%s'!" % proxy_path)
+		_error("Couldn't create directory at '%s'!" % proxy_path)
 
 
 func request_generation(file: FileData) -> void:
@@ -23,7 +23,7 @@ func request_generation(file: FileData) -> void:
 	elif FileAccess.file_exists(file.path):
 		var proxy_path: String = Settings.get_proxies_path()
 		if !DirAccess.dir_exists_absolute(proxy_path) and DirAccess.make_dir_recursive_absolute(proxy_path):
-			printerr("ProxyHandler: Couldn't create directory at '%s'!" % proxy_path)
+			_error("Couldn't create directory at '%s'!" % proxy_path)
 
 		# Check if already exists, if yes, we link.
 		var new_path: String = proxy_path.path_join(_create_proxy_name(file.path))
@@ -61,7 +61,7 @@ func find_existing_proxy(file_path: String) -> String:
 func delete_proxy(file: FileData) -> void:
 	if !file.proxy_path.is_empty():
 		if DirAccess.remove_absolute(file.proxy_path):
-			printerr("ProxyHandler: Couldn't remove directory at '%s'!" % file.proxy_path)
+			_error("Couldn't remove directory at '%s'!" % file.proxy_path)
 		FileLogic.set_proxy_path(file, "")
 
 
@@ -72,7 +72,7 @@ func _generate_proxy_task(file: FileData, output_path: String) -> void:
 	var encoder: Encoder = Encoder.new()
 	var tmp_path: String = output_path + "_tmp"
 	if video.open(ProjectSettings.globalize_path(file.path)) != OK:
-		return printerr("ProxyHandler: Failed to open source!")
+		return _error("Failed to open source!")
 
 	var original_resolution: Vector2i = video.get_resolution()
 	var scale: float = float(PROXY_HEIGHT) / float(original_resolution.y)
@@ -89,7 +89,7 @@ func _generate_proxy_task(file: FileData, output_path: String) -> void:
 	encoder.set_h264_preset(Encoder.H264Presets.H264_PRESET_ULTRAFAST)
 	encoder.set_crf(32)
 	if !encoder.open(true):
-		printerr("ProxyHandler: Failed to open encoder!")
+		_error("Failed to open encoder!")
 		return video.close()
 
 	# RGBA to YUV stuff.
@@ -121,7 +121,7 @@ func _generate_proxy_task(file: FileData, output_path: String) -> void:
 	var yuv_sampler: RID = rendering_device.sampler_create(RDSamplerState.new())
 	var params_bytes: PackedByteArray = PackedByteArray()
 	if params_bytes.resize(80):
-		printerr("ProxyHandler: Couldn't resize params_bytes!")
+		_error("Couldn't resize params_bytes!")
 	for index: int in 16:
 		params_bytes.encode_float(index * 4, bt709_rgb_to_yuv[index])
 	params_bytes.encode_s32(64, target_resolution.x)
@@ -155,7 +155,7 @@ func _generate_proxy_task(file: FileData, output_path: String) -> void:
 		if image:
 			image.resize(target_resolution.x, target_resolution.y, Image.INTERPOLATE_BILINEAR)
 			if rendering_device.texture_update(input_tex, 0, image.get_data()):
-				printerr("ProxyHandler: Couldn't update texture for rendering device!")
+				_error("Couldn't update texture for rendering device!")
 
 			var compute_list: int = rendering_device.compute_list_begin()
 			rendering_device.compute_list_bind_compute_pipeline(compute_list, rd_yuv_pipeline)
@@ -166,7 +166,7 @@ func _generate_proxy_task(file: FileData, output_path: String) -> void:
 			rendering_device.sync()
 			var yuv_data: PackedByteArray = rendering_device.texture_get_data(yuv_output_tex, 0)
 			if !encoder.send_frame(yuv_data):
-				printerr("ProxyHandler: Couldn't send yuv_data frame to encoder!")
+				_error("Couldn't send yuv_data frame to encoder!")
 				break
 
 		# We skip decoding since generate_thumbnail_at_frame handles that.
@@ -203,3 +203,9 @@ func _on_proxy_finished(file: FileData) -> void:
 	if Settings.get_use_proxies():
 		FileLogic.reload(file)
 	FileLogic.nickname_changed.emit(file) # To update the name.
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

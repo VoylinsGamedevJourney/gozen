@@ -16,7 +16,7 @@ static func calculate_transform_matrix(data: Dictionary[String, Variant]) -> Pac
 		if data.has(key) and data[key] != null:
 			continue
 
-		printerr("MatrixHandler: Transform: Key '%s' is missing from params!" % key)
+		_error("Key '%s' is missing from params!" % key)
 		match key: # Rough attempt on filling in some data to avoid crash.
 			"scale": data[key] = Vector2(1.0, 1.0)
 			"rotation": data[key] = 0
@@ -38,3 +38,9 @@ static func calculate_transform_matrix(data: Dictionary[String, Variant]) -> Pac
 		transform.y.x,		transform.y.y,		0.0, 0.0,
 		0.0, 	   		 	0.0,				1.0, 0.0,
 		transform.origin.x, transform.origin.y,	0.0, 1.0])
+
+
+#--- Print logic ---
+
+static func _debug(...args: Array) -> void: print_rich(Format.DEBUG % ["Matrix", " ".join(args)])
+static func _error(...args: Array) -> void: push_error(Format.ERROR % ["Matrix", " ".join(args)])

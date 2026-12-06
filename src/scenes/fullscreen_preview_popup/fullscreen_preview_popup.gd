@@ -11,7 +11,7 @@ func _ready() -> void:
 	if EditorCore.viewport != null:
 		video_view_rect.texture = EditorCore.viewport.get_texture()
 	else:
-		printerr("FullscreenPreview: Couldn't get viewport texture from EditorCore!")
+		_error("Couldn't get viewport texture from EditorCore!")
 
 	Project.resolution_changed.connect(_update_aspect_ratio)
 	_update_aspect_ratio()
@@ -60,3 +60,9 @@ func _update_aspect_ratio() -> void:
 
 func _close() -> void:
 	PopupManager.close(PopupManager.FULLSCREEN_PREVIEW)
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

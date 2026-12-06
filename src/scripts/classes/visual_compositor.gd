@@ -96,7 +96,7 @@ func _init_start(p_resolution: Vector2i) -> void:
 		var fade_buffer_data: PackedByteArray = PackedByteArray()
 		var err: int = fade_buffer_data.resize(16)
 		if err != OK:
-			printerr("VisualCompositor: Resizing 'fade_buffer_data' failed with '%s'!" % err)
+			_error("Resizing 'fade_buffer_data' failed with '%s'!" % err)
 
 		fade_in_buffer = device.uniform_buffer_create(16, fade_buffer_data)
 		fade_out_buffer = device.uniform_buffer_create(16, fade_buffer_data)
@@ -122,7 +122,7 @@ func _init_start(p_resolution: Vector2i) -> void:
 		fade_pipeline = device.compute_pipeline_create(fade_shader)
 		var err: int = fade_buffer_data.resize(16)
 		if err != OK:
-			printerr("VisualCompositor: Resizing 'fade_buffer_data' failed with '%s'!" % err)
+			_error("Resizing 'fade_buffer_data' failed with '%s'!" % err)
 
 		fade_buffer_data.encode_float(0, 1.0)
 		copy_buffer = device.uniform_buffer_create(fade_buffer_data.size(), fade_buffer_data)
@@ -217,10 +217,10 @@ func process_video_frame(video: Video, effects: Array[Effect], transition_left: 
 	if device.texture_update(y_texture, 0, video.get_y_data().get_data()) or \
 		device.texture_update(u_texture, 0, video.get_u_data().get_data()) or \
 		device.texture_update(v_texture, 0, video.get_v_data().get_data()):
-		printerr("VisualCompositor: Failed to update yuv texture in RenderingDevice!")
+		_error("Failed to update yuv texture in RenderingDevice!")
 
 	if video.get_has_alpha() and device.texture_update(a_texture, 0, video.get_a_data().get_data()):
-		printerr("VisualCompositor: Failed to update alpha texture in RenderingDevice!")
+		_error("Failed to update alpha texture in RenderingDevice!")
 
 	var all_effects: Array[Effect] = effects.duplicate()
 	if transition_left and fade_in < 1.0: all_effects.append(transition_left)
@@ -257,7 +257,7 @@ func process_image_frame(effects: Array[Effect], transition_left: Effect, fade_i
 	_update_transition_buffers(transition_left, fade_in, transition_right, fade_out)
 
 	if device.texture_copy(base_image, ping_texture, Vector3.ZERO, Vector3.ZERO, Vector3(resolution.x, resolution.y, 1), 0, 0, 0, 0):
-		printerr("VisualCompositor: Failed to copy texture on RenderingDevice for processing image frame!")
+		_error("Failed to copy texture on RenderingDevice for processing image frame!")
 
 	_process_frame(device.compute_list_begin(), effects, transition_left, fade_in, transition_right, fade_out, frame_nr)
 
@@ -275,7 +275,7 @@ func process_texture_frame(texture_rid: RID, effects: Array[Effect], transition_
 	_update_transition_buffers(transition_left, fade_in, transition_right, fade_out)
 
 	if device.texture_copy(rd_input_tex, pong_texture, Vector3.ZERO, Vector3.ZERO, Vector3(resolution.x, resolution.y, 1), 0, 0, 0, 0):
-		printerr("VisualCompositor: Failed to copy texture frame on RenderingDevice for processing!")
+		_error("Failed to copy texture frame on RenderingDevice for processing!")
 
 	var compute_list: int = device.compute_list_begin()
 	device.compute_list_bind_compute_pipeline(compute_list, fade_pipeline)
@@ -304,18 +304,18 @@ func process_color_frame(target_color: Color, effects: Array[Effect], transition
 	if not color_buffer.is_valid():
 		var empty_buffer_data: PackedByteArray = PackedByteArray()
 		if empty_buffer_data.resize(16) != OK:
-			printerr("VisualCompositor: Resizing 'empty_buffer_data' failed!")
+			_error("Resizing 'empty_buffer_data' failed!")
 		color_buffer = device.uniform_buffer_create(16, empty_buffer_data)
 
 	var color_buffer_data: PackedByteArray = PackedByteArray()
 	if color_buffer_data.resize(16) != OK:
-		printerr("VisualCompositor: Resizing 'color_buffer_data' failed!")
+		_error("Resizing 'color_buffer_data' failed!")
 	color_buffer_data.encode_float(0, target_color.r)
 	color_buffer_data.encode_float(4, target_color.g)
 	color_buffer_data.encode_float(8, target_color.b)
 	color_buffer_data.encode_float(12, target_color.a)
 	if device.buffer_update(color_buffer, 0, 16, color_buffer_data) != OK:
-		printerr("VisualCompositor: Updating device 'color_buffer' failed!")
+		_error("Updating device 'color_buffer' failed!")
 
 	var all_effects: Array[Effect] = effects.duplicate()
 	if transition_left and fade_in < 1.0: all_effects.append(transition_left)
@@ -420,7 +420,7 @@ func _update_effect_buffers(effects: Array[Effect], current_frame: int) -> void:
 			for i: int in effect.shader_passes:
 				var buffer_data: PackedByteArray = cache.get_buffer_data(effect, current_frame, resolution, i)
 				if device.buffer_update(buffers[i] as RID, 0, buffer_data.size(), buffer_data):
-					printerr("VisualCompositor: Coudln't update buffer data!")
+					_error("Coudln't update buffer data!")
 
 	var known_ids: Array = effect_buffers.keys()
 	for buffer_id: int in known_ids:
@@ -429,7 +429,7 @@ func _update_effect_buffers(effects: Array[Effect], current_frame: int) -> void:
 			Utils.cleanup_rid(device, buffer)
 
 		if !effect_buffers.erase(buffer_id):
-			printerr("VisualCompositor: Failed to erase '%s' from effect_buffers!" % buffer_id)
+			_error("Failed to erase '%s' from effect_buffers!" % buffer_id)
 
 
 func _process_frame(compute_list: int, effects: Array[Effect], transition_left: Effect, fade_in: float, transition_right: Effect, fade_out: float, _current_frame: int) -> void:
@@ -482,12 +482,12 @@ func _update_fade_buffer(fade: float, transition: Effect, buffer: RID) -> void:
 	var buffer_data: PackedByteArray = PackedByteArray()
 	var err: int = buffer_data.resize(16)
 	if err != OK:
-		printerr("VisualCompositor: Resizing 'fade_buffer_data' failed with '%s'!" % err)
+		_error("Resizing 'fade_buffer_data' failed with '%s'!" % err)
 
 	buffer_data.encode_float(0, final_fade)
 	err = device.buffer_update(buffer, 0, 16, buffer_data)
 	if err != OK:
-		printerr("VisualCompositor: Updating device 'fade_buffer' failed with '%s'!" % err)
+		_error("Updating device 'fade_buffer' failed with '%s'!" % err)
 
 
 func _apply_transition(compute_list: int, transition: Effect, _progress: float, progress_buffer: RID) -> void:
@@ -524,7 +524,7 @@ func _create_yuv_params(video: Video) -> RID:
 	var matrix_data: PackedFloat32Array
 
 	if yuv_buffer_data.resize(YUV_PARAM_BUFFER_SIZE):
-		printerr("VisualCompositor: Couldn't resize yuv_buffer_data!")
+		_error("Couldn't resize yuv_buffer_data!")
 	stream_writer.data_array = yuv_buffer_data
 
 	match video.get_color_profile():
@@ -553,7 +553,7 @@ func _create_yuv_params(video: Video) -> RID:
 func _create_storage_buffer(size_bytes: int) -> RID:
 	var buffer_data: PackedByteArray = []
 	if buffer_data.resize(size_bytes):
-		printerr("VisualCompositor: Couldn't resize buffer data for creating storage buffer!")
+		_error("Couldn't resize buffer data for creating storage buffer!")
 	return device.storage_buffer_create(size_bytes, buffer_data)
 
 
@@ -596,9 +596,15 @@ func _get_effect_pipeline(shader_path: String, effect: Effect) -> EffectCache:
 
 	var effect_cache: EffectCache = EffectCache.new()
 	if not shader_file is RDShaderFile:
-		printerr("VisualCompositor: Effect shader is not RDShaderFile (compute shader): ", shader_path)
+		_error("Effect shader is not RDShaderFile (compute shader): ", shader_path)
 		return null
 
 	effect_cache.initialize(device, shader_file.get_spirv(), effect)
 	effects_cache[shader_path] = effect_cache
 	return effect_cache
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

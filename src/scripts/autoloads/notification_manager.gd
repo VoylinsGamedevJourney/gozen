@@ -9,7 +9,7 @@ const LINUX_ICON_ERR: String = "dialog-error"
 const POPUP_WIDTH: float = 280.0
 const MAX_VISIBLE_NOTIFICATIONS: int = 5
 
-const DISPLAY_DURATION: float = 1.2
+const DISPLAY_DURATION: float = 2.0
 const FADE_IN_DURATION: float = 0.2
 const FADE_OUT_DURATION: float = 0.35
 
@@ -51,10 +51,8 @@ func warning(text: String) -> void:	_send("Warn", text, LINUX_ICON_WARN)
 
 func _send(type: String, text: String, linux_icon: String) -> void:
 	var title: String = "GoZen " + type # NO_TRANSLATE
-
-	Print.info("NotificationManager", title, "-", text) # We print to have a better log of what's happening.
+	_show_popup(type, text)
 	if DisplayServer.window_is_focused() or (DisplayServer.get_window_list().size() > 1 and DisplayServer.window_is_focused(1)):
-		_show_popup(type, text)
 		return # No sending of notifications if inside of the editor.
 
 	if is_linux: OS.execute("notify-send", ["-i", linux_icon, title, text])

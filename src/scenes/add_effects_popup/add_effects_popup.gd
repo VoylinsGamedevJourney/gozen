@@ -80,7 +80,7 @@ func _add_effects(effects_data: Dictionary[String, String], is_visual: bool) -> 
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		button.offset_transform_enabled = true
 		if button.pressed.connect(_on_effect_clicked.bind(effects_data[effect_option], is_visual)):
-			printerr("AddEffectsPopup: Couldn't connect 'pressed' on '%s' button!" % tr(effect_option))
+			_error("Couldn't connect 'pressed' on '%s' button!" % tr(effect_option))
 		shown_buttons.append(button)
 		effect_buttons.add_child(button)
 	selected_button = 0
@@ -145,3 +145,10 @@ class ButtonScore:
 
 	static func sort_scores(a: ButtonScore, b: ButtonScore) -> bool:
 		return a.score > b.score
+
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

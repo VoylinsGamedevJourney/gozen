@@ -25,5 +25,6 @@ script = ExtResource("2_mod")
 name = "Core Effects Panel"
 description = "The default effects panel for GoZen."
 author = "Voylin"
+version = "1.0"
 settings = Array[ExtResource("4_set")]([SubResource("Resource_set_2")])
 custom_panels = Array[ExtResource("1_panel")]([SubResource("Resource_panel")])

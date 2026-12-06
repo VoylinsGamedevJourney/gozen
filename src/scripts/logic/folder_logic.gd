@@ -28,7 +28,7 @@ func _add(folder: String) -> void:
 
 func delete(folder: String) -> void:
 	if folders.find(folder) == -1:
-		return printerr("FolderLogic: No folder '%s' could be found!" % folder)
+		return _error("No folder '%s' could be found!" % folder)
 
 	# Get all subfolders to delete.
 	var folders_to_delete: Array[String] = []
@@ -110,3 +110,9 @@ func _rename(old_path: String, new_path: String) -> void:
 	for file: FileData in FileLogic.files.values():
 		if file.folder == old_path:
 			file.folder = new_path
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

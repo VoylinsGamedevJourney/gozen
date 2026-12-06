@@ -337,7 +337,7 @@ func _on_popup_action_file_duplicate() -> void:
 		return
 	var file: FileData = FileLogic.get_data(selected_item.get_metadata(0) as int)
 	if not file or file.type != Type.TEXT:
-		return printerr("FilePanel: Duplicating only supported for text files right now!")
+		return _error("Duplicating only supported for text files right now!")
 	var new_file: FileData = FileLogic.duplicate_text(file)
 	tree.deselect_all()
 	if file_items.has(new_file.id):
@@ -417,7 +417,7 @@ func _get_list_drag_data(_pos: Vector2) -> Draggable:
 
 func _add_folder_to_tree(folder: String) -> void:
 	if folder_items.has(folder):
-		Print.info("FilePanel", "Folder '%s' already exists!" % folder)
+		_debug("Folder '%s' already exists!" % folder)
 		return
 
 	# Check if all parent folders exist or not.
@@ -523,7 +523,7 @@ func _on_deleted(file_id: int) -> void:
 		if is_instance_valid(item):
 			item.free()
 		if !file_items.erase(file_id):
-			printerr("FilePanel: Couldn't erase '%s' from file_items!" % file_id)
+			_error("Couldn't erase '%s' from file_items!" % file_id)
 
 
 func _on_moved(file: FileData) -> void:
@@ -573,7 +573,7 @@ func _on_folder_deleted(path: String) -> void:
 		var item: TreeItem = folder_items[path]
 		item.free()
 		if !folder_items.erase(path):
-			printerr("FilePanel: Couldn't erase '%s' from folder_items!" % path)
+			_error("Couldn't erase '%s' from folder_items!" % path)
 
 
 func _on_folder_renamed(_old_path: String, _new_path: String) -> void:
@@ -916,3 +916,9 @@ func _update_file_tooltip(file: FileData) -> void:
 	if not Thumbnailer.data.has(file.path) and file.type != Type.AUDIO and not is_temp:
 		lines.append(tr("(Loading thumbnail...)"))
 	file_items[file.id].set_tooltip_text(0, "\n".join(lines))
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

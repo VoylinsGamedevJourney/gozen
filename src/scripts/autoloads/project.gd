@@ -1,5 +1,6 @@
 extends Node
 
+
 signal project_ready
 signal timeline_end_update(new_end: int)
 signal render_region_updated
@@ -107,11 +108,9 @@ func save(auto_saved: bool = false) -> void:
 	if DataManager.save_data(get_project_path(), data):
 		unsaved_changes = was_unsaved
 		if auto_saved:
-			printerr("Project: Something went wrong whilst auto-saving project! ", FileAccess.get_open_error())
-			NotificationManager.info("Something went wrong whilst auto-saving project! " + str(FileAccess.get_open_error()))
+			NotificationManager.error("Something went wrong whilst auto-saving project! " + str(FileAccess.get_open_error()))
 		else:
-			printerr("Project: Something went wrong whilst saving project! ", FileAccess.get_open_error())
-			NotificationManager.info("Something went wrong whilst saving project! " + str(FileAccess.get_open_error()))
+			NotificationManager.error("Something went wrong whilst saving project! " + str(FileAccess.get_open_error()))
 		return
 	elif was_unsaved and auto_saved:
 		NotificationManager.info("Project auto-saved successfully!")
@@ -163,7 +162,7 @@ func _archive_task(zip_path: String, archive_data: Dictionary, file_count: int, 
 	var packer: ZIPPacker = ZIPPacker.new()
 	var err: int = packer.open(zip_path)
 	if err != OK:
-		printerr("Failed to open zip packer at ", zip_path)
+		_error(" open zip packer at ", zip_path)
 		loading_overlay.update.call_deferred(0, "Failed to open zip packer!")
 		return
 
@@ -228,7 +227,7 @@ func open(new_project_path: String) -> void:
 	data = ProjectData.new()
 
 	if DataManager.load_data(new_project_path, data):
-		printerr("Project: Something went wrong whilst loading project! ", FileAccess.get_open_error())
+		_error("Something went wrong whilst loading project! ", FileAccess.get_open_error())
 
 	set_project_path(new_project_path)
 	var base_dir: String = new_project_path.get_base_dir()
@@ -447,7 +446,7 @@ func get_picker_path(fallback: OS.SystemDir) -> String:
 		dir = OS.get_environment("USERPROFILE") if OS.has_feature("windows") else OS.get_environment("HOME")
 
 	if dir.is_empty():
-		printerr("Project: Failed to get any path for picker")
+		_error("Failed to get any path for picker")
 	return dir
 
 
@@ -667,3 +666,9 @@ func _set_render_state(region: Vector2i, use_region: bool) -> void:
 	data.use_render_region = use_region
 	unsaved_changes = true
 	render_region_updated.emit()
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

@@ -7,8 +7,6 @@ extends PanelContainer
 # - Make it possible to edit values;
 # - Draw basic panel UI (not effects UI);
 
-const HEADER: String = "EffectsPanel:"
-
 const MIN_VALUE: float = -100000
 const MAX_VALUE: float = 100000
 
@@ -48,7 +46,7 @@ var _shortcuts_enabled: bool
 
 func _ready() -> void:
 	if DirAccess.make_dir_absolute(PRESETS_PATH) not in [ERR_ALREADY_EXISTS, OK]:
-		printerr(HEADER, "Couldn't create folder at '%s'!" % PRESETS_PATH)
+		_error("Couldn't create folder at '%s'!" % PRESETS_PATH)
 
 	clip_enable_audio_button.flat = true
 	clip_enable_visuals_button.flat = true
@@ -748,7 +746,7 @@ func _create_effect_ui(effect: Effect, is_visual: bool, is_file_effect: bool = f
 			if effect_ui.param_id != "":
 				var param: EffectParam = _get_param_by_id(effect, effect_ui.param_id)
 				if param == null:
-					printerr(HEADER, "Effect param not found: ", effect_ui.param_id)
+					_error("Effect param not found: ", effect_ui.param_id)
 					continue
 				var param_hbox: HBoxContainer = create_effect_param_hbox(
 						param, effect, is_visual, effect_ui)
@@ -1004,7 +1002,7 @@ func create_effect_param_hbox(param: EffectParam, effect: Effect, is_visual: boo
 func create_param_control(param: EffectParam, update_call: Callable, effect_ui: EffectUI = null) -> Control:
 	var value: Variant = param.default_value
 	if value == null:
-		printerr(HEADER, "Value is null! %s" % param)
+		_error("Value is null! %s" % param)
 		value = 0
 
 	if effect_ui and effect_ui.custom_ui != null:
@@ -1545,7 +1543,7 @@ func _set_param_settings_value(param_settings: Control, value: Variant) -> void:
 		var color_picker: ColorPickerButton = param_settings
 		color_picker.color = value
 	else:
-		printerr(HEADER, "Invalid param settings control! %s - %s" % [param_settings, typeof(param_settings)])
+		_error("Invalid param settings control! %s - %s" % [param_settings, typeof(param_settings)])
 
 
 func _on_switch_enabled(effect: Effect, is_visual: bool) -> void:
@@ -1777,7 +1775,7 @@ func _show_preset_popup(is_section: bool, is_visual: bool, effect: Effect, butto
 	var dir: DirAccess = DirAccess.open(PRESETS_PATH)
 	if dir:
 		if dir.list_dir_begin():
-			printerr(HEADER, "Couldn't go to beginning of '%s' directory!" % PRESETS_PATH)
+			_error("Couldn't go to beginning of '%s' directory!" % PRESETS_PATH)
 
 		var file_name: String = dir.get_next()
 		while file_name != "":
@@ -1854,7 +1852,7 @@ func _prompt_save_preset(is_section: bool, is_visual: bool, effect: Effect) -> v
 				file.store_var(save_data)
 				file.close()
 			else:
-				printerr(HEADER, "Could not save preset to '%s'!" % path)
+				_error("Could not save preset to '%s'!" % path)
 			dialog.queue_free.call_deferred()
 	dialog.confirmed.connect(confirm_lambda)
 	dialog.canceled.connect(func() -> void: dialog.queue_free.call_deferred())
@@ -2119,3 +2117,10 @@ class DragDataEffect:
 	var is_visual: bool
 	var container: FoldableContainer = null
 	var content: Control = null
+
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

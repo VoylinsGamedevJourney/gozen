@@ -36,7 +36,7 @@ func _draw() -> void:
 func _on_proxy_loading(file: FileData, progress: int) -> void:
 	proxy_progress[file.id] = progress
 	if progress == 100 and !proxy_progress.erase(file.id):
-		printerr("FileTreeProxyProgress: Couldn't erase '%s' from proxy_progress!" % file.id)
+		_error("Couldn't erase '%s' from proxy_progress!" % file.id)
 	queue_redraw()
 
 
@@ -45,3 +45,9 @@ func _on_wave_loading(file: FileData, progress: int) -> void:
 	if progress == 100:
 		wave_progress.erase(file.id)
 	queue_redraw()
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

@@ -26,7 +26,7 @@ var _scrub_time: float = -1.0
 func _ready() -> void:
 	for wave: ATOWave in [file_a_wave, file_b_wave]:
 		if wave.zoom_requested.connect(_on_wave_zoom_requested):
-			printerr("ReplaceAudioPopup: Couldn't connect 'zoom_requested' on '%s'!" % wave)
+			_error("Couldn't connect 'zoom_requested' on '%s'!" % wave)
 
 
 func _on_wave_zoom_requested(new_duration: float) -> void:
@@ -282,3 +282,9 @@ func _on_auto_align_button_pressed() -> void:
 	var time_b: float = float(best_b_start) / framerate
 	var calculated_offset: float = time_a - time_b
 	offset_spinbox.value = calculated_offset
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

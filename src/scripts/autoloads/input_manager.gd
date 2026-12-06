@@ -1,5 +1,6 @@
 extends Node
 
+
 signal on_show_editor_workspace
 signal on_show_render_workspace
 signal on_switch_workspace
@@ -12,12 +13,6 @@ signal switch_timeline_mode_split
 func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("help"):
 		PopupManager.open(PopupManager.CREDITS)
-
-	if event.is_action_pressed("print_debug", false, true):
-		FFmpeg.free_memory()
-		FileLogic.print_memory_debug()
-		get_viewport().set_input_as_handled()
-		return
 
 	if !Project.is_loaded or !PopupManager._open_popups.is_empty():
 		return # EVERYTHING which is only allowed to open after the start screen goes below!
@@ -49,11 +44,11 @@ func _input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_undo", false, true) and UndoManager.has_undo():
 		if !UndoManager.undo():
-			printerr("InputManager: Couldn't undo!")
+			_error("Couldn't undo!")
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_redo", false, true) and UndoManager.has_redo():
 		if !UndoManager.redo():
-			printerr("InputManager: Couldn't redo!")
+			_error("Couldn't redo!")
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("switch_workspace"):
 		if RenderManager.encoder == null or !RenderManager.encoder.is_open():
@@ -191,3 +186,9 @@ func clipboard_try_paste_file() -> void:
 
 	if !valid_paths.is_empty():
 		await FileLogic.dropped(valid_paths)
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

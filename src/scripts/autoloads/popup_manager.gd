@@ -144,6 +144,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if _open_popups.has(EDITOR_SETTINGS) and _open_popups[EDITOR_SETTINGS].get("_active_dialog") != null:
 			return
+		if _open_popups.has(MODULE_MANAGER) and _open_popups[MODULE_MANAGER].get("_active_file_dialog") != null:
+			return
 		close_all()
 		get_viewport().set_input_as_handled()
 
@@ -170,7 +172,7 @@ func close(popup: int) -> void:
 	if _open_popups.has(popup):
 		_open_popups[popup].queue_free.call_deferred()
 		if !_open_popups.erase(popup):
-			printerr("PopupManager: Could not erase popup '%s' from open_popups!" % popup)
+			_error("Could not erase popup '%s' from open_popups!" % popup)
 	get_viewport().set_input_as_handled()
 	_check_background()
 
@@ -235,4 +237,10 @@ func _check_background() -> void:
 
 
 func _on_theme_updated() -> void:
-	control.theme = Settings.get_theme()
+	control.theme = Settings.get_custom_theme()
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

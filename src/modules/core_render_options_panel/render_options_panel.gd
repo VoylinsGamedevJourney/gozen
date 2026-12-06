@@ -99,7 +99,7 @@ func _ready() -> void:
 				add_profile(profile, path)
 	elif DirAccess.make_dir_recursive_absolute(get_user_profiles_path()):
 		# Else we create the directory in case we need to save a profile to it.
-		printerr("RenderScreen: Couldn't create folder at %s!" % get_user_profiles_path())
+		_error("Couldn't create folder at %s!" % get_user_profiles_path())
 
 	# Setting thread count to all threads minus 1.
 	threads_spin_box.set_value_no_signal(OS.get_processor_count() - 1)
@@ -242,7 +242,7 @@ func _delete_custom_profile(index: int) -> void:
 	if option_button_render_profiles.item_count == custom_profile_id_start + 1 and option_button_render_profiles.is_item_separator(custom_profile_id_start):
 		option_button_render_profiles.remove_item(custom_profile_id_start)
 	if path != "" and FileAccess.file_exists(path) and DirAccess.remove_absolute(path):
-		printerr("RenderScreen: Couldn't remove directory '%s'!" % path)
+		_error("Couldn't remove directory '%s'!" % path)
 	_on_render_settings_changed()
 
 
@@ -264,7 +264,7 @@ func add_profile(profile: RenderProfile, save_path: String = "") -> void:
 
 func load_profile(profile: RenderProfile) -> void:
 	if !profile:
-		printerr("RenderScreen: Render profile is null!")
+		_error("Render profile is null!")
 		return
 	_is_loading_profile = true
 
@@ -501,7 +501,7 @@ func _save_custom_profile(profile_name: String, icon_path: String) -> void:
 
 	if !DirAccess.dir_exists_absolute(get_user_profiles_path()):
 		if DirAccess.make_dir_recursive_absolute(get_user_profiles_path()):
-			printerr("RenderScreen: Couldn't create directory at '%s'!" % get_user_profiles_path())
+			_error("Couldn't create directory at '%s'!" % get_user_profiles_path())
 
 	# Fix filename to not cause issues.
 	var save_name: String = clean_name.to_lower().validate_filename()
@@ -510,7 +510,7 @@ func _save_custom_profile(profile_name: String, icon_path: String) -> void:
 	var save_path: String = get_user_profiles_path().path_join(save_name + ".tres")
 	var err: int = ResourceSaver.save(new_profile, save_path)
 	if err != OK:
-		return printerr("RenderScreen: Failed to save custom profile to '%s' - %s" % [save_path, err])
+		return _error("Failed to save custom profile to '%s' - %s" % [save_path, err])
 
 	var existing_index: int = -1
 	for i: int in option_button_render_profiles.item_count:
@@ -554,3 +554,9 @@ func _on_extra_render_button_pressed() -> void:
 	popup.id_pressed.connect(func(_id: int) -> void:
 			await _on_start_render_button_pressed(true))
 	PopupManager.show_menu(popup)
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

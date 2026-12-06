@@ -55,15 +55,13 @@ func _ready() -> void:
 			button.disabled = true
 			button.tooltip_text = tr("Full version only!")
 
-	button_flow_website.pressed.connect(func() -> void: URL.open("site"))
-	button_flow_manual.pressed.connect(func() -> void: URL.open("manual"))
-	button_flow_tutorials.pressed.connect(func() -> void: URL.open("tutorials"))
-	button_flow_discord.pressed.connect(func() -> void: URL.open("discord"))
-	button_flow_source_code.pressed.connect(func() -> void: URL.open("source_code"))
-
-	button_steam_workshop.pressed.connect(func() -> void: URL.open("steam_workshop"))
-
-	button_gozen_module_repo.pressed.connect(func() -> void: URL.open("gozen_module_repo"))
+	button_flow_website.pressed.connect(URL.open_gozen)
+	button_flow_manual.pressed.connect(URL.open_manual)
+	button_flow_tutorials.pressed.connect(URL.open_tutorials)
+	button_flow_discord.pressed.connect(URL.open_discord)
+	button_flow_source_code.pressed.connect(URL.open_repo)
+	button_steam_workshop.pressed.connect(URL.open_steam_workshop)
+	button_gozen_module_repo.pressed.connect(URL.open_repo_module)
 
 	_setup_welcome_tab()
 	_setup_basics_tab()
@@ -148,7 +146,7 @@ func _setup_welcome_tab() -> void:
 		else:
 			option_button_theme.add_item(theme_name)
 			option_button_theme.set_item_metadata(option_button_theme.item_count - 1, themes[theme_name])
-	option_button_theme.selected = themes.values().find(Settings.get_theme_path())
+	option_button_theme.selected = themes.values().find(Settings.get_custom_theme_path())
 	option_button_theme.item_selected.connect(func(index: int) -> void:
 			Settings.set_theme_path(option_button_theme.get_item_metadata(index) as String))
 

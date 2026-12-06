@@ -31,6 +31,7 @@ const DEFAULT_PROFILES_PATH: String = "res://profiles/project/"
 @export_category("Startup image")
 @export var startup_image: TextureRect
 @export var startup_image_credit_label: RichTextLabel
+@export var module_manager_button: TextureButton
 
 
 var startup_images_data: Array[PackedStringArray] = [ ## [ Image UID, unsplash image id ]
@@ -75,6 +76,9 @@ func _ready() -> void:
 	startup_image_credit_label.text = tr("Image by")
 	startup_image_credit_label.text += " [url=https://unsplash.com/photos/%s][u]%s[/u][/url]" % [image_data[1], image_author] # NO_TRANSLATE
 	startup_image.texture = load(image_data[0])
+
+	if OS.has_feature("lite"):
+		module_manager_button.visible = false
 
 
 func _input(event: InputEvent) -> void:
@@ -137,7 +141,7 @@ func _set_recent_projects() -> void:
 	file = FileAccess.open(Project.RECENT_PROJECTS_FILE, FileAccess.WRITE)
 	for new_path: String in new_paths:
 		if !file.store_line(new_path) or file.get_error():
-			printerr("StartupScreen: Error storing line for recent_projects!\n", get_stack())
+			_error("Error storing line for recent_projects!\n", get_stack())
 	file.close()
 	_build_recent_projects_ui()
 
@@ -352,17 +356,26 @@ func _on_editor_settings_button_pressed() -> void:
 	PopupManager.open(PopupManager.EDITOR_SETTINGS)
 
 
-func _on_image_author_meta_clicked(meta: Variant) -> void:  URL.open(str(meta))
+func _on_module_manager_button_pressed() -> void:
+	PopupManager.open(PopupManager.MODULE_MANAGER)
 
 
-func _on_gozen_logo_button_pressed() -> void:	   URL.open("site")
-func _on_site_button_pressed() -> void: 		   URL.open("site")
-func _on_manual_button_pressed() -> void: 		   URL.open("manual")
-func _on_tutorials_button_pressed() -> void: 	   URL.open("tutorials")
+#--- Open links ---
+
+func _on_image_author_meta_clicked(url: Variant) -> void: OS.shell_open(url as String)
+
+func _open_site() -> void: URL.open_gozen()
+func _open_manual() -> void: URL.open_manual()
+func _open_tutorials() -> void: URL.open_tutorials()
+
+#--- Buttons ---
+
+func _on_create_project_button_pressed() -> void:
+	tab_container.current_tab = 1
 
 
-func _on_create_project_button_pressed() -> void:		 tab_container.current_tab = 1
-func _on_cancel_create_project_button_pressed() -> void: tab_container.current_tab = 0
+func _on_cancel_create_project_button_pressed() -> void:
+	tab_container.current_tab = 0
 
 
 func _on_open_project_button_pressed() -> void:
@@ -389,7 +402,6 @@ func open_project(path: String) -> void:
 
 func _on_create_new_project_button_pressed() -> void:
 	var path: String = project_path_line_edit.text
-
 	if !path.is_empty():
 		if path.ends_with("/") or path.ends_with("\\"):
 			path = path.path_join("project" + Project.EXTENSION)
@@ -406,7 +418,6 @@ func _on_create_new_project_button_pressed() -> void:
 	request.project_path = path
 	request.resolution = Vector2i(int(resolution_x_spinbox.value), int(resolution_y_spinbox.value))
 	request.framerate = framerate_spinbox.value
-
 	if advanced_options_button.button_pressed:
 		request.background_color = background_color_picker.color
 		request.track_amount = int(track_amount_spinbox.value)
@@ -460,7 +471,6 @@ func _on_project_path_button_pressed() -> void:
 func _set_project_path(path: String) -> void:
 	if path.get_extension().to_lower() != Project.EXTENSION.replace('.', ''):
 		path += Project.EXTENSION
-
 	project_path_line_edit.text = path
 
 
@@ -473,7 +483,6 @@ func _on_new_project_option_button_item_selected(index: int) -> void:
 	var id: int = project_presets_option_button.get_item_id(index)
 	if id < 0 or id >= loaded_preset_profiles.size():
 		return
-
 
 	var profile: ProjectProfile = loaded_preset_profiles[id]
 	resolution_x_spinbox.set_value_no_signal(profile.resolution.x)
@@ -539,7 +548,6 @@ func _on_new_project_setting_changed() -> void:
 
 	save_profile_preset_button.disabled = false
 	save_profile_preset_button.modulate = get_theme_color("icon_enabled", "StartupScreen")
-
 	delete_profile_preset_button.disabled = true
 	delete_profile_preset_button.modulate = get_theme_color("icon_disabled", "StartupScreen")
 
@@ -581,7 +589,6 @@ func _scan_folder_for_projects(folder_path: String) -> void:
 						projects_found.append(full_path)
 				file_name = dir.get_next()
 			dir.list_dir_end()
-
 	var popup: Control
 	if projects_found.is_empty():
 		popup = PopupManager.get_popup(PopupManager.SCAN_COMPLETE)
@@ -611,13 +618,13 @@ func _scan_folder_for_projects(folder_path: String) -> void:
 				file.store_line(project_path)
 			file.close()
 		_set_recent_projects()
-
 	popup = PopupManager.get_popup(PopupManager.SCAN_COMPLETE)
 	popup.call("set_data", added_count)
 
 
 func _on_welcome_button_pressed() -> void:
 	PopupManager.open(PopupManager.WELCOME_SCREEN)
+
 
 
 
@@ -633,3 +640,9 @@ class RecentProjectData:
 		title = _title
 		modified_time = _modified_time
 		original_index = _original_index
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: args.insert(0, Format.DEBUG % self); print_rich(" ".join(args))
+func _error(...args: Array) -> void: args.insert(0, "%s:" % self); push_error(" ".join(args))

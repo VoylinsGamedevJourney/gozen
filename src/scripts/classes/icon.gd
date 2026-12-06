@@ -2,7 +2,7 @@
 class_name Icon
 extends ImageTexture
 
-# TODO: Implement custom assets path: Settings.get_theme().get_constant_list()
+# TODO: Implement custom assets path: Settings.get_custom_theme().get_constant_list()
 #		This function can be used on the `icons` theme setting. If empty, we use
 #		the default list, if not empty, it is the path. We replace the svg_path
 #		only if there is a replacement of that asset file, else we use the
@@ -56,8 +56,8 @@ func _update_texture() -> void:
 	svg_text = file.get_as_text()
 	file.close()
 
-	if Settings and Settings.has_method("get_theme") and !Engine.is_editor_hint(): # Due to loading stuff on startup.
-		var current_theme: Theme = Settings.get_theme()
+	if !Engine.is_editor_hint(): # Due to loading stuff on startup.
+		var current_theme: Theme = Settings.get_custom_theme()
 		if current_theme and current_theme.has_color("color", "icons"):
 			target_color = current_theme.get_color("color", "icons")
 
@@ -66,7 +66,7 @@ func _update_texture() -> void:
 		svg_text = svg_text.replace(BASE_SVG_COLOR.to_html(false).to_upper(), target_color.to_html(false))
 
 	if temp_image.load_svg_from_string(svg_text) != OK:
-		printerr("Couldn't load svg from string!")
+		print_rich("[color=red][b]%s:[\b][color=grey] Couldn't load svg from string!" % self)
 
 	if get_width() == 0:
 		set_image(temp_image)
@@ -91,3 +91,7 @@ func set_svg(value: String) -> void:
 	if svg_path != value:
 		svg_path = value
 		_update_texture()
+
+
+func _to_string() -> String:
+	return "<Icon:%s-%s>" % [svg_path, get_instance_id()]

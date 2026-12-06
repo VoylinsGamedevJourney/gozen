@@ -5,6 +5,9 @@ extends Control
 @export var close_button: Button
 
 
+var _active_file_dialog: FileDialog = null
+
+
 
 func _ready() -> void:
 	tree.columns = 3
@@ -26,6 +29,8 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
+	if _active_file_dialog != null:
+		return
 	if event.is_action_pressed("ui_cancel"):
 		_on_close_pressed()
 		get_viewport().set_input_as_handled()
@@ -55,16 +60,21 @@ func _populate_tree() -> void:
 		item.set_text(0, display_name)
 		item.set_metadata(0, module.resource_path)
 		item.set_text(1, module.description)
+		item.set_tooltip_text(0, "%s (v%s)" % [display_name, module.get_version()])
 
 	for filename: String in ModuleManager.loaded_modules.keys():
 		var data: Dictionary = ModuleManager.loaded_modules[filename]
 		var item: TreeItem = tree.create_item(root)
+		var module_display_name: String = str(data.get("name", filename))
+		var module_version: String = str(data.get("version", "1.0"))
+
 		item.set_cell_mode(0, TreeItem.CELL_MODE_CHECK)
 		item.set_checked(0, data.get("enabled", false) as bool)
-		item.set_text(0, data.get("name", filename) as String)
+		item.set_text(0, "%s - v%s" % [module_display_name, module_version])
 		item.set_editable(0, true)
 		item.set_metadata(0, filename)
-		item.set_text(1, data.get("description", "") as String)
+		item.set_text(1, str(data.get("description", "")))
+
 		var delete_icon: Texture2D = load(Library.ICON_DELETE) as Texture2D
 		var delete_image: Image = delete_icon.get_image()
 		if delete_image and not delete_image.is_empty():
@@ -80,7 +90,6 @@ func _on_item_edited() -> void:
 
 	var checked: bool = item.is_checked(0)
 	ModuleManager.set_module_enabled(filename, checked)
-	NotificationManager.info("Module state changed. A restart might be required.")
 
 
 func _on_button_clicked(item: TreeItem, column: int, id: int, _index: int) -> void:
@@ -88,10 +97,13 @@ func _on_button_clicked(item: TreeItem, column: int, id: int, _index: int) -> vo
 		var filename: String = item.get_metadata(0)
 		ModuleManager.delete_module(filename)
 		_populate_tree()
-		NotificationManager.info("Module deleted. A restart might be required.")
 
 
 func _on_install_pressed() -> void:
+	if _active_file_dialog != null:
+		return
+
+	_debug("Opening install file dialog...")
 	var dialog: FileDialog = PopupManager.create_file_dialog(
 			tr("Install Module"),
 			FileDialog.FILE_MODE_OPEN_FILE,
@@ -104,18 +116,32 @@ func _on_install_pressed() -> void:
 		dialog.current_dir = folder_documents
 	else:
 		dialog.current_dir = OS.get_environment("USERPROFILE") if OS.has_feature("windows") else OS.get_environment("HOME")
+
+	_active_file_dialog = dialog
 	dialog.file_selected.connect(_on_file_selected)
+	dialog.canceled.connect(_clear_active_file_dialog, CONNECT_DEFERRED)
 	add_child(dialog)
 	dialog.popup_centered()
 
 
 func _on_file_selected(path: String) -> void:
+	_clear_active_file_dialog.call_deferred()
 	if ModuleManager.install_module(path):
 		_populate_tree()
-		NotificationManager.info("Module installed. A restart might be required to apply all extensions.")
 	else:
 		NotificationManager.error("Failed to install module. Check logs for details.")
 
 
+func _clear_active_file_dialog() -> void:
+	_active_file_dialog = null
+
+
 func _on_close_pressed() -> void:
-	PopupManager.close(PopupManager.MODULE_MANAGER)
+	if _active_file_dialog == null:
+		PopupManager.close(PopupManager.MODULE_MANAGER)
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

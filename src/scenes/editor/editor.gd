@@ -20,25 +20,23 @@ func _ready() -> void:
 	instance = self
 
 	# Printing startup info.
-	Print.header_editor("--==  GoZen - Video Editor  ==--")
-	for info_print: PackedStringArray in [
-			["GoZen Version", ProjectSettings.get_setting("application/config/version")],
-			["OS", "%s - %s" % [OS.get_name(), OS.get_version_alias()]],
-			["Distribution", OS.get_distribution_name()],
-			["Model", OS.get_model_name()],
-			["Processor", OS.get_processor_name()],
-			["Threads", OS.get_processor_count()],
-			["Ram", "\n\tTotal: %s GB\n\tAvailable: %s GB" % [
+	_header("GoZen - Video Editor")
+	_info("GoZen Version", ProjectSettings.get_setting("application/config/version"))
+	_info("OS", "%s - %s" % [OS.get_name(), OS.get_version_alias()])
+	_info("Distribution", OS.get_distribution_name())
+	_info("Model", OS.get_model_name())
+	_info("Processor", OS.get_processor_name())
+	_info("Threads", OS.get_processor_count())
+	_info("Ram", "\n\tTotal: %s GB\n\tAvailable: %s GB" % [
 				str("%0.2f" % (OS.get_memory_info().physical/1_073_741_824)),
-				str("%0.2f" % (OS.get_memory_info().available/1_073_741_824))]],
-			["Video adapter", "\n\tName: %s\n\tVersion: %s\n\tType: %s" % [
+				str("%0.2f" % (OS.get_memory_info().available/1_073_741_824))])
+	_info("Video adapter", "\n\tName: %s\n\tVersion: %s\n\tType: %s" % [
 				RenderingServer.get_video_adapter_name(),
 				RenderingServer.get_video_adapter_api_version(),
-				RenderingServer.get_video_adapter_type()]],
-			["Locale", OS.get_locale()],
-			["Startup args", OS.get_cmdline_args()]]:
-		Print.info_editor(info_print[0], info_print[1])
-	Print.header_editor("--==--================--==--")
+				RenderingServer.get_video_adapter_type()])
+	_info("Locale", OS.get_locale())
+	_info("Startup args", OS.get_cmdline_args())
+	_footer()
 
 	if OS.get_name() == "Windows":
 		register_windows_file_icons()
@@ -500,12 +498,12 @@ func _create_info_popup_menu() -> void:
 
 func _on_info_popup_menu_id_pressed(id: int) -> void:
 	match id:
-		0: URL.open("report_bugs")
-		1: URL.open("manual")
-		2: URL.open("tutorials")
-		3: URL.open("discord")
+		0: URL.open_report_bugs()
+		1: URL.open_manual()
+		2: URL.open_tutorials()
+		3: URL.open_discord()
 		#-------------
-		4: URL.open("site")
+		4: URL.open_gozen()
 		5: PopupManager.open(PopupManager.CREDITS)
 
 
@@ -562,22 +560,20 @@ func _on_workspace_added(workspace_name: String) -> void:
 func _show_workspace_context_menu(workspace_name: String, button: Button) -> void:
 	var popup: PopupMenu = PopupManager.create_menu()
 	var index: int = workspace_buttons.find(button)
-
 	popup.add_item(tr("Move Left"), 0)
-	if index == 0: popup.set_item_disabled(0, true)
-
 	popup.add_item(tr("Move Right"), 1)
-	if index == workspace_buttons.size() - 1: popup.set_item_disabled(1, true)
-
 	popup.add_item(tr("Delete"), 2)
-	if workspace_buttons.size() <= 1: popup.set_item_disabled(2, true)
+	if index == 0:
+		popup.set_item_disabled(0, true)
+	if index == workspace_buttons.size() - 1:
+		popup.set_item_disabled(1, true)
+	if workspace_buttons.size() <= 1:
+		popup.set_item_disabled(2, true)
 
 	popup.id_pressed.connect(func(id: int) -> void:
-			match id:
-				0: _move_workspace(workspace_name, -1)
-				1: _move_workspace(workspace_name, 1)
-				2: _delete_workspace_prompt(workspace_name)
-	)
+			if id == 0: _move_workspace(workspace_name, -1)
+			elif id == 1: _move_workspace(workspace_name, 1)
+			elif id == 2: _delete_workspace_prompt(workspace_name))
 	PopupManager.show_menu(popup)
 
 
@@ -633,7 +629,7 @@ func _delete_workspace(workspace_name: String) -> void:
 	if FileAccess.file_exists(path):
 		var err: Error = DirAccess.remove_absolute(path)
 		if err != OK:
-			printerr("Editor: Failed to delete workspace file at '%s'!" % path)
+			_error("Failed to delete workspace file at '%s'!" % path)
 
 	var button_to_delete: Button = workspace_buttons[current_index]
 	if button_to_delete.button_pressed:
@@ -754,3 +750,12 @@ func register_linux_file_icons() -> void:
 	file.store_string(xml_data)
 	file.close()
 	OS.execute("update-mime-database", [home_path.path_join(".local/share/mime")])
+
+
+#--- Print logic ---
+
+func _info(title: String, ...args: Array) -> void: print_rich(Format.DEBUG % [title, " ".join(args)])
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])
+func _header(title: String) -> void: print_rich(Format.HEADER % ["purple", title])
+func _footer() -> void: print_rich(Format.FOOTER % "purple")

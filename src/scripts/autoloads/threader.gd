@@ -22,7 +22,7 @@ func _process(_delta: float) -> void:
 		if WorkerThreadPool.is_task_completed(task.id):
 			error = WorkerThreadPool.wait_for_task_completion(task.id)
 			if error:
-				printerr("Threader: Error with task: ", task.id, " - Error: ", error)
+				_error("Error with task: ", task.id, " - Error: ", error)
 
 			if !task.after_task.is_null():
 				completed_callbacks.append(task.after_task)
@@ -80,3 +80,9 @@ class TimedTask:
 	func execute() -> void:
 		Threader.tasks.append(Threader.Task.new(
 				WorkerThreadPool.add_task(task), after_task))
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

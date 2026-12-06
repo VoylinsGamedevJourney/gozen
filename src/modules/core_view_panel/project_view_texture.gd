@@ -50,7 +50,7 @@ func _ready() -> void:
 	if EditorCore.viewport != null:
 		texture = EditorCore.viewport.get_texture()
 	else:
-		printerr("ProjectViewTexture: Couldn't get viewport texture from EditorCore!")
+		_error("Couldn't get viewport texture from EditorCore!")
 
 	show_safe_areas = Settings.get_show_safe_areas_on_startup()
 
@@ -375,13 +375,13 @@ func _on_save_screenshot(path: String) -> void:
 	var extension: String = path.get_extension()
 	if extension == "png":
 		if texture.get_image().save_png(path):
-			printerr("ProjectViewTexture: Problem saving screenshot to system!")
+			_error("Problem saving screenshot to system!")
 	elif extension == "webp":
 		if texture.get_image().save_webp(path):
-			printerr("ProjectViewTexture: Problem saving screenshot to system!")
+			_error("Problem saving screenshot to system!")
 	else: # JPG/JPEG
 		if texture.get_image().save_jpg(path):
-			printerr("ProjectViewTexture: Problem saving screenshot to system!")
+			_error("Problem saving screenshot to system!")
 
 
 #--- Helper functions ---
@@ -406,3 +406,9 @@ func _get_base_size(overlay_size: Vector2) -> Vector2:
 	else:
 		base_size.y = overlay_size.x / aspect
 	return base_size
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

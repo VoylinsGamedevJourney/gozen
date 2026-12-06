@@ -1,26 +1,27 @@
 @tool
 extends EditorScript
 
+
 const EXTENSIONS_TO_SCAN: PackedStringArray = ["gd", "tscn"]
 const IGNORE_FOLDERS: PackedStringArray = ["addons", ".godot", "translations", "theming"]
 
 
 
 func _run() -> void:
-	Print.info("UpdateLocalization", "Scanning project for translatable files...")
+	_debug("Scanning project for translatable files...")
 	var files: PackedStringArray = []
 	scan_dir("res://", files)
-	Print.info("UpdateLocalization", "Found ", files.size(), " files.")
+	_debug("Found ", files.size(), " files.")
 
 	ProjectSettings.set_setting("internationalization/locale/translations_pot_files", files)
 	ProjectSettings.save()
-	Print.info("UpdateLocalization", "Project Settings saved! You can now generate your POT file.")
+	_debug("Project Settings saved! You can now generate your POT file.")
 
 
 func scan_dir(path: String, result_array: PackedStringArray) -> void:
 	var dir: DirAccess = DirAccess.open(path)
 	if !dir:
-		Print.info("UpdateLocalization", "An error occurred when trying to access the path: " + path)
+		_debug("An error occurred when trying to access the path: " + path)
 		return
 
 	dir.list_dir_begin()
@@ -35,3 +36,9 @@ func scan_dir(path: String, result_array: PackedStringArray) -> void:
 				result_array.append(path.path_join(file_name))
 
 		file_name = dir.get_next()
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

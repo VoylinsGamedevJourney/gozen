@@ -16,10 +16,10 @@ func _run() -> void:
 	for folder_path: String in export_folders:
 		var full_path: String = "res://modules/%s" % folder_path
 		if not DirAccess.dir_exists_absolute(full_path):
-			printerr("PackModules: Folder does not exist: %s" % full_path)
+			_error("Folder does not exist: %s" % full_path)
 		else:
 			_pack_module(full_path, full_path.get_file())
-	print("Finished packing all specified modules!")
+	_debug("Finished packing all specified modules!")
 
 
 func _pack_module(module_path: String, module_name: String) -> void:
@@ -49,7 +49,7 @@ func _pack_module(module_path: String, module_name: String) -> void:
 	var packer: PCKPacker = PCKPacker.new()
 	var err: Error = packer.pck_start(package_path)
 	if err != OK:
-		printerr("Couldn't start package for module '%s'!\n\tError code: %s" % [module_name, err])
+		_error("Couldn't start package for module '%s'!\n\tError code: %s" % [module_name, err])
 		return
 
 	var files_to_pack: Array[String] = []
@@ -68,20 +68,20 @@ func _pack_module(module_path: String, module_name: String) -> void:
 	for file_path: String in files_to_pack:
 		err = packer.add_file(file_path, file_path)
 		if err != OK:
-			printerr("Could not add '%s' to PCK for module '%s'!\n\tError code: %s" % [
+			_error("Could not add '%s' to PCK for module '%s'!\n\tError code: %s" % [
 					file_path, module_name, err])
 
 	err = packer.flush(true)
 	if err != OK:
-		printerr("Could not flush PCK for module '%s'!\n\tError code: %s" % [module_name, err])
+		_error("Could not flush PCK for module '%s'!\n\tError code: %s" % [module_name, err])
 	else:
-		print("Packed module '%s' with %s files!" % [module_name, files.size()])
+		_error("Packed module '%s' with %s files!" % [module_name, files.size()])
 
 
 func _collect_files(current_path: String, files: Array[String]) -> void:
 	var dir: DirAccess = DirAccess.open(current_path)
 	if dir == null:
-		printerr("Couldn't open '%s'!\n\tError code: %s" % [current_path, DirAccess.get_open_error()])
+		_error("Couldn't open '%s'!\n\tError code: %s" % [current_path, DirAccess.get_open_error()])
 		return
 	dir.list_dir_begin()
 
@@ -101,7 +101,7 @@ func _get_imported_files(import_file_path: String) -> Array[String]:
 	var imported_files: Array[String] = []
 	var config: ConfigFile = ConfigFile.new()
 	if config.load(import_file_path) != OK:
-		printerr("PackModules: Couldn't load import file '%s'!" % import_file_path)
+		_error("Couldn't load import file '%s'!" % import_file_path)
 		return imported_files
 
 	if config.has_section_key("deps", "dest_files"):
@@ -123,3 +123,9 @@ func _get_imported_files(import_file_path: String) -> Array[String]:
 				if not remap_path.is_empty() and remap_path not in imported_files:
 					imported_files.append(remap_path)
 	return imported_files
+
+
+#--- Print logic ---
+
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

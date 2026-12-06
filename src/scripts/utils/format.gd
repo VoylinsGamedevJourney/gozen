@@ -1,4 +1,12 @@
 class_name Format
+## List of String formatting and default print statements.
+
+
+const ERROR: String = "%s: %s" ## String for push_error statements - no print_rich (title, text).
+const DEBUG: String = "[color=white][b]%s:[/b][color=grey] %s" ## String for debug print statements (title, text)
+const HEADER: String = "[color=%s][b]--==  %s  ==--" ## String for headers (Color, title).
+const FOOTER: String = "[color=%s][b]--==--=============--==--" ## String for headers (Color, title).
+
 
 
 ## Removes underscores and capitalizes names.
