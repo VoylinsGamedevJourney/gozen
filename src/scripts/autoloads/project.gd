@@ -404,7 +404,7 @@ func _cleanup() -> void:
 	FileLogic.files.clear()
 
 	ClipLogic.clips.clear()
-	ClipLogic.active_clips.clear()
+	ClipLogic.clear_selection()
 	ClipLogic.copied_clips.clear()
 
 	TrackLogic.tracks.clear()

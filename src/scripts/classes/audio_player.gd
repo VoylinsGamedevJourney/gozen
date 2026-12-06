@@ -68,18 +68,21 @@ func set_audio(audio_clip: ClipData, instance_index: int = 0) -> void:
 	# Replace audio logic.
 	var target_file: FileData = FileLogic.get_data(audio_clip.file)
 	var time_offset: float = 0.0
+	var stream_index: int = audio_clip.effects.audio_stream_index
 	if audio_clip.effects.ato_active and audio_clip.effects.ato_file != -1:
 		target_file = FileLogic.get_data(audio_clip.effects.ato_file)
 		time_offset = audio_clip.effects.ato_offset
+		stream_index = -1
 	elif target_file.ato_active:
 		if target_file.ato_file != -1:
 			time_offset = target_file.ato_offset
 			target_file = FileLogic.get_data(target_file.ato_file)
+			stream_index = -1
 
 	# Getting file_id data.
 	if !FileLogic.has(target_file.id):
 		return stop()
-	var stream: AudioStream = FileLogic.get_audio_stream(target_file, instance_index, audio_clip.effects.audio_stream_index)
+	var stream: AudioStream = FileLogic.get_audio_stream(target_file, instance_index, stream_index)
 	if stream == null:
 		return stop() # No valid data found for stream.
 

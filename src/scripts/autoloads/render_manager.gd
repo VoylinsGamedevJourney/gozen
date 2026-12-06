@@ -552,20 +552,23 @@ func _get_clip_audio_info(clip: ClipData) -> Dictionary:
 	var framerate: float = project_data.framerate
 	var start_sec: float = float(clip.begin) / framerate
 	var duration_sec: float = float(clip.duration) / framerate
+	var stream_index: int = clip.effects.audio_stream_index
 	var file_path: String
 
 	if clip.effects.ato_active and clip.effects.ato_file != -1:
 		start_sec -= clip.effects.ato_offset
 		file_path = FileLogic.get_data(clip.effects.ato_file).path
+		stream_index = -1
 	else:
 		var target_file: FileData = FileLogic.get_data(clip.file)
 		if target_file.ato_active and target_file.ato_file != -1:
 			start_sec -= target_file.ato_offset
 			file_path = FileLogic.get_data(target_file.ato_file).path
+			stream_index = -1
 		else:
 			file_path = target_file.path
 
-	return { "path": file_path, "start": start_sec, "duration": duration_sec }
+	return { "path": file_path, "start": start_sec, "duration": duration_sec, "stream_index": stream_index }
 
 
 func _get_audio_for_frame(frame_nr: int, active_audio_tracks: Array[Dictionary]) -> PackedByteArray:
@@ -600,7 +603,7 @@ func _get_audio_for_frame(frame_nr: int, active_audio_tracks: Array[Dictionary])
 
 				# Get full audio for clip.
 				var fetch_duration: float = info.duration * clip.speed
-				var audio_data: PackedByteArray = Audio.get_audio_data(info.path as String, clip.effects.audio_stream_index, info.start as float, fetch_duration)
+				var audio_data: PackedByteArray = Audio.get_audio_data(info.path as String, info.stream_index as int, info.start as float, fetch_duration)
 				if not is_equal_approx(clip.speed, 1.0):
 					audio_data = Audio.change_speed(audio_data, clip.speed)
 					if clip.preserve_pitch:

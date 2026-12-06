@@ -73,7 +73,7 @@ var copy_buffer: RID
 
 var ping_texture: RID
 var pong_texture: RID
-var display_texture: Texture2DRD
+var display_texture: Texture2DRD = Texture2DRD.new()
 var default_sampler: RID
 
 var effects_cache: Dictionary[String, EffectCache] = {} ## { shader_path : shader cache }
