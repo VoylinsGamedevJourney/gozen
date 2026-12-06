@@ -12,6 +12,11 @@ var max_frame: int = 0
 
 
 
+func _ready() -> void:
+	line_edit.text_submitted.connect(_on_enter_pressed.unbind(1))
+	set_data()
+
+
 ## This is basically our _ready() for the popup.
 func set_data(frame: int = EditorCore.frame_nr, max_frame_nr: int = Project.data.timeline_end) -> void:
 	max_frame = maxi(0, max_frame_nr)
@@ -19,7 +24,6 @@ func set_data(frame: int = EditorCore.frame_nr, max_frame_nr: int = Project.data
 	line_edit.text = Format.time_str_from_frame(current_frame, Project.data.framerate, false)
 	line_edit.grab_focus()
 	line_edit.select_all()
-	line_edit.text_submitted.connect(_on_enter_pressed.unbind(1))
 
 
 func _input(event: InputEvent) -> void:

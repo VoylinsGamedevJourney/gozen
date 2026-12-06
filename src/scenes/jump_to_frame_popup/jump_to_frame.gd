@@ -8,12 +8,16 @@ signal confirmed(new_frame: float)
 
 
 
+func _ready() -> void:
+	spinbox.get_line_edit().text_submitted.connect(_on_enter_pressed.unbind(1))
+	set_data()
+
+
 ## This is basically our _ready() for the popup.
 func set_data(frame: int = EditorCore.frame_nr, max_frame: int = Project.data.timeline_end) -> void:
 	spinbox.max_value = max_frame
 	spinbox.value = frame
 	spinbox.get_line_edit().grab_focus()
-	spinbox.get_line_edit().text_submitted.connect(_on_enter_pressed.unbind(1))
 
 
 func _input(event: InputEvent) -> void:
