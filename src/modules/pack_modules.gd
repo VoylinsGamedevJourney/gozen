@@ -73,9 +73,8 @@ func _pack_module(module_path: String, module_name: String) -> void:
 
 	err = packer.flush(true)
 	if err != OK:
-		_error("Could not flush PCK for module '%s'!\n\tError code: %s" % [module_name, err])
-	else:
-		_error("Packed module '%s' with %s files!" % [module_name, files.size()])
+		return _error("Could not flush PCK for module '%s'!\n\tError code: %s" % [module_name, err])
+	_debug("Packed module '%s' with %s files!" % [module_name, files.size()])
 
 
 func _collect_files(current_path: String, files: Array[String]) -> void:
@@ -127,5 +126,5 @@ func _get_imported_files(import_file_path: String) -> Array[String]:
 
 #--- Print logic ---
 
-func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
-func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % ["PackModules", " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % ["PackModules", " ".join(args)])

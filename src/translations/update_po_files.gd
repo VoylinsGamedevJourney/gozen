@@ -41,5 +41,5 @@ func _merge_po_file(po_path: String, pot_path: String) -> bool:
 
 #--- Print logic ---
 
-func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
-func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % ["UpdatePOFiles", " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % ["UpdatePOFiles", " ".join(args)])

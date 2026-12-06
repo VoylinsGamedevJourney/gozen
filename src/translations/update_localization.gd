@@ -40,5 +40,5 @@ func scan_dir(path: String, result_array: PackedStringArray) -> void:
 
 #--- Print logic ---
 
-func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
-func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])
+func _debug(...args: Array) -> void: print_rich(Format.DEBUG % ["UpdateLocalizations", " ".join(args)])
+func _error(...args: Array) -> void: push_error(Format.ERROR % ["UpdateLocalizations", " ".join(args)])
