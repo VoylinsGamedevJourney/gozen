@@ -12,6 +12,8 @@ const PAN_ZOOM_DELTA_CLAMP: float = 3.0
 
 
 @export var param_option: OptionButton
+@export var frame_spinbox: SpinBox
+@export var value_spinbox: SpinBox
 @export var graph: Control
 @export var scroll: ScrollContainer
 @export var y_axis: Control
@@ -25,7 +27,6 @@ var current_param_id: String = ""
 var current_component: String = ""
 
 var current_zoom_x: float = 5.0
-var current_zoom_y: float = 1.0
 var graph_value_range: Vector2 = Vector2(0.0, 100.0) ## The vertical bar on the left with values.
 
 var selected_keyframe: int = -1
@@ -49,41 +50,20 @@ func setup(_effect: Effect, _clip: ClipData, _is_visual: bool) -> void:
 	effect = _effect
 	is_visual = _is_visual
 
-	param_option.clear()
-	var index: int = 0
-	for param: EffectParam in effect.params:
-		if !param.keyframeable:
-			continue
-
-		var value: Variant = param.default_value
-		if typeof(value) == TYPE_VECTOR2 or typeof(value) == TYPE_VECTOR2I:
-			param_option.add_item(param.nickname + " X", index)
-			param_option.set_item_metadata(index, {"id": param.id, "component": "x"})
-			index += 1
-			param_option.add_item(param.nickname + " Y", index)
-			param_option.set_item_metadata(index, {"id": param.id, "component": "y"})
-			index += 1
-		else:
-			param_option.add_item(param.nickname, index)
-			param_option.set_item_metadata(index, {"id": param.id, "component": ""})
-			index += 1
-	param_option.item_selected.connect(_on_param_selected)
+	_rebuild_param_options()
+	_setup_spinbox_input(frame_spinbox)
+	_setup_spinbox_input(value_spinbox)
 	EditorCore.visual_frame_changed.connect(graph.queue_redraw)
 	EffectsHandler.effects_updated.connect(_on_effects_updated)
 	Settings.on_module_setting_changed.connect(_on_module_setting_changed)
-	scroll.resized.connect(_update_graph_size)
 
 	graph.set_meta("handles_timeline_zoom", true)
 	scroll.set_meta("handles_timeline_zoom", true)
 	_update_scroll_horizontal_by_default()
-
-	graph.draw.connect(_on_graph_draw)
-	graph.gui_input.connect(_on_graph_gui_input)
 	graph.mouse_exited.connect(func() -> void:
 			hovered_type = HoverType.NONE
 			hovered_frame = -1
 			graph.queue_redraw())
-	y_axis.draw.connect(_on_y_axis_draw)
 
 	if param_option.item_count > 0:
 		_on_param_selected(0)
@@ -121,16 +101,70 @@ func _unhandled_input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 
 
+func _rebuild_param_options() -> bool:
+	var previous_param_id: String = current_param_id
+	var previous_component: String = current_component
+	var selection_changed: bool = false
+	param_option.clear()
+	var index: int = 0
+	var target_selection: int = -1
+	for param: EffectParam in effect.params:
+		if !param.keyframeable:
+			continue
+
+		var value: Variant = param.default_value
+		if typeof(value) == TYPE_VECTOR2 or typeof(value) == TYPE_VECTOR2I:
+			if param.is_linkable and param.is_linked:
+				param_option.add_item(param.nickname, index)
+				param_option.set_item_metadata(index, {"id": param.id, "component": "xy"})
+				if param.id == previous_param_id:
+					target_selection = index
+				index += 1
+			else:
+				param_option.add_item(param.nickname + " X", index)
+				param_option.set_item_metadata(index, {"id": param.id, "component": "x"})
+				if param.id == previous_param_id and previous_component in ["x", "xy"]:
+					target_selection = index
+				index += 1
+
+				param_option.add_item(param.nickname + " Y", index)
+				param_option.set_item_metadata(index, {"id": param.id, "component": "y"})
+				if param.id == previous_param_id and previous_component == "y":
+					target_selection = index
+				index += 1
+		else:
+			param_option.add_item(param.nickname, index)
+			param_option.set_item_metadata(index, {"id": param.id, "component": ""})
+			if param.id == previous_param_id:
+				target_selection = index
+			index += 1
+
+	if param_option.item_count > 0:
+		if target_selection == -1:
+			target_selection = 0
+		param_option.select(target_selection)
+		var metadata: Dictionary = param_option.get_item_metadata(target_selection)
+		selection_changed = (
+				metadata["id"] != previous_param_id
+				or metadata["component"] != previous_component)
+		current_param_id = metadata["id"]
+		current_component = metadata["component"]
+		if selection_changed:
+			selected_keyframe = -1
+			drag_mode = HoverType.NONE
+	return selection_changed
+
+
 func _on_param_selected(index: int) -> void:
 	var metadata: Dictionary = param_option.get_item_metadata(index)
 	current_param_id = metadata.id
 	current_component = metadata.component
 	selected_keyframe = -1
 	drag_mode = HoverType.NONE
-	current_zoom_y = 1.0
 
 	_update_bounds()
 	_update_graph_size()
+	_update_keyframe_spinboxes()
 	graph.queue_redraw()
 
 
@@ -139,9 +173,11 @@ func _on_effects_updated() -> void:
 		hovered_frame = -1
 		hovered_type = HoverType.NONE
 		_sync_from_main_keyframes()
+		if _rebuild_param_options():
+			_update_bounds()
 		_get_advanced_keyframes()
-		_update_bounds()
 		_update_graph_size()
+		_update_keyframe_spinboxes()
 		graph.queue_redraw()
 
 
@@ -232,11 +268,10 @@ func _update_bounds() -> void:
 		span = 2.0 if (param and param.step > 0.0 and param.step <= 0.05) else 20.0
 
 	var center: float = (min_value + max_value) * 0.5
-	var half_span: float = span * 0.6 * current_zoom_y
+	var half_span: float = span * 0.6
 	graph_value_range.x = center - half_span
 	graph_value_range.y = center + half_span
-	if is_instance_valid(y_axis):
-		y_axis.queue_redraw()
+	y_axis.queue_redraw()
 
 
 func _update_graph_size() -> void:
@@ -245,8 +280,15 @@ func _update_graph_size() -> void:
 
 #--- Keyframes & curve stuff ---
 
-func _get_advanced_keyframes(component: String = current_component) -> Dictionary:
-	var hidden_keyframe_id: String = "_adv_" + current_param_id + "_" + component
+func _get_storage_components(component: String = current_component) -> Array[String]:
+	if component == "xy":
+		return ["x", "y"]
+	return [component]
+
+
+func _get_advanced_keyframes(component: String = current_component, param_id: String = current_param_id) -> Dictionary:
+	var lookup_component: String = "x" if component == "xy" else component
+	var hidden_keyframe_id: String = "_adv_" + param_id + "_" + lookup_component
 	if not effect.keyframes.has(hidden_keyframe_id):
 		var advanced_keyframes: Dictionary = {}
 		var velocities: Dictionary = {}
@@ -255,11 +297,11 @@ func _get_advanced_keyframes(component: String = current_component) -> Dictionar
 		elif effect.has_meta("velocities"):
 			velocities = effect.get_meta("velocities")
 
-		if effect.keyframes.has(current_param_id):
-			var original_keyframes: Dictionary = effect.keyframes[current_param_id]
+		if effect.keyframes.has(param_id):
+			var original_keyframes: Dictionary = effect.keyframes[param_id]
 			for frame_nr: int in original_keyframes:
 				var handle_data: Vector4 = Vector4(0.33, 0.0, 0.33, 0.0)
-				var velocity_key: String = current_param_id + ":" + component + ":" + str(frame_nr)
+				var velocity_key: String = param_id + ":" + lookup_component + ":" + str(frame_nr)
 				if velocities.has(velocity_key):
 					handle_data = velocities[velocity_key]
 				elif velocities.has(frame_nr):
@@ -267,7 +309,7 @@ func _get_advanced_keyframes(component: String = current_component) -> Dictionar
 					handle_data = Vector4(legacy_handle_data.x, 0.0, legacy_handle_data.z, 0.0)
 
 				advanced_keyframes[frame_nr] = {
-					"value": _get_component_value(original_keyframes[frame_nr], component),
+					"value": _get_component_value(original_keyframes[frame_nr], lookup_component),
 					"in_x": handle_data.x,
 					"in_y": handle_data.y,
 					"out_x": handle_data.z,
@@ -277,9 +319,23 @@ func _get_advanced_keyframes(component: String = current_component) -> Dictionar
 	return effect.keyframes[hidden_keyframe_id]
 
 
-func _set_advanced_keyframes(keyframes: Dictionary, component: String = current_component) -> void:
-	var hidden_id: String = "_adv_" + current_param_id + "_" + component
-	effect.keyframes[hidden_id] = keyframes
+func _set_advanced_keyframes(keyframes: Dictionary, component: String = current_component, param_id: String = current_param_id) -> void:
+	for storage_component: String in _get_storage_components(component):
+		var hidden_id: String = "_adv_" + param_id + "_" + storage_component
+		effect.keyframes[hidden_id] = keyframes.duplicate(true)
+
+
+func _capture_advanced_state(param_id: String = current_param_id, component: String = current_component) -> Dictionary:
+	var state: Dictionary = {}
+	for storage_component: String in _get_storage_components(component):
+		state[storage_component] = _get_advanced_keyframes(storage_component, param_id).duplicate(true)
+	return state
+
+
+func _restore_advanced_state(state: Dictionary, param_id: String = current_param_id) -> void:
+	for storage_component: String in state:
+		var hidden_id: String = "_adv_" + param_id + "_" + str(storage_component)
+		effect.keyframes[hidden_id] = (state[storage_component] as Dictionary).duplicate(true)
 
 
 func _get_y_ticks() -> Array[float]:
@@ -438,7 +494,7 @@ func _get_current_param() -> EffectParam:
 
 
 func _get_component_value(value: Variant, component: String = current_component) -> float:
-	if component == "x":
+	if component in ["x", "xy"]:
 		return value.x as float
 	if component == "y":
 		return value.y as float
@@ -540,11 +596,11 @@ func _on_graph_mouse_button_left(event: InputEventMouseButton) -> void:
 		var frame_nr: int = clampi(roundi(_x_to_frame(event.position.x)), 0, maxi(0, clip.duration - 1))
 		var param: EffectParam = _get_current_param()
 		if param:
-			var old_advanced_keyframes: Dictionary = _get_advanced_keyframes().duplicate(true)
+			var old_advanced_state: Dictionary = _capture_advanced_state()
 
 			@warning_ignore("unsafe_method_access")
 			var old_baked_keyframes: Dictionary = effect.keyframes.get(current_param_id, {}).duplicate(true)
-			var new_advanced_keyframes: Dictionary = old_advanced_keyframes.duplicate(true)
+			var new_advanced_keyframes: Dictionary = _get_advanced_keyframes().duplicate(true)
 			var new_keyframe_value: float = _get_component_value(effect.get_value(param, frame_nr))
 			new_advanced_keyframes[frame_nr] = {
 				"value": new_keyframe_value,
@@ -554,22 +610,24 @@ func _on_graph_mouse_button_left(event: InputEventMouseButton) -> void:
 			_set_advanced_keyframes(new_advanced_keyframes)
 			_bake_keyframes()
 
+			var new_advanced_state: Dictionary = _capture_advanced_state()
 			@warning_ignore("unsafe_method_access")
 			var new_baked_keyframes: Dictionary = effect.keyframes.get(current_param_id, {}).duplicate(true)
 
-			_set_advanced_keyframes(old_advanced_keyframes)
+			_restore_advanced_state(old_advanced_state)
 			effect.keyframes[current_param_id] = old_baked_keyframes
 
 			UndoManager.create_action("Add Keyframe")
 			UndoManager.add_do(_swap_state.bind(
-					current_param_id, current_component, new_advanced_keyframes, new_baked_keyframes))
+					current_param_id, new_advanced_state, new_baked_keyframes))
 			UndoManager.add_undo(_swap_state.bind(
-					current_param_id, current_component, old_advanced_keyframes, old_baked_keyframes))
+					current_param_id, old_advanced_state, old_baked_keyframes))
 			UndoManager.commit_action()
 
 			selected_keyframe = frame_nr
 			drag_mode = HoverType.NONE
 			_is_scrubbing = false
+			_update_keyframe_spinboxes()
 			graph.queue_redraw()
 			graph.accept_event()
 	elif event.pressed:
@@ -578,15 +636,17 @@ func _on_graph_mouse_button_left(event: InputEventMouseButton) -> void:
 			drag_frame = hovered_frame
 			drag_start_frame = hovered_frame
 			drag_start_mouse_pos = event.position
-			drag_start_keyframes_advanced = _get_advanced_keyframes().duplicate(true)
+			drag_start_keyframes_advanced = _capture_advanced_state()
 			if drag_mode == HoverType.KEYFRAME:
 				selected_keyframe = drag_frame
-				drag_start_value = drag_start_keyframes_advanced[drag_frame]["value"]
+				drag_start_value = _get_advanced_keyframes()[drag_frame]["value"] as float
+				_update_keyframe_spinboxes()
 			@warning_ignore("unsafe_method_access")
 			drag_start_keyframes = effect.keyframes.get(current_param_id, {}).duplicate(true)
 		else:
 			drag_mode = HoverType.NONE
 			selected_keyframe = -1
+			_update_keyframe_spinboxes()
 			_is_scrubbing = true
 			if EditorCore.is_playing and Settings.get_module_setting("core_timeline_panel", "pause_after_drag", false):
 				EditorCore.is_playing = false
@@ -595,18 +655,18 @@ func _on_graph_mouse_button_left(event: InputEventMouseButton) -> void:
 		graph.queue_redraw()
 	else: # Released.
 		if drag_mode in [HoverType.KEYFRAME, HoverType.HANDLE_IN, HoverType.HANDLE_OUT]:
-			var new_advanced_keyframes: Dictionary = _get_advanced_keyframes().duplicate(true)
+			var new_advanced_state: Dictionary = _capture_advanced_state()
 
 			@warning_ignore("unsafe_method_access")
 			var new_baked_keyframes: Dictionary = effect.keyframes.get(current_param_id, {}).duplicate(true)
-			_set_advanced_keyframes(drag_start_keyframes_advanced)
+			_restore_advanced_state(drag_start_keyframes_advanced)
 			effect.keyframes[current_param_id] = drag_start_keyframes
 
 			UndoManager.create_action("Edit Keyframe Curve")
 			UndoManager.add_do(_swap_state.bind(
-					current_param_id, current_component, new_advanced_keyframes, new_baked_keyframes))
+					current_param_id, new_advanced_state, new_baked_keyframes))
 			UndoManager.add_undo(_swap_state.bind(
-					current_param_id, current_component, drag_start_keyframes_advanced, drag_start_keyframes))
+					current_param_id, drag_start_keyframes_advanced, drag_start_keyframes))
 			UndoManager.commit_action()
 		elif _is_scrubbing:
 			EditorCore.finish_scrub()
@@ -617,38 +677,46 @@ func _on_graph_mouse_button_left(event: InputEventMouseButton) -> void:
 
 
 func _on_graph_mouse_button_right() -> void:
-	var old_advanced_keyframes: Dictionary = _get_advanced_keyframes().duplicate(true)
+	var old_advanced_state: Dictionary = _capture_advanced_state()
 
 	@warning_ignore("unsafe_method_access")
 	var old_baked_keyframes: Dictionary = effect.keyframes.get(current_param_id, {}).duplicate(true)
-	var new_advanced_keyframes: Dictionary = old_advanced_keyframes.duplicate(true)
+	var new_advanced_keyframes: Dictionary = _get_advanced_keyframes().duplicate(true)
 	new_advanced_keyframes.erase(hovered_frame)
 	_set_advanced_keyframes(new_advanced_keyframes)
 	_bake_keyframes()
 
+	var new_advanced_state: Dictionary = _capture_advanced_state()
 	@warning_ignore("unsafe_method_access")
 	var new_baked_keyframes: Dictionary = effect.keyframes.get(current_param_id, {}).duplicate(true)
-	_set_advanced_keyframes(old_advanced_keyframes)
+	_restore_advanced_state(old_advanced_state)
 	effect.keyframes[current_param_id] = old_baked_keyframes
 
 	UndoManager.create_action("Delete Keyframe")
 	UndoManager.add_do(_swap_state.bind(
-			current_param_id, current_component, new_advanced_keyframes, new_baked_keyframes))
+			current_param_id, new_advanced_state, new_baked_keyframes))
 	UndoManager.add_undo(_swap_state.bind(
-			current_param_id, current_component, old_advanced_keyframes, old_baked_keyframes))
+			current_param_id, old_advanced_state, old_baked_keyframes))
 	UndoManager.commit_action()
 
 	if selected_keyframe == hovered_frame:
 		selected_keyframe = -1
 	hovered_type = HoverType.NONE
 	hovered_frame = -1
+	_update_keyframe_spinboxes()
 	graph.queue_redraw()
 
 
 func _on_graph_mouse_motion(event: InputEventMouseMotion) -> void:
 	if event.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
 		scroll.scroll_horizontal = maxi(0, roundi(float(scroll.scroll_horizontal) - event.relative.x))
-		scroll.scroll_vertical = maxi(0, roundi(float(scroll.scroll_vertical) - event.relative.y))
+		if !is_zero_approx(event.relative.y) and graph.size.y > 0.0:
+			var value_span: float = graph_value_range.y - graph_value_range.x
+			var value_delta: float = (event.relative.y / graph.size.y) * value_span
+			graph_value_range.x += value_delta
+			graph_value_range.y += value_delta
+			y_axis.queue_redraw()
+			graph.queue_redraw()
 		graph.accept_event()
 		return
 
@@ -691,6 +759,7 @@ func _on_graph_mouse_motion(event: InputEventMouseMotion) -> void:
 		selected_keyframe = new_frame
 		_set_advanced_keyframes(advanced_keyframes)
 		_bake_keyframes()
+		_update_keyframe_spinboxes()
 		graph.queue_redraw()
 		EffectsHandler.effects_updated.emit()
 	elif drag_mode in [HoverType.HANDLE_IN, HoverType.HANDLE_OUT]:
@@ -724,6 +793,7 @@ func _on_graph_mouse_motion(event: InputEventMouseMotion) -> void:
 		_bake_keyframes()
 		graph.queue_redraw()
 		EffectsHandler.effects_updated.emit()
+
 #endregion
 
 
@@ -778,15 +848,202 @@ func _hit_test(mouse_pos: Vector2) -> void:
 			graph.mouse_default_cursor_shape = Control.CURSOR_ARROW
 
 
-func _swap_state(param_id: String, component: String, advanced_keyframes: Dictionary, baked_keyframes: Dictionary) -> void:
-	var hidden_id: String = "_adv_" + param_id + "_" + component
-	effect.keyframes[hidden_id] = advanced_keyframes.duplicate(true)
+func _setup_spinbox_input(spinbox: SpinBox) -> void:
+	var scroll_handler: Callable = func(event: InputEvent) -> void:
+			if not spinbox.editable:
+				return
+			if event is InputEventMouseButton:
+				var mouse_event: InputEventMouseButton = event as InputEventMouseButton
+				if !mouse_event.pressed:
+					return
+				if mouse_event.button_index == MOUSE_BUTTON_WHEEL_UP:
+					spinbox.value += spinbox.step
+					spinbox.accept_event()
+				elif mouse_event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+					spinbox.value -= spinbox.step
+					spinbox.accept_event()
+
+	spinbox.gui_input.connect(scroll_handler)
+	spinbox.get_line_edit().gui_input.connect(scroll_handler)
+	spinbox.get_line_edit().text_submitted.connect(func(_new_text: String) -> void:
+			spinbox.get_line_edit().release_focus.call_deferred())
+
+
+func _update_keyframe_spinboxes() -> void:
+	var advanced_keyframes: Dictionary = _get_advanced_keyframes()
+	var param: EffectParam = _get_current_param()
+	frame_spinbox.set_block_signals(true)
+	value_spinbox.set_block_signals(true)
+	if selected_keyframe == -1 or not advanced_keyframes.has(selected_keyframe) or param == null:
+		selected_keyframe = -1
+		frame_spinbox.editable = false
+		frame_spinbox.min_value = 0.0
+		frame_spinbox.max_value = float(maxi(0, clip.duration - 1)) if clip else 0.0
+		frame_spinbox.set_value_no_signal(0.0)
+
+		value_spinbox.editable = false
+		value_spinbox.allow_lesser = true
+		value_spinbox.allow_greater = true
+		value_spinbox.rounded = false
+		value_spinbox.step = 0.01
+		value_spinbox.set_value_no_signal(0.0)
+
+		frame_spinbox.set_block_signals(false)
+		value_spinbox.set_block_signals(false)
+		return
+	var sorted_frames: Array[int] = _get_sorted_advanced_keyframes()
+	var keyframe_index: int = sorted_frames.find(selected_keyframe)
+	var min_frame: int = sorted_frames[keyframe_index - 1] + 1 if keyframe_index > 0 else 0
+	var max_frame: int = (
+			sorted_frames[keyframe_index + 1] - 1
+			if keyframe_index < sorted_frames.size() - 1
+			else maxi(0, clip.duration - 1))
+	frame_spinbox.allow_lesser = false
+	frame_spinbox.allow_greater = false
+	frame_spinbox.step = 1.0
+	frame_spinbox.custom_arrow_step = 1.0
+	frame_spinbox.min_value = 0.0
+	frame_spinbox.max_value = float(maxi(0, clip.duration - 1))
+	if selected_keyframe == 0:
+		frame_spinbox.min_value = 0.0
+		frame_spinbox.max_value = 0.0
+		frame_spinbox.editable = false
+	else:
+		frame_spinbox.min_value = float(min_frame)
+		frame_spinbox.max_value = float(max_frame)
+		frame_spinbox.editable = min_frame < max_frame
+	frame_spinbox.set_value_no_signal(float(selected_keyframe))
+
+	var is_integer_param: bool = typeof(param.default_value) in [TYPE_INT, TYPE_VECTOR2I]
+	var min_value: float = _get_component_value(param.min_value) if param.min_value != null else -100000.0
+	var max_value: float = _get_component_value(param.max_value) if param.max_value != null else 100000.0
+	value_spinbox.allow_lesser = param.min_value == null
+	value_spinbox.allow_greater = param.max_value == null
+	value_spinbox.rounded = is_integer_param
+	value_spinbox.step = param.step if param.step > 0.0 else (1.0 if is_integer_param else 0.01)
+	value_spinbox.custom_arrow_step = value_spinbox.step
+	value_spinbox.min_value = -100000.0
+	value_spinbox.max_value = 100000.0
+	value_spinbox.min_value = minf(min_value, max_value)
+	value_spinbox.max_value = maxf(min_value, max_value)
+	value_spinbox.editable = true
+	value_spinbox.set_value_no_signal(advanced_keyframes[selected_keyframe]["value"] as float)
+
+	frame_spinbox.set_block_signals(false)
+	value_spinbox.set_block_signals(false)
+
+
+func _on_frame_spinbox_value_changed(value: float) -> void:
+	if frame_spinbox.get_line_edit().has_focus():
+		frame_spinbox.get_line_edit().release_focus()
+	if selected_keyframe <= 0:
+		_update_keyframe_spinboxes()
+		return
+
+	var advanced_keyframes: Dictionary = _get_advanced_keyframes()
+	if not advanced_keyframes.has(selected_keyframe):
+		_update_keyframe_spinboxes()
+		return
+
+	var sorted_frames: Array[int] = _get_sorted_advanced_keyframes()
+	var keyframe_index: int = sorted_frames.find(selected_keyframe)
+	var min_frame: int = sorted_frames[keyframe_index - 1] + 1 if keyframe_index > 0 else 0
+	var max_frame: int = (
+			sorted_frames[keyframe_index + 1] - 1
+			if keyframe_index < sorted_frames.size() - 1
+			else maxi(0, clip.duration - 1))
+	var new_frame: int = clampi(roundi(value), min_frame, max_frame)
+	if new_frame == selected_keyframe:
+		_update_keyframe_spinboxes()
+		return
+
+	var old_advanced_state: Dictionary = _capture_advanced_state()
+	@warning_ignore("unsafe_method_access")
+	var old_baked_keyframes: Dictionary = effect.keyframes.get(current_param_id, {}).duplicate(true)
+
+	var new_advanced_keyframes: Dictionary = advanced_keyframes.duplicate(true)
+	var keyframe_data: Dictionary = (new_advanced_keyframes[selected_keyframe] as Dictionary).duplicate(true)
+	new_advanced_keyframes.erase(selected_keyframe)
+	new_advanced_keyframes[new_frame] = keyframe_data
+	_set_advanced_keyframes(new_advanced_keyframes)
+	_bake_keyframes()
+
+	var new_advanced_state: Dictionary = _capture_advanced_state()
+	@warning_ignore("unsafe_method_access")
+	var new_baked_keyframes: Dictionary = effect.keyframes.get(current_param_id, {}).duplicate(true)
+
+	_restore_advanced_state(old_advanced_state)
+	effect.keyframes[current_param_id] = old_baked_keyframes
+
+	selected_keyframe = new_frame
+	UndoManager.create_action("Move Keyframe")
+	UndoManager.add_do(_swap_state.bind(
+			current_param_id, new_advanced_state, new_baked_keyframes))
+	UndoManager.add_undo(_swap_state.bind(
+			current_param_id, old_advanced_state, old_baked_keyframes))
+	UndoManager.commit_action()
+
+
+func _on_value_spinbox_value_changed(value: float) -> void:
+	if value_spinbox.get_line_edit().has_focus():
+		value_spinbox.get_line_edit().release_focus()
+
+	var param: EffectParam = _get_current_param()
+	var advanced_keyframes: Dictionary = _get_advanced_keyframes()
+	if selected_keyframe == -1 or param == null or not advanced_keyframes.has(selected_keyframe):
+		_update_keyframe_spinboxes()
+		return
+
+	var clamped_value: float = value
+	if param.min_value != null:
+		clamped_value = maxf(clamped_value, _get_component_value(param.min_value))
+	if param.max_value != null:
+		clamped_value = minf(clamped_value, _get_component_value(param.max_value))
+	if typeof(param.default_value) in [TYPE_INT, TYPE_VECTOR2I]:
+		clamped_value = float(roundi(clamped_value))
+
+	var old_value: float = advanced_keyframes[selected_keyframe]["value"] as float
+	if is_equal_approx(old_value, clamped_value):
+		_update_keyframe_spinboxes()
+		return
+
+	var old_advanced_state: Dictionary = _capture_advanced_state()
+	@warning_ignore("unsafe_method_access")
+	var old_baked_keyframes: Dictionary = effect.keyframes.get(current_param_id, {}).duplicate(true)
+
+	var new_advanced_keyframes: Dictionary = advanced_keyframes.duplicate(true)
+	var keyframe_data: Dictionary = (new_advanced_keyframes[selected_keyframe] as Dictionary).duplicate(true)
+	keyframe_data["value"] = clamped_value
+	new_advanced_keyframes[selected_keyframe] = keyframe_data
+	_set_advanced_keyframes(new_advanced_keyframes)
+	_bake_keyframes()
+
+	var new_advanced_state: Dictionary = _capture_advanced_state()
+	@warning_ignore("unsafe_method_access")
+	var new_baked_keyframes: Dictionary = effect.keyframes.get(current_param_id, {}).duplicate(true)
+
+	_restore_advanced_state(old_advanced_state)
+	effect.keyframes[current_param_id] = old_baked_keyframes
+
+	var action_name: String = "Edit Keyframe Value_%s_%s_%d" % [current_param_id, current_component, selected_keyframe]
+	UndoManager.create_action(action_name, UndoRedo.MERGE_ENDS)
+	UndoManager.add_do(_swap_state.bind(
+			current_param_id, new_advanced_state, new_baked_keyframes))
+	UndoManager.add_undo(_swap_state.bind(
+			current_param_id, old_advanced_state, old_baked_keyframes))
+	UndoManager.commit_action()
+
+
+func _swap_state(param_id: String, advanced_by_component: Dictionary, baked_keyframes: Dictionary) -> void:
+	_restore_advanced_state(advanced_by_component, param_id)
 	if baked_keyframes.is_empty():
 		effect.keyframes.erase(param_id)
 	else:
 		effect.keyframes[param_id] = baked_keyframes.duplicate(true)
 	effect._cache_dirty = true
-	_update_bounds()
+	if selected_keyframe != -1 and not _get_advanced_keyframes().has(selected_keyframe):
+		selected_keyframe = -1
+	_update_keyframe_spinboxes()
 	graph.queue_redraw()
 	EffectsHandler.effects_updated.emit()
 
@@ -837,15 +1094,20 @@ func _zoom_at_mouse(factor: float) -> void:
 
 
 func _zoom_y_axis(factor: float) -> void:
-	current_zoom_y = clampf(current_zoom_y * factor, 0.01, 100.0)
-	_update_bounds()
+	var current_span: float = graph_value_range.y - graph_value_range.x
+	if current_span <= 0.0001:
+		current_span = 1.0
+	var new_span: float = clampf(current_span * factor, 0.01, 1000000.0)
+	var center: float = (graph_value_range.x + graph_value_range.y) * 0.5
+	graph_value_range.x = center - (new_span * 0.5)
+	graph_value_range.y = center + (new_span * 0.5)
+	y_axis.queue_redraw()
 	graph.queue_redraw()
 
 
 func _zoom_to_fit() -> void:
 	if clip and clip.duration > 0 and scroll.size.x > 0.0:
 		current_zoom_x = clampf(scroll.size.x / float(clip.duration), ZOOM_MIN, ZOOM_MAX)
-		current_zoom_y = 1.0
 		_update_bounds()
 		_update_graph_size()
 		scroll.scroll_horizontal = 0
@@ -873,7 +1135,7 @@ func _update_scroll(target_scroll: int) -> void:
 	scroll.scroll_horizontal = target_scroll
 
 
-#--- Drawing logic ---
+#region --- Drawing logic ---
 
 func _on_y_axis_draw() -> void:
 	y_axis.draw_rect(Rect2(Vector2.ZERO, y_axis.size), Color(0.1, 0.1, 0.1))
@@ -985,3 +1247,5 @@ func _on_graph_draw() -> void:
 	if playhead_frame_nr >= 0 and playhead_frame_nr <= clip.duration:
 		var pixels: float = _frame_to_x(playhead_frame_nr)
 		graph.draw_line(Vector2(pixels, 0), Vector2(pixels, graph.size.y), Color(1, 0.2, 0.2, 0.8), 2.0)
+
+#endregion

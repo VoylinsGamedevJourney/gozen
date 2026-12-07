@@ -9,14 +9,14 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_dkcxu")
-param_option = NodePath("OptionButton")
+param_option = NodePath("ParamOptionButton")
 frame_spinbox = NodePath("KeyframeEditHBox/FrameSpinBox")
 value_spinbox = NodePath("KeyframeEditHBox/ValueSpinBox")
 graph = NodePath("HBoxContainer/Scroll/KeyframeGraph")
 scroll = NodePath("HBoxContainer/Scroll")
 y_axis = NodePath("HBoxContainer/YControl")
 
-[node name="OptionButton" type="OptionButton" parent="." unique_id=1822258353]
+[node name="ParamOptionButton" type="OptionButton" parent="." unique_id=1822258353]
 layout_mode = 2
 
 [node name="KeyframeEditHBox" type="HBoxContainer" parent="." unique_id=1648293011]
@@ -65,3 +65,11 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 color = Color(0, 0, 0, 1)
+
+[connection signal="item_selected" from="ParamOptionButton" to="." method="_on_param_selected"]
+[connection signal="value_changed" from="KeyframeEditHBox/FrameSpinBox" to="." method="_on_frame_spinbox_value_changed"]
+[connection signal="value_changed" from="KeyframeEditHBox/ValueSpinBox" to="." method="_on_value_spinbox_value_changed"]
+[connection signal="draw" from="HBoxContainer/YControl" to="." method="_on_y_axis_draw"]
+[connection signal="resized" from="HBoxContainer/Scroll" to="." method="_update_graph_size"]
+[connection signal="draw" from="HBoxContainer/Scroll/KeyframeGraph" to="." method="_on_graph_draw"]
+[connection signal="gui_input" from="HBoxContainer/Scroll/KeyframeGraph" to="." method="_on_graph_gui_input"]
