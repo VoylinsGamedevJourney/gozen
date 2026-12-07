@@ -39,7 +39,8 @@ double Video::get_duration(const String& video_path) {
 
 int Video::open(const String& video_path) {
 	if (loaded) {
-		return _log_err("Already open");
+		_log_err("Already open");
+		return ERR_ALREADY_IN_USE;
 	}
 	// Allocate video file context.
 	AVFormatContext* temp_format_ctx = nullptr;
@@ -55,13 +56,15 @@ int Video::open(const String& video_path) {
 
 	if (actual_path.begins_with("res://")) {
 		if (!(temp_format_ctx = avformat_alloc_context())) {
-			return _log_err("Failed to allocate AVFormatContext");
+			_log_err("Failed to allocate AVFormatContext");
+			return ERR_CANT_CREATE;
 		}
 		file_buffer = FileAccess::get_file_as_bytes(path);
 		if (file_buffer.is_empty()) {
 			avformat_free_context(temp_format_ctx);
 			close();
-			return _log_err("Couldn't load file from res:// at path '" + path + "'");
+			_log_err("Couldn't load file from res:// at path '" + path + "'");
+			return ERR_FILE_NOT_FOUND;
 		}
 
 		buffer_data.ptr = file_buffer.ptrw();
@@ -77,18 +80,21 @@ int Video::open(const String& video_path) {
 			close();
 			av_free(avio_ctx_buffer);
 			avio_ctx_buffer = nullptr;
-			return _log_err("Failed to create avio_ctx");
+			_log_err("Failed to create avio_ctx");
+			return ERR_CANT_CREATE;
 		}
 
 		temp_format_ctx->pb = avio_ctx.get();
 
 		if (avformat_open_input(&temp_format_ctx, nullptr, nullptr, nullptr) != 0) {
 			close();
-			return _log_err("Failed to open input from memory buffer");
+			_log_err("Failed to open input from memory buffer");
+			return ERR_CANT_OPEN;
 		}
 	} else if (avformat_open_input(&temp_format_ctx, local_path.get_data(), NULL, NULL)) {
 		close();
-		return _log_err("Couldn't open video");
+		_log_err("Couldn't open video");
+		return ERR_CANT_OPEN;
 	}
 
 	av_format_ctx = make_unique_ffmpeg<AVFormatContext, AVFormatCtxInputDeleter>(temp_format_ctx);
@@ -132,6 +138,11 @@ int Video::open(const String& video_path) {
 			continue;
 		}
 		av_format_ctx->streams[i]->discard = AVDISCARD_ALL;
+	}
+	if (!av_stream) {
+		close();
+		_log_err("No video stream found");
+		return ERR_CANT_OPEN;
 	}
 
 	// Get all streams.
@@ -178,22 +189,22 @@ int Video::open(const String& video_path) {
 
 	if (av_codec == NULL) {
 		close();
-		if (vp9_has_alpha) {
-			return _log_err("Transparent VP9 requires the libvpx-vp9 decoder");
-		}
-		return _log_err("Couldn't find decoder");
+		_log_err(vp9_has_alpha ? "Transparent VP9 requires the libvpx-vp9 decoder" : "Couldn't find decoder");
+		return ERR_CANT_OPEN;
 	}
 
 	// Allocate codec context for decoder.
 	av_codec_ctx = make_unique_ffmpeg<AVCodecContext, AVCodecCtxDeleter>(avcodec_alloc_context3(av_codec));
 	if (!av_codec_ctx) {
 		close();
-		return _log_err("Couldn't alloc codec");
+		_log_err("Couldn't alloc codec");
+		return ERR_CANT_OPEN;
 	}
 	// Copying parameters.
 	if (avcodec_parameters_to_context(av_codec_ctx.get(), av_stream->codecpar)) {
 		close();
-		return _log_err("Failed to init codec");
+		_log_err("Failed to init codec");
+		return ERR_CANT_OPEN;
 	}
 	FFmpeg::enable_multithreading(av_codec_ctx.get(), av_codec);
 
@@ -210,7 +221,8 @@ int Video::open(const String& video_path) {
 	av_dict_free(&codec_options);
 	if (err) {
 		close();
-		return _log_err("Failed to open codec");
+		_log_err("Failed to open codec");
+		return ERR_CANT_OPEN;
 	}
 
 	// Adjust resolution according to the aspect ratio.
@@ -229,7 +241,8 @@ int Video::open(const String& video_path) {
 	av_sws_frame = make_unique_avframe();
 	if (!av_packet || !av_frame || !av_sws_frame) {
 		close();
-		return _log_err("Couldn't create frame/packet");
+		_log_err("Couldn't create frame/packet");
+		return ERR_CANT_CREATE;
 	}
 
 	// Keyframe Index Build - For hopefully faster/instant seeking.
@@ -239,7 +252,8 @@ int Video::open(const String& video_path) {
 	bool duration_from_bitrate = av_format_ctx->duration_estimation_method == AVFMT_DURATION_FROM_BITRATE;
 	if (duration_from_bitrate) {
 		close();
-		return _log_err("Invalid video");
+		_log_err("Invalid video");
+		return ERR_CANT_OPEN;
 	}
 
 	int response = 0;
@@ -297,7 +311,8 @@ int Video::open(const String& video_path) {
 	// - Make sure we have a valid framerate after all checks.
 	if (framerate <= 0) {
 		close();
-		return _log_err("Invalid framerate (could not be determined)");
+		_log_err("Invalid framerate (could not be determined)");
+		return ERR_CANT_OPEN;
 	}
 	// Setting variables.
 	average_frame_duration = 10000000.0 / framerate; // eg. 1 sec / 25 fps = 400.000 ticks (40ms).
@@ -357,7 +372,8 @@ int Video::open(const String& video_path) {
 	if (av_stream->duration == AV_NOPTS_VALUE || duration_from_bitrate) {
 		if (duration == AV_NOPTS_VALUE || duration_from_bitrate) {
 			close();
-			return _log_err("Invalid video duration");
+			_log_err("Invalid video duration");
+			return ERR_CANT_OPEN;
 		} else {
 			AVRational temp_rational = AVRational{1, AV_TIME_BASE};
 			if (temp_rational.num != av_stream->time_base.num || temp_rational.num != av_stream->time_base.num) {
