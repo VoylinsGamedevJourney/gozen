@@ -10,26 +10,30 @@ signal done_prefetching_before_play
 
 const PLAYBACK_SPEEDS: Array[float] = [0.25, 0.5, 1.0, 1.5, 2.0, 4.0]
 
+const FINAL_AUDIO_SEEK_DELAY: int = 300 ## Miliseconds
+const INSTANCE_LOOKAHEAD_SECONDS: float = 2.0
+const PREFETCH_LOOKAHEAD_SECONDS: float = 1.3
 
-var viewport: SubViewport
+
+var viewport: SubViewport = SubViewport.new()
 var track_viewports: Array[SubViewport]
 
 var view_textures: Array[TextureRect] = []
 var audio_players: Array[AudioPlayer] = []
 var compositors: Array[VisualCompositor] = []
-var background: ColorRect
+var background: ColorRect = ColorRect.new()
 
 var frame_nr: int = 0: set = set_frame_nr
 var visual_frame_nr: int = 0
 var prev_frame: int = -1
 
-var is_playing: bool = false: set = set_is_playing
+var is_playing: bool = false: set = _set_is_playing
 var loaded_clips: Array[ClipData] = [] ## Currently visible clips.
 var clips_to_update: Array[bool] = []
 var clips_instance_index: Array[int] = []
 
 var playback_speed: float = 1.0: set = set_playback_speed
-var pitch_shift_effect: AudioEffectPitchShift
+var pitch_shift_effect: AudioEffectPitchShift = AudioEffectPitchShift.new()
 
 var time_elapsed: float = 0.0
 var frame_time: float = 0.0 ## Get's set when changing framerate.
@@ -66,20 +70,16 @@ func _ready() -> void:
 	tree_exiting.connect(_on_closing_editor)
 
 	# TODO: Find out why FFT_SIZE_4096 and FFT_SIZE_MAX don't work.
-	pitch_shift_effect = AudioEffectPitchShift.new()
 	pitch_shift_effect.fft_size = AudioEffectPitchShift.FFT_SIZE_2048
 	AudioServer.add_bus_effect(0, pitch_shift_effect)
 
 	# Preparing viewport.
-	viewport = SubViewport.new()
 	viewport.size = Vector2i(1920, 1080) # Just a default size, get's changed later.
 	viewport.size_2d_override_stretch = true
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
-	background = ColorRect.new()
-	background.color = Color("#000000") # Just a default color, get's changed later.
+	background.color = Color.BLACK # Just a default color, get's changed later.
 	background.size = viewport.size
 	viewport.add_child(background)
-
 	add_child(viewport)
 
 
@@ -100,14 +100,15 @@ func _process(delta: float) -> void:
 		_last_scrub_time = Time.get_ticks_msec()
 		_scrub_frame = -1
 
-	if not is_playing and _needs_final_audio_seek and Time.get_ticks_msec() - _last_frame_change_time > 300:
-		_needs_final_audio_seek = false
-		for track: int in TrackLogic.tracks.size():
-			var audio_clip: ClipData = find_audio(frame_nr, track)
-			if audio_clip:
-				var instance_index: int = _get_instance_for_clip(audio_clip)
-				audio_players[track]._last_seek_time = 0
-				audio_players[track].set_audio(audio_clip, instance_index)
+	if not is_playing and _needs_final_audio_seek:
+		if Time.get_ticks_msec() - _last_frame_change_time > FINAL_AUDIO_SEEK_DELAY:
+			_needs_final_audio_seek = false
+			for track: int in TrackLogic.tracks.size():
+				var audio_clip: ClipData = find_audio(frame_nr, track)
+				if audio_clip:
+					var instance_index: int = _get_instance_for_clip(audio_clip)
+					audio_players[track]._last_seek_time = 0
+					audio_players[track].set_audio(audio_clip, instance_index)
 
 	if data_ready:
 		var needs_delay: bool = false
@@ -136,17 +137,13 @@ func _on_project_ready() -> void:
 func _on_resolution_changed() -> void:
 	background.size = Project.data.resolution
 	viewport.size = background.size
-
 	for texture_rect: TextureRect in view_textures:
 		if texture_rect: texture_rect.size = Project.data.resolution
-
 	for track_viewport: SubViewport in track_viewports:
 		if track_viewport:
 			track_viewport.size = Project.data.resolution
 			(track_viewport.get_child(0) as Control).size = Project.data.resolution
-
 	set_frame(frame_nr)
-
 	if not is_playing:
 		get_tree().create_timer(0.1).timeout.connect(func() -> void: set_frame(frame_nr))
 
@@ -185,7 +182,6 @@ func _rebuild_structure() -> void:
 	for track_viewport: SubViewport in track_viewports:
 		if track_viewport: track_viewport.queue_free()
 
-
 	compositors.resize(track_size)
 	view_textures.resize(track_size)
 	track_viewports.resize(track_size)
@@ -204,9 +200,8 @@ func _rebuild_structure() -> void:
 
 		# Text + Scene stuff.
 		var track_viewport: SubViewport = SubViewport.new()
-		var settings: LabelSettings = LabelSettings.new()
 		var text_label: Label = Label.new()
-		text_label.label_settings = settings
+		text_label.label_settings = LabelSettings.new()
 		track_viewport.size = Project.data.resolution
 		track_viewport.transparent_bg = true
 		track_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
@@ -218,55 +213,40 @@ func _rebuild_structure() -> void:
 
 
 func _get_instance_for_clip(clip: ClipData) -> int:
-	if clip_instances.has(clip.id): return clip_instances[clip.id]
+	if clip_instances.has(clip.id):
+		return clip_instances[clip.id]
 
 	var file_id: int = clip.file
 	var used_indices: Array[int] = []
 
 	for clip_id: int in clip_instances:
 		var clip_data: ClipData = ClipLogic.get_data(clip_id)
-		if !clip_data or clip_data.file != file_id: continue
+		if !clip_data or clip_data.file != file_id:
+			continue
 
-		if clip_data.end == clip.start and clip_data.begin + int(clip_data.duration * clip_data.speed) == clip.begin and is_equal_approx(clip_data.speed, clip.speed):
-			var shared_index: int = clip_instances[clip_id]
-			clip_instances[clip.id] = shared_index
-			return shared_index
+		var clip_data_frames: int = int(clip_data.duration * clip_data.speed)
+		if clip_data.end == clip.start and clip_data.begin + clip_data_frames == clip.begin:
+			if is_equal_approx(clip_data.speed, clip.speed):
+				var shared_index: int = clip_instances[clip_id]
+				clip_instances[clip.id] = shared_index
+				return shared_index
 
-		if clip.end == clip_data.start and clip.begin + int(clip.duration * clip.speed) == clip_data.begin and is_equal_approx(clip.speed, clip_data.speed):
-			var shared_index: int = clip_instances[clip_id]
-			clip_instances[clip.id] = shared_index
-			return shared_index
+		var clip_frames: int = int(clip.duration * clip.speed)
+		if clip.end == clip_data.start and clip.begin + clip_frames == clip_data.begin:
+			if is_equal_approx(clip.speed, clip_data.speed):
+				var shared_index: int = clip_instances[clip_id]
+				clip_instances[clip.id] = shared_index
+				return shared_index
 		used_indices.append(clip_instances[clip_id])
-
 	var index: int = 0
-	while index in used_indices: index += 1
-
+	while index in used_indices:
+		index += 1
 	clip_instances[clip.id] = index
 	return index
 
 
-func _cleanup_unused_instances(current_frame: int) -> void:
-	var needed_clips: Array[int] = []
-	var look_ahead: int = int(Project.data.framerate * 2.0)
-
-	for track: int in TrackLogic.tracks.size():
-		var clip_data: ClipData = TrackLogic.get_clip_at_overlap(track, current_frame)
-		if clip_data: needed_clips.append(clip_data.id)
-
-		var next_clips: Array[ClipData] = TrackLogic.get_clips_in_range(track, current_frame, current_frame + look_ahead)
-		for next_clip: ClipData in next_clips:
-			if next_clip.id in needed_clips: continue
-			needed_clips.append(next_clip.id)
-
-	var keys: Array = clip_instances.keys()
-	for key: int in keys:
-		if key not in needed_clips and !clip_instances.erase(key):
-			_error("Couldn't erase '%s' from clip_instances!" % key)
-
-
 func _prefetch_upcoming_clips() -> void:
-	var look_ahead: int = int(Project.data.framerate * 1.3)
-
+	var look_ahead: int = int(Project.data.framerate * PREFETCH_LOOKAHEAD_SECONDS)
 	for track: int in TrackLogic.tracks.size():
 		var current_clip: ClipData = TrackLogic.get_clip_at_overlap(track, frame_nr)
 		var upcoming: Array[ClipData] = TrackLogic.get_clips_in_range(track, frame_nr + 1, frame_nr + look_ahead)
@@ -276,13 +256,11 @@ func _prefetch_upcoming_clips() -> void:
 
 			var index: int = _get_instance_for_clip(upcoming_clip)
 			var instance_in_use: bool = false
-
 			for track_idx: int in loaded_clips.size():
 				var playing_clip: ClipData = loaded_clips[track_idx]
 				if playing_clip and playing_clip.file == upcoming_clip.file and clips_instance_index[track_idx] == index:
 					instance_in_use = true
 					break
-
 			if instance_in_use:
 				continue
 
@@ -397,8 +375,26 @@ func set_frame(new_frame: int = frame_nr + 1) -> void:
 	if frame_nr != new_frame:
 		frame_nr = new_frame
 		return
-	_cleanup_unused_instances(frame_nr)
 
+	# Cleanup of unused instances.
+	var needed_clips: Array[int] = []
+	var look_ahead: int = int(Project.data.framerate * INSTANCE_LOOKAHEAD_SECONDS)
+	for track: int in TrackLogic.tracks.size():
+		var clip_data: ClipData = TrackLogic.get_clip_at_overlap(track, frame_nr)
+		if clip_data:
+			needed_clips.append(clip_data.id)
+
+		var next_clips: Array[ClipData] = TrackLogic.get_clips_in_range(track, frame_nr, frame_nr + look_ahead)
+		for next_clip: ClipData in next_clips:
+			if next_clip.id not in needed_clips:
+				needed_clips.append(next_clip.id)
+
+	var keys: Array = clip_instances.keys()
+	for key: int in keys:
+		if key not in needed_clips and !clip_instances.erase(key):
+			_error("Couldn't erase '%s' from clip_instances!" % key)
+
+	# Setting the next frame.
 	for track: int in TrackLogic.tracks.size():
 		# Check if current clip is correct.
 		var clip: ClipData = loaded_clips[track]
@@ -444,14 +440,12 @@ func finish_scrub() -> void:
 
 func find_audio(frame: int, track: int) -> ClipData:
 	var clip: ClipData = TrackLogic.get_clip_at_overlap(track, frame)
-
 	if clip and clip.type & Type.GROUP_AUDIO:
 		return clip
-	else:
-		return null
+	return null
 
 
-#--- Video stuff ---
+#--- playback handling ---
 
 func update_data(track: int) -> void:
 	var clip: ClipData = loaded_clips[track]
@@ -499,7 +493,6 @@ func update_data(track: int) -> void:
 	elif clip.type == Type.SCENE:
 		var module: GoZenModuleScene = raw_data
 		var scene_viewport: SubViewport = track_viewports[track]
-
 		(scene_viewport.get_child(0) as Control).visible = false # Hiding the label.
 
 		# Re-instantiate if clip has changed.
@@ -510,7 +503,6 @@ func update_data(track: int) -> void:
 				scene_viewport.remove_child(scene_child)
 				scene_child.queue_free()
 			scene_viewport.remove_meta("file_id")
-
 		if scene_viewport.get_child_count() > 1:
 			(scene_viewport.get_child(1) as Control).visible = true
 
@@ -571,7 +563,7 @@ func update_view(track_id: int, update: bool, instance_index: int) -> void:
 	var transition_left: Effect = clip.effects.transition_left
 	var transition_right: Effect = clip.effects.transition_right
 	var effects: Array[Effect] = clip.effects.video
-	load_video_frame(clip, relative_frame, instance_index)
+	_load_video_frame(clip, relative_frame, instance_index)
 
 	if clip.type == Type.TEXT:
 		var texture_rid: RID = track_viewports[track_id].get_texture().get_rid()
@@ -620,27 +612,22 @@ func update_view(track_id: int, update: bool, instance_index: int) -> void:
 		view_textures[track_id].texture = compositors[track_id].display_texture
 		view_textures[track_id].queue_redraw()
 
-	_apply_track_blend_mode(track_id, effects, clip_frame)
-
-
-func _apply_track_blend_mode(id: int, effects: Array[Effect], clip_frame: int) -> void:
+	# Apply blend mode.
 	var target_blend_mode: int = 0
 	for effect: Effect in effects:
 		if effect.id == "blend_mode" and effect.is_enabled:
 			target_blend_mode = effect.get_value(effect.params[0], clip_frame)
 			break
 
-	var current_material: CanvasItemMaterial = view_textures[id].material as CanvasItemMaterial
+	var current_material: CanvasItemMaterial = view_textures[track_id].material as CanvasItemMaterial
 	if current_material == null or current_material.blend_mode != target_blend_mode:
 		var new_material: CanvasItemMaterial = CanvasItemMaterial.new()
 		new_material.blend_mode = target_blend_mode as CanvasItemMaterial.BlendMode
-		view_textures[id].material = new_material
+		view_textures[track_id].material = new_material
 
 
 func clear_scene_instances(file_id: int = -1) -> void:
 	for track_viewport: SubViewport in track_viewports:
-		if not is_instance_valid(track_viewport):
-			continue
 		var viewport_file_id: int = track_viewport.get_meta("file_id", -1) as int
 		if file_id != -1 and viewport_file_id != file_id:
 			continue
@@ -653,9 +640,42 @@ func clear_scene_instances(file_id: int = -1) -> void:
 		track_viewport.remove_meta("file_id")
 
 
+func _load_video_frame(clip: ClipData, relative_frame: int, instance_index: int = 0) -> void:
+	if !clip or clip.type != Type.VIDEO:
+		return
+
+	var file: FileData = FileLogic.get_data(clip.file)
+	var video: Video = FileLogic.get_video_reader(file, instance_index)
+	if !video: return # Check if video is done loading.
+
+	var video_id: int = video.get_instance_id()
+	var target_frame_nr: int = roundi((float(relative_frame) / Project.data.framerate) * video.get_framerate())
+	if file.path.to_lower().ends_with(".gif"):
+		var frame_count: int = maxi(1, video.get_frame_count())
+		target_frame_nr = target_frame_nr % frame_count
+
+		if target_frame_nr < 0:
+			target_frame_nr += frame_count
+	else:
+		target_frame_nr = clampi(target_frame_nr, 0, maxi(0, video.get_frame_count() - 1))
+
+	# If a prefetch task is currently running on this video instance,
+	# we MUST wait for it to finish to prevent multi-threading crashes in C++.
+	if active_tasks.has(video_id):
+		var task_id: int = active_tasks[video_id]
+		if WorkerThreadPool.wait_for_task_completion(task_id):
+			_error("Something went wrong waiting for task completion!")
+		if !active_tasks.erase(video_id):
+			_error("Couldn't erase '%s' from active_tasks!" % video_id)
+
+	if video.get_current_frame() != target_frame_nr and !video.seek_frame(target_frame_nr):
+		_error("Error occured when seeking video relative_frame!")
+
+
 #--- Setters ---
 
-func set_is_playing(value: bool) -> void:
+## Should not be set outside of this script.
+func _set_is_playing(value: bool) -> void:
 	if value:
 		_prefetch_upcoming_clips()
 		if active_tasks.size() != 0:
@@ -672,7 +692,6 @@ func set_is_playing(value: bool) -> void:
 				if !active_tasks.erase(video_id):
 					_error("Couldn't erase '%s' from active_tasks!" % video_id)
 			done_prefetching_before_play.emit()
-
 	is_playing = value
 	if is_playing:
 		time_elapsed = 0.0 # Reset timing on play to ensure perfect sync.
@@ -684,7 +703,6 @@ func set_is_playing(value: bool) -> void:
 					var instance_index: int = _get_instance_for_clip(audio_clip)
 					audio_players[track]._last_seek_time = 0
 					audio_players[track].set_audio(audio_clip, instance_index)
-
 	for player: AudioPlayer in audio_players:
 		player.play(value)
 	play_changed.emit(value)
@@ -715,39 +733,6 @@ func playback_speed_decrease() -> void:
 func set_background_color(color: Color) -> void:
 	background.color = color
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
-
-
-#--- Playback helpers ---
-
-func load_video_frame(clip: ClipData, frame: int, instance_index: int = 0) -> void:
-	if !clip or clip.type != Type.VIDEO: return
-
-	var file: FileData = FileLogic.get_data(clip.file)
-	var video: Video = FileLogic.get_video_reader(file, instance_index)
-	if !video: return # Check if video is done loading.
-
-	var video_id: int = video.get_instance_id()
-	var target_frame_nr: int = roundi((float(frame) / Project.data.framerate) * video.get_framerate())
-	if file.path.to_lower().ends_with(".gif"):
-		var frame_count: int = maxi(1, video.get_frame_count())
-		target_frame_nr = target_frame_nr % frame_count
-
-		if target_frame_nr < 0:
-			target_frame_nr += frame_count
-	else:
-		target_frame_nr = clampi(target_frame_nr, 0, maxi(0, video.get_frame_count() - 1))
-
-	# If a prefetch task is currently running on this video instance,
-	# we MUST wait for it to finish to prevent multi-threading crashes in C++.
-	if active_tasks.has(video_id):
-		var task_id: int = active_tasks[video_id]
-		if WorkerThreadPool.wait_for_task_completion(task_id):
-			_error("Something went wrong waiting for task completion!")
-		if !active_tasks.erase(video_id):
-			_error("Couldn't erase '%s' from active_tasks!" % video_id)
-
-	if video.get_current_frame() != target_frame_nr and !video.seek_frame(target_frame_nr):
-		_error("Error occured when seeking video frame!")
 
 
 #--- Print logic ---
