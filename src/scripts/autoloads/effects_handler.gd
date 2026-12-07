@@ -447,7 +447,7 @@ func add_effect_keyframe_at_frame(clip: ClipData, effect_index: int, is_visual: 
 	var effect: Effect = _get_effect(clip, effect_index, is_visual)
 	if not effect:
 		return
-
+	frame_nr = clampi(frame_nr, 0, maxi(0, clip.duration - 1))
 	var has_keyframeable: bool = false
 	var has_missing_keyframe: bool = false
 	for param: EffectParam in effect.params:
@@ -481,9 +481,9 @@ func add_effect_keyframe_at_frame(clip: ClipData, effect_index: int, is_visual: 
 ## If preserve_existing is true (ctrl pressed), existing values at new_frame
 ## are kept. Otherwise, values from old_frame overwrite existing ones.
 func move_effect_keyframe_at_frame(clip: ClipData, effect_index: int, is_visual: bool, old_frame: int, new_frame: int, preserve_existing: bool, is_copy: bool = false) -> void:
+	new_frame = clampi(new_frame, 0, maxi(0, clip.duration - 1))
 	if old_frame == new_frame:
 		return
-
 	var effect: Effect = _get_effect(clip, effect_index, is_visual)
 	if not effect:
 		return
@@ -493,7 +493,6 @@ func move_effect_keyframe_at_frame(clip: ClipData, effect_index: int, is_visual:
 		var param_id: String = param.id
 		if not effect.keyframes.has(param_id):
 			continue
-
 		var keyframes: Dictionary = effect.keyframes[param_id]
 		if not keyframes.has(old_frame):
 			continue
@@ -512,13 +511,11 @@ func move_effect_keyframe_at_frame(clip: ClipData, effect_index: int, is_visual:
 		if has_target and preserve_existing:
 			final_value = value_at_target
 			final_transition = trans_at_target
-
 		if old_frame != 0 and not is_copy:
 			UndoManager.add_do(
 					_remove_keyframe.bind(clip, effect_index, is_visual, param_id, old_frame))
 			UndoManager.add_undo(
 					_set_keyframe.bind(clip, effect_index, is_visual, param_id, old_frame, value_to_move, trans_to_move))
-
 		if !(has_target and preserve_existing):
 			UndoManager.add_do(_set_keyframe.bind(
 					clip, effect_index, is_visual, param_id, new_frame, final_value, final_transition))

@@ -21,10 +21,10 @@ func _ready() -> void:
 	if OS.is_debug_build():
 		line_edit_version.text += "-debug" # NO_TRANSLATE
 
-	label_website.text = BASE.replace("URL", ProjectSettings.get_setting("urls/site") as String)
-	label_source_code.text = BASE.replace("URL", ProjectSettings.get_setting("urls/source_code") as String)
-	label_discord.text = BASE.replace("URL", ProjectSettings.get_setting("urls/discord") as String)
-	label_youtube.text = BASE.replace("URL", ProjectSettings.get_setting("urls/youtube_channel") as String)
+	label_website.text = BASE.replace("URL", URL.SITE)
+	label_source_code.text = BASE.replace("URL", URL.REPO)
+	label_discord.text = BASE.replace("URL", URL.DISCORD)
+	label_youtube.text = BASE.replace("URL", URL.YOUTUBE)
 	label_license.text = "[center]" + tr("License") + ": [url=%s]GPLv3" % ProjectSettings.get_setting("urls/license")
 
 
