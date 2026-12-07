@@ -6,6 +6,7 @@ enum {
 	EDITOR_SETTINGS,
 	PROJECT_SETTINGS,
 	MODULE_MANAGER,
+	MODULE_SECURITY,
 
 	# File stuff.
 	FILE_INFO,
@@ -73,6 +74,7 @@ var _popup_uids: Dictionary [int, String] = {
 	EDITOR_SETTINGS: "uid://dnhn66udpn7vp",
 	PROJECT_SETTINGS: "uid://dnhn66udpn7vp",
 	MODULE_MANAGER: "uid://bcu0coqxgk2do",
+	MODULE_SECURITY: "uid://cnwk4q2drrnrv",
 
 	# File stuff.
 	FILE_INFO: "uid://w1n0m33ll8vp",

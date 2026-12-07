@@ -1,0 +1,63 @@
+[gd_scene format=3 uid="uid://cnwk4q2drrnrv"]
+
+[ext_resource type="Material" uid="uid://c6u824txgwrdc" path="res://shaders/background_shader.tres" id="1_7xksv"]
+[ext_resource type="Script" uid="uid://2pk2dw8j322y" path="res://scenes/module_security_popup/module_security_popup.gd" id="1_rkdny"]
+
+[node name="ModuleSecurityPopup" type="PanelContainer" unique_id=1552645323]
+material = ExtResource("1_7xksv")
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_type_variation = &"overlay_background"
+script = ExtResource("1_rkdny")
+
+[node name="Panel" type="PanelContainer" parent="." unique_id=756620525]
+custom_minimum_size = Vector2(900, 0)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_type_variation = &"box"
+
+[node name="Margin" type="MarginContainer" parent="Panel" unique_id=2116198483]
+layout_mode = 2
+
+[node name="Panel" type="PanelContainer" parent="Panel/Margin" unique_id=1375943774]
+layout_mode = 2
+
+[node name="Margin" type="MarginContainer" parent="Panel/Margin/Panel" unique_id=2109882889]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="Panel/Margin/Panel/Margin" unique_id=47547777]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="Panel/Margin/Panel/Margin/VBox" unique_id=196082501]
+layout_mode = 2
+theme_type_variation = &"title_label"
+text = "Module security check"
+
+[node name="SummaryLabel" type="Label" parent="Panel/Margin/Panel/Margin/VBox" unique_id=1593514186]
+layout_mode = 2
+
+[node name="ButtonsHBox" type="HBoxContainer" parent="Panel/Margin/Panel/Margin/VBox" unique_id=1985718388]
+layout_mode = 2
+
+[node name="CancelButton" type="Button" parent="Panel/Margin/Panel/Margin/VBox/ButtonsHBox" unique_id=538240858]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+text = "Cancel"
+
+[node name="InstallAnywayButton" type="Button" parent="Panel/Margin/Panel/Margin/VBox/ButtonsHBox" unique_id=928563511]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 8
+theme_type_variation = &"main_button"
+text = "Install anyway"
+
+[connection signal="pressed" from="Panel/Margin/Panel/Margin/VBox/ButtonsHBox/CancelButton" to="." method="_on_cancel_button_pressed"]
+[connection signal="pressed" from="Panel/Margin/Panel/Margin/VBox/ButtonsHBox/InstallAnywayButton" to="." method="_on_install_anyway_button_pressed"]
