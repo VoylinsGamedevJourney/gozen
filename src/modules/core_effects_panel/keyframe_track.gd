@@ -66,13 +66,14 @@ func _gui_mouse_motion(_event: InputEventMouseMotion) -> void:
 	var mouse_x: float = get_local_mouse_position().x
 	var frame: int = _get_frame_at_x(mouse_x)
 
+	var max_frame_index: int = maxi(0, clip_duration - 1)
 	if _is_dragging:
 		if get_local_mouse_position().distance_to(_drag_start_pos) > 3.0:
-			frame = clampi(frame, 0, clip_duration)
+			frame = clampi(frame, 0, max_frame_index)
 			keyframe_dragged_to.emit(frame)
 			queue_redraw()
 	elif _is_scrubbing:
-		frame = clampi(frame, 0, clip_duration - 1)
+		frame = clampi(frame, 0, max_frame_index)
 		keyframe_dragged_to.emit(frame)
 		queue_redraw()
 	else:
@@ -117,7 +118,7 @@ func _gui_mouse_button(event: InputEventMouseButton) -> void:
 				if EditorCore.is_playing and Settings.get_module_setting("core_timeline_panel", "pause_after_drag", false):
 					EditorCore.is_playing = false
 				var mouse_x: float = get_local_mouse_position().x
-				var frame: int = clampi(_get_frame_at_x(mouse_x), 0, clip_duration)
+				var frame: int = clampi(_get_frame_at_x(mouse_x), 0, maxi(0, clip_duration - 1))
 				keyframe_dragged_to.emit(frame)
 				queue_redraw()
 		elif event.button_index == MOUSE_BUTTON_RIGHT and _hovered_frame > 0:
@@ -128,8 +129,7 @@ func _gui_mouse_button(event: InputEventMouseButton) -> void:
 	else: # Not pressed.
 		if _is_dragging and event.button_index == MOUSE_BUTTON_LEFT:
 			var final_pos: Vector2 = get_local_mouse_position()
-			var new_frame: int = clampi(_get_frame_at_x(final_pos.x), 0, clip_duration)
-
+			var new_frame: int = clampi(_get_frame_at_x(final_pos.x), 0, maxi(0, clip_duration - 1))
 			if _dragged_frame != -1 and new_frame != _dragged_frame and final_pos.distance_to(_drag_start_pos) > 3.0:
 				var preserve_existing: bool = Input.is_key_pressed(KEY_ALT)
 				var is_copy: bool = Input.is_key_pressed(KEY_CTRL)
@@ -194,7 +194,7 @@ func _draw() -> void:
 		# If dragging this specific keyframe, verify position based on mouse.
 		if _is_dragging and frame_int == _dragged_frame:
 			if get_local_mouse_position().distance_to(_drag_start_pos) > 3.0:
-				draw_frame_val = clampi(_get_frame_at_x(get_local_mouse_position().x), 0, clip_duration)
+				draw_frame_val = clampi(_get_frame_at_x(get_local_mouse_position().x), 0, maxi(0, clip_duration - 1))
 
 		var max_frame: float = maxf(1.0, float(clip_duration - 1))
 		var ratio: float = float(draw_frame_val) / max_frame
@@ -215,12 +215,13 @@ func _draw() -> void:
 
 
 func _get_frame_at_x(x_pos: float) -> int:
+	if clip_duration <= 1:
+		return 0
 	var width: float = size.x - (MARGIN * 2)
 	if width <= 0:
 		return 0
-
 	var ratio: float = (x_pos - MARGIN) / width
-	return int(ratio * maxf(1.0, float(clip_duration - 1)))
+	return roundi(ratio * float(clip_duration - 1))
 
 
 func _find_closest_keyframe(target_frame: int) -> int:
