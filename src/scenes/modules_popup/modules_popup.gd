@@ -29,7 +29,7 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _active_dialog != null:
+	if _active_dialog != null or PopupManager._open_popups.has(PopupManager.MODULE_SECURITY):
 		return
 	if event.is_action_pressed("ui_cancel"):
 		_on_close_pressed()

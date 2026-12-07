@@ -107,6 +107,10 @@ func _apply_modules() -> void:
 			_save_config()
 
 
+func process_startup_security_prompts() -> void:
+	pass # TODO
+
+
 func install_module(path: String, from_update: bool = false) -> bool:
 	_debug("Installing from", path)
 
