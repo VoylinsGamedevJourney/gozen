@@ -4,6 +4,13 @@ extends VBoxContainer
 enum HoverType { NONE, KEYFRAME, HANDLE_IN, HANDLE_OUT }
 
 
+const ZOOM_MIN: float = 0.001
+const ZOOM_MAX: float = 200.0
+const ZOOM_STEP: float = 1.1
+
+const PAN_ZOOM_DELTA_CLAMP: float = 3.0
+
+
 @export var param_option: OptionButton
 @export var graph: Control
 @export var scroll: ScrollContainer
@@ -63,7 +70,12 @@ func setup(_effect: Effect, _clip: ClipData, _is_visual: bool) -> void:
 	param_option.item_selected.connect(_on_param_selected)
 	EditorCore.visual_frame_changed.connect(graph.queue_redraw)
 	EffectsHandler.effects_updated.connect(_on_effects_updated)
+	Settings.on_module_setting_changed.connect(_on_module_setting_changed)
 	scroll.resized.connect(_update_graph_size)
+
+	graph.set_meta("handles_timeline_zoom", true)
+	scroll.set_meta("handles_timeline_zoom", true)
+	_update_scroll_horizontal_by_default()
 
 	graph.draw.connect(_on_graph_draw)
 	graph.gui_input.connect(_on_graph_gui_input)
@@ -75,6 +87,38 @@ func setup(_effect: Effect, _clip: ClipData, _is_visual: bool) -> void:
 
 	if param_option.item_count > 0:
 		_on_param_selected(0)
+
+
+func _on_module_setting_changed(module_folder: String, setting_id: String, value: Variant) -> void:
+	if module_folder == "core_timeline_panel" and setting_id == "scroll_horizontal_by_default":
+		_update_scroll_horizontal_by_default(value as bool)
+
+
+func _update_scroll_horizontal_by_default(value: bool = Settings.get_module_setting("core_timeline_panel", "scroll_horizontal_by_default", true) as bool) -> void:
+	scroll.scroll_horizontal_by_default = value
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if !PopupManager._open_popups.is_empty():
+		return
+
+	var focus_owner: Control = get_window().gui_get_focus_owner()
+	if !is_visible_in_tree() or !Project.is_loaded or focus_owner is LineEdit or focus_owner is TextEdit:
+		return
+
+	if scroll.get_global_rect().has_point(get_global_mouse_position()):
+		if event.is_action_pressed("timeline_zoom_in", false, true):
+			_zoom_at_mouse(ZOOM_STEP)
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed("timeline_zoom_out", false, true):
+			_zoom_at_mouse(1.0 / ZOOM_STEP)
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed("timeline_zoom_full", false, true):
+			_zoom_to_fit()
+			get_viewport().set_input_as_handled()
+		elif event.is_action_pressed("focus_on_playhead", false, true):
+			_focus_on_playhead()
+			get_viewport().set_input_as_handled()
 
 
 func _on_param_selected(index: int) -> void:
@@ -416,35 +460,76 @@ func _set_component_value(original_value: Variant, new_component_value: float, c
 	return new_component_value
 
 
-#--- Input handling ---
+#region: --- Input handling ---
 
 func _on_graph_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		_on_graph_mouse_button(event as InputEventMouseButton)
 	elif event is InputEventMouseMotion:
 		_on_graph_mouse_motion(event as InputEventMouseMotion)
+	elif event is InputEventMagnifyGesture:
+		_on_graph_magnify_gesture(event as InputEventMagnifyGesture)
+	elif event is InputEventPanGesture:
+		_on_graph_pan_gesture(event as InputEventPanGesture)
 
 
 func _on_graph_mouse_button(event: InputEventMouseButton) -> void:
+	if event.ctrl_pressed and event.shift_pressed and event.pressed:
+		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_LEFT]:
+			_zoom_y_axis(1.0 / ZOOM_STEP)
+			graph.accept_event()
+			return
+		elif event.button_index in [MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_RIGHT]:
+			_zoom_y_axis(ZOOM_STEP)
+			graph.accept_event()
+			return
+
+	if not event.ctrl_pressed and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
+		var scroll_factor: float = event.factor if event.factor > 0.0 else 1.0
+		var scroll_direction: float = -1.0 if event.button_index == MOUSE_BUTTON_WHEEL_LEFT else 1.0
+		if scroll.scroll_horizontal_by_default:
+			if OS.get_name() == "macOS" and event.shift_pressed:
+				var parent_scroll: ScrollContainer = _get_parent_scroll_container()
+				if parent_scroll:
+					var vertical_scroll_step: float = parent_scroll.scroll_vertical_custom_step
+					if vertical_scroll_step <= 0.0:
+						vertical_scroll_step = parent_scroll.get_v_scroll_bar().page / 8.0
+					parent_scroll.scroll_vertical = maxi(0, parent_scroll.scroll_vertical + roundi(scroll_direction * vertical_scroll_step * scroll_factor))
+					graph.accept_event()
+				return
+			elif not event.shift_pressed:
+				var horizontal_scroll_step: float = scroll.scroll_horizontal_custom_step
+				if horizontal_scroll_step <= 0.0:
+					horizontal_scroll_step = scroll.get_h_scroll_bar().page / 8.0
+				scroll.scroll_horizontal = maxi(0, scroll.scroll_horizontal + roundi(scroll_direction * horizontal_scroll_step * scroll_factor))
+				graph.accept_event()
+				return
+		elif OS.get_name() == "macOS" and event.shift_pressed:
+			var horizontal_scroll_step: float = scroll.scroll_horizontal_custom_step
+			if horizontal_scroll_step <= 0.0:
+				horizontal_scroll_step = scroll.get_h_scroll_bar().page / 8.0
+			scroll.scroll_horizontal = maxi(0, scroll.scroll_horizontal + roundi(scroll_direction * horizontal_scroll_step * scroll_factor))
+			graph.accept_event()
+			return
+
+	if event.is_action_pressed("timeline_zoom_in", false, true):
+		_zoom_at_mouse(ZOOM_STEP)
+		graph.accept_event()
+		return
+	elif event.is_action_pressed("timeline_zoom_out", false, true):
+		_zoom_at_mouse(1.0 / ZOOM_STEP)
+		graph.accept_event()
+		return
+
 	if event.button_index == MOUSE_BUTTON_LEFT:
 		_on_graph_mouse_button_left(event)
 	elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
 		if hovered_type == HoverType.KEYFRAME and hovered_frame > 0:
 			_on_graph_mouse_button_right()
-	elif event.button_index == MOUSE_BUTTON_WHEEL_UP:
-		if event.ctrl_pressed:
-			if event.shift_pressed:
-				_zoom_y_axis(1.0 / 1.1)
-			else:
-				_zoom_at_mouse(1.1, event.position.x)
-			graph.accept_event()
-	elif event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
-		if event.ctrl_pressed:
-			if event.shift_pressed:
-				_zoom_y_axis(1.1)
-			else:
-				_zoom_at_mouse(1.0 / 1.1, event.position.x)
-			graph.accept_event()
+
+	if event.is_pressed() and event.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
+		graph.accept_event()
+		get_window().gui_release_focus()
 
 
 func _on_graph_mouse_button_left(event: InputEventMouseButton) -> void:
@@ -562,8 +647,8 @@ func _on_graph_mouse_button_right() -> void:
 
 func _on_graph_mouse_motion(event: InputEventMouseMotion) -> void:
 	if event.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
-		scroll.scroll_horizontal = maxi(0, scroll.scroll_horizontal - int(event.relative.x))
-		scroll.scroll_vertical = maxi(0, scroll.scroll_vertical - int(event.relative.y))
+		scroll.scroll_horizontal = maxi(0, roundi(float(scroll.scroll_horizontal) - event.relative.x))
+		scroll.scroll_vertical = maxi(0, roundi(float(scroll.scroll_vertical) - event.relative.y))
 		graph.accept_event()
 		return
 
@@ -639,6 +724,7 @@ func _on_graph_mouse_motion(event: InputEventMouseMotion) -> void:
 		_bake_keyframes()
 		graph.queue_redraw()
 		EffectsHandler.effects_updated.emit()
+#endregion
 
 
 func _hit_test(mouse_pos: Vector2) -> void:
@@ -705,27 +791,82 @@ func _swap_state(param_id: String, component: String, advanced_keyframes: Dictio
 	EffectsHandler.effects_updated.emit()
 
 
-func _zoom_at_mouse(factor: float, local_mouse_x: float) -> void:
-	var old_zoom: float = current_zoom_x
-	var new_zoom: float = clampf(current_zoom_x * factor, 0.05, 50.0)
-	if old_zoom != new_zoom:
-		var zoom_ratio: float = new_zoom / old_zoom
-		var new_local_x: float = local_mouse_x * zoom_ratio
+func _on_graph_magnify_gesture(event: InputEventMagnifyGesture) -> void:
+	if !is_equal_approx(event.factor, 1.0):
+		_zoom_at_mouse(event.factor)
+	graph.accept_event()
 
-		var mouse_viewport_offset: float = local_mouse_x - scroll.scroll_horizontal
-		var target_scroll: int = maxi(0, int(new_local_x - mouse_viewport_offset))
+
+func _on_graph_pan_gesture(event: InputEventPanGesture) -> void:
+	if !event.ctrl_pressed:
+		return
+
+	var pan_delta: float = event.delta.y if absf(event.delta.y) >= absf(event.delta.x) else event.delta.x
+	if event.shift_pressed:
+		if !is_zero_approx(pan_delta):
+			_zoom_y_axis(pow(ZOOM_STEP, clampf(pan_delta, -PAN_ZOOM_DELTA_CLAMP, PAN_ZOOM_DELTA_CLAMP)))
+		graph.accept_event()
+	elif !is_zero_approx(pan_delta):
+		_zoom_at_mouse(pow(ZOOM_STEP, clampf(-pan_delta, -PAN_ZOOM_DELTA_CLAMP, PAN_ZOOM_DELTA_CLAMP)))
+		graph.accept_event()
+	else:
+		graph.accept_event()
+
+
+func _zoom_at_mouse(factor: float) -> void:
+	var old_zoom: float = current_zoom_x
+	var new_zoom: float = clampf(current_zoom_x * factor, ZOOM_MIN, ZOOM_MAX)
+	if !is_equal_approx(old_zoom, new_zoom):
+		var mouse_viewport_offset: float = clampf(
+				graph.get_global_mouse_position().x - scroll.global_position.x,
+				0.0,
+				scroll.size.x)
+		var absolute_x: float = float(scroll.scroll_horizontal) + mouse_viewport_offset
+		var zoom_ratio: float = new_zoom / old_zoom
+		var new_absolute_x: float = absolute_x * zoom_ratio
+		var target_scroll: int = maxi(0, int(new_absolute_x - mouse_viewport_offset))
+
 		current_zoom_x = new_zoom
 		_update_graph_size()
 
-		scroll.scroll_horizontal = target_scroll
+		var max_scroll: int = maxi(0, int(graph.custom_minimum_size.x - scroll.size.x))
+		var clamped_target: int = clampi(target_scroll, 0, max_scroll)
+		scroll.scroll_horizontal = clamped_target
 		graph.queue_redraw()
-		_update_scroll.call_deferred(target_scroll)
+		_update_scroll.call_deferred(clamped_target)
 
 
 func _zoom_y_axis(factor: float) -> void:
 	current_zoom_y = clampf(current_zoom_y * factor, 0.01, 100.0)
 	_update_bounds()
 	graph.queue_redraw()
+
+
+func _zoom_to_fit() -> void:
+	if clip and clip.duration > 0 and scroll.size.x > 0.0:
+		current_zoom_x = clampf(scroll.size.x / float(clip.duration), ZOOM_MIN, ZOOM_MAX)
+		current_zoom_y = 1.0
+		_update_bounds()
+		_update_graph_size()
+		scroll.scroll_horizontal = 0
+		graph.queue_redraw()
+
+
+func _focus_on_playhead() -> void:
+	if clip:
+		var playhead_frame_nr: float = clampf(float(EditorCore.visual_frame_nr - clip.start), 0.0, float(clip.duration))
+		var playhead_x: float = _frame_to_x(playhead_frame_nr)
+		var max_scroll: int = maxi(0, int(graph.custom_minimum_size.x - scroll.size.x))
+		scroll.scroll_horizontal = clampi(int(playhead_x - (scroll.size.x / 2.0)), 0, max_scroll)
+
+
+func _get_parent_scroll_container() -> ScrollContainer:
+	var parent_node: Node = get_parent()
+	while parent_node:
+		if parent_node is ScrollContainer:
+			return parent_node as ScrollContainer
+		parent_node = parent_node.get_parent()
+	return null
 
 
 func _update_scroll(target_scroll: int) -> void:

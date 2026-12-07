@@ -1266,7 +1266,9 @@ func create_param_control(param: EffectParam, update_call: Callable, effect_ui: 
 						spinbox_x.prefix = "" if toggled else "X:" # NO_TRANSLATE
 						if toggled:
 							spinbox_y.set_value_no_signal(spinbox_x.value)
-							spinbox_y.value_changed.emit(spinbox_x.value))
+							spinbox_y.value_changed.emit(spinbox_x.value)
+						else:
+							EffectsHandler.effects_updated.emit())
 				hbox.add_child(link_button)
 
 			hbox.add_child(spinbox_y)

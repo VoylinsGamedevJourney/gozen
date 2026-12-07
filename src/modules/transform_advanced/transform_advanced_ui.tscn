@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" uid="uid://dakj3qqtpv333" path="res://modules/transform_advanced/transform_advanced_ui.gd" id="1_dkcxu"]
 
-[node name="TransformAdvancedUi" type="VBoxContainer" unique_id=1868612350 node_paths=PackedStringArray("param_option", "graph", "scroll", "y_axis")]
+[node name="TransformAdvancedUi" type="VBoxContainer" unique_id=1868612350 node_paths=PackedStringArray("param_option", "frame_spinbox", "value_spinbox", "graph", "scroll", "y_axis")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -10,12 +10,39 @@ grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_dkcxu")
 param_option = NodePath("OptionButton")
+frame_spinbox = NodePath("KeyframeEditHBox/FrameSpinBox")
+value_spinbox = NodePath("KeyframeEditHBox/ValueSpinBox")
 graph = NodePath("HBoxContainer/Scroll/KeyframeGraph")
 scroll = NodePath("HBoxContainer/Scroll")
 y_axis = NodePath("HBoxContainer/YControl")
 
 [node name="OptionButton" type="OptionButton" parent="." unique_id=1822258353]
 layout_mode = 2
+
+[node name="KeyframeEditHBox" type="HBoxContainer" parent="." unique_id=1648293011]
+layout_mode = 2
+
+[node name="FrameLabel" type="Label" parent="KeyframeEditHBox" unique_id=1702506020]
+layout_mode = 2
+text = "Frame:"
+
+[node name="FrameSpinBox" type="SpinBox" parent="KeyframeEditHBox" unique_id=810032421]
+layout_mode = 2
+size_flags_horizontal = 3
+rounded = true
+editable = false
+
+[node name="ValueLabel" type="Label" parent="KeyframeEditHBox" unique_id=812583767]
+layout_mode = 2
+text = "Value:"
+
+[node name="ValueSpinBox" type="SpinBox" parent="KeyframeEditHBox" unique_id=1926633875]
+layout_mode = 2
+size_flags_horizontal = 3
+step = 0.01
+allow_greater = true
+allow_lesser = true
+editable = false
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=1951831040]
 layout_mode = 2
@@ -28,6 +55,8 @@ layout_mode = 2
 custom_minimum_size = Vector2(100, 200)
 layout_mode = 2
 size_flags_horizontal = 3
+scroll_horizontal_custom_step = 30.0
+vertical_scroll_mode = 0
 scroll_horizontal_by_default = true
 
 [node name="KeyframeGraph" type="ColorRect" parent="HBoxContainer/Scroll" unique_id=1101434337]

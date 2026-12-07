@@ -233,6 +233,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		Timeline.current_state = Timeline.State.SELECT
 		_on_ui_cancel()
 
+	if event.is_action_pressed("timeline_zoom_in", false, true):
+		if event is not InputEventMouseButton:
+			Timeline.set_zoom(Timeline.zoom * 1.2)
+			return
+	elif event.is_action_pressed("timeline_zoom_out", false, true):
+		if event is not InputEventMouseButton:
+			Timeline.set_zoom(Timeline.zoom / 1.2)
+			return
+
 	if scroll_timeline.get_global_rect().has_point(get_global_mouse_position()):
 		if event.is_action_pressed("ui_copy", false, true):
 			ClipLogic.copy_selected_clips()
