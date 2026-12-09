@@ -118,10 +118,9 @@ func _show_popup(type: String, text: String) -> void:
 	control.add_child(panel)
 	notifications_vbox.add_child(control)
 	var sync_slot_size: Callable = func() -> void:
-			if is_instance_valid(control) and is_instance_valid(panel):
-				var combined_size: Vector2 = panel.get_combined_minimum_size()
-				control.custom_minimum_size = combined_size
-				panel.size = combined_size
+			var combined_size: Vector2 = panel.get_combined_minimum_size()
+			control.custom_minimum_size = combined_size
+			panel.size = combined_size
 	panel.position = Vector2(0.0, 16)
 	panel.minimum_size_changed.connect(sync_slot_size)
 	sync_slot_size.call()

@@ -454,8 +454,7 @@ func dropped(dropped_file_paths: Array[String]) -> void:
 
 		files_processed += 1
 		if files_processed % 5 == 0:
-			if is_instance_valid(progress):
-				progress.update_hint(tr("Processing file: ") + path.get_file())
+			progress.update_hint(tr("Processing file: ") + path.get_file())
 			await get_tree().process_frame
 
 	progress.update(10, tr("Files loading ..."))
@@ -1500,13 +1499,10 @@ func _find_subfolder_files_async(dropped_paths: Array[String], progress: Progres
 				new_folders.append({
 						"path": dir_path.path_join(subdir_name),
 						"virtual": virtual_path + subdir_name + "/" })
-
 			folders_processed += 1
 			if folders_processed % 10 == 0:
-				if is_instance_valid(progress):
-					progress.update_hint(tr("Scanning folder: ") + virtual_path)
+				progress.update_hint(tr("Scanning folder: ") + virtual_path)
 				await get_tree().process_frame
-
 		folders = new_folders
 	return result
 

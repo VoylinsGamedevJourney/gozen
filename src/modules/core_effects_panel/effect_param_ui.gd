@@ -108,34 +108,83 @@ func create_param_control(param: EffectParam, update_call: Callable, effect_ui: 
 
 func create_keyframe_track_row(effect: Effect, is_visual: bool, relative_frame_nr: int) -> HBoxContainer:
 	var track_hbox: HBoxContainer = HBoxContainer.new()
+	var param_option: OptionButton = OptionButton.new()
 	var track_scroll: ScrollContainer = ScrollContainer.new()
 	var track: KeyframeTrack = KeyframeTrack.new()
 	track_hbox.name = "TrackHBox"
+	param_option.name = "ParamOption"
 	track_scroll.name = "TrackScroll"
+
+	param_option.fit_to_longest_item = false
+	param_option.clip_text = true
+	param_option.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	param_option.custom_minimum_size.x = 75.0
+	param_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	param_option.size_flags_stretch_ratio = 0.35
+	param_option.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	param_option.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	param_option.focus_mode = Control.FOCUS_NONE
+
+	param_option.add_item(tr("All"), 0)
+	param_option.set_item_metadata(0, "")
+
+	var saved_param_id: String = str(effect.get_meta("keyframe_track_param", ""))
+	var selected_index: int = 0
+	for param: EffectParam in effect.params:
+		if not param.keyframeable:
+			continue
+		var item_index: int = param_option.item_count
+		var label_text: String = param.nickname.replace("param_", "").capitalize()
+		param_option.add_item(label_text, item_index)
+		param_option.set_item_metadata(item_index, param.id)
+		if param.id == saved_param_id:
+			selected_index = item_index
+
+	param_option.select(selected_index)
+	var initial_param_id: String = str(param_option.get_item_metadata(selected_index))
+	param_option.tooltip_text = param_option.get_item_text(selected_index)
+	param_option.item_selected.connect(func(index: int) -> void:
+			var selected_id: String = str(param_option.get_item_metadata(index))
+			effect.set_meta("keyframe_track_param", selected_id)
+			param_option.tooltip_text = param_option.get_item_text(index)
+			track.set_selected_param_id(selected_id))
 
 	var prev_button: TextureButton = create_icon_button(
 			Library.ICON_PREV_KEYFRAME, tr("Previous keyframe."), Vector2(10, 10))
-	prev_button.pressed.connect(_jump_prev_keyframe_all.bind(effect))
+	prev_button.pressed.connect(func() -> void:
+			if track.selected_param_id.is_empty():
+				_jump_prev_keyframe_all(effect)
+			else:
+				_jump_prev_keyframe(effect, track.selected_param_id))
 
 	var next_button: TextureButton = create_icon_button(
 			Library.ICON_NEXT_KEYFRAME, tr("Next keyframe."), Vector2(10, 10))
-	next_button.pressed.connect(_jump_next_keyframe_all.bind(effect))
+	next_button.pressed.connect(func() -> void:
+			if track.selected_param_id.is_empty():
+				_jump_next_keyframe_all(effect)
+			else:
+				_jump_next_keyframe(effect, track.selected_param_id))
 
 	track_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	track_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	track_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_ALWAYS
 	track_scroll.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	track_scroll.size_flags_stretch_ratio = 1.0
 	track_scroll.custom_minimum_size.y = 28
 
 	track.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	track.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	track.setup(effect, active_clip.duration, relative_frame_nr)
+	track.setup(effect, active_clip.duration, relative_frame_nr, initial_param_id)
 
-	track.keyframe_added_effect.connect(_on_keyframe_added_effect_ui.bind(effect, is_visual))
-	track.keyframe_moved_effect.connect(_on_keyframe_moved_effect_ui.bind(effect, is_visual))
-	track.keyframe_deleted_effect.connect(_on_keyframe_deleted_effect_ui.bind(effect, is_visual))
+	track.keyframe_added_effect.connect(func(frame: int) -> void:
+			_on_keyframe_added_effect_ui(frame, effect, is_visual, track.selected_param_id))
+	track.keyframe_moved_effect.connect(func(old_frame: int, new_frame: int, preserve_existing: bool, is_copy: bool) -> void:
+			_on_keyframe_moved_effect_ui(old_frame, new_frame, preserve_existing, is_copy, effect, is_visual, track.selected_param_id))
+	track.keyframe_deleted_effect.connect(func(frame: int) -> void:
+			_on_keyframe_deleted_effect_ui(frame, effect, is_visual, track.selected_param_id))
 	track.keyframe_dragged_to.connect(_on_keyframe_dragged_to_effect_ui)
 
 	track_scroll.add_child(track)
+	track_hbox.add_child(param_option)
 	track_hbox.add_child(prev_button)
 	track_hbox.add_child(track_scroll)
 	track_hbox.add_child(next_button)
@@ -565,13 +614,13 @@ func _jump_prev_keyframe(effect: Effect, param_id: String) -> void:
 
 func _jump_next_keyframe(effect: Effect, param_id: String) -> void:
 	if not effect.keyframes.has(param_id):
-		EditorCore.set_frame(active_clip.end)
+		EditorCore.set_frame(active_clip.start + maxi(0, active_clip.duration - 1))
 		return
 	var relative_frame: int = clampi(EditorCore.visual_frame_nr - active_clip.start, 0, maxi(0, active_clip.duration - 1))
 	var keys: Array = (effect.keyframes[param_id] as Dictionary).keys()
 	keys.sort()
 
-	var target: int = active_clip.duration
+	var target: int = maxi(0, active_clip.duration - 1)
 	for key: int in keys:
 		if key > relative_frame:
 			target = key
@@ -613,7 +662,7 @@ func _jump_next_keyframe_all(effect: Effect) -> void:
 	EditorCore.set_frame(active_clip.start + target)
 
 
-func _on_keyframe_added_effect_ui(frame: int, effect: Effect, is_visual: bool) -> void:
+func _on_keyframe_added_effect_ui(frame: int, effect: Effect, is_visual: bool, target_param_id: String = "") -> void:
 	if EditorCore.is_playing:
 		EditorCore.is_playing = false
 	EditorCore.set_frame(active_clip.start + frame)
@@ -623,20 +672,20 @@ func _on_keyframe_added_effect_ui(frame: int, effect: Effect, is_visual: bool) -
 		transition_type = 1 if transition_type == 0 else 0
 
 	var effect_index: int = get_effect_index(active_clip, effect, is_visual)
-	EffectsHandler.add_effect_keyframe_at_frame(active_clip, effect_index, is_visual, frame, transition_type)
+	EffectsHandler.add_effect_keyframe_at_frame(
+			active_clip, effect_index, is_visual, frame, transition_type, target_param_id)
 	_update_ui_call.call()
 
 
-func _on_keyframe_moved_effect_ui(old_frame: int, new_frame: int, preserve_existing: bool, is_copy: bool, effect: Effect, is_visual: bool) -> void:
+func _on_keyframe_moved_effect_ui(old_frame: int, new_frame: int, preserve_existing: bool, is_copy: bool, effect: Effect, is_visual: bool, target_param_id: String = "") -> void:
 	var effect_index: int = get_effect_index(active_clip, effect, is_visual)
-	EffectsHandler.move_effect_keyframe_at_frame(
-			active_clip, effect_index, is_visual, old_frame, new_frame, preserve_existing, is_copy)
+	EffectsHandler.move_effect_keyframe_at_frame(active_clip, effect_index, is_visual, old_frame, new_frame, preserve_existing, is_copy, target_param_id)
 	_update_ui_call.call()
 
 
-func _on_keyframe_deleted_effect_ui(frame: int, effect: Effect, is_visual: bool) -> void:
+func _on_keyframe_deleted_effect_ui(frame: int, effect: Effect, is_visual: bool, target_param_id: String = "") -> void:
 	var effect_index: int = get_effect_index(active_clip, effect, is_visual)
-	EffectsHandler.remove_effect_keyframe_at_frame(active_clip, effect_index, is_visual, frame)
+	EffectsHandler.remove_effect_keyframe_at_frame(active_clip, effect_index, is_visual, frame, target_param_id)
 	_update_ui_call.call()
 
 

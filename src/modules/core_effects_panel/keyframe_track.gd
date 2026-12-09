@@ -9,6 +9,7 @@ signal keyframe_dragged_to(frame: int)
 
 const MARGIN: float = 8.0
 const KEYFRAME_RADIUS: float = 6.0
+const HEIGHT: float = 24.0
 
 const MIN_ZOOM: float = 0.01
 const MAX_ZOOM: float = 200.0
@@ -17,6 +18,7 @@ const MAX_ZOOM: float = 200.0
 var effect: Effect
 var clip_duration: int
 var current_relative_frame: int = 0
+var selected_param_id: String = ""
 
 var zoom: float = 1.0
 
@@ -28,11 +30,12 @@ var _drag_start_pos: Vector2 = Vector2.ZERO
 
 
 
-func setup(p_effect: Effect, p_duration: int, p_current_frame: int) -> void:
+func setup(p_effect: Effect, p_duration: int, p_current_frame: int, p_selected_param_id: String = "") -> void:
 	effect = p_effect
 	clip_duration = p_duration
 	current_relative_frame = p_current_frame
-	custom_minimum_size.y = 16
+	selected_param_id = p_selected_param_id
+	custom_minimum_size.y = HEIGHT
 	color = get_theme_color("bg_color", "KeyframeTrack")
 	queue_redraw()
 
@@ -131,7 +134,7 @@ func _gui_mouse_button(event: InputEventMouseButton) -> void:
 			var final_pos: Vector2 = get_local_mouse_position()
 			var new_frame: int = clampi(_get_frame_at_x(final_pos.x), 0, maxi(0, clip_duration - 1))
 			if _dragged_frame != -1 and new_frame != _dragged_frame and final_pos.distance_to(_drag_start_pos) > 3.0:
-				var preserve_existing: bool = Input.is_key_pressed(KEY_ALT)
+				var preserve_existing: bool = Input.is_key_pressed(KEY_SHIFT)
 				var is_copy: bool = Input.is_key_pressed(KEY_CTRL)
 				keyframe_moved_effect.emit(_dragged_frame, new_frame, preserve_existing, is_copy)
 			_is_dragging = false
@@ -184,7 +187,11 @@ func _draw() -> void:
 
 	var unique_frames: Dictionary = {}
 	for param: EffectParam in effect.params:
-		if param.keyframeable and effect.keyframes.has(param.id):
+		if not param.keyframeable:
+			continue
+		if not selected_param_id.is_empty() and param.id != selected_param_id:
+			continue
+		if effect.keyframes.has(param.id):
 			for frame: int in effect.keyframes[param.id]:
 				unique_frames[int(frame)] = true
 
@@ -234,11 +241,13 @@ func _find_closest_keyframe(target_frame: int) -> int:
 	if threshold_frames < 2:
 		threshold_frames = 2
 
-	# Check all params for closest frame.
+	# Check matching params for closest frame.
 	var found_frame: int = -1
 	var min_dist: int = 9999999
 	for param: EffectParam in effect.params:
-		if not effect.keyframes.has(param.id) or not param.keyframeable:
+		if not param.keyframeable or not effect.keyframes.has(param.id):
+			continue
+		if not selected_param_id.is_empty() and param.id != selected_param_id:
 			continue
 		for frame: int in effect.keyframes[param.id]:
 			var dist: int = abs(frame - target_frame)
@@ -250,9 +259,6 @@ func _find_closest_keyframe(target_frame: int) -> int:
 
 func set_zoom(new_zoom: float, global_mouse_x: float = -1.0) -> void:
 	var scroll: ScrollContainer = get_parent() as ScrollContainer
-	if not scroll:
-		return
-
 	var old_zoom: float = zoom
 	var clamped_new_zoom: float = clampf(new_zoom, MIN_ZOOM, MAX_ZOOM)
 	if clamped_new_zoom == old_zoom:
@@ -276,4 +282,10 @@ func set_zoom(new_zoom: float, global_mouse_x: float = -1.0) -> void:
 	if clamped_new_zoom >= old_zoom:
 		scroll.scroll_horizontal = target_scroll
 
+	queue_redraw()
+
+
+func set_selected_param_id(param_id: String) -> void:
+	selected_param_id = param_id
+	_hovered_frame = -1
 	queue_redraw()

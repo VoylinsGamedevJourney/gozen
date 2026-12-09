@@ -442,16 +442,17 @@ func _remove_keyframe(clip: ClipData, index: int, is_visual: bool, param_id: Str
 
 #---- Adding effect keyframes ----
 
-## Adds keyframes for all keyframeable parameters at a specific frame for this effect.
-func add_effect_keyframe_at_frame(clip: ClipData, effect_index: int, is_visual: bool, frame_nr: int, transition_type: int = -1) -> void:
+## Adds keyframes for keyframeable parameters (or a single target_param_id) at a specific frame for this effect.
+func add_effect_keyframe_at_frame(clip: ClipData, effect_index: int, is_visual: bool, frame_nr: int, transition_type: int = -1, target_param_id: String = "") -> void:
 	var effect: Effect = _get_effect(clip, effect_index, is_visual)
 	if not effect:
 		return
 	frame_nr = clampi(frame_nr, 0, maxi(0, clip.duration - 1))
+
 	var has_keyframeable: bool = false
 	var has_missing_keyframe: bool = false
 	for param: EffectParam in effect.params:
-		if param.keyframeable:
+		if param.keyframeable and (target_param_id.is_empty() or param.id == target_param_id):
 			has_keyframeable = true
 			var keyframes: Dictionary = effect.keyframes.get(param.id, {})
 			if not keyframes.has(frame_nr):
@@ -461,7 +462,7 @@ func add_effect_keyframe_at_frame(clip: ClipData, effect_index: int, is_visual: 
 
 	UndoManager.create_action("Add Effect Keyframe(s)")
 	for param: EffectParam in effect.params:
-		if param.keyframeable:
+		if param.keyframeable and (target_param_id.is_empty() or param.id == target_param_id):
 			var param_id: String = param.id
 			var keyframes: Dictionary = effect.keyframes.get(param_id, {})
 			if not keyframes.has(frame_nr):
@@ -477,13 +478,14 @@ func add_effect_keyframe_at_frame(clip: ClipData, effect_index: int, is_visual: 
 
 #---- Moving effect keyframes ----
 
-## Moves all keyframes from all parameters at old_frame to new_frame.
-## If preserve_existing is true (ctrl pressed), existing values at new_frame
+## Moves keyframes from parameters (or a single target_param_id) at old_frame to new_frame.
+## If preserve_existing is true (shift pressed), existing values at new_frame
 ## are kept. Otherwise, values from old_frame overwrite existing ones.
-func move_effect_keyframe_at_frame(clip: ClipData, effect_index: int, is_visual: bool, old_frame: int, new_frame: int, preserve_existing: bool, is_copy: bool = false) -> void:
+func move_effect_keyframe_at_frame(clip: ClipData, effect_index: int, is_visual: bool, old_frame: int, new_frame: int, preserve_existing: bool, is_copy: bool = false, target_param_id: String = "") -> void:
 	new_frame = clampi(new_frame, 0, maxi(0, clip.duration - 1))
 	if old_frame == new_frame:
 		return
+
 	var effect: Effect = _get_effect(clip, effect_index, is_visual)
 	if not effect:
 		return
@@ -491,6 +493,8 @@ func move_effect_keyframe_at_frame(clip: ClipData, effect_index: int, is_visual:
 	UndoManager.create_action("Move/Copy Effect Keyframe(s)")
 	for param: EffectParam in effect.params:
 		var param_id: String = param.id
+		if not target_param_id.is_empty() and param_id != target_param_id:
+			continue
 		if not effect.keyframes.has(param_id):
 			continue
 		var keyframes: Dictionary = effect.keyframes[param_id]
@@ -532,7 +536,7 @@ func move_effect_keyframe_at_frame(clip: ClipData, effect_index: int, is_visual:
 #---- Removing effect keyframes ----
 
 ## Deletes all parameter keyframes at a specific frame for this effect.
-func remove_effect_keyframe_at_frame(clip: ClipData, effect_index: int, is_visual: bool, frame_nr: int) -> void:
+func remove_effect_keyframe_at_frame(clip: ClipData, effect_index: int, is_visual: bool, frame_nr: int, target_param_id: String = "") -> void:
 	if frame_nr == 0:
 		return
 
@@ -543,6 +547,8 @@ func remove_effect_keyframe_at_frame(clip: ClipData, effect_index: int, is_visua
 	UndoManager.create_action("Remove Effect Keyframe(s)")
 	for param: EffectParam in effect.params:
 		var param_id: String = param.id
+		if not target_param_id.is_empty() and param_id != target_param_id:
+			continue
 		if effect.keyframes.has(param_id):
 			var keyframes: Dictionary = effect.keyframes[param_id]
 			if keyframes.has(frame_nr):

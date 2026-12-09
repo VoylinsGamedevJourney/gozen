@@ -5,6 +5,7 @@ extends Control
 @export var history_vbox: VBoxContainer
 
 
+
 ## This is basically our _ready() for the popup.
 func set_data() -> void:
 	_refresh_history()
@@ -54,7 +55,7 @@ func _refresh_history() -> void:
 		active_button = initial_button
 
 	if active_button != null:
-		_ensure_button_visible.call_deferred(active_button)
+		scroll_container.ensure_control_visible.call_deferred(active_button)
 
 
 func _create_history_button(label_text: String, is_current: bool, is_undone: bool) -> Button:
@@ -70,11 +71,6 @@ func _create_history_button(label_text: String, is_current: bool, is_undone: boo
 	elif is_undone:
 		button.modulate.a = 0.5 # Grey out un-done actions.
 	return button
-
-
-func _ensure_button_visible(target_button: Button) -> void:
-	if is_instance_valid(target_button) and is_instance_valid(scroll_container):
-		scroll_container.ensure_control_visible(target_button)
 
 
 #--- Buttons ---
