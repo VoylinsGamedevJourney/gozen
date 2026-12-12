@@ -397,6 +397,8 @@ func _cleanup() -> void:
 	FileLogic.audio_wave.clear()
 	FileLogic.data.clear()
 	FileLogic.scene_module_paths.clear()
+	FileLogic._pending_scene_security.clear()
+	FileLogic._missing_file_ids.clear()
 	FileLogic._mutex.unlock()
 
 	for file_id: int in FileLogic.files:

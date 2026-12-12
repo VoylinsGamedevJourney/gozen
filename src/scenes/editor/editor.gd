@@ -179,6 +179,10 @@ func _ready() -> void:
 		if Settings.get_is_first_time():
 			PopupManager.open(PopupManager.WELCOME_SCREEN)
 
+	if args.has("--safe-mode"):
+		NotificationManager.warning(tr("Safe mode enabled: User modules and custom scenes are disabled."))
+	ModuleManager.process_startup_security_prompts.call_deferred()
+
 	if is_view_mode or is_render_mode:
 		menu_bar.visible = false
 		workspace_buttons_hbox.visible = false

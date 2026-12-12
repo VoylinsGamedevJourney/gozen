@@ -41,6 +41,8 @@ var wave_folder: String = OS.get_cache_dir().path_join("gozen").path_join("waves
 var _mutex: Mutex = Mutex.new()
 var _video_load_queue: Array[FileData] = []
 var _active_video_loads: int = 0
+var _pending_scene_security: Dictionary[int, bool] = {}
+var _missing_file_ids: Dictionary[int, bool] = {}
 
 
 
@@ -189,6 +191,9 @@ func _delete(file: FileData) -> void:
 	scene_module_paths.erase(file.id)
 	audio_pools.erase(file.id)
 	audio_wave.erase(file.id)
+
+	_pending_scene_security.erase(file.id)
+	_missing_file_ids.erase(file.id)
 	_mutex.unlock()
 
 	Project.unsaved_changes = true
@@ -198,7 +203,7 @@ func _delete(file: FileData) -> void:
 
 func _restore(snapshot: FileData) -> void:
 	files[snapshot.id] = snapshot
-	load_data(snapshot)
+	load_data(snapshot, false)
 	Project.unsaved_changes = true
 	added.emit(snapshot)
 
@@ -463,6 +468,8 @@ func dropped(dropped_file_paths: Array[String]) -> void:
 	while !dropped_files.is_empty(): # Looping till all files are loaded.
 		await get_tree().process_frame
 		for file: FileData in dropped_files:
+			if _pending_scene_security.has(file.id):
+				continue
 			if data.has(file.id):
 				if data[file.id] != null:
 					progress.update_file(file.path, 1)
@@ -527,13 +534,15 @@ func open_import_folder_dialog() -> void:
 #--- Data loading ---
 
 ## (Re)load the data of a file.
-func load_data(file: FileData) -> void:
+func load_data(file: FileData, is_already_in_project: bool = true) -> void:
 	if not file.path.begins_with("temp://") and not FileAccess.file_exists(file.path):
 		if not data.has(file.id) or data[file.id] != null:
 			NotificationManager.warning(tr("File missing or moved: ") + file.path.get_file())
+		_missing_file_ids[file.id] = true
 		data[file.id] = null
 		return
-	elif file.path.begins_with("temp://"):
+	_missing_file_ids.erase(file.id)
+	if file.path.begins_with("temp://"):
 		if file.path.begins_with("temp://color"):
 			var color_hex: String = file.path.get_slice("#", 1) if file.path.contains("#") else "ffffffff"
 			data[file.id] = Color.from_string(color_hex, Color.WHITE)
@@ -572,6 +581,29 @@ func load_data(file: FileData) -> void:
 		return
 
 	# Type.SCENE from here!
+	var scene_md5: String = FileAccess.get_md5(file.path)
+	if not ModuleManager.is_scene_pck_trusted(file.path, scene_md5):
+		var security_issues: PackedStringArray = PCKChecker.submit(file.path)
+		if !security_issues.is_empty():
+			_pending_scene_security[file.id] = true
+			ModuleManager.show_security_popup(
+					file.nickname,
+					security_issues,
+					func() -> void:
+						_pending_scene_security.erase(file.id)
+						ModuleManager.trust_scene_pck(file.path, scene_md5)
+						if has(file.id):
+							load_data(file, is_already_in_project)
+							EffectsHandler.sync_project_effects(ClipLogic.clips, files)
+							EffectsHandler.effects_updated.emit()
+							reloaded.emit(file),
+					func() -> void:
+						_pending_scene_security.erase(file.id)
+						data[file.id] = null,
+					is_already_in_project)
+			return
+		else:
+			ModuleManager.trust_scene_pck(file.path, scene_md5)
 	EditorCore.clear_scene_instances(file.id)
 	var existing_dirs: Array[String] = []
 	if DirAccess.dir_exists_absolute(ModuleManager.PATH_MODULES_LOCAL):
@@ -1111,7 +1143,7 @@ func _check_external_modifications() -> void:
 	var shortened_files: Array[FileData] = []
 
 	for file: FileData in files.values():
-		if file.path.begins_with("temp://"):
+		if file.path.begins_with("temp://") or _pending_scene_security.has(file.id):
 			continue
 		elif not FileAccess.file_exists(file.path):
 			if data.has(file.id) and !missing_files.has(file.id):
@@ -1119,7 +1151,7 @@ func _check_external_modifications() -> void:
 			continue
 
 		var current_mod_time: int = FileAccess.get_modified_time(file.path)
-		var is_restored_missing: bool = data.get(file.id) == null and not (file.type == Type.SCENE and OS.get_cmdline_args().has("--safe-mode"))
+		var is_restored_missing: bool = _missing_file_ids.has(file.id)
 		if current_mod_time != file.modified_time or is_restored_missing:
 			var extension: String = file.path.get_extension().to_lower()
 			var is_audio: bool = extension in ProjectSettings.get_setting("extensions/audio")

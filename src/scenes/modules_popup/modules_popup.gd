@@ -24,12 +24,13 @@ func _ready() -> void:
 	close_button.pressed.connect(_on_close_pressed)
 	tree.button_clicked.connect(_on_button_clicked)
 	tree.item_edited.connect(_on_item_edited)
+	ModuleManager.modules_updated.connect(_populate_tree)
 
 	_populate_tree()
 
 
 func _input(event: InputEvent) -> void:
-	if _active_dialog != null:
+	if _active_dialog != null or PopupManager._open_popups.has(PopupManager.MODULE_SECURITY):
 		return
 	if event.is_action_pressed("ui_cancel"):
 		_on_close_pressed()
@@ -128,7 +129,7 @@ func _on_file_selected(path: String) -> void:
 	_clear_active_file_dialog.call_deferred()
 	if ModuleManager.install_module(path):
 		_populate_tree()
-	else:
+	elif not PopupManager._open_popups.has(PopupManager.MODULE_SECURITY):
 		NotificationManager.error("Failed to install module. Check logs for details.")
 
 
