@@ -559,7 +559,7 @@ func duplicate_selected_clips() -> int:
 	return duplicate_clips(active_clips)
 
 
-func duplicate_clips(clips_to_duplicate: Array[ClipData], duplicate_files: bool = false) -> int:
+func duplicate_clips(clips_to_duplicate: Array[ClipData], duplicate_files: bool = true) -> int:
 	if clips_to_duplicate.is_empty():
 		return 0
 

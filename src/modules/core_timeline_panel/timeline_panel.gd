@@ -257,7 +257,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("delete_clips", false, true):
 			ClipLogic.delete(ClipLogic.active_clips)
 		elif event.is_action_pressed("duplicate_selected_clips", false, false):
-			var duplicate_files: bool = event is InputEventKey and (event as InputEventKey).shift_pressed
+			var duplicate_files: bool = not (event is InputEventKey and (event as InputEventKey).shift_pressed)
 			var failed_dupes: int = ClipLogic.duplicate_clips(ClipLogic.active_clips, duplicate_files)
 			if failed_dupes > 0:
 				var popup: Control = PopupManager.get_popup(PopupManager.DUPLICATION_ERROR)
