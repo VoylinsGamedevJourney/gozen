@@ -527,13 +527,12 @@ func _create_yuv_params(video: Video) -> RID:
 		_error("Couldn't resize yuv_buffer_data!")
 	stream_writer.data_array = yuv_buffer_data
 
-	match video.get_color_profile():
-		"bt2020", "bt2100":
-			matrix_data = BT2020_FULL if video.is_full_color_range() else BT2020_LIMITED
-		"bt601", "bt470":
-			matrix_data = BT601_FULL if video.is_full_color_range() else BT601_LIMITED
-		_: # bt709 and unknown
-			matrix_data = BT709
+	var color_profile: String = video.get_color_profile()
+	if color_profile in ["bt2020", "bt2100"]:
+		matrix_data = BT2020_FULL if video.is_full_color_range() else BT2020_LIMITED
+	elif color_profile in ["bt601", "bt470"]:
+		matrix_data = BT601_FULL if video.is_full_color_range() else BT601_LIMITED
+	else: matrix_data = BT709 # bt709 and unknown
 
 	for value: float in matrix_data:
 		stream_writer.put_float(value)

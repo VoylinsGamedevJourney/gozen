@@ -547,82 +547,84 @@ func load_data(file: FileData) -> void:
 			data[file.id] = null
 		return
 
-	match file.type:
-		Type.IMAGE:
-			var image: Image = Image.load_from_file(file.path)
-			if image and not image.is_empty():
-				if image.get_format() != Image.FORMAT_RGBA8:
-					image.convert(Image.FORMAT_RGBA8)
-				if image.get_size() != Project.data.resolution:
-					_scale_image_to_fit(image, Project.data.resolution)
-				data[file.id] = ImageTexture.create_from_image(image)
-			else:
-				_error("Couldn't load image at path '%s'!" % file.path)
-				data[file.id] = null
-		Type.VIDEO:
-			if not _video_load_queue.has(file):
-				_video_load_queue.append(file)
-			_process_video_load_queue()
-		Type.AUDIO:
-			Threader.add_task(_load_audio.bind(file), audio_loaded.emit.bind(file))
-		Type.SCENE:
-			if OS.get_cmdline_args().has("--safe-mode"):
-				data[file.id] = null
-				return
+	if file.type == Type.IMAGE:
+		var image: Image = Image.load_from_file(file.path)
+		if image and not image.is_empty():
+			if image.get_format() != Image.FORMAT_RGBA8:
+				image.convert(Image.FORMAT_RGBA8)
+			if image.get_size() != Project.data.resolution:
+				_scale_image_to_fit(image, Project.data.resolution)
+			data[file.id] = ImageTexture.create_from_image(image)
+		else:
+			_error("Couldn't load image at path '%s'!" % file.path)
+			data[file.id] = null
+	elif file.type == Type.VIDEO:
+		if not _video_load_queue.has(file):
+			_video_load_queue.append(file)
+		_process_video_load_queue()
+	elif file.type == Type.AUDIO:
+		Threader.add_task(_load_audio.bind(file), audio_loaded.emit.bind(file))
+	elif file.type != Type.SCENE:
+		return
 
-			EditorCore.clear_scene_instances(file.id)
-			var existing_dirs: Array[String] = []
-			if DirAccess.dir_exists_absolute(ModuleManager.PATH_MODULES_LOCAL):
-				existing_dirs.assign(DirAccess.get_directories_at(ModuleManager.PATH_MODULES_LOCAL))
+	if OS.get_cmdline_args().has("--safe-mode"):
+		data[file.id] = null
+		return
 
-			if !ProjectSettings.load_resource_pack(file.path):
-				_error("Something went wrong loading scene data from '%s'!" % file.path)
-				data[file.id] = null
-				return
+	# Type.SCENE from here!
+	EditorCore.clear_scene_instances(file.id)
+	var existing_dirs: Array[String] = []
+	if DirAccess.dir_exists_absolute(ModuleManager.PATH_MODULES_LOCAL):
+		existing_dirs.assign(DirAccess.get_directories_at(ModuleManager.PATH_MODULES_LOCAL))
 
-			var module_name: String = file.path.get_file().get_basename()
-			if module_name.begins_with(str(file.id) + "_"):
-				module_name = module_name.trim_prefix(str(file.id) + "_")
+	if !ProjectSettings.load_resource_pack(file.path):
+		_error("Something went wrong loading scene data from '%s'!" % file.path)
+		data[file.id] = null
+		return
 
-			var module_path: String = ""
-			if scene_module_paths.has(file.id) and ResourceLoader.exists(scene_module_paths[file.id]):
-				module_path = scene_module_paths[file.id]
-			else:
-				module_path = ModuleManager.PATH_MODULES_LOCAL.path_join(module_name).path_join("module.tres")
+	var module_name: String = file.path.get_file().get_basename()
+	if module_name.begins_with(str(file.id) + "_"):
+		module_name = module_name.trim_prefix(str(file.id) + "_")
 
-			if !ResourceLoader.exists(module_path) and DirAccess.dir_exists_absolute(ModuleManager.PATH_MODULES_LOCAL):
-				for module_dir: String in DirAccess.get_directories_at(ModuleManager.PATH_MODULES_LOCAL):
-					if module_dir.begins_with("."):
-						continue
-					if module_dir not in existing_dirs:
-						var candidate_path: String = ModuleManager.PATH_MODULES_LOCAL.path_join(module_dir).path_join("module.tres")
-						if ResourceLoader.exists(candidate_path):
-							module_path = candidate_path
-							break
+	var module_path: String = ""
+	if scene_module_paths.has(file.id) and ResourceLoader.exists(scene_module_paths[file.id]):
+		module_path = scene_module_paths[file.id]
+	else:
+		module_path = ModuleManager.PATH_MODULES_LOCAL.path_join(module_name).path_join("module.tres")
 
-			if !ResourceLoader.exists(module_path):
-				for loaded_mod: GoZenModule in ModuleManager.loaded_gozen_modules:
-					if loaded_mod.name == module_name or loaded_mod.resource_path.get_base_dir().get_file() == module_name:
-						module_path = loaded_mod.resource_path
-						break
+	if !ResourceLoader.exists(module_path) and DirAccess.dir_exists_absolute(ModuleManager.PATH_MODULES_LOCAL):
+		for module_dir: String in DirAccess.get_directories_at(ModuleManager.PATH_MODULES_LOCAL):
+			if module_dir.begins_with("."):
+				continue
+			if module_dir not in existing_dirs:
+				var candidate_path: String = ModuleManager.PATH_MODULES_LOCAL.path_join(module_dir).path_join("module.tres")
+				if ResourceLoader.exists(candidate_path):
+					module_path = candidate_path
+					break
 
-			if !ResourceLoader.exists(module_path):
-				_error("Scene is missing the required `module.tres` for '%s'!" % module_name)
-				data[file.id] = null
-				return
+	if !ResourceLoader.exists(module_path):
+		for loaded_mod: GoZenModule in ModuleManager.loaded_gozen_modules:
+			if loaded_mod.name == module_name or loaded_mod.resource_path.get_base_dir().get_file() == module_name:
+				module_path = loaded_mod.resource_path
+				break
 
-			scene_module_paths[file.id] = module_path
-			ModuleManager.register_module_uids(module_path.get_base_dir())
-			var module_data: GoZenModule = ResourceLoader.load(
-					module_path, "", ResourceLoader.CACHE_MODE_REPLACE_DEEP) as GoZenModule
-			if !module_data or module_data.custom_scenes.is_empty():
-				_error("Failed to load `module.tres` or it isn't a GoZenModule with scenes!")
-				data[file.id] = null
-				return
+	if !ResourceLoader.exists(module_path):
+		_error("Scene is missing the required `module.tres` for '%s'!" % module_name)
+		data[file.id] = null
+		return
 
-			var scene_data: GoZenModuleScene = module_data.custom_scenes[0]
-			data[file.id] = scene_data
-			file.duration = scene_data.default_duration
+	scene_module_paths[file.id] = module_path
+	ModuleManager.register_module_uids(module_path.get_base_dir())
+	var module_data: GoZenModule = ResourceLoader.load(
+			module_path, "", ResourceLoader.CACHE_MODE_REPLACE_DEEP) as GoZenModule
+	if !module_data or module_data.custom_scenes.is_empty():
+		_error("Failed to load `module.tres` or it isn't a GoZenModule with scenes!")
+		data[file.id] = null
+		return
+
+	var scene_data: GoZenModuleScene = module_data.custom_scenes[0]
+	data[file.id] = scene_data
+	file.duration = scene_data.default_duration
 
 
 func _load_video(file: FileData) -> void:

@@ -154,23 +154,22 @@ func _build_recent_projects_ui() -> void:
 	var sorted_data: Array[RecentProjectData] = _recent_projects_data.duplicate()
 	var sort_index: int = sort_option_button.selected
 
-	match sort_index:
-		# Latest
-		0: sorted_data.sort_custom(func(a: RecentProjectData, b: RecentProjectData) -> bool:
-					if a.modified_time != b.modified_time:
-						return a.modified_time > b.modified_time
-					return a.original_index < b.original_index)
-		# Oldest
-		1: sorted_data.sort_custom(func(a: RecentProjectData, b: RecentProjectData) -> bool:
-					if a.modified_time != b.modified_time:
-						return a.modified_time < b.modified_time
-					return a.original_index > b.original_index)
-		# Name A-Z
-		2: sorted_data.sort_custom(func(a: RecentProjectData, b: RecentProjectData) -> bool:
-					return a.title.naturalnocasecmp_to(b.title) < 0)
-		# Name Z-A
-		3: sorted_data.sort_custom(func(a: RecentProjectData, b: RecentProjectData) -> bool:
-					return a.title.naturalnocasecmp_to(b.title) > 0)
+	if sort_index == 0: # Latest
+		sorted_data.sort_custom(func(a: RecentProjectData, b: RecentProjectData) -> bool:
+				if a.modified_time != b.modified_time:
+					return a.modified_time > b.modified_time
+				return a.original_index < b.original_index)
+	elif sort_index == 1: # Oldest
+		sorted_data.sort_custom(func(a: RecentProjectData, b: RecentProjectData) -> bool:
+				if a.modified_time != b.modified_time:
+					return a.modified_time < b.modified_time
+				return a.original_index > b.original_index)
+	elif sort_index == 2: # Name A-Z
+		sorted_data.sort_custom(func(a: RecentProjectData, b: RecentProjectData) -> bool:
+				return a.title.naturalnocasecmp_to(b.title) < 0)
+	elif sort_index == 3: # Name Z-A
+		sorted_data.sort_custom(func(a: RecentProjectData, b: RecentProjectData) -> bool:
+				return a.title.naturalnocasecmp_to(b.title) > 0)
 
 	for data: RecentProjectData in sorted_data:
 		var project_button: Button = Button.new()

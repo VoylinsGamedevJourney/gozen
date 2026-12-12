@@ -32,10 +32,12 @@ func set_wave_modifier(new_modifier: int) -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mouse_event: InputEventMouseButton = event
-		match mouse_event.button_index:
-			MOUSE_BUTTON_LEFT: _seeking = mouse_event.pressed
-			MOUSE_BUTTON_WHEEL_UP: zoom_requested.emit(maxf(1.0, preview_duration / 1.2))
-			MOUSE_BUTTON_WHEEL_DOWN: zoom_requested.emit(minf(300.0, preview_duration * 1.2))
+		if mouse_event.button_index == MOUSE_BUTTON_LEFT:
+			_seeking = mouse_event.pressed
+		elif mouse_event.button_index == MOUSE_BUTTON_WHEEL_UP:
+			zoom_requested.emit(maxf(1.0, preview_duration / 1.2))
+		elif mouse_event.button_index == MOUSE_BUTTON_WHEEL_DOWN:
+			zoom_requested.emit(minf(300.0, preview_duration * 1.2))
 
 		if _seeking:
 			var seek_time: float = (mouse_event.position.x / size.x) * preview_duration + clip_offset_sec

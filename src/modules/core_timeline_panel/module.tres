@@ -100,12 +100,25 @@ description = "When changing a clip's speed, choose whether audio pitch should b
 default_value = false
 metadata/_custom_type_script = "uid://dhlfblonhwake"
 
+[sub_resource type="Resource" id="Resource_4cly3"]
+script = ExtResource("7_62oee")
+id = "clip_previews"
+name = "Clip previews"
+description = "Setting for previews of videos and images on clips inside of the timeline."
+default_value = 1
+options = {
+"Continuous": 2,
+"Minimal": 1,
+"Off": 0
+}
+metadata/_custom_type_script = "uid://dhlfblonhwake"
+
 [resource]
 script = ExtResource("6_tayen")
 name = "Core Timeline Panel"
 description = "The default timeline panel for GoZen."
 author = "Voylin"
 version = "1.0"
-settings = Array[ExtResource("7_62oee")]([SubResource("Resource_uy8hc"), SubResource("Resource_rs666"), SubResource("Resource_powtx"), SubResource("Resource_ppwg1"), SubResource("Resource_empty_click"), SubResource("Resource_del_empty"), SubResource("Resource_y3kag"), SubResource("Resource_5dya5"), SubResource("Resource_kkqjr")])
+settings = Array[ExtResource("7_62oee")]([SubResource("Resource_uy8hc"), SubResource("Resource_rs666"), SubResource("Resource_powtx"), SubResource("Resource_ppwg1"), SubResource("Resource_empty_click"), SubResource("Resource_del_empty"), SubResource("Resource_y3kag"), SubResource("Resource_5dya5"), SubResource("Resource_kkqjr"), SubResource("Resource_4cly3")])
 custom_panels = Array[ExtResource("2_ppwg1")]([SubResource("Resource_timeline_panel")])
 metadata/_custom_type_script = "uid://bupjtpen4yap5"

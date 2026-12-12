@@ -246,28 +246,26 @@ func _on_update_encoder_status(status: Status) -> void:
 		return
 
 	var status_str: String = ""
-	match status:
-		Status.ERROR_OPEN: show_error(tr("Error opening file"))
-		Status.ERROR_AUDIO: show_error(tr("Error whilst sending audio"))
-		Status.ERROR_VIDEO: show_error(tr("Error whilst sending video frame"))
-		Status.ERROR_CANCELED:
+	if status < 0: # Handle errors.
+		if status == Status.ERROR_OPEN: show_error(tr("Error opening file"))
+		elif status == Status.ERROR_AUDIO: show_error(tr("Error whilst sending audio"))
+		elif status == Status.ERROR_VIDEO: show_error(tr("Error whilst sending video frame"))
+		elif status == Status.ERROR_CANCELED:
 			PopupManager.close(PopupManager.PROGRESS)
 			progress_overlay = null
+	else: # Handle other updates.
+		if status == Status.SETUP: status_str = tr("Setting up ...")
+		elif status == Status.FRAMES_SEND: status_str = tr("Sending data ...")
+		elif status == Status.COMPILING_AUDIO: status_str = tr("Compiling audio ...")
+		elif status == Status.SENDING_AUDIO: status_str = tr("Compiling audio ...")
+		elif status == Status.SENDING_FRAMES: status_str = tr("Sending data ...")
+		elif status == Status.LAST_FRAMES: status_str = tr("Sending final frame ...")
+		elif status == Status.FINISHED: _render_finished()
 
-		Status.SETUP: status_str = tr("Setting up ...")
-		Status.COMPILING_AUDIO: status_str = tr("Compiling audio ...")
-		Status.SENDING_AUDIO: status_str = tr("Compiling audio ...")
-		Status.SENDING_FRAMES: status_str = tr("Sending data ...")
-		Status.FRAMES_SEND: status_str = tr("Sending data ...")
-		Status.LAST_FRAMES: status_str = tr("Sending final frame ...")
-		Status.FINISHED: _render_finished()
-
-	if status >= 0:
 		if status == Status.FRAMES_SEND:
 			current_progress += progress_frame_increase
 		else:
 			current_progress = status
-
 	var progress_int: int = floori(current_progress)
 	if progress_int == last_displayed_progress and status == Status.FRAMES_SEND:
 		return

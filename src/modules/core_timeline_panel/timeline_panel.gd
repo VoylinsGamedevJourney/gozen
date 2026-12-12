@@ -362,13 +362,12 @@ func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 			accept_event()
 		return
 	elif event.is_released() and event.button_index == MOUSE_BUTTON_LEFT:
-		match Timeline.current_state:
-			Timeline.State.SELECT:    _commit_select(event.shift_pressed)
-			Timeline.State.FADING:    _commit_current_fade()
-			Timeline.State.RESIZING:  _commit_current_resize()
-			Timeline.State.SPEEDING:  _commit_current_resize()
-			Timeline.State.SCRUBBING: EditorCore.finish_scrub()
-			Timeline.State.BOX_SELECTING: _commit_box_selection(event.ctrl_pressed)
+		if Timeline.current_state == Timeline.State.SELECT: _commit_select(event.shift_pressed)
+		elif Timeline.current_state == Timeline.State.FADING: _commit_current_fade()
+		elif Timeline.current_state == Timeline.State.RESIZING: _commit_current_resize()
+		elif Timeline.current_state == Timeline.State.SPEEDING: _commit_current_resize()
+		elif Timeline.current_state == Timeline.State.SCRUBBING: EditorCore.finish_scrub()
+		elif Timeline.current_state == Timeline.State.BOX_SELECTING: _commit_box_selection(event.ctrl_pressed)
 		_on_ui_cancel()
 		accept_event()
 
@@ -407,15 +406,14 @@ func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 				_start_box_select(mouse_pos, mouse_pos)
 			else:
 				var action: int = Settings.get_module_setting("core_timeline_panel", "empty_space_click_action", 0)
-				match action:
-					0: # SEEK.
-						Timeline.current_state = Timeline.State.SCRUBBING
-						if EditorCore.is_playing: # Setting is_playing triggers a setter.
-							EditorCore.is_playing = false
-						EditorCore.scrub_to_frame(get_frame_from_mouse(event.position))
-					1: # CLEAR_SELECTION.
-						ClipLogic.active_clips.clear()
-						ClipLogic.selected.emit(null)
+				if action == 0: # SEEK.
+					Timeline.current_state = Timeline.State.SCRUBBING
+					if EditorCore.is_playing: # Setting is_playing triggers a setter.
+						EditorCore.is_playing = false
+					EditorCore.scrub_to_frame(get_frame_from_mouse(event.position))
+				if action == 1: # CLEAR_SELECTION.
+					ClipLogic.active_clips.clear()
+					ClipLogic.selected.emit(null)
 		elif pressed_clip not in ClipLogic.active_clips:
 			var clips_to_select: Array[ClipData] = ClipLogic.get_clips_to_select(pressed_clip)
 
@@ -507,36 +505,35 @@ func _on_gui_input_mouse_motion(event: InputEventMouseMotion) -> void:
 			Timeline.hovered_clip = null
 			draw_clips.queue_redraw()
 
-	match Timeline.current_state:
-		Timeline.State.SELECT:
-			if Input.is_key_pressed(KEY_SHIFT) \
-				and event.button_mask & MOUSE_BUTTON_MASK_LEFT \
-				and event.position.distance_to(_last_press_pos) > DRAG_START_THRESHOLD_PX:
-					_start_box_select(_last_press_pos, event.position)
-			elif _get_fade_target(event.position) != null:
-				mouse_default_cursor_shape = Control.CURSOR_CROSS
-			elif _get_resize_target(event.position) != null:
-				mouse_default_cursor_shape = Control.CURSOR_HSIZE
-			elif clip_on_mouse:
-				mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-			else:
-				mouse_default_cursor_shape = Control.CURSOR_ARROW
-		Timeline.State.SPLIT:
-			mouse_default_cursor_shape = Control.CURSOR_IBEAM
-			draw_mode.queue_redraw()
-		Timeline.State.FADING:
-			_handle_fade_motion(event.position)
-		Timeline.State.SCRUBBING:
-			if event.button_mask & MOUSE_BUTTON_LEFT:
-				EditorCore.scrub_to_frame(get_frame_from_mouse(event.position))
-		Timeline.State.BOX_SELECTING:
-			Timeline.box_select_end = event.position
+	if Timeline.current_state == Timeline.State.SELECT:
+		if Input.is_key_pressed(KEY_SHIFT) \
+			and event.button_mask & MOUSE_BUTTON_MASK_LEFT \
+			and event.position.distance_to(_last_press_pos) > DRAG_START_THRESHOLD_PX:
+				_start_box_select(_last_press_pos, event.position)
+		elif _get_fade_target(event.position) != null:
 			mouse_default_cursor_shape = Control.CURSOR_CROSS
-			draw_box_selection.queue_redraw()
-		Timeline.State.RESIZING, Timeline.State.SPEEDING:
+		elif _get_resize_target(event.position) != null:
 			mouse_default_cursor_shape = Control.CURSOR_HSIZE
-			_handle_resize_motion(event.position)
-			draw_preview.queue_redraw()
+		elif clip_on_mouse:
+			mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		else:
+			mouse_default_cursor_shape = Control.CURSOR_ARROW
+	elif Timeline.current_state == Timeline.State.SPLIT:
+		mouse_default_cursor_shape = Control.CURSOR_IBEAM
+		draw_mode.queue_redraw()
+	elif Timeline.current_state == Timeline.State.FADING:
+		_handle_fade_motion(event.position)
+	elif Timeline.current_state == Timeline.State.SCRUBBING:
+		if event.button_mask & MOUSE_BUTTON_LEFT:
+			EditorCore.scrub_to_frame(get_frame_from_mouse(event.position))
+	elif Timeline.current_state == Timeline.State.BOX_SELECTING:
+		Timeline.box_select_end = event.position
+		mouse_default_cursor_shape = Control.CURSOR_CROSS
+		draw_box_selection.queue_redraw()
+	elif Timeline.current_state in [Timeline.State.RESIZING, Timeline.State.SPEEDING]:
+		mouse_default_cursor_shape = Control.CURSOR_HSIZE
+		_handle_resize_motion(event.position)
+		draw_preview.queue_redraw()
 
 
 func _on_gui_input_magnify_gesture(event: InputEventMagnifyGesture) -> void:
@@ -1426,9 +1423,10 @@ func _on_module_setting_changed(module_folder: String, setting_id: String, value
 
 
 func _on_state_changed(new_state: Timeline.State) -> void:
-	match new_state:
-		Timeline.State.SELECT: _on_select_mode_button_pressed()
-		Timeline.State.SPLIT:  _on_split_mode_button_pressed()
+	if new_state == Timeline.State.SELECT:
+		_on_select_mode_button_pressed()
+	elif new_state == Timeline.State.SPLIT:
+		_on_split_mode_button_pressed()
 
 	draw_mode.queue_redraw()
 	draw_playhead.queue_redraw()
@@ -1436,7 +1434,7 @@ func _on_state_changed(new_state: Timeline.State) -> void:
 
 func _update_track_height(new_height: float) -> void:
 	Timeline.track_height = clampf(new_height, TRACK_HEIGHT_LIMIT.x, TRACK_HEIGHT_LIMIT.y)
-	Timeline.track_total_size = Timeline.track_height + Timeline.TRACK_LINE_WIDTH
+	Timeline.track_total_size = Timeline.track_height + 1.0
 	custom_minimum_size.y = Timeline.track_total_size * TrackLogic.tracks.size()
 	draw_all()
 

@@ -5,6 +5,7 @@
 #include "encoder.hpp"
 #include "ffmpeg.hpp"
 #include "video.hpp"
+#include "video_thumbnailer.hpp"
 
 #include <gdextension_interface.h>
 #include <godot_cpp/core/class_db.hpp>

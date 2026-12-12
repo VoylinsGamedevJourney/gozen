@@ -12,16 +12,13 @@ enum State {
 	RESIZING, SPEEDING, FADING, BOX_SELECTING }
 
 
-const TRACK_LINE_WIDTH: int = 1
-
-
 var current_state: State = State.SELECT: set = set_state
 var zoom: float = 1.0: set = set_zoom
 var scroll_x: float: set = set_scroll_x
 var scroll_y: float: set = set_scroll_y
 
 var track_height: float = 34.0 ## Default minimum is 34.
-var track_total_size: float = track_height + TRACK_LINE_WIDTH
+var track_total_size: float = track_height + 1 # 1 == track line
 
 var draggable: Draggable = null
 var drop_valid: bool = false

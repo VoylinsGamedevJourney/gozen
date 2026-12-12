@@ -46,13 +46,12 @@ func load_data(file_id: int) -> void:
 	label_path.tooltip_text = file.path
 
 	var type: String
-	match file.type:
-		Type.VIDEO: label_type.text = "Video"
-		Type.AUDIO: label_type.text = "Audio"
-		Type.IMAGE: label_type.text = "Image"
-		Type.TEXT: label_type.text = "Text"
-		Type.COLOR: label_type.text = "Color"
-		Type.SCENE: label_type.text = "Scene"
+	if file.type == Type.VIDEO: label_type.text = "Video"
+	elif file.type == Type.TEXT: label_type.text = "Text"
+	elif file.type == Type.AUDIO: label_type.text = "Audio"
+	elif file.type == Type.IMAGE: label_type.text = "Image"
+	elif file.type == Type.COLOR: label_type.text = "Color"
+	elif file.type == Type.SCENE: label_type.text = "Scene"
 
 	if not file.path.begins_with("temp://"):
 		label_size.text = String.humanize_size(

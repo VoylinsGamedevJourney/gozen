@@ -78,13 +78,12 @@ func _parse_time_to_frame(time_text: String) -> int:
 		return -1
 
 	var total_seconds: float = 0.0
-	match parts.size():
-		1:
-			total_seconds = parts[0].to_float()
-		2:
-			total_seconds = (parts[0].to_int() * 60.0) + parts[1].to_float()
-		3:
-			total_seconds = (parts[0].to_int() * 3600.0) + (parts[1].to_int() * 60.0) + parts[2].to_float()
+	if parts.size() == 1:
+		total_seconds = parts[0].to_float()
+	elif parts.size() == 2:
+		total_seconds = (parts[0].to_int() * 60.0) + parts[1].to_float()
+	elif parts.size() == 3:
+		total_seconds = (parts[0].to_int() * 3600.0) + (parts[1].to_int() * 60.0) + parts[2].to_float()
 
 	var target_frame: int = roundi(total_seconds * Project.data.framerate)
 	return clampi(target_frame, 0, max_frame)

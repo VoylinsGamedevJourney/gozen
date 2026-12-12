@@ -1,13 +1,33 @@
 extends Control
 
-
 const FADE_HANDLE_SIZE: float = 3.5
 const CLIP_TEXT_OFFSET: Vector2 = Vector2(5, 12)
+
+const SPLIT_PREVIEW_TRACK_HEIGHT: float = 50.0
+const WAVE_HEIGHT_RATIO: float = 0.4
+
+const PREVIEW_CELL_WIDTH: float = 48.0
+const PREVIEW_CELL_HEIGHT: float = 27.0
+const PREVIEW_SHEET_COLUMNS: int = 15
+const PREVIEW_SHEET_ROWS: int = 8
+const PREVIEW_THUMBS_PER_SHEET: int = PREVIEW_SHEET_COLUMNS * PREVIEW_SHEET_ROWS
+
+
+var _audio_wave: PackedFloat32Array
+var _has_visual_preview: bool
 
 
 
 func _ready() -> void:
 	Settings.on_waveform_update.connect(queue_redraw)
+	Thumbnailer.thumb_generated.connect(queue_redraw.unbind(1))
+	Thumbnailer.clip_preview_sheets_generated.connect(queue_redraw.unbind(1))
+	Settings.on_module_setting_changed.connect(_on_module_setting_changed)
+
+
+func _on_module_setting_changed(module_folder: String, setting_id: String, _value: Variant) -> void:
+	if module_folder == "core_timeline_panel" and setting_id == "clip_previews":
+		queue_redraw()
 
 
 func _draw() -> void:
@@ -16,6 +36,7 @@ func _draw() -> void:
 	var scroll_amount: float = Timeline.scroll_x
 	var visible_start: int = floori(scroll_amount / zoom)
 	var visible_end: int = ceili(visible_start + (scroll_container.size.x / zoom))
+	var clip_preview_mode: int = Settings.get_module_setting("core_timeline_panel", "clip_previews", 1) as int
 
 	var visible_clips: Array[ClipData] = _get_visible(visible_start, visible_end)
 	var handled_clips: Array[ClipData] = []
@@ -36,21 +57,20 @@ func _draw() -> void:
 		var clip_rect: Rect2 = Rect2(box_pos, Vector2(clip.duration * zoom, Timeline.track_height))
 		var text_pos_x: float = box_pos.x
 		var clip_end_x: float = box_pos.x + (clip.duration * zoom)
-
 		if text_pos_x < scroll_amount and text_pos_x + CLIP_TEXT_OFFSET.x <= clip_end_x:
 			text_pos_x = scroll_amount
 
 		var visible_rect: Rect2 = Rect2(scroll_amount - 100, box_pos.y, scroll_container.size.x + 200, Timeline.track_height)
 		var final_rect: Rect2 = clip_rect.intersection(visible_rect)
 		if final_rect.size.x > 0:
+			# Match statements in GDScript are slower and since this runs too much, we do it this way.
 			var type_str: String = "Unknown"
-			match clip.type:
-				Type.IMAGE: type_str = "Image"
-				Type.AUDIO: type_str = "Audio"
-				Type.VIDEO: type_str = "Video"
-				Type.COLOR: type_str = "Color"
-				Type.TEXT:  type_str = "Text"
-				Type.SCENE:   type_str = "Scene"
+			if clip.type == Type.IMAGE: type_str = "Image"
+			elif clip.type == Type.AUDIO: type_str = "Audio"
+			elif clip.type == Type.VIDEO: type_str = "Video"
+			elif clip.type == Type.COLOR: type_str = "Color"
+			elif clip.type == Type.SCENE: type_str = "Scene"
+			elif clip.type == Type.TEXT: type_str = "Text"
 			var state_suffix: String = "Focus" if box_type == 1 else "Normal"
 			var style_name: String = "Clip" + type_str + state_suffix
 			if not has_theme_stylebox(style_name, "Timeline") and clip.type == Type.SCENE:
@@ -59,7 +79,7 @@ func _draw() -> void:
 				var style: StyleBox = get_theme_stylebox(style_name, "Timeline")
 				draw_style_box(style, final_rect)
 
-		# - Audio waves (Part of clip blocks)
+		# - Create audio wave data
 		var wave_file_id: int = clip.file
 		var wave_offset_sec: float = 0.0
 		if clip.effects.ato_active and clip.effects.ato_file != -1:
@@ -78,17 +98,35 @@ func _draw() -> void:
 		elif clip.effects.audio_stream_index == -1:
 			wave_dict = wave_streams.get(-1, wave_streams.values()[0] if wave_streams.size() > 0 else {})
 
-		if not wave_dict.is_empty() and (zoom >= 0.01 or final_rect.size.x >= 4):
-			var lod: int = 1
-			if zoom < 0.2:
-				lod = 16
-			elif zoom < 0.8:
-				lod = 4
+		var lod: int = 1
+		if zoom < 0.2:
+			lod = 16
+		elif zoom < 0.8:
+			lod = 4
 
-			var audio_wave: PackedFloat32Array = wave_dict[lod]
+		_audio_wave = wave_dict.get(lod, PackedFloat32Array()) as PackedFloat32Array
+		_has_visual_preview = clip_preview_mode != 0 and (clip.type & Type.GROUP_VISUAL) != 0
+
+		# - Clip previews (Drawn behind audio waves when overlapping)
+		if clip_preview_mode != 0 and final_rect.size.x >= 4.0 and clip_rect.size.x >= 8.0:
+			var preview_rect: Rect2 = clip_rect
+			if _has_visual_preview and !_audio_wave.is_empty() and Timeline.track_height >= SPLIT_PREVIEW_TRACK_HEIGHT:
+				preview_rect.size.y = clip_rect.size.y * (1.0 - WAVE_HEIGHT_RATIO)
+			_draw_clip_previews(clip, preview_rect, visible_rect, clip_preview_mode)
+
+		# - Audio waves
+		if !_audio_wave.is_empty() and (zoom >= 0.01 or final_rect.size.x >= 4):
 			var wave_begin: int = int((clip.begin - int(wave_offset_sec * Project.data.framerate)) / float(lod))
 			var is_muted: bool = TrackLogic.tracks[clip.track].is_muted or clip.effects.is_muted
-			_draw_wave(clip, audio_wave, wave_begin, int(clip.duration / float(lod)), clip_rect, clip.speed, lod, scroll_container, is_muted)
+			var wave_rect: Rect2 = clip_rect
+			if _has_visual_preview:
+				var wave_height: float = clip_rect.size.y * WAVE_HEIGHT_RATIO
+				wave_rect = Rect2(
+						clip_rect.position.x,
+						clip_rect.position.y + (clip_rect.size.y - wave_height),
+						clip_rect.size.x,
+						wave_height)
+			_draw_wave(clip, wave_begin, int(clip.duration / float(lod)), wave_rect, clip.speed, lod, scroll_container, is_muted)
 
 		# - Fading handles + amount
 		var show_handles: bool = false
@@ -148,9 +186,86 @@ func _get_visible(start: int, end: int) -> Array[ClipData]:
 	return data
 
 
-func _draw_wave(clip: ClipData, wave_data: PackedFloat32Array, begin: int, duration: int, rect: Rect2, speed: float, lod: int, scroll_container: ScrollContainer, is_muted: bool) -> void:
-	if wave_data.is_empty():
+func _draw_clip_previews(clip: ClipData, clip_rect: Rect2, visible_rect: Rect2, preview_mode: int) -> void:
+	if !(clip.type & (Type.VIDEO | Type.IMAGE)):
 		return
+
+	var file: FileData = FileLogic.get_data(clip.file)
+	if !file:
+		return
+
+	var preview_bounds: Rect2 = clip_rect.grow_individual(-1.0, -1.0, -1.0, -1.0)
+	var visible_preview_bounds: Rect2 = preview_bounds.intersection(visible_rect)
+	if visible_preview_bounds.size.x <= 0.0 or visible_preview_bounds.size.y <= 0.0:
+		return
+
+	var preview_height: float = preview_bounds.size.y
+	var preview_width: float = preview_height * (PREVIEW_CELL_WIDTH / PREVIEW_CELL_HEIGHT)
+	if preview_mode == 1: # Minimal: start (and end if wide enough).
+		var start_slot_rect: Rect2 = Rect2(
+				preview_bounds.position.x,
+				preview_bounds.position.y,
+				preview_width,
+				preview_height)
+		_draw_single_clip_preview(clip, file, start_slot_rect, visible_preview_bounds, clip.begin)
+
+		if preview_bounds.size.x >= preview_width * 2.0:
+			var end_slot_rect: Rect2 = Rect2(
+					preview_bounds.end.x - preview_width,
+					preview_bounds.position.y,
+					preview_width,
+					preview_height)
+			var end_source_frame: int = clip.begin + floori(float(maxi(0, clip.duration - 1)) * clip.speed)
+			_draw_single_clip_preview(clip, file, end_slot_rect, visible_preview_bounds, end_source_frame)
+	elif preview_mode == 2: # Continuous.
+		var zoom: float = Timeline.zoom
+		var first_slot: int = maxi(0, floori((visible_preview_bounds.position.x - preview_bounds.position.x) / preview_width))
+		var last_slot: int = floori((visible_preview_bounds.end.x - preview_bounds.position.x) / preview_width)
+
+		for slot_index: int in range(first_slot, last_slot + 1):
+			var slot_x: float = preview_bounds.position.x + (float(slot_index) * preview_width)
+			var slot_rect: Rect2 = Rect2(slot_x, preview_bounds.position.y, preview_width, preview_height)
+			var timeline_frame_offset: float = (float(slot_index) * preview_width) / zoom
+			var source_frame: int = clip.begin + floori(timeline_frame_offset * clip.speed)
+			_draw_single_clip_preview(clip, file, slot_rect, visible_preview_bounds, source_frame)
+
+
+func _draw_single_clip_preview(clip: ClipData, file: FileData, slot_rect: Rect2, visible_preview_bounds: Rect2, source_frame: int) -> void:
+	var draw_rect_clipped: Rect2 = slot_rect.intersection(visible_preview_bounds)
+	if draw_rect_clipped.size.x <= 0.0 or draw_rect_clipped.size.y <= 0.0:
+		return
+
+	var u_start: float = (draw_rect_clipped.position.x - slot_rect.position.x) / slot_rect.size.x
+	var u_width: float = draw_rect_clipped.size.x / slot_rect.size.x
+	if clip.type == Type.IMAGE:
+		if not file.path.begins_with("temp://") and not Thumbnailer.data.has(file.path):
+			Thumbnailer.get_thumb(file) # Trigger thumbnail generation without drawing placeholder.
+			return
+		var thumb_texture: Texture2D = Thumbnailer.get_thumb(file)
+		if !thumb_texture:
+			return
+		var tex_size: Vector2 = thumb_texture.get_size()
+		var image_src_rect: Rect2 = Rect2(u_start * tex_size.x, 0.0, u_width * tex_size.x, tex_size.y)
+		draw_texture_rect_region(thumb_texture, draw_rect_clipped, image_src_rect)
+		return
+	var second_index: int = maxi(0, floori(float(source_frame) / Project.data.framerate))
+	var sheet_index: int = int(second_index / float(PREVIEW_THUMBS_PER_SHEET))
+	var index_in_sheet: int = second_index % PREVIEW_THUMBS_PER_SHEET
+	var column: int = index_in_sheet % PREVIEW_SHEET_COLUMNS
+	var row: int = int(index_in_sheet / float(PREVIEW_SHEET_COLUMNS))
+	var sheet_texture: Texture2D = Thumbnailer.get_clip_preview_sheet(file, sheet_index)
+	if !sheet_texture:
+		return
+
+	var sheet_src_rect: Rect2 = Rect2(
+			(float(column) + u_start) * PREVIEW_CELL_WIDTH,
+			float(row) * PREVIEW_CELL_HEIGHT,
+			u_width * PREVIEW_CELL_WIDTH,
+			PREVIEW_CELL_HEIGHT)
+	draw_texture_rect_region(sheet_texture, draw_rect_clipped, sheet_src_rect)
+
+
+func _draw_wave(clip: ClipData, begin: int, duration: int, rect: Rect2, speed: float, lod: int, scroll_container: ScrollContainer, is_muted: bool) -> void:
 	var zoom: float = Timeline.zoom * lod
 	var height: float = rect.size.y
 	var base_x: float = rect.position.x
@@ -167,12 +282,10 @@ func _draw_wave(clip: ClipData, wave_data: PackedFloat32Array, begin: int, durat
 		start_i = floori((scroll_start - base_x) / zoom)
 	if base_x + (duration * zoom) > scroll_end:
 		end_i = ceili((scroll_end - base_x) / zoom)
-
 	start_i -= start_i % step
 
 	var waveform_style: int = Settings.get_audio_waveform_style()
 	var waveform_amp: float = Settings.get_audio_waveform_amp()
-
 	var volume_effects: Array[Effect] = []
 	var peak_db: float = 0.0
 	for effect: Effect in clip.effects.audio:
@@ -183,18 +296,17 @@ func _draw_wave(clip: ClipData, wave_data: PackedFloat32Array, begin: int, durat
 
 	for i: int in range(start_i, end_i, step):
 		var wave_index: int = begin + int(i * speed)
-		if wave_index < 0 or wave_index >= wave_data.size():
+		if wave_index < 0 or wave_index >= _audio_wave.size():
 			continue
 
 		var max_value: float = 0.0
-		var check_end: int = mini(wave_index + maxi(1, int(step * speed)), wave_data.size())
+		var check_end: int = mini(wave_index + maxi(1, int(step * speed)), _audio_wave.size())
 		for index: int in range(wave_index, check_end):
-			if wave_data[index] > max_value:
-				max_value = wave_data[index]
+			if _audio_wave[index] > max_value:
+				max_value = _audio_wave[index]
 
 		var volume_linear: float = 1.0
 		var frame_offset: int = i * lod
-
 		for effect: Effect in volume_effects:
 			if effect.id == "volume":
 				var vol_db: float = effect.get_value(effect.params[0], frame_offset)
@@ -202,18 +314,15 @@ func _draw_wave(clip: ClipData, wave_data: PackedFloat32Array, begin: int, durat
 			elif effect.id == "normalize":
 				var target_db: float = effect.get_value(effect.params[0], frame_offset)
 				volume_linear *= db_to_linear(target_db - peak_db)
-
 		volume_linear *= Math.calculate_fade(frame_offset, clip, false)
 
 		var normalized_height: float = max_value * waveform_amp * volume_linear
 		var block_height: float = clampf(normalized_height * (height * 0.9), 0, height)
 		var block_pos_y: float = base_y # TOP_TO_BOTTOM style.
-
-		match waveform_style:
-			SettingsData.AudioWaveformStyle.CENTER:
-				block_pos_y = base_y + (height - block_height) / 2.0
-			SettingsData.AudioWaveformStyle.BOTTOM_TO_TOP:
-				block_pos_y = base_y + height - block_height
+		if waveform_style == SettingsData.AudioWaveformStyle.CENTER:
+			block_pos_y = base_y + (height - block_height) / 2.0
+		elif waveform_style == SettingsData.AudioWaveformStyle.BOTTOM_TO_TOP:
+			block_pos_y = base_y + height - block_height
 
 		var wave_color: Color = get_theme_color("audio_wave", "Timeline")
 		if is_muted:

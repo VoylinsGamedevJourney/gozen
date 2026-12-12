@@ -27,7 +27,7 @@ func get_buffer_data(effect: Effect, frame_nr: int, resolution: Vector2i, pass_i
 	_frame_nr = frame_nr
 	_resolution = resolution
 	for effect_param: EffectParam in effect.params:
-		# First do matrix handling
+		# First do matrix handling.
 		if effect_param.id in effect.matrix_map:
 			var matrix_type: Matrix.M_Type = effect.matrix_map[effect_param.id]
 
@@ -39,55 +39,54 @@ func get_buffer_data(effect: Effect, frame_nr: int, resolution: Vector2i, pass_i
 				processed_matrices.append(matrix_type)
 			continue
 
-		# Next up individual variable handling
+		# Next up individual variable handling.
 		var value: Variant = effect.get_value(effect_param, _frame_nr)
-
-		match typeof(value):
-			TYPE_BOOL:
-				_pad_stream(stream, 4)
-				stream.put_32(1 if value else 0)
-			TYPE_INT:
-				_pad_stream(stream, 4)
-				stream.put_32(value as int)
-			TYPE_FLOAT:
-				_pad_stream(stream, 4)
-				stream.put_float(value as float)
-			TYPE_VECTOR2, TYPE_VECTOR2I:
-				_pad_stream(stream, 8)
-				stream.put_float(value.x as float)
-				stream.put_float(value.y as float)
-			TYPE_VECTOR3, TYPE_VECTOR3I:
-				_pad_stream(stream, 16)
-				stream.put_float(value.x as float)
-				stream.put_float(value.y as float)
-				stream.put_float(value.z as float)
-			TYPE_VECTOR4, TYPE_VECTOR4I:
-				_pad_stream(stream, 16)
-				stream.put_float(value.x as float)
-				stream.put_float(value.y as float)
-				stream.put_float(value.z as float)
-				stream.put_float(value.w as float)
-			TYPE_COLOR:
-				_pad_stream(stream, 16)
-				stream.put_float(value.r as float)
-				stream.put_float(value.g as float)
-				stream.put_float(value.b as float)
-				stream.put_float(value.a as float)
-			TYPE_PACKED_VECTOR2_ARRAY: # Mainly used for roto-scoping effect right now.
-				_pad_stream(stream, 16)
-				var array_size: int = (value as PackedVector2Array).size()
-				stream.put_32(array_size) # point_count parameter.
-				_pad_stream(stream, 16) # Pad to next 16 for the array layout.
-				for i: int in 64: # Max 64 points.
-					if i < array_size:
-						stream.put_float(value[i].x as float)
-						stream.put_float(value[i].y as float)
-					else:
-						stream.put_float(0.0)
-						stream.put_float(0.0)
-					stream.put_float(0.0) # Padding for vec4.
-					stream.put_float(0.0) # Padding for vec4.
-			_: _error("Unsupported type! %s-%s" % [value, typeof(value)])
+		var type: int = typeof(value)
+		if type == TYPE_BOOL:
+			_pad_stream(stream, 4)
+			stream.put_32(1 if value else 0)
+		elif type == TYPE_INT:
+			_pad_stream(stream, 4)
+			stream.put_32(value as int)
+		elif type == TYPE_FLOAT:
+			_pad_stream(stream, 4)
+			stream.put_float(value as float)
+		elif type in [TYPE_VECTOR2, TYPE_VECTOR2I]:
+			_pad_stream(stream, 8)
+			stream.put_float(value.x as float)
+			stream.put_float(value.y as float)
+		elif type in [TYPE_VECTOR3, TYPE_VECTOR3I]:
+			_pad_stream(stream, 16)
+			stream.put_float(value.x as float)
+			stream.put_float(value.y as float)
+			stream.put_float(value.z as float)
+		elif type in [TYPE_VECTOR4, TYPE_VECTOR4I]:
+			_pad_stream(stream, 16)
+			stream.put_float(value.x as float)
+			stream.put_float(value.y as float)
+			stream.put_float(value.z as float)
+			stream.put_float(value.w as float)
+		elif type == TYPE_COLOR:
+			_pad_stream(stream, 16)
+			stream.put_float(value.r as float)
+			stream.put_float(value.g as float)
+			stream.put_float(value.b as float)
+			stream.put_float(value.a as float)
+		elif type == TYPE_PACKED_VECTOR2_ARRAY: # Mainly used for roto-scoping effect right now.
+			_pad_stream(stream, 16)
+			var array_size: int = (value as PackedVector2Array).size()
+			stream.put_32(array_size) # point_count parameter.
+			_pad_stream(stream, 16) # Pad to next 16 for the array layout.
+			for i: int in 64: # Max 64 points.
+				if i < array_size:
+					stream.put_float(value[i].x as float)
+					stream.put_float(value[i].y as float)
+				else:
+					stream.put_float(0.0)
+					stream.put_float(0.0)
+				stream.put_float(0.0) # Padding for vec4.
+				stream.put_float(0.0) # Padding for vec4.
+		else: _error("Unsupported type! %s-%s" % [value, typeof(value)])
 
 	_pad_stream(stream, 4)
 	stream.put_32(pass_index)
@@ -113,16 +112,15 @@ func _handle_matrix(type: Matrix.M_Type) -> PackedFloat32Array:
 	var project_resolution: Vector2 = Vector2(Project.get_resolution())
 	var current_resolution: Vector2 = Vector2(_resolution)
 	var ratio: Vector2 = current_resolution / project_resolution
-	match type:
-		Matrix.M_Type.TRANSFORM:
-			for key: String in Matrix.get_transform_matrix_variables():
-				data[key] = _effect.get_value(param_map[key], _frame_nr)
-				if key == "position" or key == "pivot":
-					data[key] = Vector2(data[key] as Vector2i) * ratio
-			return Matrix.calculate_transform_matrix(data)
-		_:
-			_error("Invalid matrix data type! %s" % type)
-			return []
+	if type == Matrix.M_Type.TRANSFORM:
+		for key: String in Matrix.get_transform_matrix_variables():
+			data[key] = _effect.get_value(param_map[key], _frame_nr)
+			if key == "position" or key == "pivot":
+				data[key] = Vector2(data[key] as Vector2i) * ratio
+		return Matrix.calculate_transform_matrix(data)
+	else:
+		_error("Invalid matrix data type! %s" % type)
+		return []
 
 
 func free_rids(device: RenderingDevice) -> void:

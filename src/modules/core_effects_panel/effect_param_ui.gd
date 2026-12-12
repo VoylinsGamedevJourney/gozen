@@ -83,26 +83,26 @@ func create_param_control(param: EffectParam, update_call: Callable, effect_ui: 
 			custom_node.call("setup", param, update_call, value)
 		return custom_node
 
-	match typeof(value):
-		TYPE_STRING:
-			return _create_string_control(param, update_call, effect_ui)
-		TYPE_BOOL:
-			var check_button: CheckButton = CheckButton.new()
-			check_button.toggled.connect(update_call)
-			check_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			return check_button
-		TYPE_INT, TYPE_FLOAT:
-			if param.id in ["text_h_align", "text_v_align", "mode", "font_weight"]:
-				return _create_enum_option_control(param, update_call)
-			return _create_scalar_control(param, value, update_call)
-		TYPE_VECTOR2, TYPE_VECTOR2I:
-			return _create_vector2_control(param, value, update_call)
-		TYPE_COLOR:
-			var color_picker: ColorPickerButton = ColorPickerButton.new()
-			color_picker.custom_minimum_size.x = 40
-			color_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-			color_picker.color_changed.connect(update_call)
-			return color_picker
+	var type: int = typeof(value)
+	if type == TYPE_STRING:
+		return _create_string_control(param, update_call, effect_ui)
+	elif type == TYPE_BOOL:
+		var check_button: CheckButton = CheckButton.new()
+		check_button.toggled.connect(update_call)
+		check_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		return check_button
+	elif type in [TYPE_INT, TYPE_FLOAT]:
+		if param.id in ["text_h_align", "text_v_align", "mode", "font_weight"]:
+			return _create_enum_option_control(param, update_call)
+		return _create_scalar_control(param, value, update_call)
+	elif type in [TYPE_VECTOR2, TYPE_VECTOR2I]:
+		return _create_vector2_control(param, value, update_call)
+	elif type == TYPE_COLOR:
+		var color_picker: ColorPickerButton = ColorPickerButton.new()
+		color_picker.custom_minimum_size.x = 40
+		color_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		color_picker.color_changed.connect(update_call)
+		return color_picker
 	return Control.new()
 
 

@@ -6,22 +6,22 @@ enum SPLIT_AUDIO { NONE, SHIFT, CTRL }
 @onready var scroll_container: ScrollContainer = get_parent().get_parent()
 
 
-var draggable: Draggable = null
+var _draggable: Draggable = null
 
-var offset_frames: int = 0
-var split_audio: SPLIT_AUDIO = SPLIT_AUDIO.NONE
+var _offset_frames: int = 0
+var _split_audio: SPLIT_AUDIO = SPLIT_AUDIO.NONE
 
-var preview_size: Vector2 = Vector2.ZERO
-var preview_pos: Vector2 = Vector2.ZERO
+var _preview_size: Vector2 = Vector2.ZERO
+var _preview_pos: Vector2 = Vector2.ZERO
 
-var box_pos: Vector2 = Vector2.ZERO
-var clip_rect: Rect2 = Rect2()
+var _box_pos: Vector2 = Vector2.ZERO
+var _clip_rect: Rect2 = Rect2()
 
-var wave_file_id: int = 0
-var wave_offset: float = 0.0 ## In seconds.
-var wave_streams: Dictionary = {}
-var wave_dict: Dictionary = {}
-var is_muted: bool = false
+var _wave_file_id: int = 0
+var _wave_offset: float = 0.0 ## In seconds.
+var _wave_streams: Dictionary = {}
+var _wave_dict: Dictionary = {}
+var _is_muted: bool = false
 
 
 
@@ -36,78 +36,78 @@ func _draw() -> void:
 
 
 func _get_wave_dict(index: int) -> Dictionary:
-	if wave_streams.is_empty():
+	if _wave_streams.is_empty():
 		return {}
-	elif wave_streams.has(index):
-		return wave_streams[index]
+	elif _wave_streams.has(index):
+		return _wave_streams[index]
 	elif index != -1:
 		return {}
-	return wave_streams[-1] if wave_streams.has(-1) else wave_streams.values()[0]
+	return _wave_streams[-1] if _wave_streams.has(-1) else _wave_streams.values()[0]
 
 
 func _set_wave_source(clip: ClipData) -> void:
-	wave_file_id = clip.file
-	wave_offset = 0.0
+	_wave_file_id = clip.file
+	_wave_offset = 0.0
 	var effects: ClipEffects = clip.effects
 
 	if clip.effects and effects.ato_active and effects.ato_file != -1:
-		wave_file_id = effects.ato_file
-		wave_offset = effects.ato_offset
+		_wave_file_id = effects.ato_file
+		_wave_offset = effects.ato_offset
 		return
 
 	var target_file: FileData = FileLogic.get_data(clip.file)
 	if target_file and target_file.ato_active and target_file.ato_file != -1:
-		wave_file_id = target_file.ato_file
-		wave_offset = target_file.ato_offset
+		_wave_file_id = target_file.ato_file
+		_wave_offset = target_file.ato_offset
 
 
 #--- HANDLERS ---
 
 func _handle_draggable() -> void:
-	draggable = Timeline.draggable
+	_draggable = Timeline.draggable
 	var default_split: bool = Settings.get_module_setting("core_timeline_panel", "video_drag_default_split", false)
-	if draggable.is_file:
+	if _draggable.is_file:
 		var split_all_audio: bool = Input.is_key_pressed(KEY_SHIFT)
 		if default_split:
 			split_all_audio = not split_all_audio
 
 		if split_all_audio:
-			split_audio = SPLIT_AUDIO.SHIFT
+			_split_audio = SPLIT_AUDIO.SHIFT
 		elif Input.is_key_pressed(KEY_CTRL):
-			split_audio = SPLIT_AUDIO.NONE
+			_split_audio = SPLIT_AUDIO.NONE
 		else:
-			split_audio = SPLIT_AUDIO.CTRL
-		offset_frames = 0
-		for file_id: int in draggable.ids:
-			offset_frames += _handle_draggable_file(FileLogic.get_data(file_id))
+			_split_audio = SPLIT_AUDIO.CTRL
+		_offset_frames = 0
+		for file_id: int in _draggable.ids:
+			_offset_frames += _handle_draggable_file(FileLogic.get_data(file_id))
 		return
 
 	# For preview clips only.
-	for clip_id: int in draggable.ids:
+	for clip_id: int in _draggable.ids:
 		var clip: ClipData = ClipLogic.get_data(clip_id)
 		var track: int = clip.track
-		preview_pos.x = (clip.start + draggable.frame_offset) * Timeline.zoom
-		preview_pos.y = (track + draggable.track_offset) * Timeline.track_total_size
-		preview_size.x = clip.duration * Timeline.zoom
-		preview_size.y = Timeline.track_height
+		_preview_pos.x = (clip.start + _draggable.frame_offset) * Timeline.zoom
+		_preview_pos.y = (track + _draggable.track_offset) * Timeline.track_total_size
+		_preview_size.x = clip.duration * Timeline.zoom
+		_preview_size.y = Timeline.track_height
 
-		clip_rect = Rect2(preview_pos, preview_size)
-		_draw_preview_box(clip_rect)
+		_clip_rect = Rect2(_preview_pos, _preview_size)
+		_draw_preview_box(_clip_rect)
 		_set_wave_source(clip)
 
-		wave_streams = FileLogic.audio_wave.get(wave_file_id, {})
-		wave_dict = _get_wave_dict(clip.effects.audio_stream_index)
-		if not wave_dict.is_empty():
-			var begin: int = (clip.begin - int(wave_offset * Project.data.framerate))
-			is_muted = TrackLogic.tracks[track].is_muted or clip.effects.is_muted
-			_draw_wave(begin, clip.duration, clip.speed)
+		_wave_streams = FileLogic.audio_wave.get(_wave_file_id, {})
+		_wave_dict = _get_wave_dict(clip.effects.audio_stream_index)
+		if not _wave_dict.is_empty():
+			var begin: int = (clip.begin - int(_wave_offset * Project.data.framerate))
+			_is_muted = TrackLogic.tracks[track].is_muted or clip.effects.is_muted
+			_draw_wave(begin, clip.duration, clip.speed, _should_draw_wave_bottom_section(clip.type))
 
 
 func _handle_draggable_file(file: FileData) -> int: ## Returns file duration.
 	var multi_audio_streams: bool = file.audio_streams.size() > 0
 	var is_video: bool = file.type & Type.VIDEO
-	var is_split_video: bool = multi_audio_streams and is_video and split_audio != 0
-	preview_size = Vector2(file.duration * Timeline.zoom, Timeline.track_height)
+	var is_split_video: bool = multi_audio_streams and is_video and _split_audio != 0
+	_preview_size = Vector2(file.duration * Timeline.zoom, Timeline.track_height)
 	if is_split_video:
 		_draw_split_video_preview(file)
 	else:
@@ -136,74 +136,74 @@ func _draw_clip_resize_preview(clip: ClipData, is_speeding: bool) -> void:
 
 	if is_speeding: draw_speed = (clip.duration * clip.speed) / float(maxi(draw_length, 1))
 
-	preview_pos = Vector2(draw_start * Timeline.zoom, clip.track * Timeline.track_total_size)
-	preview_size = Vector2(draw_length * Timeline.zoom, Timeline.track_height)
-	box_pos = Vector2(clip.start * Timeline.zoom, Timeline.track_total_size * clip.track)
+	_preview_pos = Vector2(draw_start * Timeline.zoom, clip.track * Timeline.track_total_size)
+	_preview_size = Vector2(draw_length * Timeline.zoom, Timeline.track_height)
+	_box_pos = Vector2(clip.start * Timeline.zoom, Timeline.track_total_size * clip.track)
 
 	var clip_size: Vector2 = Vector2(clip.duration * Timeline.zoom, Timeline.track_height)
-	clip_rect = Rect2(box_pos, clip_size)
+	_clip_rect = Rect2(_box_pos, clip_size)
 
 	# Drawing the original clip box and actual resized box.
-	draw_rect(clip_rect, get_theme_color("speeding", "Timeline") if is_speeding else get_theme_color("resizing", "Timeline"))
+	draw_rect(_clip_rect, get_theme_color("speeding", "Timeline") if is_speeding else get_theme_color("resizing", "Timeline"))
 
 	# Clip rect is re-used for the preview.
-	clip_rect = Rect2(preview_pos, preview_size)
-	draw_style_box(get_theme_stylebox("ClipPreview", "Timeline"), clip_rect)
+	_clip_rect = Rect2(_preview_pos, _preview_size)
+	draw_style_box(get_theme_stylebox("ClipPreview", "Timeline"), _clip_rect)
 
 	_set_wave_source(clip)
-	wave_streams = FileLogic.audio_wave.get(wave_file_id, {})
-	wave_dict = _get_wave_dict(clip.effects.audio_stream_index)
-	if not wave_dict.is_empty():
-		var begin: int = (draw_begin - int(wave_offset * Project.data.framerate))
-		is_muted = TrackLogic.tracks[clip.track].is_muted or clip.effects.is_muted
-		_draw_wave(begin, draw_length, draw_speed)
+	_wave_streams = FileLogic.audio_wave.get(_wave_file_id, {})
+	_wave_dict = _get_wave_dict(clip.effects.audio_stream_index)
+	if not _wave_dict.is_empty():
+		var begin: int = (draw_begin - int(_wave_offset * Project.data.framerate))
+		_is_muted = TrackLogic.tracks[clip.track].is_muted or clip.effects.is_muted
+		_draw_wave(begin, draw_length, draw_speed, _should_draw_wave_bottom_section(clip.type))
 
 
 #--- DRAW LOGIC ---
 
 func _draw_split_video_preview(file: FileData) -> void:
 	var video_preview_position: Vector2 = Vector2(
-			(draggable.frame_offset + offset_frames) * Timeline.zoom,
-			draggable.track_offset * Timeline.track_total_size)
-	_draw_preview_box(Rect2(video_preview_position, preview_size))
+			(_draggable.frame_offset + _offset_frames) * Timeline.zoom,
+			_draggable.track_offset * Timeline.track_total_size)
+	_draw_preview_box(Rect2(video_preview_position, _preview_size))
 
-	wave_streams = FileLogic.audio_wave.get(file.id, {})
-	if split_audio == SPLIT_AUDIO.CTRL:
+	_wave_streams = FileLogic.audio_wave.get(file.id, {})
+	if _split_audio == SPLIT_AUDIO.CTRL:
 		var stream_index: int = file.audio_streams[0]
-		wave_dict = _get_wave_dict(stream_index)
-		if !wave_dict.is_empty():
-			clip_rect = Rect2(video_preview_position, preview_size)
-			is_muted = false
-			_draw_wave(0, file.duration, 1.0)
+		_wave_dict = _get_wave_dict(stream_index)
+		if !_wave_dict.is_empty():
+			_clip_rect = Rect2(video_preview_position, _preview_size)
+			_is_muted = false
+			_draw_wave(0, file.duration, 1.0, _should_draw_wave_bottom_section(file.type))
 
 	# Draw audio previews.
-	var start_i: int = 0 if split_audio == SPLIT_AUDIO.SHIFT else 1
+	var start_i: int = 0 if _split_audio == SPLIT_AUDIO.SHIFT else 1
 	for i: int in range(start_i, file.audio_streams.size()):
-		var audio_track_idx: int = draggable.track_offset + 1 + (i - start_i)
+		var audio_track_idx: int = _draggable.track_offset + 1 + (i - start_i)
 		var audio_preview_position: Vector2 = Vector2(
-				(draggable.frame_offset + offset_frames) * Timeline.zoom,
+				(_draggable.frame_offset + _offset_frames) * Timeline.zoom,
 				audio_track_idx * Timeline.track_total_size)
-		clip_rect = Rect2(audio_preview_position, preview_size)
-		_draw_preview_box(clip_rect)
+		_clip_rect = Rect2(audio_preview_position, _preview_size)
+		_draw_preview_box(_clip_rect)
 
 		var stream_index: int = file.audio_streams[i]
-		wave_dict = _get_wave_dict(stream_index)
-		if not wave_dict.is_empty():
-			is_muted = false
+		_wave_dict = _get_wave_dict(stream_index)
+		if not _wave_dict.is_empty():
+			_is_muted = false
 			_draw_wave(0, file.duration, 1.0)
 
 
 func _draw_clip_preview(file: FileData) -> void:
-	preview_pos.x = (draggable.frame_offset + offset_frames) * Timeline.zoom
-	preview_pos.y = draggable.track_offset * Timeline.track_total_size
-	clip_rect = Rect2(preview_pos, preview_size)
-	_draw_preview_box(clip_rect)
+	_preview_pos.x = (_draggable.frame_offset + _offset_frames) * Timeline.zoom
+	_preview_pos.y = _draggable.track_offset * Timeline.track_total_size
+	_clip_rect = Rect2(_preview_pos, _preview_size)
+	_draw_preview_box(_clip_rect)
 	if file.type & Type.GROUP_AUDIO:
-		wave_streams = FileLogic.audio_wave.get(file.id, {})
-		wave_dict = _get_wave_dict(-1)
-		if not wave_dict.is_empty():
-			is_muted = false
-			_draw_wave(0, file.duration, 1.0)
+		_wave_streams = FileLogic.audio_wave.get(file.id, {})
+		_wave_dict = _get_wave_dict(-1)
+		if not _wave_dict.is_empty():
+			_is_muted = false
+			_draw_wave(0, file.duration, 1.0, _should_draw_wave_bottom_section(file.type))
 
 
 func _draw_preview_box(target_rect: Rect2) -> void:
@@ -215,7 +215,13 @@ func _draw_preview_box(target_rect: Rect2) -> void:
 		print("DrawPreview: The current theme does not have a ClipInvalid stylebox! (Drawing no invalid preview)")
 
 
-func _draw_wave(begin: int, total_duration: int, speed: float) -> void:
+func _should_draw_wave_bottom_section(type_flags: int) -> bool:
+	if (type_flags & Type.GROUP_VISUAL) == 0:
+		return false
+	return (Settings.get_module_setting("core_timeline_panel", "clip_previews", 1) as int) != 0
+
+
+func _draw_wave(begin: int, total_duration: int, speed: float, use_bottom_section: bool = false) -> void:
 	var lod: int = 1
 	if Timeline.zoom < 0.2:
 		lod = 16
@@ -224,14 +230,14 @@ func _draw_wave(begin: int, total_duration: int, speed: float) -> void:
 	begin /= lod
 
 	var duration: int = int(total_duration / float(lod))
-	var wave_data: PackedFloat32Array = wave_dict.get(lod, [])
+	var wave_data: PackedFloat32Array = _wave_dict.get(lod, [])
 	if wave_data.is_empty():
 		return
 
 	var zoom: float = Timeline.zoom * lod
-	var height: float = clip_rect.size.y
-	var base_x: float = clip_rect.position.x
-	var base_y: float = clip_rect.position.y
+	var height: float = _clip_rect.size.y * 48.0 if use_bottom_section else _clip_rect.size.y
+	var base_x: float = _clip_rect.position.x
+	var base_y: float = _clip_rect.position.y + (_clip_rect.size.y - height if use_bottom_section else 0.0)
 	var step: int = maxi(1, int(2.0 / zoom))
 
 	var start_i: int = 0
@@ -269,12 +275,12 @@ func _draw_wave(begin: int, total_duration: int, speed: float) -> void:
 
 		var block_x: float = base_x + (i * zoom)
 		var block_w: float = zoom * step
-		if block_x + block_w > base_x + clip_rect.size.x:
-			block_w = (base_x + clip_rect.size.x) - block_x
+		if block_x + block_w > base_x + _clip_rect.size.x:
+			block_w = (base_x + _clip_rect.size.x) - block_x
 
 		if block_w > 0:
 			var color: Color
-			if is_muted:
+			if _is_muted:
 				color = get_theme_color("audio_wave_muted", "Timeline")
 			else:
 				color = get_theme_color("audio_wave", "Timeline")

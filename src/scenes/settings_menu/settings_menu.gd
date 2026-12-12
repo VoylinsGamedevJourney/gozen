@@ -113,13 +113,12 @@ func _on_close_button_pressed() -> void:
 
 func set_mode(mode: Mode) -> void:
 	var menu_options: Dictionary = {}
-	match mode:
-		Mode.EDITOR_SETTINGS:
-			menu_options = get_settings_menu_options()
-			_editor_settings = true
-		Mode.PROJECT_SETTINGS:
-			menu_options = get_project_settings_menu_options()
-			_editor_settings = false
+	if mode == Mode.EDITOR_SETTINGS:
+		menu_options = get_settings_menu_options()
+		_editor_settings = true
+	elif mode == Mode.PROJECT_SETTINGS:
+		menu_options = get_project_settings_menu_options()
+		_editor_settings = false
 	extra_button.visible = _editor_settings
 
 	if _editor_settings:
@@ -504,39 +503,37 @@ func get_settings_menu_options() -> Dictionary: ## { String: Array }
 						setting.options, current_idx, default_idx, set_func,
 						typeof(setting.default_value), setting.description)
 			else:
-				match typeof(setting.default_value):
-					TYPE_BOOL:
-						control_node = create_check_button(
-								current_value as bool,
-								setting.default_value as bool,
-								set_func,
-								setting.description)
-					TYPE_INT:
-						control_node = create_spinbox(
-								current_value as int, setting.default_value as int,
-								setting.min_value, setting.max_value, setting.step,
-								setting.allow_lesser, setting.allow_greater, set_func,
-								"", setting.description)
-					TYPE_FLOAT:
-						control_node = create_spinbox(
-								current_value as float,
-								setting.default_value as float,
-								setting.min_value, setting.max_value, setting.step,
-								setting.allow_lesser, setting.allow_greater, set_func,
-								"", setting.description)
-					TYPE_COLOR:
-						control_node = create_color_picker(
-								current_value as Color,
-								setting.default_value as Color,
-								set_func, setting.description)
-					TYPE_STRING:
-						control_node = create_line_edit(
-								current_value as String, setting.default_value as String,
-								set_func, setting.description)
-					_: control_node = Control.new() # Fallback.
-
+				var type: int = typeof(setting.default_value)
+				if type == TYPE_BOOL:
+					control_node = create_check_button(
+							current_value as bool,
+							setting.default_value as bool,
+							set_func,
+							setting.description)
+				elif type == TYPE_INT:
+					control_node = create_spinbox(
+							current_value as int, setting.default_value as int,
+							setting.min_value, setting.max_value, setting.step,
+							setting.allow_lesser, setting.allow_greater, set_func,
+							"", setting.description)
+				elif type == TYPE_FLOAT:
+					control_node = create_spinbox(
+							current_value as float,
+							setting.default_value as float,
+							setting.min_value, setting.max_value, setting.step,
+							setting.allow_lesser, setting.allow_greater, set_func,
+							"", setting.description)
+				elif type == TYPE_COLOR:
+					control_node = create_color_picker(
+							current_value as Color,
+							setting.default_value as Color,
+							set_func, setting.description)
+				elif type == TYPE_STRING:
+					control_node = create_line_edit(
+							current_value as String, setting.default_value as String,
+							set_func, setting.description)
+				else: control_node = Control.new() # Fallback.
 			current_module_nodes.append(control_node)
-
 		if is_user_module:
 			user_modules[display_name] = current_module_nodes
 			has_user_modules = true
@@ -1213,13 +1210,12 @@ func _on_extra_button_pressed() -> void:
 
 
 func _on_extra_menu_id_pressed(action_id: int) -> void:
-	match action_id:
-		ExtraAction.EXPORT_SETTINGS:
-			_open_export_settings_dialog()
-		ExtraAction.IMPORT_SETTINGS:
-			_open_import_settings_dialog()
-		ExtraAction.RESET_SETTINGS:
-			_open_reset_settings_dialog()
+	if action_id == ExtraAction.EXPORT_SETTINGS:
+		_open_export_settings_dialog()
+	elif action_id == ExtraAction.IMPORT_SETTINGS:
+		_open_import_settings_dialog()
+	elif action_id == ExtraAction.RESET_SETTINGS:
+		_open_reset_settings_dialog()
 
 
 func _open_export_settings_dialog() -> void:

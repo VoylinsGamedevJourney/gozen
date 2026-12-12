@@ -1,17 +1,25 @@
 extends Node
 
 signal thumb_generated(id: int)
+signal clip_preview_sheets_generated(file: FileData)
 
 
 const FILE_NAME: String = "%s.webp"
 const DATA_NAME: String = "data"
+const CLIP_PREVIEW_SHEET_HEIGHT: int = 8 * 27
 
 
 var folder_files: String = OS.get_cache_dir().path_join("gozen").path_join("thumbs")
 var folder_projects: String = OS.get_cache_dir().path_join("gozen").path_join("project_thumbs")
+var folder_clip_previews: String = OS.get_cache_dir().path_join("gozen").path_join("clip_previews")
 
 var data: Dictionary[String, int] = {}  ## { thumb_path : file_id }
 var thumbs_todo: Array[FileData] = []
+
+var clip_previews_todo: Array[Array] = [] ## [ [FileData, sheet_index] ]
+var clip_preview_cache: Dictionary[String, Texture2D] = {} ## { sheet_path : Texture2D }
+var _preview_generating: bool = false
+var _current_preview_job: Array = []
 
 
 
@@ -31,6 +39,10 @@ func _ready() -> void:
 		if DirAccess.make_dir_recursive_absolute(folder_projects):
 			_error("Couldn't create folder at %s!" % folder_projects)
 
+	if !DirAccess.dir_exists_absolute(folder_clip_previews):
+		if DirAccess.make_dir_recursive_absolute(folder_clip_previews):
+			_error("Couldn't create folder at %s!" % folder_clip_previews)
+
 	# Create the thumb data file if not existing.
 	var data_path: String = folder_files.path_join(DATA_NAME)
 	if FileAccess.file_exists(data_path):
@@ -40,11 +52,31 @@ func _ready() -> void:
 		_save_data()
 
 
+func _process(_delta: float) -> void:
+	if thumbs_todo.size():
+		# We only do one at the time to avoid issues.
+		var file: FileData = thumbs_todo[0]
+		Threader.add_task(_generate_thumb.bind(file), thumb_generated.emit.bind(file))
+		thumbs_todo.remove_at(0)
+
+	if not _preview_generating and clip_previews_todo.size() and Project.is_loaded and not RenderManager.is_encoding:
+		_current_preview_job = clip_previews_todo.pop_front() as Array
+		var preview_file: FileData = _current_preview_job[0] as FileData
+		var sheet_index: int = _current_preview_job[1] as int
+		if FileLogic.has(preview_file.id) and FileAccess.file_exists(preview_file.path):
+			_preview_generating = true
+			Threader.add_task(
+					_generate_clip_preview_sheet.bind(preview_file.path, sheet_index),
+					_on_clip_preview_sheet_done.bind(preview_file, sheet_index))
+		else:
+			_current_preview_job = []
+
+
 func save_project_thumb(project_path: String, image: Image) -> void:
 	if image and !image.is_empty():
 		var scaled: Image = scale_thumbnail(image.duplicate() as Image)
 		var save_path: String = folder_projects.path_join(project_path.md5_text() + ".webp")
-		scaled.save_webp(save_path)
+		scaled.save_webp(save_path, true, 0.7)
 
 
 func get_project_thumb(project_path: String) -> Texture2D:
@@ -110,13 +142,6 @@ func get_thumb(file: FileData) -> Texture2D:
 
 #--- Helper functions ---
 
-func _process(_delta: float) -> void:
-	if thumbs_todo.size():
-		# We only do one at the time to avoid issues.
-		var file: FileData = thumbs_todo[0]
-		Threader.add_task(_generate_thumb.bind(file), thumb_generated.emit.bind(file))
-		thumbs_todo.remove_at(0)
-
 
 func _save_data() -> void:
 	var file: FileAccess = FileAccess.open(folder_files.path_join(DATA_NAME), FileAccess.WRITE)
@@ -157,7 +182,6 @@ func _get_video_thumb(file: FileData) -> Image:
 ## NOTE: Scene files only use a placeholder for now!
 func _generate_thumb(file: FileData, try: int = 0) -> void:
 	var image: Image
-
 	match file.type:
 		Type.IMAGE: image = Image.load_from_file(file.path)
 		Type.AUDIO: image = FileLogic.generate_audio_thumb(file)
@@ -170,7 +194,7 @@ func _generate_thumb(file: FileData, try: int = 0) -> void:
 	else: # Resizing the image with correct aspect ratio for non-audio thumbs.
 		if file.type != Type.AUDIO:
 			image = scale_thumbnail(image)
-		if image.save_webp(folder_files.path_join(FILE_NAME % file.id)):
+		if image.save_webp(folder_files.path_join(FILE_NAME % file.id), true, 0.6):
 			return _error("Something went wrong saving thumb!")
 
 		Threader.mutex.lock()
@@ -212,6 +236,52 @@ func scale_thumbnail(image: Image) -> Image:
 	return null
 
 
+func get_clip_preview_sheet(file: FileData, sheet_index: int) -> Texture2D:
+	if !file or file.type != Type.VIDEO or file.path.begins_with("temp://"):
+		return null
+
+	var sheet_path: String = folder_clip_previews.path_join("%s_%d.webp" % [file.path.md5_text(), sheet_index])
+	if clip_preview_cache.has(sheet_path):
+		return clip_preview_cache[sheet_path]
+
+	if FileAccess.file_exists(sheet_path):
+		var image: Image = Image.load_from_file(ProjectSettings.globalize_path(sheet_path))
+		if image and not image.is_empty() and image.get_height() == CLIP_PREVIEW_SHEET_HEIGHT:
+			var sheet_texture: Texture2D = ImageTexture.create_from_image(image)
+			clip_preview_cache[sheet_path] = sheet_texture
+			return sheet_texture
+
+	if FileAccess.file_exists(file.path):
+		var preview_job: Array = [file, sheet_index]
+		if preview_job not in clip_previews_todo and preview_job != _current_preview_job:
+			clip_previews_todo.append(preview_job)
+	return null
+
+
+func clear_clip_previews() -> void:
+	clip_previews_todo.clear()
+	clip_preview_cache.clear()
+
+
+func _generate_clip_preview_sheet(video_path: String, sheet_index: int) -> void:
+	var video_thumbnailer: VideoThumbnailer = VideoThumbnailer.new()
+	var err: int = video_thumbnailer.generate_thumb_sheets(video_path, folder_clip_previews, sheet_index)
+	if err != OK and err != ERR_SKIP:
+		_error("Failed to generate clip preview sheet %d for '%s' (err: %d)!" % [sheet_index, video_path, err])
+
+
+func _on_clip_preview_sheet_done(file: FileData, sheet_index: int) -> void:
+	_preview_generating = false
+	_current_preview_job = []
+	if not FileLogic.has(file.id):
+		return
+
+	var sheet_path: String = folder_clip_previews.path_join("%s_%d.webp" % [file.path.md5_text(), sheet_index])
+	if not FileAccess.file_exists(sheet_path):
+		clip_preview_cache[sheet_path] = null
+	clip_preview_sheets_generated.emit(file)
+
+
 func _on_file_reloaded(file: FileData) -> void:
 	Threader.mutex.lock()
 	if data.has(file.path):
@@ -225,6 +295,16 @@ func _on_file_reloaded(file: FileData) -> void:
 
 	if not thumbs_todo.has(file):
 		thumbs_todo.insert(0, file)
+
+	if file.type == Type.VIDEO:
+		var prefix: String = file.path.md5_text() + "_"
+		for cached_path: String in clip_preview_cache.keys():
+			if cached_path.get_file().begins_with(prefix):
+				clip_preview_cache.erase(cached_path)
+		for file_name: String in DirAccess.get_files_at(folder_clip_previews):
+			if file_name.begins_with(prefix):
+				DirAccess.remove_absolute(folder_clip_previews.path_join(file_name))
+
 
 
 #--- Print logic ---
