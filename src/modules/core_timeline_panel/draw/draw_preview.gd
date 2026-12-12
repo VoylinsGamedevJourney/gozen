@@ -3,6 +3,9 @@ extends Control
 enum SPLIT_AUDIO { NONE, SHIFT, CTRL }
 
 
+const WAVE_HEIGHT_RATIO: float = 0.4
+
+
 @onready var scroll_container: ScrollContainer = get_parent().get_parent()
 
 
@@ -235,7 +238,7 @@ func _draw_wave(begin: int, total_duration: int, speed: float, use_bottom_sectio
 		return
 
 	var zoom: float = Timeline.zoom * lod
-	var height: float = _clip_rect.size.y * 48.0 if use_bottom_section else _clip_rect.size.y
+	var height: float = _clip_rect.size.y * WAVE_HEIGHT_RATIO if use_bottom_section else _clip_rect.size.y
 	var base_x: float = _clip_rect.position.x
 	var base_y: float = _clip_rect.position.y + (_clip_rect.size.y - height if use_bottom_section else 0.0)
 	var step: int = maxi(1, int(2.0 / zoom))

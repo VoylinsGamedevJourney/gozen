@@ -26,7 +26,7 @@ func _ready() -> void:
 
 
 func _on_module_setting_changed(module_folder: String, setting_id: String, _value: Variant) -> void:
-	if module_folder == "core_timeline_panel" and setting_id == "clip_previews":
+	if module_folder == "core_timeline_panel" and setting_id in ["clip_previews", "allow_preview_overlapping"]:
 		queue_redraw()
 
 
@@ -37,6 +37,7 @@ func _draw() -> void:
 	var visible_start: int = floori(scroll_amount / zoom)
 	var visible_end: int = ceili(visible_start + (scroll_container.size.x / zoom))
 	var clip_preview_mode: int = Settings.get_module_setting("core_timeline_panel", "clip_previews", 1) as int
+	var preview_overlap_mode: int = Settings.get_module_setting("core_timeline_panel", "allow_preview_overlapping", 0) as int
 
 	var visible_clips: Array[ClipData] = _get_visible(visible_start, visible_end)
 	var handled_clips: Array[ClipData] = []
@@ -107,17 +108,23 @@ func _draw() -> void:
 		_audio_wave = wave_dict.get(lod, PackedFloat32Array()) as PackedFloat32Array
 		_has_visual_preview = clip_preview_mode != 0 and (clip.type & Type.GROUP_VISUAL) != 0
 
+		var is_muted: bool = TrackLogic.tracks[clip.track].is_muted or clip.effects.is_muted
+		var allow_preview_split: bool = false
+		if preview_overlap_mode == 0: # Auto.
+			allow_preview_split = Timeline.track_height >= SPLIT_PREVIEW_TRACK_HEIGHT
+		elif preview_overlap_mode == 2: # False (never overlap).
+			allow_preview_split = true
+
 		# - Clip previews (Drawn behind audio waves when overlapping)
 		if clip_preview_mode != 0 and final_rect.size.x >= 4.0 and clip_rect.size.x >= 8.0:
 			var preview_rect: Rect2 = clip_rect
-			if _has_visual_preview and !_audio_wave.is_empty() and Timeline.track_height >= SPLIT_PREVIEW_TRACK_HEIGHT:
+			if _has_visual_preview and !_audio_wave.is_empty() and !is_muted and allow_preview_split:
 				preview_rect.size.y = clip_rect.size.y * (1.0 - WAVE_HEIGHT_RATIO)
 			_draw_clip_previews(clip, preview_rect, visible_rect, clip_preview_mode)
 
 		# - Audio waves
 		if !_audio_wave.is_empty() and (zoom >= 0.01 or final_rect.size.x >= 4):
 			var wave_begin: int = int((clip.begin - int(wave_offset_sec * Project.data.framerate)) / float(lod))
-			var is_muted: bool = TrackLogic.tracks[clip.track].is_muted or clip.effects.is_muted
 			var wave_rect: Rect2 = clip_rect
 			if _has_visual_preview:
 				var wave_height: float = clip_rect.size.y * WAVE_HEIGHT_RATIO

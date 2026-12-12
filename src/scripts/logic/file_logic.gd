@@ -564,9 +564,9 @@ func load_data(file: FileData) -> void:
 		_process_video_load_queue()
 	elif file.type == Type.AUDIO:
 		Threader.add_task(_load_audio.bind(file), audio_loaded.emit.bind(file))
-	elif file.type != Type.SCENE:
-		return
 
+	if file.type != Type.SCENE:
+		return
 	if OS.get_cmdline_args().has("--safe-mode"):
 		data[file.id] = null
 		return

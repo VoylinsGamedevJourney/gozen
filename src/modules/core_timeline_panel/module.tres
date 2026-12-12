@@ -113,12 +113,25 @@ options = {
 }
 metadata/_custom_type_script = "uid://dhlfblonhwake"
 
+[sub_resource type="Resource" id="Resource_l75h1"]
+script = ExtResource("7_62oee")
+id = "allow_preview_overlapping"
+name = "Allow preview overlapping"
+description = "Choose whether audio waveforms overlap clip previews, split below them, or switch automatically based on track height."
+default_value = 0
+options = {
+"Auto": 0,
+"False": 2,
+"True": 1
+}
+metadata/_custom_type_script = "uid://dhlfblonhwake"
+
 [resource]
 script = ExtResource("6_tayen")
 name = "Core Timeline Panel"
 description = "The default timeline panel for GoZen."
 author = "Voylin"
 version = "1.0"
-settings = Array[ExtResource("7_62oee")]([SubResource("Resource_uy8hc"), SubResource("Resource_rs666"), SubResource("Resource_powtx"), SubResource("Resource_ppwg1"), SubResource("Resource_empty_click"), SubResource("Resource_del_empty"), SubResource("Resource_y3kag"), SubResource("Resource_5dya5"), SubResource("Resource_kkqjr"), SubResource("Resource_4cly3")])
+settings = Array[ExtResource("7_62oee")]([SubResource("Resource_uy8hc"), SubResource("Resource_rs666"), SubResource("Resource_powtx"), SubResource("Resource_ppwg1"), SubResource("Resource_empty_click"), SubResource("Resource_del_empty"), SubResource("Resource_y3kag"), SubResource("Resource_5dya5"), SubResource("Resource_kkqjr"), SubResource("Resource_4cly3"), SubResource("Resource_l75h1")])
 custom_panels = Array[ExtResource("2_ppwg1")]([SubResource("Resource_timeline_panel")])
 metadata/_custom_type_script = "uid://bupjtpen4yap5"
