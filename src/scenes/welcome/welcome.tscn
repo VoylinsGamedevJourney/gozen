@@ -41,7 +41,7 @@
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_klhbv"]
 
-[node name="Welcome" type="PanelContainer" unique_id=248286192 node_paths=PackedStringArray("full_only_buttons", "tab_container", "option_button_language", "option_button_theme", "spinbox_gui_scale", "option_button_video_drag", "grid_modes", "grid_shortcuts", "button_flow_website", "button_flow_manual", "button_flow_tutorials", "button_flow_discord", "button_flow_source_code", "option_button_default_keyframe_type", "button_steam_workshop", "button_gozen_module_repo", "option_button_default_profile", "region_in_line_edit", "region_out_line_edit", "spinbox_resolution_x", "spinbox_resolution_y", "spinbox_framerate", "check_button_auto_save", "option_button_empty_space")]
+[node name="Welcome" type="PanelContainer" unique_id=248286192 node_paths=PackedStringArray("full_only_buttons", "tab_container", "option_button_language", "option_button_theme", "spinbox_gui_scale", "option_button_video_drag", "option_button_clip_preview", "grid_modes", "grid_shortcuts", "button_flow_website", "button_flow_manual", "button_flow_tutorials", "button_flow_discord", "button_flow_source_code", "option_button_default_keyframe_type", "button_steam_workshop", "button_gozen_module_repo", "option_button_default_profile", "region_in_line_edit", "region_out_line_edit", "spinbox_resolution_x", "spinbox_resolution_y", "spinbox_framerate", "check_button_auto_save", "option_button_empty_space")]
 material = ExtResource("1_hdf7e")
 anchors_preset = 15
 anchor_right = 1.0
@@ -56,6 +56,7 @@ option_button_language = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scr
 option_button_theme = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/MiddleHBox/Grid/ThemeOptionButton")
 spinbox_gui_scale = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/MiddleHBox/Grid/GUIScaleSpinbox")
 option_button_video_drag = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineSettingsHBox/VideoDraggingBehaviourOptionButton")
+option_button_clip_preview = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/ClipPreviewSettingsHBox/VideoImagePreviewOptionButton")
 grid_modes = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ModesHBox/ModeGrid")
 grid_shortcuts = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/EditingVBox/ShortcutsGrid")
 button_flow_website = NodePath("Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/WelcomeVBox/BottomVBox/ButtonsHFlow/WebsiteButton")
@@ -191,11 +192,12 @@ auto_translate_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-current_tab = 0
+current_tab = 1
 tabs_visible = false
 
 [node name="WelcomeVBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab" unique_id=143545459]
 auto_translate_mode = 1
+visible = false
 layout_mode = 2
 theme_override_constants/separation = 30
 metadata/_tab_index = 0
@@ -350,7 +352,6 @@ expand_icon = true
 
 [node name="BasicsVBox" type="VBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab" unique_id=2071702579]
 auto_translate_mode = 1
-visible = false
 layout_mode = 2
 metadata/_tab_index = 1
 
@@ -574,6 +575,22 @@ text = "Default video dragging behaviour:"
 autowrap_mode = 3
 
 [node name="VideoDraggingBehaviourOptionButton" type="OptionButton" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/TimelineSettingsHBox" unique_id=476524330]
+custom_minimum_size = Vector2(200, 0)
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="ClipPreviewSettingsHBox" type="HBoxContainer" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox" unique_id=1490045397]
+layout_mode = 2
+size_flags_horizontal = 0
+
+[node name="Label" type="Label" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/ClipPreviewSettingsHBox" unique_id=146328751]
+custom_minimum_size = Vector2(300, 0)
+layout_mode = 2
+size_flags_horizontal = 2
+text = "Video and image previews on clips:"
+autowrap_mode = 3
+
+[node name="VideoImagePreviewOptionButton" type="OptionButton" parent="Margin/Control/PanelContainer/Margin/HBox/Scroll/Tab/BasicsVBox/ClipPreviewSettingsHBox" unique_id=59284728]
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_horizontal = 0

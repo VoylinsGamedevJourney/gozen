@@ -71,6 +71,19 @@ func add(requests: Array[RequestClipAdd]) -> void:
 		selected.emit(active_clips[-1])
 
 
+func create_clip_with_file(file_data: FileData, track_index: int, start_frame: int, clip_duration: int, action_name: String) -> ClipData:
+	var new_clip: ClipData = ClipData.new()
+	new_clip.id = get_new_id()
+	new_clip.type = file_data.type
+	new_clip.file = file_data.id
+	new_clip.track = track_index
+	new_clip.start = start_frame
+	new_clip.duration = clip_duration if clip_duration > 0 else file_data.duration
+	new_clip.effects = _create_default_effects(new_clip.type, file_data.id)
+	insert_clips([new_clip], action_name, [file_data])
+	return new_clip
+
+
 func _restore_clip(snapshot: ClipData) -> void:
 	clips[snapshot.id] = snapshot
 	TrackLogic.add_clip_to_track(snapshot.track, snapshot)

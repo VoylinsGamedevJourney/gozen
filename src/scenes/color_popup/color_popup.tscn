@@ -6,7 +6,7 @@
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_4i1ic"]
 shader = ExtResource("1_x1ap6")
 
-[node name="ColorPopup" type="PanelContainer" unique_id=472857240 node_paths=PackedStringArray("color_picker")]
+[node name="ColorPopup" type="PanelContainer" unique_id=472857240 node_paths=PackedStringArray("title_label", "color_picker", "create_button")]
 material = SubResource("ShaderMaterial_4i1ic")
 anchors_preset = 15
 anchor_right = 1.0
@@ -15,7 +15,9 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"overlay_background"
 script = ExtResource("1_oig83")
+title_label = NodePath("Panel/Margin/VBox/ColorFilePanel/Margin/VBox/TitleLabel")
 color_picker = NodePath("Panel/Margin/VBox/ColorFilePanel/Margin/VBox/ColorPicker")
+create_button = NodePath("Panel/Margin/VBox/ColorFilePanel/Margin/VBox/HBox/CreateColor")
 
 [node name="Panel" type="PanelContainer" parent="." unique_id=812189598]
 custom_minimum_size = Vector2(500, 0)

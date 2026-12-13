@@ -10,6 +10,8 @@ enum PopupAction {
 	CLIP_GROUP, CLIP_UNGROUP,
 	# Clips options (multi-selection).
 	CLIPS_MUTE_ALL, CLIPS_HIDE_ALL, CLIPS_DELETE_ALL,
+	# Empty space / create clip options.
+	CREATE_TEXT_CLIP, CREATE_COLOR_CLIP,
 	# Track options.
 	REMOVE_EMPTY_SPACE, REMOVE_EMPTY_SPACE_ALL_TRACKS, TRACK_ADD_UP, TRACK_ADD_DOWN, TRACK_REMOVE, TRACK_TOGGLE_VISIBLE,
 	TRACK_TOGGLE_MUTE, TRACK_TOGGLE_LOCK }
@@ -448,6 +450,17 @@ func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 			if ClipLogic.active_clips.size() > 1:
 				_add_clips_options_submenu(popup)
 				popup.add_separator()
+			var free_region: Vector2i = TrackLogic.get_free_region(right_click_track, right_click_frame)
+			var can_create_clip: bool = (
+					not TrackLogic.tracks[right_click_track].is_locked
+					and free_region.x != -1
+					and (free_region.y - right_click_frame) > 0)
+			popup.add_icon_item(load(Library.ICON_FILE_TEXT) as Icon, tr("Create text clip"), PopupAction.CREATE_TEXT_CLIP)
+			popup.add_icon_item(load(Library.ICON_FILE_COLOR) as Icon, tr("Create color clip"), PopupAction.CREATE_COLOR_CLIP)
+			if not can_create_clip:
+				popup.set_item_disabled(popup.get_item_index(PopupAction.CREATE_TEXT_CLIP), true)
+				popup.set_item_disabled(popup.get_item_index(PopupAction.CREATE_COLOR_CLIP), true)
+			popup.add_separator()
 			popup.add_item(tr("Remove empty space"), PopupAction.REMOVE_EMPTY_SPACE)
 			Utils.set_menu_action_shortcut(popup, PopupAction.REMOVE_EMPTY_SPACE, "remove_empty_space")
 			popup.add_item(tr("Remove empty space (all tracks)"), PopupAction.REMOVE_EMPTY_SPACE_ALL_TRACKS)
@@ -1266,6 +1279,8 @@ func _on_popup_menu_id_pressed(id: PopupAction) -> void:
 			ClipLogic.toggle_clips_visible(ClipLogic.active_clips, _are_all_selected_clips_hidden())
 		PopupAction.CLIPS_DELETE_ALL:
 			ClipLogic.delete(ClipLogic.active_clips)
+		PopupAction.CREATE_TEXT_CLIP: _on_popup_action_create_text_clip()
+		PopupAction.CREATE_COLOR_CLIP: _on_popup_action_create_color_clip()
 		PopupAction.REMOVE_EMPTY_SPACE: _on_popup_action_remove_empty_space()
 		PopupAction.REMOVE_EMPTY_SPACE_ALL_TRACKS: _on_popup_action_remove_empty_space_all_tracks()
 		PopupAction.TRACK_ADD_UP: _on_popup_action_track_add_up()
@@ -1295,6 +1310,23 @@ func _on_popup_action_clip_split() -> void:
 
 func _on_popup_action_clip_split_at_playhead() -> void:
 	Timeline.split_clips_at(EditorCore.frame_nr)
+
+
+func _on_popup_action_create_text_clip() -> void:
+	_create_temp_clip_at("temp://text", right_click_track, right_click_frame, "Create text clip")
+
+
+func _on_popup_action_create_color_clip() -> void:
+	var target_track: int = right_click_track
+	var target_frame: int = right_click_frame
+	var color_popup: Control = PopupManager.get_popup(PopupManager.COLOR_PICKER)
+	color_popup.call("set_clip_mode")
+	(color_popup.get("confirmed") as Signal).connect(func(selected_color: Color) -> void:
+			_create_temp_clip_at(
+					"temp://color#" + selected_color.to_html(),
+					target_track,
+					target_frame,
+					"Create color clip"), CONNECT_ONE_SHOT)
 
 
 func _on_popup_action_remove_empty_space() -> void:
@@ -1765,6 +1797,25 @@ func _build_file_drop_requests(file_ids: Array[int], base_track: int, base_frame
 			requests.append(video_request)
 		total_duration += file.duration
 	return requests
+
+
+func _create_temp_clip_at(file_path: String, track_index: int, start_frame: int, action_name: String) -> void:
+	if track_index < 0 or track_index >= TrackLogic.tracks.size():
+		return
+	if TrackLogic.tracks[track_index].is_locked:
+		return
+
+	var free_region: Vector2i = TrackLogic.get_free_region(track_index, start_frame)
+	var available_duration: int = free_region.y - start_frame
+	if free_region.x == -1 or available_duration <= 0:
+		return
+
+	var file_data: FileData = FileLogic._create_file(file_path)
+	if not file_data:
+		return
+
+	var clip_duration: int = mini(file_data.duration, available_duration)
+	ClipLogic.create_clip_with_file(file_data, track_index, start_frame, clip_duration, action_name)
 
 
 func draw_all() -> void:

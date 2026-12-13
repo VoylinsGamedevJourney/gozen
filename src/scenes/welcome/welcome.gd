@@ -9,6 +9,7 @@ extends PanelContainer
 @export var spinbox_gui_scale: SpinBox
 
 @export var option_button_video_drag: OptionButton
+@export var option_button_clip_preview: OptionButton
 
 @export var grid_modes: GridContainer
 @export var grid_shortcuts: GridContainer
@@ -168,6 +169,22 @@ func _setup_basics_tab() -> void:
 			Settings.set_module_setting(
 					"core_timeline_panel", "video_drag_default_split",
 					option_button_video_drag.get_item_metadata(index)))
+	option_button_clip_preview.add_item("Off")
+	option_button_clip_preview.set_item_metadata(0, 0)
+	option_button_clip_preview.add_item("Minimal")
+	option_button_clip_preview.set_item_metadata(1, 1)
+	option_button_clip_preview.add_item("Continuous")
+	option_button_clip_preview.set_item_metadata(2, 2)
+
+	var current_preview_mode: int = Settings.get_module_setting("core_timeline_panel", "clip_previews", 1) as int
+	for item_index: int in option_button_clip_preview.item_count:
+		if option_button_clip_preview.get_item_metadata(item_index) as int == current_preview_mode:
+			option_button_clip_preview.selected = item_index
+			break
+	option_button_clip_preview.item_selected.connect(func(index: int) -> void:
+			Settings.set_module_setting(
+					"core_timeline_panel", "clip_previews",
+					option_button_clip_preview.get_item_metadata(index)))
 
 
 func _bind_shortcut(line_edit: LineEdit, action: String) -> void:
