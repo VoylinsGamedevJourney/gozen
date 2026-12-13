@@ -23,7 +23,11 @@ enum PopupAction {
 	# Folder actions
 	FOLDER_CREATE,
 	FOLDER_RENAME,
-	FOLDER_DELETE }
+	FOLDER_DELETE,
+
+	# Panel actions
+	OPEN_SETTINGS }
+
 
 const IMAGE_FORMATS: Array[String] = ["*.png", "*.jpg", "*.webp"]
 const DRAG_OFFSET_PIXELS: int = 75
@@ -38,6 +42,8 @@ var folder_items: Dictionary[String, TreeItem] = {} ## { folder_path: tree_item 
 var file_items: Dictionary[int, TreeItem] = {} ## { file: tree_item }
 var _tree_rebuild_pending: bool = false
 var _file_info_cache: Dictionary[int, Dictionary] = {}
+var _show_text_files: bool = true
+var _show_color_files: bool = true
 
 
 
@@ -46,12 +52,13 @@ func _ready() -> void:
 	folder_items["/"] = tree.create_item()
 	folder_items["/"].set_metadata(0, "/")
 
-	var file_popup: PopupMenu = file_menu_button.get_popup()
-	# Setting the max width needs to be done in this way.
-	for i: int in file_menu_button.item_count:
-		file_popup.set_item_icon_max_width(i, 21)
-	Utils.set_menu_action_shortcut(file_popup, 0, "import_files")
+	_show_text_files = Settings.get_module_setting("core_file_panel", "show_text_files", true) as bool
+	_show_color_files = Settings.get_module_setting("core_file_panel", "show_color_files", true) as bool
 
+	var file_popup: PopupMenu = file_menu_button.get_popup()
+	_update_add_file_menu()
+
+	Settings.on_module_setting_changed.connect(_on_module_setting_changed)
 	Project.project_ready.connect(_on_project_ready)
 	Project.framerate_changed.connect(_update_all_tooltips)
 	Thumbnailer.thumb_generated.connect(_on_update_thumb)
@@ -121,6 +128,7 @@ func _on_project_ready() -> void:
 			_add_folder_to_tree(folder)
 	for file: FileData in FileLogic.files.values():
 		_add_file_to_tree(file)
+	_apply_search_filter(search_line_edit.text)
 
 
 func _on_request_drop_folder(screen_pos: Vector2) -> void:
@@ -163,6 +171,8 @@ func _tree_item_clicked(_mouse_pos: Vector2, button_index: int, empty: bool = fa
 			Utils.set_menu_action_shortcut(multi_popup, PopupAction.DELETE, "delete_file")
 			multi_popup.add_separator(tr("Folder options"))
 			multi_popup.add_item(tr("Create folder"), PopupAction.FOLDER_CREATE)
+			multi_popup.add_separator()
+			multi_popup.add_item(tr("Open settings"), PopupAction.OPEN_SETTINGS)
 			multi_popup.id_pressed.connect(_on_popup_option_pressed)
 			PopupManager.show_menu(multi_popup)
 			return
@@ -231,7 +241,8 @@ func _tree_item_clicked(_mouse_pos: Vector2, button_index: int, empty: bool = fa
 		if folder_path != "/":
 			popup.add_item(tr("Rename folder"), PopupAction.FOLDER_RENAME)
 			popup.add_item(tr("Delete folder"), PopupAction.FOLDER_DELETE)
-
+	popup.add_separator()
+	popup.add_item(tr("Open settings"), PopupAction.OPEN_SETTINGS)
 	popup.id_pressed.connect(_on_popup_option_pressed)
 	PopupManager.show_menu(popup)
 
@@ -257,6 +268,13 @@ func _on_popup_option_pressed(option_id: int) -> void:
 		PopupAction.FOLDER_CREATE: _on_popup_action_folder_create()
 		PopupAction.FOLDER_RENAME: _on_popup_action_folder_rename()
 		PopupAction.FOLDER_DELETE: _on_popup_action_folder_delete()
+
+		PopupAction.OPEN_SETTINGS: _on_popup_action_open_settings()
+
+
+func _on_popup_action_open_settings() -> void:
+	var settings_popup: Control = PopupManager.get_popup(PopupManager.EDITOR_SETTINGS)
+	settings_popup.call("open_section", "File Panel")
 
 
 func _on_popup_action_folder_create() -> void:
@@ -458,8 +476,9 @@ func _add_file_to_tree(file: FileData) -> void:
 	file_items[file.id].set_metadata(0, file.id)
 	file_items[file.id].set_icon(0, Thumbnailer.get_thumb(file))
 	file_items[file.id].set_icon_max_width(0, 70)
+	file_items[file.id].visible = _is_file_type_visible(file)
 
-	if not Thumbnailer.data.has(file.path) and file.type != Type.AUDIO and not file.path.begins_with("temp://"):
+	if !Thumbnailer.data.has(file.path) and file.type != Type.AUDIO and not file.path.begins_with("temp://"):
 		file_items[file.id].set_icon_modulate(0, Color(1, 1, 1, 0.4))
 	_update_file_tooltip(file)
 	_sort_folder(file.folder)
@@ -641,7 +660,61 @@ func _apply_search_filter(search_query: String) -> void:
 		child_item = child_item.get_next()
 
 
+func _on_module_setting_changed(module_folder: String, setting_id: String, value: Variant) -> void:
+	if module_folder != "core_file_panel":
+		return
+
+	if setting_id == "show_text_files":
+		_show_text_files = value as bool
+		_update_add_file_menu()
+		_apply_search_filter(search_line_edit.text)
+	elif setting_id == "show_color_files":
+		_show_color_files = value as bool
+		_update_add_file_menu()
+		_apply_search_filter(search_line_edit.text)
+
+
+func _update_add_file_menu() -> void:
+	var file_popup: PopupMenu = file_menu_button.get_popup()
+	file_popup.clear()
+	file_popup.add_icon_item(load(Library.ICON_FILE_VIDEO) as Texture2D, tr("Add files"), 0)
+	file_popup.add_icon_item(load(Library.ICON_OPEN) as Texture2D, tr("Add folder"), 1)
+	if _show_text_files:
+		file_popup.add_icon_item(load(Library.ICON_FILE_TEXT) as Texture2D, tr("Add text"), 2)
+	if _show_color_files:
+		file_popup.add_icon_item(load(Library.ICON_FILE_COLOR) as Texture2D, tr("Add color"), 3)
+
+	# Setting the max width needs to be done in this way.
+	for item_index: int in file_popup.item_count:
+		file_popup.set_item_icon_max_width(item_index, 21)
+	Utils.set_menu_action_shortcut(file_popup, 0, "import_files")
+
+
+func _is_file_type_visible(file_data: FileData) -> bool:
+	if file_data == null:
+		return false
+	if file_data.type == Type.TEXT and not _show_text_files:
+		return false
+	if file_data.type == Type.COLOR and not _show_color_files:
+		return false
+	return true
+
+
 func _filter_tree_item(tree_item: TreeItem, normalized_query: String, force_show: bool) -> bool:
+	var metadata: Variant = tree_item.get_metadata(0)
+	if str(metadata).is_valid_int():
+		var file_data: FileData = FileLogic.get_data(metadata as int)
+		if not _is_file_type_visible(file_data):
+			tree_item.deselect(0)
+			tree_item.visible = false
+			return false
+		var is_match: bool = (
+				normalized_query.is_empty()
+				or force_show
+				or (file_data != null and file_data.nickname.to_lower().contains(normalized_query)))
+		tree_item.visible = is_match
+		return is_match
+
 	var child_item: TreeItem
 	if normalized_query.is_empty() or force_show:
 		tree_item.visible = true
@@ -650,13 +723,6 @@ func _filter_tree_item(tree_item: TreeItem, normalized_query: String, force_show
 			_filter_tree_item(child_item, normalized_query, force_show)
 			child_item = child_item.get_next()
 		return true
-
-	var metadata: Variant = tree_item.get_metadata(0)
-	if str(metadata).is_valid_int():
-		var file_data: FileData = FileLogic.get_data(metadata as int)
-		var is_match: bool = file_data != null and file_data.nickname.to_lower().contains(normalized_query)
-		tree_item.visible = is_match
-		return is_match
 
 	var folder_matches: bool = tree_item.get_text(0).to_lower().contains(normalized_query)
 	var has_visible_child: bool = false

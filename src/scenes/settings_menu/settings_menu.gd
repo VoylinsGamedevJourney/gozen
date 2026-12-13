@@ -143,6 +143,19 @@ func set_mode(mode: Mode) -> void:
 				section_grid.add_child(node)
 
 
+func open_section(section_name: String) -> void:
+	if sections.has(section_name):
+		for child: Node in side_bar_vbox.get_children():
+			if child is Button and str(child.get_meta("section_name", "")) == section_name:
+				var section_button: Button = child as Button
+				section_button.button_pressed = true
+				var side_bar_scroll: ScrollContainer = side_bar_vbox.get_parent() as ScrollContainer
+				if side_bar_scroll:
+					side_bar_scroll.ensure_control_visible.call_deferred(section_button)
+				break
+		_show_section(section_name)
+
+
 func _show_section(section_name: String) -> void:
 	for section: String in sections.keys():
 		sections[section].visible = section == section_name

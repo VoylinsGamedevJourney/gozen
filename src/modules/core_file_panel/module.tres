@@ -13,10 +13,25 @@
 script = ExtResource("1_panel")
 scene = ExtResource("3_scene")
 
+[sub_resource type="Resource" id="Resource_ou3oy"]
+script = ExtResource("8_3lybu")
+id = "show_text_files"
+name = "Show text files"
+default_value = true
+metadata/_custom_type_script = "uid://dhlfblonhwake"
+
+[sub_resource type="Resource" id="Resource_0p7hj"]
+script = ExtResource("8_3lybu")
+id = "show_color_files"
+name = "Show color files"
+default_value = true
+metadata/_custom_type_script = "uid://dhlfblonhwake"
+
 [resource]
 script = ExtResource("2_mod")
 name = "Core File Panel"
 description = "The default file panel for GoZen."
 author = "Voylin"
 version = "1.0"
+settings = Array[ExtResource("8_3lybu")]([SubResource("Resource_ou3oy"), SubResource("Resource_0p7hj")])
 custom_panels = Array[ExtResource("1_panel")]([SubResource("Resource_panel")])
