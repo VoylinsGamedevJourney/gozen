@@ -396,18 +396,18 @@ func start_encoder(start_frame: int = 0, end_frame: int = -1) -> void:
 
 	# Because of labels and other draw() stuff which takes a frame to show, we
 	# need to prepare the data in one frame and show it in the next frame.
-	EditorCore.frame_nr = start_frame # We set the first frame data ready.
-	if EditorCore.data_ready:
-		await EditorCore.frame_changed # View should be ready.
-	await RenderingServer.frame_post_draw # Wait for the frame to be fully rendered.
-	EditorCore.frame_nr = start_frame + 1 # We prepare the second frame data directly.
-
 	for i: int in range(start_frame, end_frame + 1):
 		if cancel_encoding or encoding_error != Status.SETUP:
 			break
 
 		await get_tree().process_frame
-		#EditorCore._prefetch_upcoming_clips()
+		if cancel_encoding or encoding_error != Status.SETUP:
+			break
+
+		EditorCore.frame_nr = i
+		if EditorCore.data_ready:
+			await EditorCore.frame_changed
+		await RenderingServer.frame_post_draw
 
 		var frame_data: PackedByteArray = PackedByteArray()
 		if use_video:
@@ -427,11 +427,6 @@ func start_encoder(start_frame: int = 0, end_frame: int = -1) -> void:
 				Threader.semaphore.post()
 			else:
 				await get_tree().process_frame
-		if i + 1 <= end_frame:
-			if EditorCore.data_ready:
-				await EditorCore.frame_changed
-			if i + 2 <= end_frame:
-				EditorCore.frame_nr = i + 2
 
 	# Flushing the system.
 	stop_encoding = true

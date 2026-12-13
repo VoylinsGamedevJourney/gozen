@@ -73,6 +73,7 @@ var copy_buffer: RID
 
 var ping_texture: RID
 var pong_texture: RID
+var output_texture: RID
 var display_texture: Texture2DRD = Texture2DRD.new()
 var default_sampler: RID
 
@@ -141,9 +142,10 @@ func _init_ping_pong() -> void:
 	format_rgba.texture_type = device.TEXTURE_TYPE_2D
 
 	# Create textures.
-	ping_texture = device.texture_create(format_rgba, RDTextureView.new(),[])
-	pong_texture = device.texture_create(format_rgba, RDTextureView.new(),[])
-	display_texture.texture_rd_rid = ping_texture
+	ping_texture = device.texture_create(format_rgba, RDTextureView.new(), [])
+	pong_texture = device.texture_create(format_rgba, RDTextureView.new(), [])
+	output_texture = ping_texture
+	display_texture.texture_rd_rid = output_texture
 	initialized = true
 
 
@@ -339,11 +341,15 @@ func process_color_frame(target_color: Color, effects: Array[Effect], transition
 
 
 func cleanup() -> void:
+	if display_texture:
+		display_texture.texture_rd_rid = RID()
+
 	for rid: RID in [ping_texture, pong_texture, default_sampler]:
 		Utils.cleanup_rid(device, rid)
 
 	ping_texture = RID()
 	pong_texture = RID()
+	output_texture = RID()
 	default_sampler = RID()
 
 	# Video cleanup
@@ -387,9 +393,6 @@ func cleanup() -> void:
 		for buffer: RID in buffers:
 			Utils.cleanup_rid(device, buffer)
 	effect_buffers.clear()
-
-	if display_texture:
-		display_texture.texture_rd_rid = RID()
 	initialized = false
 
 
@@ -464,7 +467,11 @@ func _process_frame(compute_list: int, effects: Array[Effect], transition_left: 
 		_apply_transition(compute_list, transition_right, fade_out, fade_out_buffer)
 
 	device.compute_list_end()
-	display_texture.texture_rd_rid = ping_texture
+	if ping_texture != output_texture:
+		if device.texture_copy(ping_texture, output_texture, Vector3.ZERO, Vector3.ZERO, Vector3(resolution.x, resolution.y, 1), 0, 0, 0, 0):
+			_error("Failed to copy final texture to output texture on RenderingDevice!")
+		pong_texture = ping_texture
+		ping_texture = output_texture
 
 
 func _update_transition_buffers(transition_left: Effect, fade_in: float, transition_right: Effect, fade_out: float) -> void:

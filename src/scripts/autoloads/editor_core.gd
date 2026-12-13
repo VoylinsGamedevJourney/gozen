@@ -40,7 +40,7 @@ var frame_time: float = 0.0 ## Get's set when changing framerate.
 var skips: int = 0
 
 var data_ready: bool = false
-var data_set_frame: int = 0
+var _needs_draw: bool = false
 
 var clip_instances: Dictionary = {} ## { clip id: instance index }
 var active_tasks: Dictionary = {} ## { video instance id: task_id }
@@ -73,6 +73,8 @@ func _ready() -> void:
 	pitch_shift_effect.fft_size = AudioEffectPitchShift.FFT_SIZE_2048
 	AudioServer.add_bus_effect(0, pitch_shift_effect)
 
+	RenderingServer.frame_post_draw.connect(func() -> void: _needs_draw = false)
+
 	# Preparing viewport.
 	viewport.size = Vector2i(1920, 1080) # Just a default size, get's changed later.
 	viewport.size_2d_override_stretch = true
@@ -81,6 +83,7 @@ func _ready() -> void:
 	background.size = viewport.size
 	viewport.add_child(background)
 	add_child(viewport)
+
 
 
 func _process(delta: float) -> void:
@@ -110,14 +113,8 @@ func _process(delta: float) -> void:
 					audio_players[track]._last_seek_time = 0
 					audio_players[track].set_audio(audio_clip, instance_index)
 
-	if data_ready:
-		var needs_delay: bool = false
-		for clip: ClipData in loaded_clips:
-			if clip and clip.type & Type.GROUP_EXTRA:
-				needs_delay = true
-				break
-		if !needs_delay or data_set_frame != Engine.get_process_frames():
-			update_views()
+	if data_ready and !_needs_draw:
+		update_views()
 
 	if is_playing:
 		_prefetch_upcoming_clips()
@@ -188,6 +185,7 @@ func _rebuild_structure() -> void:
 
 	for index: int in track_size:
 		compositors[index] = VisualCompositor.new()
+		RenderingServer.call_on_render_thread(compositors[index].initialize_texture.bind(Project.data.resolution))
 
 		# View stuff.
 		var texture_rect: TextureRect = TextureRect.new()
@@ -419,8 +417,14 @@ func set_frame(new_frame: int = frame_nr + 1) -> void:
 	if frame_nr == Project.data.timeline_end:
 		is_playing = false
 
+	var has_extra_clip: bool = false
+	for clip: ClipData in loaded_clips:
+		if clip and clip.type & Type.GROUP_EXTRA:
+			has_extra_clip = true
+			break
+
 	data_ready = true
-	data_set_frame = Engine.get_process_frames()
+	_needs_draw = has_extra_clip
 
 
 func scrub_to_frame(frame_target: int) -> void:
