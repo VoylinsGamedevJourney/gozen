@@ -4,9 +4,12 @@ extends Control
 signal confirmed
 
 
+@export var confirm_button: Button
+
+
 
 func set_data() -> void:
-	pass
+	confirm_button.grab_focus()
 
 
 func _input(event: InputEvent) -> void:

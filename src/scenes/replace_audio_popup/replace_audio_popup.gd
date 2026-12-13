@@ -27,6 +27,7 @@ func _ready() -> void:
 	for wave: ATOWave in [file_a_wave, file_b_wave]:
 		if wave.zoom_requested.connect(_on_wave_zoom_requested):
 			_error("Couldn't connect 'zoom_requested' on '%s'!" % wave)
+	file_b_list.grab_focus()
 
 
 func _on_wave_zoom_requested(new_duration: float) -> void:

@@ -6,7 +6,7 @@
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_prxut"]
 shader = ExtResource("1_ae4wk")
 
-[node name="AboutGoZen" type="PanelContainer" unique_id=890807878 node_paths=PackedStringArray("line_edit_version", "label_website", "label_source_code", "label_discord", "label_youtube", "label_made_by", "label_license")]
+[node name="AboutGoZen" type="PanelContainer" unique_id=890807878 node_paths=PackedStringArray("line_edit_version", "label_website", "label_source_code", "label_discord", "label_youtube", "label_made_by", "label_license", "button_close")]
 material = SubResource("ShaderMaterial_prxut")
 anchors_preset = 15
 anchor_right = 1.0
@@ -22,6 +22,7 @@ label_discord = NodePath("Panel/Margin/VBox/AboutPanel/Margin/AboutVBox/GridCont
 label_youtube = NodePath("Panel/Margin/VBox/AboutPanel/Margin/AboutVBox/GridContainer/YouTubeRichTextLabel")
 label_made_by = NodePath("Panel/Margin/VBox/AboutPanel/Margin/AboutVBox/MadeByLineEdit")
 label_license = NodePath("Panel/Margin/VBox/AboutPanel/Margin/AboutVBox/LicenseLineEdit")
+button_close = NodePath("Panel/Margin/VBox/HBox/CloseButton")
 
 [node name="Panel" type="PanelContainer" parent="." unique_id=1266970552]
 custom_minimum_size = Vector2(700, 0)

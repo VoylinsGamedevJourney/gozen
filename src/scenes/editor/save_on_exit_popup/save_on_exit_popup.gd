@@ -1,12 +1,16 @@
 extends Control
 
 
+@export var button_save_on_exit: Button
+
+
 var callback: Callable
 
 
 
 func set_data(function: Callable) -> void:
 	callback = function
+	button_save_on_exit.grab_focus()
 
 
 #--- Input handling ---

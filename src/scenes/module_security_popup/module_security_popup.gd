@@ -8,6 +8,7 @@ signal canceled
 @export var module_name: Label
 @export var summary: RichTextLabel
 @export var check_box: CheckBox
+@export var cancel_button: Button
 @export var install_button: Button
 
 
@@ -16,6 +17,7 @@ signal canceled
 func set_data(module: String, data: PackedStringArray, is_already_used: bool) -> void:
 	module_name.text = module
 	install_button.text = tr("Use anyway") if is_already_used else tr("Install anyway")
+	cancel_button.grab_focus()
 
 	# If the second value of the `data` is empty, we should hide the checkbox.
 	if data[1].is_empty():

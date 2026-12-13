@@ -14,9 +14,12 @@ const BASE: String = "[url=URL]URL"
 @export var label_made_by: RichTextLabel
 @export var label_license: RichTextLabel
 
+@export var button_close: Button
+
 
 
 func _ready() -> void:
+	button_close.grab_focus()
 	line_edit_version.text = ProjectSettings.get_setting(PROJECT_SETTING_VERSION)
 	if OS.is_debug_build():
 		line_edit_version.text += "-debug" # NO_TRANSLATE

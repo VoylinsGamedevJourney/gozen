@@ -39,6 +39,7 @@ func _ready() -> void:
 	_load_presets()
 	preset_option_button.select(0)
 	_apply_preset_at_index(0)
+	preset_option_button.grab_focus()
 
 
 func _on_wave_zoom_requested(new_duration: float) -> void:
