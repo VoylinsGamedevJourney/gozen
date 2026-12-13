@@ -419,7 +419,7 @@ func _cleanup() -> void:
 		FolderLogic.deleted.emit(folder)
 	FolderLogic.folders.clear()
 
-	Thumbnailer.thumbs_todo.clear()
+	Thumbnailer.clear_file_thumbs()
 	Thumbnailer.clear_clip_previews()
 
 	UndoManager.clear_history()

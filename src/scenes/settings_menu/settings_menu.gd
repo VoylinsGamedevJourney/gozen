@@ -1044,6 +1044,7 @@ func _clear_waveforms() -> void:
 
 func _clear_file_thumbnails() -> void:
 	_delete_dir_contents(Thumbnailer.folder_files)
+	Thumbnailer.clear_file_thumbs(true)
 	NotificationManager.info(tr("File thumbnails cache cleared."))
 
 

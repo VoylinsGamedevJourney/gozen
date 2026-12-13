@@ -3,11 +3,12 @@ extends Control
 const FADE_HANDLE_SIZE: float = 3.5
 const CLIP_TEXT_OFFSET: Vector2 = Vector2(5, 12)
 
-const SPLIT_PREVIEW_TRACK_HEIGHT: float = 50.0
+const SPLIT_PREVIEW_TRACK_HEIGHT: float = 60.0
 const WAVE_HEIGHT_RATIO: float = 0.4
 
-const PREVIEW_CELL_WIDTH: float = 48.0
-const PREVIEW_CELL_HEIGHT: float = 27.0
+const PREVIEW_MARGIN: float = 3.0 ## Border spacing.
+const PREVIEW_CELL_WIDTH: float = 96.0
+const PREVIEW_CELL_HEIGHT: float = 54.0
 const PREVIEW_SHEET_COLUMNS: int = 15
 const PREVIEW_SHEET_ROWS: int = 8
 const PREVIEW_THUMBS_PER_SHEET: int = PREVIEW_SHEET_COLUMNS * PREVIEW_SHEET_ROWS
@@ -118,9 +119,10 @@ func _draw() -> void:
 		# - Clip previews (Drawn behind audio waves when overlapping)
 		if clip_preview_mode != 0 and final_rect.size.x >= 4.0 and clip_rect.size.x >= 8.0:
 			var preview_rect: Rect2 = clip_rect
-			if _has_visual_preview and !_audio_wave.is_empty() and !is_muted and allow_preview_split:
+			var is_preview_split: bool = _has_visual_preview and !_audio_wave.is_empty() and !is_muted and allow_preview_split
+			if is_preview_split:
 				preview_rect.size.y = clip_rect.size.y * (1.0 - WAVE_HEIGHT_RATIO)
-			_draw_clip_previews(clip, preview_rect, visible_rect, clip_preview_mode)
+			_draw_clip_previews(clip, preview_rect, visible_rect, clip_preview_mode, !is_preview_split)
 
 		# - Audio waves
 		if !_audio_wave.is_empty() and (zoom >= 0.01 or final_rect.size.x >= 4):
@@ -193,7 +195,7 @@ func _get_visible(start: int, end: int) -> Array[ClipData]:
 	return data
 
 
-func _draw_clip_previews(clip: ClipData, clip_rect: Rect2, visible_rect: Rect2, preview_mode: int) -> void:
+func _draw_clip_previews(clip: ClipData, clip_rect: Rect2, visible_rect: Rect2, preview_mode: int, has_bottom_margin: bool = true) -> void:
 	if !(clip.type & (Type.VIDEO | Type.IMAGE)):
 		return
 
@@ -201,60 +203,91 @@ func _draw_clip_previews(clip: ClipData, clip_rect: Rect2, visible_rect: Rect2, 
 	if !file:
 		return
 
-	var preview_bounds: Rect2 = clip_rect.grow_individual(-1.0, -1.0, -1.0, -1.0)
+	var bottom_margin: float = -PREVIEW_MARGIN if has_bottom_margin else 0.0
+	var preview_bounds: Rect2 = clip_rect.grow_individual(-PREVIEW_MARGIN, -PREVIEW_MARGIN, -PREVIEW_MARGIN, bottom_margin)
 	var visible_preview_bounds: Rect2 = preview_bounds.intersection(visible_rect)
 	if visible_preview_bounds.size.x <= 0.0 or visible_preview_bounds.size.y <= 0.0:
 		return
 
 	var preview_height: float = preview_bounds.size.y
 	var preview_width: float = preview_height * (PREVIEW_CELL_WIDTH / PREVIEW_CELL_HEIGHT)
+	var border_color: Color = _get_preview_border_color()
+
 	if preview_mode == 1: # Minimal: start (and end if wide enough).
 		var start_slot_rect: Rect2 = Rect2(
 				preview_bounds.position.x,
 				preview_bounds.position.y,
 				preview_width,
 				preview_height)
-		_draw_single_clip_preview(clip, file, start_slot_rect, visible_preview_bounds, clip.begin)
+		var start_drawn_rect: Rect2 = _draw_single_clip_preview(
+				clip, file, start_slot_rect, visible_preview_bounds, clip.begin)
+		if start_drawn_rect.size.x >= 4.0 and start_drawn_rect.size.y >= 4.0:
+			draw_rect(start_drawn_rect, border_color, false, 1.0)
 
-		if preview_bounds.size.x >= preview_width * 2.0:
+		if preview_bounds.size.x >= (preview_width * 2.0) + PREVIEW_MARGIN:
 			var end_slot_rect: Rect2 = Rect2(
 					preview_bounds.end.x - preview_width,
 					preview_bounds.position.y,
 					preview_width,
 					preview_height)
 			var end_source_frame: int = clip.begin + floori(float(maxi(0, clip.duration - 1)) * clip.speed)
-			_draw_single_clip_preview(clip, file, end_slot_rect, visible_preview_bounds, end_source_frame)
+			var end_drawn_rect: Rect2 = _draw_single_clip_preview(
+					clip, file, end_slot_rect, visible_preview_bounds, end_source_frame)
+			if end_drawn_rect.size.x >= 4.0 and end_drawn_rect.size.y >= 4.0:
+				draw_rect(end_drawn_rect, border_color, false, 1.0)
 	elif preview_mode == 2: # Continuous.
 		var zoom: float = Timeline.zoom
 		var first_slot: int = maxi(0, floori((visible_preview_bounds.position.x - preview_bounds.position.x) / preview_width))
 		var last_slot: int = floori((visible_preview_bounds.end.x - preview_bounds.position.x) / preview_width)
+		var strip_rect: Rect2 = Rect2()
 
 		for slot_index: int in range(first_slot, last_slot + 1):
 			var slot_x: float = preview_bounds.position.x + (float(slot_index) * preview_width)
 			var slot_rect: Rect2 = Rect2(slot_x, preview_bounds.position.y, preview_width, preview_height)
 			var timeline_frame_offset: float = (float(slot_index) * preview_width) / zoom
 			var source_frame: int = clip.begin + floori(timeline_frame_offset * clip.speed)
-			_draw_single_clip_preview(clip, file, slot_rect, visible_preview_bounds, source_frame)
+			var drawn_rect: Rect2 = _draw_single_clip_preview(
+					clip, file, slot_rect, visible_preview_bounds, source_frame)
+
+			if drawn_rect.size.x > 0.0 and drawn_rect.size.y > 0.0:
+				if strip_rect.size.x <= 0.0:
+					strip_rect = drawn_rect
+				else:
+					draw_line(
+							Vector2(drawn_rect.position.x, drawn_rect.position.y),
+							Vector2(drawn_rect.position.x, drawn_rect.end.y),
+							border_color,
+							1.0)
+					strip_rect = strip_rect.merge(drawn_rect)
+			elif strip_rect.size.x >= 4.0 and strip_rect.size.y >= 4.0:
+				draw_rect(strip_rect, border_color, false, 1.0)
+				strip_rect = Rect2()
+
+		if strip_rect.size.x >= 4.0 and strip_rect.size.y >= 4.0:
+			draw_rect(strip_rect, border_color, false, 1.0)
 
 
-func _draw_single_clip_preview(clip: ClipData, file: FileData, slot_rect: Rect2, visible_preview_bounds: Rect2, source_frame: int) -> void:
+func _get_preview_border_color() -> Color:
+	var line_color: Color = get_theme_color("fade_line", "Timeline")
+	return Color(line_color.r, line_color.g, line_color.b, 0.35)
+
+
+func _draw_single_clip_preview(clip: ClipData, file: FileData, slot_rect: Rect2, visible_preview_bounds: Rect2, source_frame: int) -> Rect2:
 	var draw_rect_clipped: Rect2 = slot_rect.intersection(visible_preview_bounds)
 	if draw_rect_clipped.size.x <= 0.0 or draw_rect_clipped.size.y <= 0.0:
-		return
+		return Rect2()
 
 	var u_start: float = (draw_rect_clipped.position.x - slot_rect.position.x) / slot_rect.size.x
 	var u_width: float = draw_rect_clipped.size.x / slot_rect.size.x
 	if clip.type == Type.IMAGE:
-		if not file.path.begins_with("temp://") and not Thumbnailer.data.has(file.path):
-			Thumbnailer.get_thumb(file) # Trigger thumbnail generation without drawing placeholder.
-			return
 		var thumb_texture: Texture2D = Thumbnailer.get_thumb(file)
-		if !thumb_texture:
-			return
+		if !thumb_texture or !Thumbnailer.has_thumb(file):
+			return Rect2()
 		var tex_size: Vector2 = thumb_texture.get_size()
 		var image_src_rect: Rect2 = Rect2(u_start * tex_size.x, 0.0, u_width * tex_size.x, tex_size.y)
 		draw_texture_rect_region(thumb_texture, draw_rect_clipped, image_src_rect)
-		return
+		return draw_rect_clipped
+
 	var second_index: int = maxi(0, floori(float(source_frame) / Project.data.framerate))
 	var sheet_index: int = int(second_index / float(PREVIEW_THUMBS_PER_SHEET))
 	var index_in_sheet: int = second_index % PREVIEW_THUMBS_PER_SHEET
@@ -262,7 +295,7 @@ func _draw_single_clip_preview(clip: ClipData, file: FileData, slot_rect: Rect2,
 	var row: int = int(index_in_sheet / float(PREVIEW_SHEET_COLUMNS))
 	var sheet_texture: Texture2D = Thumbnailer.get_clip_preview_sheet(file, sheet_index)
 	if !sheet_texture:
-		return
+		return Rect2()
 
 	var sheet_src_rect: Rect2 = Rect2(
 			(float(column) + u_start) * PREVIEW_CELL_WIDTH,
@@ -270,6 +303,7 @@ func _draw_single_clip_preview(clip: ClipData, file: FileData, slot_rect: Rect2,
 			u_width * PREVIEW_CELL_WIDTH,
 			PREVIEW_CELL_HEIGHT)
 	draw_texture_rect_region(sheet_texture, draw_rect_clipped, sheet_src_rect)
+	return draw_rect_clipped
 
 
 func _draw_wave(clip: ClipData, begin: int, duration: int, rect: Rect2, speed: float, lod: int, scroll_container: ScrollContainer, is_muted: bool) -> void:

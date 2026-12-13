@@ -483,7 +483,7 @@ Ref<Image> VideoThumbnailer::_generate_thumbnail_at_current_frame() {
 		sws_source_format != source_pix_fmt || sws_target_width != target_width || sws_target_height != target_height) {
 		sws_ctx_thumb = make_unique_ffmpeg<SwsContext, SwsCtxDeleter>(
 			sws_getContext(av_frame->width, av_frame->height, source_pix_fmt, target_width, target_height,
-						   AV_PIX_FMT_RGB24, SWS_FAST_BILINEAR, nullptr, nullptr, nullptr));
+						   AV_PIX_FMT_RGB24, SWS_AREA, nullptr, nullptr, nullptr));
 		if (!sws_ctx_thumb) {
 			_log_err("Failed to create SWS context for RGB24 conversion");
 			return Ref<Image>();

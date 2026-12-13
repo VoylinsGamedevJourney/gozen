@@ -6,7 +6,7 @@ signal clip_preview_sheets_generated(file: FileData)
 
 const FILE_NAME: String = "%s.webp"
 const DATA_NAME: String = "data"
-const CLIP_PREVIEW_SHEET_HEIGHT: int = 8 * 27
+const CLIP_PREVIEW_SHEET_HEIGHT: int = 8 * 54
 
 
 var folder_files: String = OS.get_cache_dir().path_join("gozen").path_join("thumbs")
@@ -15,6 +15,7 @@ var folder_clip_previews: String = OS.get_cache_dir().path_join("gozen").path_jo
 
 var data: Dictionary[String, int] = {}  ## { thumb_path : file_id }
 var thumbs_todo: Array[FileData] = []
+var thumb_cache: Dictionary[String, Texture2D] = {} ## { cache_key : Texture2D }
 
 var clip_previews_todo: Array[Array] = [] ## [ [FileData, sheet_index] ]
 var clip_preview_cache: Dictionary[String, Texture2D] = {} ## { sheet_path : Texture2D }
@@ -26,6 +27,7 @@ var _current_preview_job: Array = []
 func _ready() -> void:
 	FileLogic.audio_wave_generated.connect(_on_audio_wave_generated)
 	FileLogic.reloaded.connect(_on_file_reloaded)
+	Settings.on_theme_updated.connect(func() -> void: thumb_cache.clear())
 
 	# Create the thumb directory if not existing.
 	if !DirAccess.dir_exists_absolute(folder_files):
@@ -88,42 +90,75 @@ func get_project_thumb(project_path: String) -> Texture2D:
 	return _get_default_thumb(Library.THUMB_DEFAULT_VIDEO)
 
 
+func has_thumb(file: FileData) -> bool:
+	if file.path.begins_with("temp://"):
+		return true
+	Threader.mutex.lock()
+	var thumb_exists: bool = data.has(file.path)
+	Threader.mutex.unlock()
+	return thumb_exists
+
+
+func clear_file_thumbs(clear_index: bool = false) -> void:
+	thumbs_todo.clear()
+	thumb_cache.clear()
+	if clear_index:
+		Threader.mutex.lock()
+		data.clear()
+		Threader.mutex.unlock()
+
+
 func get_thumb(file: FileData) -> Texture2D:
 	# Check if color or image.
 	var image: Image
 	if file.path.begins_with("temp://color"):
+		if thumb_cache.has(file.path):
+			return thumb_cache[file.path]
+
 		var color_value: Variant = FileLogic.data.get(file.id)
 		image = Image.create_empty(107, 60, false, Image.FORMAT_RGBA8)
 		if color_value is Color:
 			image.fill(color_value as Color)
 		else:
 			image.fill(Color.from_string(file.path.get_slice("#", 1), Color.WHITE))
-		return ImageTexture.create_from_image(image)
+
+		var color_texture: Texture2D = ImageTexture.create_from_image(image)
+		thumb_cache[file.path] = color_texture
+		return color_texture
 	elif file.path.begins_with("temp://image"):
+		var temp_image_key: String = "temp://image_%d" % file.id
+		if thumb_cache.has(temp_image_key):
+			return thumb_cache[temp_image_key]
+
 		var temp: Variant = FileLogic.data.get(file.id)
 		if !temp or temp is not ImageTexture:
 			return null
 
 		var image_tex: ImageTexture = temp
 		image = scale_thumbnail(image_tex.get_image())
-		return ImageTexture.create_from_image(image)
+		var cached_temp_texture: Texture2D = ImageTexture.create_from_image(image)
+		thumb_cache[temp_image_key] = cached_temp_texture
+		return cached_temp_texture
 	elif file.path == "temp://text":
 		return _get_default_thumb(Library.THUMB_DEFAULT_TEXT)
 
 	# Check if thumb has been made and actually exists.
 	# If file didn't exist, deleting entry to create new.
 	Threader.mutex.lock()
-	if data.has(file.path) and !FileAccess.file_exists(folder_files.path_join(FILE_NAME % data[file.path])):
-		if !data.erase(file.path):
-			_error("Couldn't erase '%s' from data!" % file.path)
-		_save_data()
+	if data.has(file.path):
+		var existing_thumb_path: String = folder_files.path_join(FILE_NAME % data[file.path])
+		if !FileAccess.file_exists(existing_thumb_path):
+			thumb_cache.erase(existing_thumb_path)
+			if !data.erase(file.path):
+				_error("Couldn't erase '%s' from data!" % file.path)
+			_save_data()
 
 	# Not thumb has been made yet, return default and put id in waiting line.
-	var has_thumb: bool = data.has(file.path)
+	var thumb_available: bool = data.has(file.path)
 	var thumb_id: int = data.get(file.path, 0)
 	Threader.mutex.unlock()
 
-	if !has_thumb:
+	if !thumb_available:
 		if FileAccess.file_exists(file.path) and not thumbs_todo.has(file):
 			thumbs_todo.append(file)
 		match file.type: # Add the correct placeholder image.
@@ -134,14 +169,19 @@ func get_thumb(file: FileData) -> Texture2D:
 
 	# Return the saved thumbnail.
 	var raw_path: String = folder_files.path_join(FILE_NAME % thumb_id)
+	if thumb_cache.has(raw_path):
+		return thumb_cache[raw_path]
+
 	image = Image.load_from_file(ProjectSettings.globalize_path(raw_path))
 	if not image or image.is_empty():
 		return _get_default_thumb(Library.THUMB_DEFAULT_VIDEO)
-	return ImageTexture.create_from_image(image)
+
+	var thumb_texture: Texture2D = ImageTexture.create_from_image(image)
+	thumb_cache[raw_path] = thumb_texture
+	return thumb_texture
 
 
 #--- Helper functions ---
-
 
 func _save_data() -> void:
 	var file: FileAccess = FileAccess.open(folder_files.path_join(DATA_NAME), FileAccess.WRITE)
@@ -150,9 +190,14 @@ func _save_data() -> void:
 
 
 func _get_default_thumb(icon_uid: String) -> Texture2D:
+	if thumb_cache.has(icon_uid):
+		return thumb_cache[icon_uid]
+
 	var image_tex: Texture2D = load(icon_uid)
 	var image: Image = scale_thumbnail(image_tex.get_image())
-	return ImageTexture.create_from_image(image)
+	var default_texture: Texture2D = ImageTexture.create_from_image(image)
+	thumb_cache[icon_uid] = default_texture
+	return default_texture
 
 
 func _get_video_thumb(file: FileData) -> Image:
@@ -286,6 +331,7 @@ func _on_file_reloaded(file: FileData) -> void:
 	Threader.mutex.lock()
 	if data.has(file.path):
 		var thumb_path: String = folder_files.path_join(FILE_NAME % data[file.path])
+		thumb_cache.erase(thumb_path)
 		if FileAccess.file_exists(thumb_path):
 			DirAccess.remove_absolute(thumb_path)
 		if !data.erase(file.path):

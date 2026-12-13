@@ -26,8 +26,8 @@ class VideoThumbnailer : public Resource {
 	GDCLASS(VideoThumbnailer, Resource);
 
   private:
-	static constexpr int THUMB_WIDTH = 48;
-	static constexpr int THUMB_HEIGHT = 27;
+	static constexpr int THUMB_WIDTH = 96;
+	static constexpr int THUMB_HEIGHT = 54;
 	static constexpr int SHEET_COLUMNS = 15;
 	static constexpr int SHEET_ROWS = 8;
 	static constexpr int THUMBS_PER_SHEET = SHEET_COLUMNS * SHEET_ROWS;
