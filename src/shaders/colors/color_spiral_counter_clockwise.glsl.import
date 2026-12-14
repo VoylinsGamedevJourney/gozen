@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://lnejfybb04fa"
+path="res://.godot/imported/color_spiral_counter_clockwise.glsl-e0e9233d2cdddb60b4c4a731b2dde7b9.res"
+
+[deps]
+
+source_file="res://shaders/colors/color_spiral_counter_clockwise.glsl"
+dest_files=["res://.godot/imported/color_spiral_counter_clockwise.glsl-e0e9233d2cdddb60b4c4a731b2dde7b9.res"]
+
+[params]
+

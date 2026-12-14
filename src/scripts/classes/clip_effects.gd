@@ -4,6 +4,7 @@ extends Resource
 
 var video: Array[Effect] = []
 var audio: Array[Effect] = []
+var color_effect: Effect = null ## Specifically the color_effect.tres, can't be anything else!!
 
 var fade_visual: Vector2i = Vector2i.ZERO ## { x = in, y = out }.
 var fade_audio: Vector2i = Vector2i.ZERO ## { x = in, y = out }.
@@ -29,6 +30,7 @@ func serialize() -> Dictionary:
 
 	if video.size() != 0: data["video"] = []
 	if audio.size() != 0: data["audio"] = []
+	if color_effect: data["color_effect"] = color_effect.serialize()
 
 	if fade_visual != Vector2i.ZERO: data["fade_visual"] = fade_visual
 	if fade_audio  != Vector2i.ZERO: data["fade_audio"]  = fade_audio
@@ -61,9 +63,17 @@ func deserialize(data: Dictionary, file_id: int = -1) -> void:
 
 	video.clear()
 	audio.clear()
+	color_effect = null
 
 	if data.has("video"): _deserialize_video(data, file_id)
 	if data.has("audio"): _deserialize_audio(data)
+	if data.has("color_effect"):
+		var color_value: Variant = data["color_effect"]
+		if color_value is Effect:
+			color_effect = color_value
+		else:
+			color_effect = (load(Library.EFFECT_COLOR) as Effect).deep_copy()
+			color_effect.deserialize(color_value as Dictionary)
 
 	if data.has("transition_left"):
 		var left_id: String = (data["transition_left"] as Dictionary).get("id", "")

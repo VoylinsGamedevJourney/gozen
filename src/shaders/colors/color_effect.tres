@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="Effect" format=3 uid="uid://oeexd1wcoj66"]
+
+[ext_resource type="Script" uid="uid://d25iocjdybfbl" path="res://scripts/classes/effect_ui.gd" id="1_ewleq"]
+[ext_resource type="Script" uid="uid://c68tgvx8rgvd4" path="res://scripts/classes/effect_param.gd" id="2_omgsu"]
+[ext_resource type="Script" uid="uid://jveevg12khsa" path="res://scripts/classes/effect.gd" id="3_4h0ki"]
+
+[sub_resource type="Resource" id="Resource_hdf7e"]
+script = ExtResource("2_omgsu")
+id = "color_shape"
+nickname = "Shape"
+tooltip = "Choose between a solid color or a gradient shape."
+default_value = 0
+min_value = 0
+max_value = 11
+metadata/_custom_type_script = "uid://c68tgvx8rgvd4"
+
+[sub_resource type="Resource" id="Resource_ewleq"]
+script = ExtResource("2_omgsu")
+id = "color_1"
+nickname = "Color 1"
+default_value = Color(1, 1, 1, 1)
+min_value = null
+max_value = null
+metadata/_custom_type_script = "uid://c68tgvx8rgvd4"
+
+[sub_resource type="Resource" id="Resource_omgsu"]
+script = ExtResource("2_omgsu")
+id = "color_2"
+nickname = "Color 2"
+default_value = Color(0, 0, 0, 1)
+min_value = null
+max_value = null
+metadata/_custom_type_script = "uid://c68tgvx8rgvd4"
+
+[sub_resource type="Resource" id="Resource_4h0ki"]
+script = ExtResource("2_omgsu")
+id = "pos_1"
+nickname = "Position 1"
+default_value = Vector2i(480, 540)
+min_value = null
+max_value = null
+metadata/_custom_type_script = "uid://c68tgvx8rgvd4"
+
+[sub_resource type="Resource" id="Resource_sen4o"]
+script = ExtResource("2_omgsu")
+id = "pos_2"
+nickname = "Position 2"
+default_value = Vector2i(1440, 540)
+min_value = null
+max_value = null
+metadata/_custom_type_script = "uid://c68tgvx8rgvd4"
+
+[resource]
+script = ExtResource("3_4h0ki")
+id = "color"
+nickname = "Color"
+params = Array[ExtResource("2_omgsu")]([SubResource("Resource_hdf7e"), SubResource("Resource_ewleq"), SubResource("Resource_omgsu"), SubResource("Resource_4h0ki"), SubResource("Resource_sen4o")])
+custom_overlay_path = "uid://dk0hkyp1ps2m6"
+metadata/_custom_type_script = "uid://jveevg12khsa"

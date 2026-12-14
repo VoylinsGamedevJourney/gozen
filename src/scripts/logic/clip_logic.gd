@@ -317,6 +317,9 @@ func split(requests: Array[RequestClipSplit]) -> Array[ClipData]:
 		snapshot.duration = duration_right
 		effects.video.assign(_copy_effects(request.clip.effects.video, split_offset))
 		effects.audio.assign(_copy_effects(request.clip.effects.audio, split_offset))
+		if request.clip.effects.color_effect:
+			effects.color_effect = _copy_effects([request.clip.effects.color_effect], split_offset)[0]
+
 		effects.transition_left = _create_default_transition()
 		if v_fade_out > 0 and old_transition_right:
 			effects.transition_right = old_transition_right.deep_copy()
@@ -460,6 +463,8 @@ func copy_selected_clips() -> void:
 		snapshot.effects.audio_stream_index = clip.effects.audio_stream_index
 		snapshot.effects.video.assign(_copy_effects(clip.effects.video, 0))
 		snapshot.effects.audio.assign(_copy_effects(clip.effects.audio, 0))
+		if clip.effects.color_effect:
+			snapshot.effects.color_effect = _copy_effects([clip.effects.color_effect], 0)[0]
 		snapshot.effects.transition_left = clip.effects.transition_left.deep_copy() if clip.effects.transition_left else null
 		snapshot.effects.transition_right = clip.effects.transition_right.deep_copy() if clip.effects.transition_right else null
 		copied_clips.append(snapshot)
@@ -530,6 +535,8 @@ func paste_copied_clips() -> void:
 		new_clip.effects.audio_stream_index = copied_clip.effects.audio_stream_index
 		new_clip.effects.video.assign(_copy_effects(copied_clip.effects.video, 0))
 		new_clip.effects.audio.assign(_copy_effects(copied_clip.effects.audio, 0))
+		if copied_clip.effects.color_effect:
+			new_clip.effects.color_effect = _copy_effects([copied_clip.effects.color_effect], 0)[0]
 		new_clip.effects.transition_left = copied_clip.effects.transition_left.deep_copy() if copied_clip.effects.transition_left else null
 		new_clip.effects.transition_right = copied_clip.effects.transition_right.deep_copy() if copied_clip.effects.transition_right else null
 
@@ -640,6 +647,8 @@ func duplicate_clips(clips_to_duplicate: Array[ClipData], duplicate_files: bool 
 			new_clip.effects.audio_stream_index = clip.effects.audio_stream_index
 			new_clip.effects.video.assign(_copy_effects(clip.effects.video, 0))
 			new_clip.effects.audio.assign(_copy_effects(clip.effects.audio, 0))
+			if clip.effects.color_effect:
+				new_clip.effects.color_effect = _copy_effects([clip.effects.color_effect], 0)[0]
 			new_clip.effects.transition_left = clip.effects.transition_left.deep_copy() if clip.effects.transition_left else null
 			new_clip.effects.transition_right = clip.effects.transition_right.deep_copy() if clip.effects.transition_right else null
 			new_clip.start = target_frame
@@ -1263,6 +1272,8 @@ func _create_default_transition() -> Effect:
 
 func _create_default_effects(file_type: int, file_id: int = -1) -> ClipEffects:
 	var effects: ClipEffects = ClipEffects.new()
+	if file_type == Type.COLOR:
+		effects.color_effect = _create_default_color_effect(file_id)
 	if file_type & Type.GROUP_VISUAL:
 		var resolution: Vector2i = Project.get_resolution()
 		var transform_effect: Effect = (load(Library.EFFECT_VISUAL_TRANSFORM) as Effect).deep_copy()
@@ -1291,6 +1302,23 @@ func _create_default_effects(file_type: int, file_id: int = -1) -> ClipEffects:
 	effects.transition_left = _create_default_transition()
 	effects.transition_right = _create_default_transition()
 	return effects
+
+
+func _create_default_color_effect(file_id: int = -1) -> Effect:
+	var color_effect: Effect = (load(Library.EFFECT_COLOR) as Effect).deep_copy()
+	var initial_color: Color = Color.WHITE
+	if file_id != -1:
+		var raw_color: Variant = FileLogic.data.get(file_id)
+		if raw_color is Color:
+			initial_color = raw_color as Color
+		else:
+			var file_data: FileData = FileLogic.get_data(file_id)
+			if file_data and file_data.path.contains("#"):
+				initial_color = Color.from_string(file_data.path.get_slice("#", 1), Color.WHITE)
+	color_effect.change_default_param("color_1", initial_color)
+	EffectsHandler._apply_param_exceptions(color_effect)
+	color_effect.set_default_keyframe()
+	return color_effect
 
 
 func clear_selection() -> void:

@@ -587,13 +587,13 @@ func update_view(track_id: int, update: bool, instance_index: int) -> void:
 				texture_rid, effects, transition_left, fade_in, transition_right, fade_out, clip_frame))
 		view_textures[track_id].texture = compositors[track_id].display_texture
 		view_textures[track_id].queue_redraw()
-	elif clip.type == Type.COLOR and raw_data is Color:
+	elif clip.type == Type.COLOR:
 		var clip_color: Color = raw_data as Color
 		if update or Project.data.resolution != compositors[track_id].resolution:
 			RenderingServer.call_on_render_thread(compositors[track_id].initialize_texture.bind(Project.data.resolution))
 
 		RenderingServer.call_on_render_thread(compositors[track_id].process_color_frame.bind(
-				clip_color, effects, transition_left, fade_in, transition_right, fade_out, clip_frame))
+				clip_color, clip.effects.color_effect, effects, transition_left, fade_in, transition_right, fade_out, clip_frame))
 		view_textures[track_id].texture = compositors[track_id].display_texture
 		view_textures[track_id].queue_redraw()
 	elif raw_data is Video and clip.type == Type.VIDEO:

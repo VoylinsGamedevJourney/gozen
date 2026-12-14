@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://2ouijmiu3vbd"
+path="res://.godot/imported/color_conical_symmetric.glsl-2b8f2383b85d8013763f5f8b0c1b0e8a.res"
+
+[deps]
+
+source_file="res://shaders/colors/color_conical_symmetric.glsl"
+dest_files=["res://.godot/imported/color_conical_symmetric.glsl-2b8f2383b85d8013763f5f8b0c1b0e8a.res"]
+
+[params]
+

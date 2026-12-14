@@ -20,6 +20,7 @@ var transitions: Dictionary[String, String] = {} ## { effect_name: effect_id }
 var transition_instances: Dictionary[String, Effect] = {} ## { effect_id: effect_class }
 
 ## Exceptions can be a string or callable.
+## TODO: We should add a way for modules to add data here on install/launch/...
 var param_exceptions: Dictionary[String, Dictionary] = {
 	"transform": { "pivot": func() -> Vector2i: return Project.get_resolution_center() },
 	"transform_advanced": { "pivot": func() -> Vector2i: return Project.get_resolution_center() },
@@ -30,6 +31,14 @@ var param_exceptions: Dictionary[String, Dictionary] = {
 	"vignette": {
 		"center": func() -> Vector2i: return Project.get_resolution_center(),
 	},
+	"color": {
+		"pos_1": func() -> Vector2i:
+			var resolution: Vector2i = Project.get_resolution()
+			return Vector2i(roundi(resolution.x * 0.25), roundi(resolution.y * 0.5)),
+		"pos_2": func() -> Vector2i:
+			var resolution: Vector2i = Project.get_resolution()
+			return Vector2i(roundi(resolution.x * 0.75), roundi(resolution.y * 0.5)),
+	},
 }
 
 
@@ -38,9 +47,20 @@ func _ready() -> void:
 	effect_selected.emit(null) # It's here to remove the unused signal warning.
 	ModuleManager.register_effects()
 
+	# Loading of the color shaders.
+	for shader_path: String in VisualCompositor.COLOR_SHADERS:
+		var loaded_shader: Resource = load(shader_path)
+		if loaded_shader is RDShaderFile:
+			shader_cache[shader_path] = loaded_shader as RDShaderFile
+		else:
+			_error("Failed to load color shader '%s'!" % shader_path)
+
 
 func _get_effect(clip: ClipData, index: int, is_visual: bool) -> Effect:
-	if index < 0: return null
+	if is_visual and index == -2: # -1 is taken already :p
+		return clip.effects.color_effect
+	elif index < 0:
+		return null
 
 	var effects: Array = clip.effects.video if is_visual else clip.effects.audio
 
@@ -84,7 +104,7 @@ func set_transition_smoothing(clip: ClipData, is_left: bool, smooth: bool) -> vo
 
 
 func _set_transition_smoothing(transition: Effect, val: int) -> void:
-	if not transition.keyframe_transitions.has("fade"):
+	if !transition.keyframe_transitions.has("fade"):
 		transition.keyframe_transitions["fade"] = {}
 	transition.keyframe_transitions["fade"][0] = val
 	transition._cache_dirty = true
@@ -131,7 +151,29 @@ func _set_fade(clip: ClipData, is_visual: bool, fade: Vector2i) -> void:
 ## Update the existing effects of a project on loading so it has up-to-date
 ## extra stuff of the effect such as a change of has_slider, ui, overlay, ...
 func sync_project_effects(clips: Dictionary, files: Dictionary) -> void:
+	var base_color_effect: Effect = load(Library.EFFECT_COLOR) as Effect
 	for clip: ClipData in clips.values():
+		if clip.type == Type.COLOR and base_color_effect:
+			var file_color: Color = Color.WHITE
+			var raw_file_color: Variant = FileLogic.data.get(clip.file)
+			if raw_file_color is Color:
+				file_color = raw_file_color as Color
+			elif files.has(clip.file):
+				var color_file: FileData = files[clip.file] as FileData
+				if color_file.path.contains("#"):
+					file_color = Color.from_string(color_file.path.get_slice("#", 1), Color.WHITE)
+
+			var synced_color_effect: Effect = base_color_effect.deep_copy()
+			synced_color_effect.change_default_param("color_1", file_color)
+			_apply_param_exceptions(synced_color_effect)
+			if clip.effects.color_effect:
+				synced_color_effect.keyframes = Effect.duplicate_keyframes(clip.effects.color_effect.keyframes)
+				synced_color_effect.keyframe_transitions = Effect.duplicate_keyframes(clip.effects.color_effect.keyframe_transitions)
+				synced_color_effect.is_enabled = clip.effects.color_effect.is_enabled
+			synced_color_effect.set_default_keyframe()
+			clip.effects.color_effect = synced_color_effect
+			# End of color handling stuff.
+
 		for i: int in clip.effects.video.size():
 			var old_effect: Effect = clip.effects.video[i]
 			if old_effect.id == "scene_effect_params":

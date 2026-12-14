@@ -353,8 +353,8 @@ func _load_effects() -> void:
 	if section_text.visible and active_clip.type == Type.TEXT:
 		section_text.add_child(_create_effect_ui(active_file.text_effect, true, true))
 
-	if section_color.visible and active_clip.type == Type.COLOR:
-		_create_color_ui(section_color)
+	if section_color.visible and active_clip.type == Type.COLOR and active_clip.effects.color_effect:
+		section_color.add_child(_create_effect_ui(active_clip.effects.color_effect, true, true))
 
 	for effect: Effect in clip_effects.video:
 		if effect.id == "scene_effect_params":
@@ -431,7 +431,12 @@ func _create_effect_ui(effect: Effect, is_visual: bool, is_file_effect: bool = f
 			maxi(0, active_clip.duration - 1))
 
 	var container: FoldableContainer = FoldableContainer.new()
-	container.title = effect.nickname if not (is_file_effect and effect.id == "text") else "Text Properties"
+	if is_file_effect and effect.id == "text":
+		container.title = "Text Properties"
+	elif is_file_effect and effect.id == "color":
+		container.title = "Color Properties"
+	else:
+		container.title = effect.nickname
 	container.tooltip_text = effect.tooltip
 	container.theme_type_variation = "EffectContainer"
 
@@ -466,6 +471,8 @@ func _create_effect_ui(effect: Effect, is_visual: bool, is_file_effect: bool = f
 				Library.ICON_REFRESH, tr("Reset to default."), SIZE_EFFECT_HEADER_ICON)
 		if effect.id == "text":
 			button_reset.pressed.connect(_on_reset_text_effect)
+		elif effect.id == "color":
+			button_reset.pressed.connect(_on_reset_color_effect)
 		elif effect.id == "scene_effect_params":
 			button_reset.pressed.connect(_on_reset_scene_effect)
 		container.add_title_bar_control(button_reset)
@@ -547,7 +554,6 @@ func _on_reset_text_effect() -> void:
 	UndoManager.add_undo(_restore_text_effect_keyframes.bind(old_keyframes))
 	UndoManager.commit_action()
 
-
 func _reset_text_effect() -> void:
 	var text_effect: Effect = active_file.text_effect
 	text_effect.keyframes.clear()
@@ -564,6 +570,11 @@ func _restore_text_effect_keyframes(old_keyframes: Dictionary) -> void:
 	Project.unsaved_changes = true
 	ClipLogic.updated.emit()
 	EffectsHandler.effects_updated.emit()
+
+
+func _on_reset_color_effect() -> void:
+	if active_clip and active_clip.effects.color_effect:
+		EffectsHandler.reset_effect(active_clip, -2, true)
 
 
 func _on_reset_scene_effect() -> void:
@@ -600,14 +611,13 @@ func _update_ui_values() -> void:
 		if ui_container and ui_container.get_child_count() > 0:
 			_param_ui.update_ui_values_for_container(active_file.text_effect, ui_container.get_child(0) as VBoxContainer, frame_nr)
 
-	if section_color.visible and section_color.get_child_count() > 0:
-		var color_value: Color = _get_active_color()
-		var color_picker: ColorPickerButton = section_color.find_child("ColorPicker", true, false) as ColorPickerButton
-		if color_picker and not color_picker.color.is_equal_approx(color_value):
-			color_picker.color = color_value
-		var reset_button: Control = section_color.find_child("ResetButton", true, false) as Control
-		if reset_button:
-			reset_button.visible = not color_value.is_equal_approx(Color.WHITE)
+	if section_color.visible and section_color.get_child_count() > 0 and active_clip.effects.color_effect:
+		var color_ui_container: FoldableContainer = section_color.get_child(0) as FoldableContainer
+		if color_ui_container.get_child_count() > 0:
+			_param_ui.update_ui_values_for_container(
+					active_clip.effects.color_effect,
+					color_ui_container.get_child(0) as VBoxContainer,
+					frame_nr)
 
 	for i: int in active_clip.effects.video.size():
 		_update_ui_values_effect(active_clip.effects.video, i, frame_nr)
@@ -743,55 +753,6 @@ func _on_fold_all_pressed() -> void:
 func _fold_all(value: bool) -> void:
 	for section: FoldableContainer in vbox_sections.get_children():
 		section.folded = value
-
-
-#--- Color stuff ---
-
-func _create_color_ui(parent: FoldableContainer) -> void:
-	var margin: MarginContainer = MarginContainer.new()
-	var hbox: HBoxContainer = HBoxContainer.new()
-	var title_hbox: HBoxContainer = HBoxContainer.new()
-	var label: Label = Label.new()
-	var reset_button: TextureButton = EffectParamUI.create_reset_button()
-	var color_picker: ColorPickerButton = ColorPickerButton.new()
-
-	label.text = tr("Color")
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-
-	var current_color: Color = _get_active_color()
-	reset_button.name = "ResetButton"
-	reset_button.visible = not current_color.is_equal_approx(Color.WHITE)
-	reset_button.pressed.connect(func() -> void:
-			if active_file:
-				FileLogic.update_color(active_file, Color.WHITE))
-
-	title_hbox.name = "TitleHBox"
-	title_hbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title_hbox.size_flags_stretch_ratio = 0.4
-	title_hbox.add_child(label)
-	title_hbox.add_child(reset_button)
-
-	color_picker.name = "ColorPicker"
-	color_picker.custom_minimum_size.x = 40
-	color_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	color_picker.color = current_color
-	color_picker.color_changed.connect(func(new_color: Color) -> void:
-			if active_file:
-				FileLogic.update_color(active_file, new_color))
-
-	hbox.add_child(title_hbox)
-	hbox.add_child(color_picker)
-	margin.add_child(hbox)
-	parent.add_child(margin)
-
-
-func _get_active_color() -> Color:
-	if active_file:
-		var raw_data: Variant = FileLogic.data.get(active_file.id)
-		if raw_data is Color:
-			return raw_data as Color
-		return Color.from_string(active_file.path.get_slice("#", 1), Color.WHITE)
-	return Color.WHITE
 
 
 

@@ -69,8 +69,17 @@ const ICON_LOCK: String = "uid://dgntjhlnd40dc"
 const ICON_LOCK_OPEN: String = "uid://b0vg0y3t325md"
 
 const SHADER_IMAGE_TO_YUV: String = "uid://bs1u3w6ry2hoa"
-const SHADER_YUV420P: String = "res://shaders/yuv420p_standard.glsl"
-const SHADER_YUV420P_FULL: String = "res://shaders/yuv420p_full.glsl"
+const SHADER_COLOR_SOLID: String = "uid://dc2101230suj7"
+const SHADER_COLOR_LINEAR: String = "uid://dtah7ufelce78"
+const SHADER_COLOR_BILINEAR: String = "uid://g0w2xdr44wc8"
+const SHADER_COLOR_RADIAL: String = "uid://nwamsa3qn5tl"
+const SHADER_COLOR_SQUARE: String = "uid://bcn4geimp275e"
+const SHADER_COLOR_CONICAL_SYMMETRIC: String = "uid://2ouijmiu3vbd"
+const SHADER_COLOR_CONICAL_ASYMMETRIC: String = "uid://cn3mr5tx4j1hn"
+const SHADER_COLOR_SPIRAL_CLOCKWISE: String = "uid://btpyxsf0uxqlk"
+const SHADER_COLOR_SPIRAL_COUNTER_CLOCKWISE: String = "uid://lnejfybb04fa"
+
+const SHADER_SHADER: String = ""
 
 const THUMB_DEFAULT_AUDIO: String = "uid://dxhj45yr8o4n"
 const THUMB_DEFAULT_VIDEO: String = "uid://bhvf2g3uv4vqa"
@@ -102,6 +111,7 @@ const FONT_ROBOTO_MEDIUM: String = "uid://bnubhr3uus8gt"
 const FONT_ROBOTO_REGULAR: String = "uid://dq00mn4msotdf"
 
 const EFFECT_TEXT: String = "uid://bl6l8k0pk0bew"
+const EFFECT_COLOR: String = "uid://oeexd1wcoj66"
 
 const EFFECT_VISUAL_TRANSFORM: String = "uid://4mtlh3uaahui"
 

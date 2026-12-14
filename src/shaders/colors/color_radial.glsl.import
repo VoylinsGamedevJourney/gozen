@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://nwamsa3qn5tl"
+path="res://.godot/imported/color_radial.glsl-5bced0a95b0bcf9994999be80bd2fbcf.res"
+
+[deps]
+
+source_file="res://shaders/colors/color_radial.glsl"
+dest_files=["res://.godot/imported/color_radial.glsl-5bced0a95b0bcf9994999be80bd2fbcf.res"]
+
+[params]
+

@@ -42,6 +42,13 @@ const BT2020_FULL: PackedFloat32Array = [
 	 1.4746, -0.46813,  0.00000, 0.0,
 	-0.7373,  0.33130, -0.92780, 1.0]
 
+const COLOR_SHADERS: Array[String] = [
+	Library.SHADER_COLOR_SOLID,
+	Library.SHADER_COLOR_LINEAR, Library.SHADER_COLOR_BILINEAR,
+	Library.SHADER_COLOR_RADIAL, Library.SHADER_COLOR_SQUARE,
+	Library.SHADER_COLOR_CONICAL_SYMMETRIC, Library.SHADER_COLOR_CONICAL_ASYMMETRIC,
+	Library.SHADER_COLOR_SPIRAL_CLOCKWISE, Library.SHADER_COLOR_SPIRAL_COUNTER_CLOCKWISE, ]
+
 
 var device: RenderingDevice = RenderingServer.get_rendering_device()
 
@@ -294,30 +301,9 @@ func process_texture_frame(texture_rid: RID, effects: Array[Effect], transition_
 	_process_frame(compute_list, effects, transition_left, fade_in, transition_right, fade_out, frame_nr)
 
 
-func process_color_frame(target_color: Color, effects: Array[Effect], transition_left: Effect, fade_in: float, transition_right: Effect, fade_out: float, frame_nr: int) -> void:
+func process_color_frame(target_color: Color, color_effect: Effect, effects: Array[Effect], transition_left: Effect, fade_in: float, transition_right: Effect, fade_out: float, frame_nr: int) -> void:
 	if not initialized:
 		return
-
-	if not color_shader.is_valid():
-		var color_spirv: RDShaderSPIRV = preload("uid://dc2101230suj7").get_spirv()
-		color_shader = device.shader_create_from_spirv(color_spirv)
-		color_pipeline = device.compute_pipeline_create(color_shader)
-
-	if not color_buffer.is_valid():
-		var empty_buffer_data: PackedByteArray = PackedByteArray()
-		if empty_buffer_data.resize(16) != OK:
-			_error("Resizing 'empty_buffer_data' failed!")
-		color_buffer = device.uniform_buffer_create(16, empty_buffer_data)
-
-	var color_buffer_data: PackedByteArray = PackedByteArray()
-	if color_buffer_data.resize(16) != OK:
-		_error("Resizing 'color_buffer_data' failed!")
-	color_buffer_data.encode_float(0, target_color.r)
-	color_buffer_data.encode_float(4, target_color.g)
-	color_buffer_data.encode_float(8, target_color.b)
-	color_buffer_data.encode_float(12, target_color.a)
-	if device.buffer_update(color_buffer, 0, 16, color_buffer_data) != OK:
-		_error("Updating device 'color_buffer' failed!")
 
 	var all_effects: Array[Effect] = effects.duplicate()
 	if transition_left and fade_in < 1.0: all_effects.append(transition_left)
@@ -325,18 +311,50 @@ func process_color_frame(target_color: Color, effects: Array[Effect], transition
 	_update_effect_buffers(all_effects, frame_nr)
 	_update_transition_buffers(transition_left, fade_in, transition_right, fade_out)
 
-	var compute_list: int = device.compute_list_begin()
-	device.compute_list_bind_compute_pipeline(compute_list, color_pipeline)
+	var color_cache: EffectCache = null
+	if color_effect:
+		var shader_index: int = 0
+		if color_effect.params.size() > 0:
+			shader_index = clampi(color_effect.get_value(color_effect.params[0], frame_nr) as int, 0, COLOR_SHADERS.size() - 1)
+		color_cache = _get_effect_pipeline(COLOR_SHADERS[shader_index], color_effect)
 
+	var active_shader: RID = RID()
+	var active_pipeline: RID = RID()
+	var color_buffer_data: PackedByteArray = PackedByteArray()
+
+	if color_cache:
+		color_buffer_data = color_cache.get_buffer_data(color_effect, frame_nr, resolution, 0)
+		active_shader = color_cache.shader
+		active_pipeline = color_cache.pipeline
+	else:
+		if !color_shader.is_valid():
+			var color_spirv: RDShaderSPIRV = preload("uid://dc2101230suj7").get_spirv()
+			color_shader = device.shader_create_from_spirv(color_spirv)
+			color_pipeline = device.compute_pipeline_create(color_shader)
+
+		if color_buffer_data.resize(80) != OK:
+			_error("Resizing 'color_buffer_data' failed!")
+		color_buffer_data.encode_float(16, target_color.r)
+		color_buffer_data.encode_float(20, target_color.g)
+		color_buffer_data.encode_float(24, target_color.b)
+		color_buffer_data.encode_float(28, target_color.a)
+		active_shader = color_shader
+		active_pipeline = color_pipeline
+
+	if !color_buffer.is_valid():
+		color_buffer = device.uniform_buffer_create(color_buffer_data.size(), color_buffer_data)
+	elif device.buffer_update(color_buffer, 0, color_buffer_data.size(), color_buffer_data) != OK:
+		_error("Updating device 'color_buffer' failed!")
+
+	var compute_list: int = device.compute_list_begin()
+	device.compute_list_bind_compute_pipeline(compute_list, active_pipeline)
 	var color_uniforms: Array[RDUniform] = [
 		_create_image_uniform(ping_texture, 0),
 		_create_buffer_uniform(color_buffer, 1)]
-	var color_set: RID = UniformSetCacheRD.get_cache(color_shader, 0, color_uniforms)
-
+	var color_set: RID = UniformSetCacheRD.get_cache(active_shader, 0, color_uniforms)
 	device.compute_list_bind_uniform_set(compute_list, color_set, 0)
 	device.compute_list_dispatch(compute_list, groups_x, groups_y, 1)
 	device.compute_list_add_barrier(compute_list)
-
 	_process_frame(compute_list, effects, transition_left, fade_in, transition_right, fade_out, frame_nr)
 
 
@@ -399,14 +417,14 @@ func cleanup() -> void:
 func _update_effect_buffers(effects: Array[Effect], current_frame: int) -> void:
 	var active_ids: Array[int] = []
 	for effect: Effect in effects:
-		if not effect.is_enabled: continue
+		if !effect.is_enabled: continue
 
 		var cache: EffectCache = _get_effect_pipeline(effect.shader_path, effect)
 		if not cache: continue
 
 		var id: int = effect.get_instance_id()
 		active_ids.append(id)
-		if not effect_buffers.has(id):
+		if !effect_buffers.has(id):
 			effect_buffers[id] = []
 
 		var buffers: Array = effect_buffers[id]
@@ -437,7 +455,7 @@ func _update_effect_buffers(effects: Array[Effect], current_frame: int) -> void:
 
 func _process_frame(compute_list: int, effects: Array[Effect], transition_left: Effect, fade_in: float, transition_right: Effect, fade_out: float, _current_frame: int) -> void:
 	for effect: Effect in effects:
-		if not effect.is_enabled: continue
+		if !effect.is_enabled: continue
 
 		var cache: EffectCache = _get_effect_pipeline(effect.shader_path, effect)
 		if not cache: continue
@@ -498,7 +516,7 @@ func _update_fade_buffer(fade: float, transition: Effect, buffer: RID) -> void:
 
 
 func _apply_transition(compute_list: int, transition: Effect, _progress: float, progress_buffer: RID) -> void:
-	if not transition.is_enabled or not effect_buffers.has(transition.get_instance_id()):
+	if !transition.is_enabled or !effect_buffers.has(transition.get_instance_id()):
 		return
 
 	var cache: EffectCache = _get_effect_pipeline(transition.shader_path, transition)
@@ -601,7 +619,7 @@ func _get_effect_pipeline(shader_path: String, effect: Effect) -> EffectCache:
 		EffectsHandler.shader_cache[shader_path] = shader_file
 
 	var effect_cache: EffectCache = EffectCache.new()
-	if not shader_file is RDShaderFile:
+	if shader_file is not RDShaderFile:
 		_error("Effect shader is not RDShaderFile (compute shader): ", shader_path)
 		return null
 

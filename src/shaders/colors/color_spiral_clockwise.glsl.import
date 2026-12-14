@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://btpyxsf0uxqlk"
+path="res://.godot/imported/color_spiral_clockwise.glsl-5c88e4aac86a674e763bf8bac9ebb309.res"
+
+[deps]
+
+source_file="res://shaders/colors/color_spiral_clockwise.glsl"
+dest_files=["res://.godot/imported/color_spiral_clockwise.glsl-5c88e4aac86a674e763bf8bac9ebb309.res"]
+
+[params]
+

@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://g0w2xdr44wc8"
+path="res://.godot/imported/color_bilinear.glsl-b1208fa561c85f511d12ebad979b0e61.res"
+
+[deps]
+
+source_file="res://shaders/colors/color_bilinear.glsl"
+dest_files=["res://.godot/imported/color_bilinear.glsl-b1208fa561c85f511d12ebad979b0e61.res"]
+
+[params]
+

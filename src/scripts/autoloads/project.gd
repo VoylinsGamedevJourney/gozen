@@ -473,6 +473,8 @@ func set_resolution(resolution: Vector2i) -> void:
 			scale_params = ["size", "center"]
 		elif effect.id == "vignette":
 			scale_params = ["center"]
+		elif effect.id == "color":
+			scale_params = ["pos_1", "pos_2"]
 
 		if scale_params.is_empty():
 			return
@@ -508,6 +510,8 @@ func set_resolution(resolution: Vector2i) -> void:
 				_update_effect.call(file.text_effect, ratio)
 
 		for clip: ClipData in ClipLogic.clips.values():
+			if clip.effects.color_effect:
+				_update_effect.call(clip.effects.color_effect, ratio)
 			for effect: Effect in clip.effects.video:
 				_update_effect.call(effect, ratio)
 
@@ -552,6 +556,8 @@ func set_framerate(new_framerate: float, force: bool = false) -> void:
 				_scale_keyframes(effect, ratio)
 			for effect: Effect in clip.effects.audio:
 				_scale_keyframes(effect, ratio)
+			if clip.effects.color_effect:
+				_scale_keyframes(clip.effects.color_effect, ratio)
 
 		for marker: MarkerData in MarkerLogic.markers:
 			marker.frame_nr = roundi(marker.frame_nr * ratio)

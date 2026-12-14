@@ -248,10 +248,20 @@ func _on_clip_selected(clip: ClipData) -> void:
 	active_effect = null
 	active_overlay = null
 	if clip and clip.type & Type.GROUP_VISUAL:
-		for effect_visual: Effect in clip.effects.video:
-			if effect_visual.custom_overlay_path != "":
-				_set_active_effect(effect_visual)
-				break
+		if clip.type == Type.COLOR and clip.effects.color_effect and clip.effects.color_effect.custom_overlay_path != "":
+			var shape_param: EffectParam = null
+			for param: EffectParam in clip.effects.color_effect.params:
+				if param.id == "color_shape":
+					shape_param = param
+					break
+			var frame: int = clampi(EditorCore.frame_nr - clip.start, 0, maxi(0, clip.duration - 1))
+			if shape_param and (clip.effects.color_effect.get_value(shape_param, frame) as int) != 0:
+				_set_active_effect(clip.effects.color_effect)
+		if active_overlay == null:
+			for effect_visual: Effect in clip.effects.video:
+				if effect_visual.custom_overlay_path != "":
+					_set_active_effect(effect_visual)
+					break
 	queue_redraw()
 
 

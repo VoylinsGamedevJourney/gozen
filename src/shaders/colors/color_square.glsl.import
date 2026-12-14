@@ -1,0 +1,14 @@
+[remap]
+
+importer="glsl"
+type="RDShaderFile"
+uid="uid://bcn4geimp275e"
+path="res://.godot/imported/color_square.glsl-db99b385aa08d5269fe8c4660b9e0bd3.res"
+
+[deps]
+
+source_file="res://shaders/colors/color_square.glsl"
+dest_files=["res://.godot/imported/color_square.glsl-db99b385aa08d5269fe8c4660b9e0bd3.res"]
+
+[params]
+

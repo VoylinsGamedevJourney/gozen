@@ -92,7 +92,7 @@ func create_param_control(param: EffectParam, update_call: Callable, effect_ui: 
 		check_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		return check_button
 	elif type in [TYPE_INT, TYPE_FLOAT]:
-		if param.id in ["text_h_align", "text_v_align", "mode", "font_weight"]:
+		if param.id in ["text_h_align", "text_v_align", "mode", "font_weight", "color_shape"]:
 			return _create_enum_option_control(param, update_call)
 		return _create_scalar_control(param, value, update_call)
 	elif type in [TYPE_VECTOR2, TYPE_VECTOR2I]:
@@ -195,6 +195,12 @@ func update_ui_values_for_container(effect: Effect, content_vbox: VBoxContainer,
 	var container: FoldableContainer = content_vbox.get_parent() as FoldableContainer
 	_update_keyframe_all_button(effect, container, frame_nr)
 
+	var is_gradient_color: bool = true
+	if effect.id == "color":
+		var shape_param: EffectParam = get_param_by_id(effect, "color_shape")
+		if shape_param:
+			is_gradient_color = (effect.get_value(shape_param, frame_nr) as int) != 0
+
 	var keyframes_found: bool = false
 	for param: EffectParam in effect.params:
 		var param_id: String = param.id
@@ -202,12 +208,19 @@ func update_ui_values_for_container(effect: Effect, content_vbox: VBoxContainer,
 		if !param_hbox:
 			continue
 
+		if effect.id == "color":
+			if param_id == "color_1":
+				var color_title_label: Label = param_hbox.get_child(0).get_child(0) as Label
+				if color_title_label:
+					color_title_label.text = TranslationServer.translate("Color 1") if is_gradient_color else TranslationServer.translate("Color")
+			elif param_id in ["color_2", "pos_1", "pos_2"]:
+				param_hbox.visible = is_gradient_color
+
 		var reset_button: TextureButton = param_hbox.get_child(0).get_child(1) as TextureButton
 		var param_settings: Control = param_hbox.get_node("PARAM_" + param_id) as Control
 		var value: Variant = effect.get_value(param, frame_nr)
 		set_param_settings_value(param_settings, value)
 		reset_button.visible = not is_same_value(value, param.default_value)
-
 		if param.keyframeable:
 			var keyframe_button: TextureButton = param_hbox.get_node_or_null("KEYFRAME_" + param_id) as TextureButton
 			if keyframe_button:
@@ -274,10 +287,18 @@ func on_keyframe_all_pressed(effect: Effect, is_visual: bool) -> void:
 	var transition_type: int = Settings.get_default_keyframe_type()
 	var has_keyframeable: bool = false
 	var all_keyframed: bool = true
+	var is_solid_color: bool = false
+	if effect.id == "color":
+		var shape_param: EffectParam = get_param_by_id(effect, "color_shape")
+		if shape_param:
+			is_solid_color = (effect.get_value(shape_param, relative_frame_nr) as int) == 0
+
 	if Input.is_key_pressed(KEY_SHIFT):
 		transition_type = 1 if transition_type == 0 else 0
 
 	for param: EffectParam in effect.params:
+		if is_solid_color and param.id in ["color_2", "pos_1", "pos_2"]:
+			continue
 		if param.keyframeable:
 			has_keyframeable = true
 			if not (effect.keyframes.get(param.id, {}) as Dictionary).has(relative_frame_nr):
@@ -290,7 +311,7 @@ func on_keyframe_all_pressed(effect: Effect, is_visual: bool) -> void:
 
 	var index: int = get_effect_index(active_clip, effect, is_visual)
 	for param: EffectParam in effect.params:
-		if !param.keyframeable:
+		if !param.keyframeable or (is_solid_color and param.id in ["color_2", "pos_1", "pos_2"]):
 			continue
 
 		var param_id: String = param.id
@@ -370,6 +391,16 @@ func _create_enum_option_control(param: EffectParam, update_call: Callable) -> O
 		option_button.add_item("Bold", 700)
 		option_button.add_item("Extra Bold", 800)
 		option_button.add_item("Black", 900)
+	elif param.id == "color_shape":
+		option_button.add_item("Solid color", 0)
+		option_button.add_item("Linear", 1)
+		option_button.add_item("Bi-linear", 2)
+		option_button.add_item("Radial", 3)
+		option_button.add_item("Square", 4)
+		option_button.add_item("Conical (symmetric)", 5)
+		option_button.add_item("Conical (asymmetric)", 6)
+		option_button.add_item("Spiral (clockwise)", 7)
+		option_button.add_item("Spiral (counter-clockwise)", 8)
 
 	for i: int in option_button.item_count:
 		option_button.set_item_metadata(i, option_button.get_item_id(i))
@@ -752,6 +783,8 @@ static func get_effect_index(clip: ClipData, effect: Effect, is_visual: bool) ->
 	if !clip:
 		return -1
 	if is_visual:
+		if clip.effects.color_effect == effect:
+			return -2 # -1 was taken XD
 		return clip.effects.video.find(effect)
 	return clip.effects.audio.find(effect)
 
