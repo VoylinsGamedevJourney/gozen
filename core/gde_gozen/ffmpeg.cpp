@@ -37,7 +37,7 @@ void FFmpeg::enable_multithreading(AVCodecContext* codec_ctx, const AVCodec* cod
 }
 
 int FFmpeg::get_frame(AVFormatContext* format_ctx, AVCodecContext* codec_ctx, int stream_id, AVFrame* frame,
-					  AVPacket* packet) {
+					  AVPacket* packet, const std::function<void(const AVPacket*)>& on_send) {
 	int response = 0;
 	bool eof = false;
 
@@ -55,6 +55,8 @@ int FFmpeg::get_frame(AVFormatContext* format_ctx, AVCodecContext* codec_ctx, in
 			FFmpeg::_log_err("Error reading frame! " + String::num_int64(response));
 			break;
 		} else {
+			if (on_send)
+				on_send(packet);
 			response = avcodec_send_packet(codec_ctx, packet);
 			av_packet_unref(packet);
 			if (response < 0 && response != AVERROR_INVALIDDATA) {
@@ -66,6 +68,23 @@ int FFmpeg::get_frame(AVFormatContext* format_ctx, AVCodecContext* codec_ctx, in
 	}
 
 	return response;
+}
+
+int64_t FFmpeg::get_start_time(AVFormatContext* format_ctx) {
+	// Only audio and video count, subtitle and data streams can start a lot earlier but never get played.
+	int64_t start_time = AV_NOPTS_VALUE;
+	for (unsigned int i = 0; i < format_ctx->nb_streams; i++) {
+		const AVStream* stream = format_ctx->streams[i];
+		AVMediaType type = stream->codecpar->codec_type;
+		if (stream->start_time == AV_NOPTS_VALUE || (stream->disposition & AV_DISPOSITION_ATTACHED_PIC) ||
+			(type != AVMEDIA_TYPE_VIDEO && type != AVMEDIA_TYPE_AUDIO))
+			continue;
+
+		int64_t stream_start = av_rescale_q(stream->start_time, stream->time_base, AV_TIME_BASE_Q);
+		if (start_time == AV_NOPTS_VALUE || stream_start < start_time)
+			start_time = stream_start;
+	}
+	return start_time == AV_NOPTS_VALUE ? format_ctx->start_time : start_time;
 }
 
 enum AVPixelFormat FFmpeg::get_hw_format(const enum AVPixelFormat* pix_fmt, enum AVPixelFormat* hw_pix_fmt) {

@@ -19,6 +19,10 @@ double Video::get_duration(const String& video_path) {
 
 	int64_t duration = format_ctx->duration;
 	if (duration != AV_NOPTS_VALUE) {
+		// The container duration can include a lead from streams which don't get played.
+		int64_t container_start = FFmpeg::get_start_time(format_ctx);
+		if (container_start != AV_NOPTS_VALUE && format_ctx->start_time != AV_NOPTS_VALUE)
+			duration = std::max<int64_t>(0, duration - (container_start - format_ctx->start_time));
 		avformat_close_input(&format_ctx);
 		return (double)duration / AV_TIME_BASE; // Convert to seconds.
 	}
@@ -238,8 +242,9 @@ int Video::open(const String& video_path) {
 	// Getting some data out of first frame.
 	av_packet = make_unique_avpacket();
 	av_frame = make_unique_avframe();
+	av_next_frame = make_unique_avframe();
 	av_sws_frame = make_unique_avframe();
-	if (!av_packet || !av_frame || !av_sws_frame) {
+	if (!av_packet || !av_frame || !av_next_frame || !av_sws_frame) {
 		close();
 		_log_err("Couldn't create frame/packet");
 		return ERR_CANT_CREATE;
@@ -317,11 +322,19 @@ int Video::open(const String& video_path) {
 	// Setting variables.
 	average_frame_duration = 10000000.0 / framerate; // eg. 1 sec / 25 fps = 400.000 ticks (40ms).
 	stream_time_base_video = av_q2d(av_stream->time_base) * 1000.0 * 10000.0; // Converting timebase to ticks.
+	int64_t container_start = FFmpeg::get_start_time(av_format_ctx.get());
+	start_time_video = container_start == AV_NOPTS_VALUE ? 0 : container_start * 10;
+	has_timestamps = av_stream->start_time != AV_NOPTS_VALUE || av_frame->best_effort_timestamp != AV_NOPTS_VALUE ||
+					 av_frame->pts != AV_NOPTS_VALUE;
+	ts_format =
+		(av_format_ctx->iformat->flags & AVFMT_TS_DISCONT) && !(av_format_ctx->iformat->flags & AVFMT_GENERIC_INDEX);
 	if (av_stream->start_time != AV_NOPTS_VALUE) {
-		start_time_video = (int64_t)(av_stream->start_time * stream_time_base_video);
-	} else {
-		start_time_video = 0;
+		// Align the frame grid to the first video frame, keeping the gap to the container start in whole frames.
+		int64_t stream_start = (int64_t)(av_stream->start_time * stream_time_base_video);
+		int64_t gap_frames = std::llround((stream_start - start_time_video) / average_frame_duration);
+		start_time_video = stream_start - (int64_t)(gap_frames * average_frame_duration);
 	}
+	first_frame_ticks = _get_frame_pts_ticks(av_frame.get());
 
 	// Check for alpha layer.
 	const AVPixFmtDescriptor* pixel_format_descriptor = av_pix_fmt_desc_get((AVPixelFormat)av_frame->format);
@@ -376,30 +389,34 @@ int Video::open(const String& video_path) {
 			return ERR_CANT_OPEN;
 		} else {
 			AVRational temp_rational = AVRational{1, AV_TIME_BASE};
-			if (temp_rational.num != av_stream->time_base.num || temp_rational.num != av_stream->time_base.num) {
-				duration =
+			av_stream->duration = duration;
+			if (temp_rational.num != av_stream->time_base.num || temp_rational.den != av_stream->time_base.den) {
+				av_stream->duration =
 					std::ceil(static_cast<double>(duration) * av_q2d(temp_rational) / av_q2d(av_stream->time_base));
 			}
 		}
-		av_stream->duration = duration;
 	}
 
 	if (av_stream->nb_frames > 0) {
-		frame_count = av_stream->nb_frames;
+		int64_t start_gap = av_stream->start_time == AV_NOPTS_VALUE
+								? 0
+								: (int64_t)(av_stream->start_time * stream_time_base_video) - start_time_video;
+		frame_count = av_stream->nb_frames + std::max<int64_t>(0, std::llround(start_gap / average_frame_duration));
 	} else {
-		frame_count = static_cast<int>(
-			std::round((static_cast<double>(duration) / static_cast<double>(AV_TIME_BASE)) * framerate));
+		// The container duration can include a lead from streams which don't get played.
+		int64_t lead = container_start == AV_NOPTS_VALUE || av_format_ctx->start_time == AV_NOPTS_VALUE
+						   ? 0
+						   : container_start - av_format_ctx->start_time;
+		frame_count = static_cast<int>(std::round(
+			(static_cast<double>(std::max<int64_t>(0, duration - lead)) / static_cast<double>(AV_TIME_BASE)) *
+			framerate));
 	}
 
 	loaded = true;
 	current_frame = 0;
 	last_decoded_frame = 0;
-
-	if (av_frame->best_effort_timestamp == AV_NOPTS_VALUE) {
-		current_pts = av_frame->pts;
-	} else {
-		current_pts = av_frame->best_effort_timestamp;
-	}
+	if (_decode_to_frame(0, false) < 0)
+		last_decoded_frame = -1; // Decoder state is unknown after an error, so the next frame needs a seek.
 
 	_add_to_cache(0);
 	_copy_frame_data();
@@ -414,13 +431,22 @@ int Video::open(const String& video_path) {
 void Video::close() {
 	_clear_cache();
 	keyframes.clear();
+	keyframe_index_size = -1;
+	has_timestamps = true;
+	ts_format = false;
 
 	loaded = false;
+	av_stream = nullptr;
+	framerate = 0;
 	current_frame = -1;
 	last_decoded_frame = -1;
+	frame_dirty = false;
+	at_eof = false;
+	using_sws = false;
 
 	av_packet.reset();
 	av_frame.reset();
+	av_next_frame.reset();
 	av_sws_frame.reset();
 	av_codec_ctx.reset();
 	av_format_ctx.reset();
@@ -440,375 +466,153 @@ void Video::close() {
 bool Video::seek_frame(int frame_nr) {
 	if (!loaded) {
 		return _log_err("Not open");
-	} else if (current_frame == frame_nr || _load_from_cache(frame_nr)) {
+	}
+
+	frame_nr = std::max(frame_nr, 0);
+	if ((current_frame == frame_nr && av_frame->data[0] != nullptr) || _load_from_cache(frame_nr)) {
+		if (frame_dirty)
+			_copy_frame_data();
 		return true;
 	}
 
-	int response = 0;
-	int attempts = 0;
 	int decode_difference = frame_nr - last_decoded_frame;
-
-	if (decode_difference == 1) {
-		current_frame = last_decoded_frame;
-		return next_frame(false);
-	}
+	bool can_decode_forward =
+		last_decoded_frame >= 0 && decode_difference > 0 &&
+		(current_frame == last_decoded_frame || frame_cache_map.find(last_decoded_frame) != frame_cache_map.end());
 
 	const int discard_margin = _get_discard_margin();
 	const int seek_overhead_frames = 16;
 	int keyframe_distance_to_target = frame_nr;
 	bool has_keyframe_distance = false;
-	bool should_forward_decode = decode_difference > 1 && decode_difference <= smart_seek_threshold;
+	bool should_forward_decode = can_decode_forward && decode_difference <= std::max(1, smart_seek_threshold);
 
-	if (decode_difference > 1) {
-		if (keyframes.empty()) {
-			_populate_keyframes();
-		}
-		if (!keyframes.empty()) {
-			int64_t target_timestamp = av_rescale_q(start_time_video + (int64_t)(frame_nr * average_frame_duration),
-													AVRational{1, 10000000}, av_stream->time_base);
-			auto keyframe_pos =
-				std::upper_bound(keyframes.begin(), keyframes.end(), target_timestamp,
-								 [](int64_t ts, const Keyframe& keyframe) { return ts < keyframe.pts; });
-			if (keyframe_pos != keyframes.begin()) {
-				--keyframe_pos;
-			}
-			int keyframe_frame_nr =
-				std::round(((keyframe_pos->pts * stream_time_base_video) - start_time_video) / average_frame_duration);
-			keyframe_distance_to_target = frame_nr - keyframe_frame_nr;
-			has_keyframe_distance = true;
+	int64_t target_timestamp = av_rescale_q(start_time_video + (int64_t)(frame_nr * average_frame_duration),
+											AVRational{1, 10000000}, av_stream->time_base);
+	if (av_stream->start_time != AV_NOPTS_VALUE) { // Leading gap frames come before the first video frame.
+		target_timestamp = std::max(target_timestamp, av_stream->start_time);
+	}
+	if (keyframes.empty() || target_timestamp > index_end_pts) {
+		_populate_keyframes();
+	}
+	const Keyframe* keyframe = _find_keyframe(target_timestamp);
+	if (keyframe) {
+		int keyframe_frame_nr =
+			std::round(((keyframe->pts * stream_time_base_video) - start_time_video) / average_frame_duration);
+		keyframe_distance_to_target = frame_nr - keyframe_frame_nr;
+		has_keyframe_distance = true;
 
-			// keyframe is too close to last_decoded_frame to justify flushing the decoder.
-			if (!should_forward_decode && keyframe_frame_nr <= last_decoded_frame + seek_overhead_frames) {
-				should_forward_decode = true;
-			}
+		// keyframe is too close to last_decoded_frame to justify flushing the decoder.
+		if (can_decode_forward && !should_forward_decode &&
+			keyframe_frame_nr <= last_decoded_frame + seek_overhead_frames) {
+			should_forward_decode = true;
 		}
 	}
 
-	if (should_forward_decode) {
-		UniqueAVFrame temp_frame = make_unique_avframe();
-		if (!temp_frame) {
-			return _log_err("Couldn't allocate frame for forward seek");
-		}
+	if (should_forward_decode && current_frame != last_decoded_frame) {
+		should_forward_decode = _load_from_cache(last_decoded_frame, false);
+	}
 
-		AVDiscard original_skip_loop_filter = av_codec_ctx->skip_loop_filter;
-		AVDiscard original_skip_frame = av_codec_ctx->skip_frame;
-		AVDiscard original_skip_idct = av_codec_ctx->skip_idct;
-		bool using_discard = decode_difference > discard_margin;
+	// Without timestamps frames get counted, so none of them can be skipped.
+	bool landed_late = false;
+	if (!should_forward_decode ||
+		_decode_to_frame(frame_nr, has_timestamps && decode_difference > discard_margin) < 0) {
+		bool skip_non_ref = has_timestamps && frame_nr > discard_margin &&
+							(!has_keyframe_distance || keyframe_distance_to_target > discard_margin);
+		const int back_off_step = std::max(1, (int)std::ceil(framerate));
 
-		if (using_discard) {
-			av_codec_ctx->skip_loop_filter = AVDISCARD_NONREF;
-			av_codec_ctx->skip_idct = AVDISCARD_NONREF;
-			av_codec_ctx->skip_frame = AVDISCARD_NONREF;
-		}
-
-		bool frame_found = false;
-		bool reached_target = false;
-		int forward_attempts = 0;
-
-		while (true) {
-			response = FFmpeg::get_frame(av_format_ctx.get(), av_codec_ctx.get(), av_stream->index, temp_frame.get(),
-										 av_packet.get());
-			if (response != 0) {
-				if (response == AVERROR(EAGAIN) || response == AVERROR(EWOULDBLOCK)) {
-					if (forward_attempts > 10) {
-						FFmpeg::print_av_error("Video: Reached max attempts during forward seek!", response);
-						break;
-					}
-					forward_attempts++;
-					continue;
-				} else if (response == AVERROR_EOF) {
-					break;
-				}
-
-				FFmpeg::print_av_error("Video: Problem happened getting frame in forward seek! ", response);
-				break;
-			}
-
-			forward_attempts = 0;
+		auto fail_seek = [this, frame_nr](const String& message) {
 			av_frame_unref(av_frame.get());
-			av_frame_move_ref(av_frame.get(), temp_frame.get());
-			frame_found = true;
+			frame_dirty = false;
+			current_frame = frame_nr; // So the editor, which checks the current frame first, doesn't keep retrying.
+			return _log_err(message);
+		};
 
-			int64_t decoded_pts =
-				av_frame->best_effort_timestamp == AV_NOPTS_VALUE ? av_frame->pts : av_frame->best_effort_timestamp;
-			int decoded_frame_nr = 0;
-			if (decoded_pts == AV_NOPTS_VALUE) {
-				decoded_frame_nr = last_decoded_frame + 1;
-			} else {
-				current_pts = decoded_pts;
-				decoded_frame_nr =
-					std::round(((current_pts * stream_time_base_video) - start_time_video) / average_frame_duration);
+		last_decoded_frame = -1;
+		// Retry further back if the demuxer lands past the target.
+		for (int back_off = 0;;) {
+			// Without timestamps we can only count frames from the start.
+			int seek_nr = has_timestamps ? std::max(0, frame_nr - back_off) : 0;
+			av_frame_unref(av_frame.get());
+			av_frame_unref(av_next_frame.get());
+			at_eof = false;
+
+			if (_seek_frame(seek_nr) < 0) {
+				return fail_seek("Couldn't seek");
 			}
-			last_decoded_frame = decoded_frame_nr;
-
-			if (using_discard && decoded_frame_nr >= frame_nr - discard_margin) {
-				av_codec_ctx->skip_loop_filter = original_skip_loop_filter;
-				av_codec_ctx->skip_frame = original_skip_frame;
-				av_codec_ctx->skip_idct = original_skip_idct;
-				using_discard = false;
-			}
-
-			if (decoded_frame_nr >= frame_nr) {
-				reached_target = true;
-				break;
-			}
-		}
-
-		if (using_discard) {
-			av_codec_ctx->skip_loop_filter = original_skip_loop_filter;
-			av_codec_ctx->skip_frame = original_skip_frame;
-			av_codec_ctx->skip_idct = original_skip_idct;
-		}
-
-		if (reached_target || (response == AVERROR_EOF && frame_found)) {
-			_copy_frame_data();
-			_add_to_cache(frame_nr);
-			current_frame = frame_nr;
-			last_decoded_frame = current_frame;
-			return true;
-		}
-		if (response == AVERROR_EOF && !frame_found && current_frame == last_decoded_frame) {
-			_copy_frame_data();
-			current_frame = frame_nr;
-			return true;
-		}
-	}
-
-	// Video seeking.
-	if ((response = _seek_frame(frame_nr)) < 0)
-		return _log_err("Couldn't seek");
-
-	UniqueAVFrame temp_frame = make_unique_avframe();
-	bool frame_found = false;
-
-	// Skip non-reference frames during catch-up decoding to improve performance.
-	AVDiscard original_skip_loop_filter = av_codec_ctx->skip_loop_filter;
-	AVDiscard original_skip_frame = av_codec_ctx->skip_frame;
-	AVDiscard original_skip_idct = av_codec_ctx->skip_idct;
-	bool using_discard =
-		frame_nr > discard_margin && (!has_keyframe_distance || keyframe_distance_to_target > discard_margin);
-
-	if (using_discard) {
-		av_codec_ctx->skip_loop_filter = AVDISCARD_NONREF;
-		av_codec_ctx->skip_idct = AVDISCARD_NONREF;
-		av_codec_ctx->skip_frame = AVDISCARD_NONREF;
-	}
-
-	while (true) {
-		if ((response = FFmpeg::get_frame(av_format_ctx.get(), av_codec_ctx.get(), av_stream->index, temp_frame.get(),
-										  av_packet.get()))) {
-			if (response == AVERROR(EAGAIN) || response == AVERROR(EWOULDBLOCK)) {
-				if (attempts > 10) {
-					FFmpeg::print_av_error("Video: Reached max attempts trying to get first frame!", response);
-					break;
-				}
-				attempts++;
+			int response = _decode_to_frame(frame_nr, skip_non_ref);
+			if (response == AVERROR(EAGAIN)) { // Retry with a full decode.
+				skip_non_ref = false;
 				continue;
-			} else if (response == AVERROR_EOF) {
-				_log_err("End of file reached during seek!");
-				if (frame_found) {
-					av_codec_ctx->skip_loop_filter = original_skip_loop_filter;
-					av_codec_ctx->skip_frame = original_skip_frame;
-					av_codec_ctx->skip_idct = original_skip_idct;
-					using_discard = false;
-					_copy_frame_data();
-				}
+			} else if (response < 0) {
+				return fail_seek("Couldn't decode frame");
+			}
+
+			int64_t frame_pts = _get_frame_pts_ticks(av_frame.get());
+			if (seek_nr > 0 && av_frame->data[0] != nullptr && frame_pts == AV_NOPTS_VALUE) {
+				// Frames without timestamps can only be counted from the start, and all of them need to be there.
+				back_off = frame_nr;
+				skip_non_ref = false;
+				continue;
+			}
+			// Nothing comes before the first decodable frame, so landing on it is never late.
+			landed_late = av_frame->data[0] == nullptr ||
+						  (frame_pts > _get_frame_end_ticks(frame_nr) &&
+						   (first_frame_ticks == AV_NOPTS_VALUE || frame_pts > first_frame_ticks));
+			if (!landed_late || seek_nr == 0 || back_off >= back_off_step * 8) {
 				break;
 			}
-
-			FFmpeg::print_av_error("Video: Problem happened getting frame in seek_frame! ", response);
-			response = 1;
-			break;
+			back_off = back_off == 0 ? back_off_step : back_off * 2;
 		}
-
-		av_frame_unref(av_frame.get());
-		av_frame_move_ref(av_frame.get(), temp_frame.get());
-		frame_found = true;
-
-		// Get frame pts.
-		if (av_frame->best_effort_timestamp == AV_NOPTS_VALUE) {
-			current_pts = av_frame->pts;
-		} else {
-			current_pts = av_frame->best_effort_timestamp;
-		}
-
-		if (current_pts == AV_NOPTS_VALUE) {
-			continue;
-		}
-
-		int decoded_frame_nr =
-			std::round(((current_pts * stream_time_base_video) - start_time_video) / average_frame_duration);
-
-		// If we are getting close to the target frame, stop skipping non-reference frames
-		// so we don't overshoot the exact target if keyframe_pos happens to be a B-frame.
-		if (using_discard && decoded_frame_nr >= frame_nr - discard_margin) {
-			av_codec_ctx->skip_loop_filter = original_skip_loop_filter;
-			av_codec_ctx->skip_frame = original_skip_frame;
-			av_codec_ctx->skip_idct = original_skip_idct;
-			using_discard = false;
-		}
-
-		if (decoded_frame_nr >= frame_nr) {
-			if (using_discard) {
-				av_codec_ctx->skip_loop_filter = original_skip_loop_filter;
-				av_codec_ctx->skip_frame = original_skip_frame;
-				av_codec_ctx->skip_idct = original_skip_idct;
-				using_discard = false;
-			}
-			_copy_frame_data();
-			_add_to_cache(frame_nr);
-			break;
+		if (av_frame->data[0] == nullptr) {
+			return fail_seek("Couldn't find frame");
 		}
 	}
-	if (using_discard) {
-		av_codec_ctx->skip_loop_filter = original_skip_loop_filter;
-		av_codec_ctx->skip_frame = original_skip_frame;
-		av_codec_ctx->skip_idct = original_skip_idct;
-	}
 
+	if (frame_dirty)
+		_copy_frame_data();
 	current_frame = frame_nr;
-	last_decoded_frame = current_frame;
-
-	if (!frame_found) {
-		av_frame_unref(av_frame.get());
-		av_packet_unref(av_packet.get());
-
-		return false;
+	if (landed_late) {
+		// The decoder is past frame_nr, so this frame can't be cached or decoded on from.
+		last_decoded_frame = -1;
+	} else {
+		_add_to_cache(frame_nr);
+		last_decoded_frame = frame_nr;
 	}
 	return true;
 }
 
 bool Video::next_frame(bool skip) {
-	if (!loaded) {
+	if (!loaded)
 		return false;
-	} else if (!skip && _load_from_cache(current_frame + 1)) {
+	if (!skip && _load_from_cache(current_frame + 1))
 		return true;
-	} else if (last_decoded_frame != current_frame) {
+	if (last_decoded_frame < 0 || last_decoded_frame != current_frame)
 		return seek_frame(current_frame + 1);
-	}
 
-	UniqueAVFrame temp_frame = make_unique_avframe();
-	int response =
-		FFmpeg::get_frame(av_format_ctx.get(), av_codec_ctx.get(), av_stream->index, temp_frame.get(), av_packet.get());
+	int next_frame_nr = current_frame + 1;
+	int decoded = _decode_to_frame(next_frame_nr, false);
+	if (decoded == 0 && at_eof && next_frame_nr >= frame_count)
+		return false;
 
-	if (response < 0 && response != AVERROR_EOF) {
-		FFmpeg::print_av_error("Video: Error in next_frame", response);
-	}
-
-	if (response == 0) {
-		av_frame_unref(av_frame.get());
-		av_frame_ref(av_frame.get(), temp_frame.get());
-
-		if (av_frame->best_effort_timestamp == AV_NOPTS_VALUE)
-			current_pts = av_frame->pts;
-		else
-			current_pts = av_frame->best_effort_timestamp;
-
-		if (!skip)
-			_copy_frame_data();
-	}
-
-	current_frame++;
-	last_decoded_frame = current_frame;
-	if (response == 0) { // ALWAYS cache frames (even if skipped visually).
+	if (!skip && frame_dirty)
+		_copy_frame_data();
+	current_frame = next_frame_nr;
+	if (decoded < 0) {
+		last_decoded_frame = -1; // Decoder state is unknown after an error, so the next frame needs a seek.
+	} else {
+		last_decoded_frame = next_frame_nr;
 		_add_to_cache(current_frame);
 	}
-
 	return true;
 }
 
 
 Ref<Image> Video::generate_thumbnail_at_frame(int frame_nr) {
-	// This is identical to the seek_frame() function, but instead of copying
-	// the data to Y,U,V we create an RGBA Image.
 	if (!loaded) {
 		_log_err("Not open");
 		return Ref<Image>();
 	}
-
-	int response = 0;
-	bool frame_found = false;
-	int attempts = 0;
-
-	if ((response = _seek_frame(frame_nr)) < 0) {
-		_log_err("Couldn't seek");
-		return Ref<Image>();
-	}
-
-	UniqueAVFrame temp_frame = make_unique_avframe();
-
-	AVDiscard original_skip_loop_filter = av_codec_ctx->skip_loop_filter;
-	AVDiscard original_skip_frame = av_codec_ctx->skip_frame;
-	AVDiscard original_skip_idct = av_codec_ctx->skip_idct;
-	int discard_margin = _get_discard_margin();
-
-	av_codec_ctx->skip_loop_filter = AVDISCARD_NONREF;
-	av_codec_ctx->skip_idct = AVDISCARD_NONREF;
-	av_codec_ctx->skip_frame = AVDISCARD_NONREF;
-
-	while (true) {
-		response = FFmpeg::get_frame(av_format_ctx.get(), av_codec_ctx.get(), av_stream->index, temp_frame.get(),
-									 av_packet.get());
-		if (response) {
-			if (response == AVERROR(EAGAIN) || response == AVERROR(EWOULDBLOCK)) {
-				if (attempts > 10) {
-					FFmpeg::print_av_error("Video: Reached max attempts trying to get first frame!", response);
-					break;
-				}
-				attempts++;
-				continue;
-			} else if (response == AVERROR_EOF) {
-				_log_err("End of file reached! Using last decoded frame.");
-				break;
-			}
-
-			FFmpeg::print_av_error("Video: Problem happened getting frame in seek_frame! ", response);
-			response = 1;
-			break;
-		}
-
-		av_frame_unref(av_frame.get());
-		av_frame_ref(av_frame.get(), temp_frame.get());
-		frame_found = true;
-
-		// Get frame pts.
-		current_pts =
-			av_frame->best_effort_timestamp == AV_NOPTS_VALUE ? av_frame->pts : av_frame->best_effort_timestamp;
-		if (current_pts == AV_NOPTS_VALUE)
-			continue;
-
-		int decoded_frame_nr =
-			std::round(((current_pts * stream_time_base_video) - start_time_video) / average_frame_duration);
-
-		if (decoded_frame_nr >= frame_nr - discard_margin) {
-			av_codec_ctx->skip_loop_filter = original_skip_loop_filter;
-			av_codec_ctx->skip_frame = original_skip_frame;
-			av_codec_ctx->skip_idct = original_skip_idct;
-		}
-
-		if (decoded_frame_nr >= frame_nr) {
-			av_codec_ctx->skip_loop_filter = original_skip_loop_filter;
-			av_codec_ctx->skip_frame = original_skip_frame;
-			av_codec_ctx->skip_idct = original_skip_idct;
-			_copy_frame_data();
-			current_frame = decoded_frame_nr;
-			last_decoded_frame = current_frame;
-			break;
-		}
-	}
-
-	av_codec_ctx->skip_loop_filter = original_skip_loop_filter;
-	av_codec_ctx->skip_frame = original_skip_frame;
-	av_codec_ctx->skip_idct = original_skip_idct;
-
-	if (!frame_found) {
-		av_frame_unref(av_frame.get());
-		av_packet_unref(av_packet.get());
-
-		return Ref<Image>();
-	}
-
-	return generate_thumbnail_at_current_frame();
+	return seek_frame(frame_nr) ? generate_thumbnail_at_current_frame() : Ref<Image>();
 }
 
 
@@ -1009,6 +813,10 @@ int64_t Video::get_memory_usage() const {
 		memory += av_image_get_buffer_size(static_cast<AVPixelFormat>(av_frame->format), av_frame->width,
 										   av_frame->height, 1);
 	}
+	if (av_next_frame && av_next_frame->width > 0 && av_next_frame->height > 0) {
+		memory += av_image_get_buffer_size(static_cast<AVPixelFormat>(av_next_frame->format), av_next_frame->width,
+										   av_next_frame->height, 1);
+	}
 	if (using_sws && av_sws_frame && av_sws_frame->width > 0 && av_sws_frame->height > 0) {
 		memory += av_image_get_buffer_size(static_cast<AVPixelFormat>(av_sws_frame->format), av_sws_frame->width,
 										   av_sws_frame->height, 1);
@@ -1018,6 +826,7 @@ int64_t Video::get_memory_usage() const {
 
 
 void Video::_copy_frame_data() {
+	frame_dirty = false;
 	if (av_frame->data[0] == nullptr) {
 		_log_err("Frame is empty");
 		return;
@@ -1050,37 +859,145 @@ void Video::_copy_frame_data() {
 
 int Video::_seek_frame(int frame_nr) {
 	avcodec_flush_buffers(av_codec_ctx.get());
+	if (frame_nr == 0 && ts_format) {
+		// Timestamp seeks in TS formats can skip past the first keyframe, so rewind by bytes instead.
+		return av_seek_frame(av_format_ctx.get(), -1, 0, AVSEEK_FLAG_BYTE);
+	}
 	frame_timestamp = (int64_t)(frame_nr * average_frame_duration);
 	int64_t target_timestamp =
 		av_rescale_q(start_time_video + frame_timestamp, AVRational{1, 10000000}, av_stream->time_base);
+	if (av_stream->start_time != AV_NOPTS_VALUE) // Leading gap frames come before the first video frame.
+		target_timestamp = std::max(target_timestamp, av_stream->start_time);
 
 	// Find the exact keyframe to jump to using binary search on our custom index.
-	if (!keyframes.empty()) {
-		auto keyframe_pos = std::upper_bound(keyframes.begin(), keyframes.end(), target_timestamp,
-											 [](int64_t ts, const Keyframe& kf) { return ts < kf.pts; });
-		if (keyframe_pos != keyframes.begin()) {
-			--keyframe_pos; // The keyframe right before or at our target timestamp.
-		}
-
-		int response = av_seek_frame(av_format_ctx.get(), av_stream->index, keyframe_pos->pts, AVSEEK_FLAG_BACKWARD);
+	const Keyframe* keyframe = _find_keyframe(target_timestamp);
+	if (keyframe) {
+		int response = av_seek_frame(av_format_ctx.get(), av_stream->index, keyframe->pts, AVSEEK_FLAG_BACKWARD);
 		if (response >= 0) {
 			return response;
 		}
 	}
-	// Fallback to standard seeking if the index lookup fails for some reason.
+	// Fallback to standard seeking if the index lookup fails for some reason or can't be trusted.
 	int response = av_seek_frame(av_format_ctx.get(), av_stream->index, target_timestamp, AVSEEK_FLAG_BACKWARD);
-	if (response >= 0 && keyframes.empty()) {
-		_populate_keyframes();
+	if (response >= 0) {
+		_populate_keyframes(); // The demuxer could have indexed more while seeking.
 	}
 	return response;
+}
+
+int Video::_decode_to_frame(int frame_nr, bool skip_non_ref) {
+	auto set_skip_non_ref = [&](bool skip) {
+		AVDiscard discard = skip ? AVDISCARD_NONREF : AVDISCARD_DEFAULT;
+		skip_non_ref = skip;
+		av_codec_ctx->skip_loop_filter = discard;
+		av_codec_ctx->skip_idct = discard;
+		av_codec_ctx->skip_frame = discard;
+	};
+	const int64_t target_ts = _get_frame_end_ticks(frame_nr);
+	const int64_t full_decode_ts = (int64_t)((frame_nr - _get_discard_margin()) * average_frame_duration);
+	const int max_attempts = 10;
+	int64_t discarded_ts = AV_NOPTS_VALUE; // Latest packet that got sent while discarding.
+	int attempts = 0;
+	int decoded = 0;
+
+	// The decoder runs behind the packets, so go by the packets to stop discarding in time.
+	auto on_send = [&](const AVPacket* packet) {
+		if (!skip_non_ref)
+			return;
+		int64_t packet_pts = packet->pts == AV_NOPTS_VALUE ? packet->dts : packet->pts;
+		if (packet_pts == AV_NOPTS_VALUE || _get_ticks(packet_pts) >= full_decode_ts)
+			set_skip_non_ref(false); // Without a timestamp we can't tell, so everything from here gets decoded.
+		else
+			discarded_ts = std::max(discarded_ts, _get_ticks(packet_pts));
+	};
+
+	set_skip_non_ref(skip_non_ref);
+	while (true) {
+		if (av_next_frame->data[0] == nullptr) {
+			if (at_eof)
+				break;
+			int response = FFmpeg::get_frame(av_format_ctx.get(), av_codec_ctx.get(), av_stream->index,
+											 av_next_frame.get(), av_packet.get(), on_send);
+			if (response == AVERROR_EOF) {
+				at_eof = true;
+				break;
+			} else if (response < 0) {
+				bool recoverable = response == AVERROR(EAGAIN) || response == AVERROR(EWOULDBLOCK) ||
+								   response == AVERROR_INVALIDDATA;
+				if (recoverable && ++attempts <= max_attempts)
+					continue;
+				FFmpeg::print_av_error("Video: Couldn't decode frame!", response);
+				decoded = -1;
+				break;
+			}
+			attempts = 0;
+		}
+
+		int64_t pts = _get_frame_pts_ticks(av_next_frame.get());
+		bool has_frame = av_frame->data[0] != nullptr;
+		if (pts == AV_NOPTS_VALUE && has_frame) {
+			int64_t previous_pts = _get_frame_pts_ticks(av_frame.get());
+			if (previous_pts != AV_NOPTS_VALUE) {
+				pts = previous_pts + (int64_t)average_frame_duration;
+				av_next_frame->best_effort_timestamp = std::llround((pts + start_time_video) / stream_time_base_video);
+			}
+		}
+		// Without timestamps we can only count frames.
+		bool past_target = pts == AV_NOPTS_VALUE ? decoded >= frame_nr - last_decoded_frame : pts > target_ts;
+		if (past_target && has_frame)
+			break;
+
+		av_frame_unref(av_frame.get());
+		av_frame_move_ref(av_frame.get(), av_next_frame.get());
+		frame_dirty = true;
+		decoded++;
+
+		if (skip_non_ref && (pts == AV_NOPTS_VALUE || pts >= full_decode_ts))
+			set_skip_non_ref(false);
+	}
+	set_skip_non_ref(false);
+	av_packet_unref(av_packet.get());
+	// A packet after our frame got discarded, it could have been the one for the target.
+	if (decoded >= 0 && discarded_ts > _get_frame_pts_ticks(av_frame.get()))
+		return AVERROR(EAGAIN);
+	return decoded;
+}
+
+const Keyframe* Video::_find_keyframe(int64_t target_timestamp) const {
+	// Past the end of the index there could be keyframes we don't know about yet.
+	if (keyframes.empty() || target_timestamp > index_end_pts) {
+		return nullptr;
+	}
+	auto keyframe_pos = std::upper_bound(keyframes.begin(), keyframes.end(), target_timestamp,
+										 [](int64_t ts, const Keyframe& keyframe) { return ts < keyframe.pts; });
+	if (keyframe_pos != keyframes.begin()) {
+		--keyframe_pos; // The keyframe right before or at our target timestamp.
+	}
+	// TS formats only index the keyframes they ran into while seeking, so only nearby ones can be trusted.
+	if (ts_format &&
+		(keyframe_pos->pts > target_timestamp || (target_timestamp - keyframe_pos->pts) * stream_time_base_video >
+													 std::max(1, smart_seek_threshold) * average_frame_duration)) {
+		return nullptr;
+	}
+	return &*keyframe_pos;
+}
+
+int64_t Video::_get_frame_pts_ticks(const AVFrame* frame) const {
+	int64_t pts = frame->best_effort_timestamp == AV_NOPTS_VALUE ? frame->pts : frame->best_effort_timestamp;
+	return pts == AV_NOPTS_VALUE ? AV_NOPTS_VALUE : _get_ticks(pts);
 }
 
 
 void Video::_populate_keyframes() {
 #if LIBAVFORMAT_VERSION_INT >= AV_VERSION_INT(58, 44, 100)
-	keyframes.clear();
 	int entries_count = avformat_index_get_entries_count(av_stream);
+	if (entries_count == keyframe_index_size) {
+		return; // Nothing new got indexed since the last scan.
+	}
+	keyframe_index_size = entries_count;
+	keyframes.clear();
 	if (entries_count > 0) {
+		index_end_pts = avformat_index_get_entry(av_stream, entries_count - 1)->timestamp;
 		keyframes.reserve(entries_count);
 		for (int i = 0; i < entries_count; i++) {
 			const AVIndexEntry* entry = avformat_index_get_entry(av_stream, i);
@@ -1145,7 +1062,7 @@ void Video::_add_to_cache(int frame_nr) {
 }
 
 
-bool Video::_load_from_cache(int frame_nr) {
+bool Video::_load_from_cache(int frame_nr, bool copy_data) {
 	auto it = frame_cache_map.find(frame_nr);
 	if (it == frame_cache_map.end()) {
 		return false;
@@ -1156,14 +1073,11 @@ bool Video::_load_from_cache(int frame_nr) {
 		return false;
 	}
 
-	// Updating PTS.
 	current_frame = frame_nr;
-	if (av_frame->best_effort_timestamp == AV_NOPTS_VALUE) {
-		current_pts = av_frame->pts;
-	} else {
-		current_pts = av_frame->best_effort_timestamp;
-	}
-	_copy_frame_data();
+	if (copy_data)
+		_copy_frame_data();
+	else
+		frame_dirty = true;
 	return true;
 }
 
