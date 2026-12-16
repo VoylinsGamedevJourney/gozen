@@ -216,7 +216,7 @@ func start_render(export_path: String, profile: RenderProfile, threads: int, sta
 
 	progress_overlay = PopupManager.get_popup(PopupManager.PROGRESS) as ProgressOverlay
 	progress_overlay.update_title(tr("Rendering"))
-	progress_overlay.update(0, "")
+	_on_update_encoder_status(Status.SETUP)
 
 	var button: Button = Button.new()
 	var status_hbox: HBoxContainer = progress_overlay.get("status_hbox")
@@ -273,9 +273,7 @@ func _on_update_encoder_status(status: Status) -> void:
 	if progress_int == last_displayed_progress and status == Status.FRAMES_SEND:
 		return
 	last_displayed_progress = progress_int
-
-	if progress_overlay != null:
-		progress_overlay.update(progress_int, status_str)
+	progress_overlay.update(progress_int, status_str)
 
 
 func _render_finished() -> void:
@@ -344,8 +342,10 @@ func start_encoder(start_frame: int = 0, end_frame: int = -1) -> void:
 
 	var use_audio: bool = encoder.audio_codec_set()
 	var use_video: bool = encoder.video_codec_set()
-
 	if use_video:
+		_on_update_encoder_status(Status.SENDING_FRAMES)
+		await get_tree().process_frame
+
 		# RGBA to YUV shader setup.
 		if !rendering_device:
 			rendering_device = RenderingServer.get_rendering_device()
