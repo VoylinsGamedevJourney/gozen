@@ -21,8 +21,9 @@ double Video::get_duration(const String& video_path) {
 	if (duration != AV_NOPTS_VALUE) {
 		// The container duration can include a lead from streams which don't get played.
 		int64_t container_start = FFmpeg::get_start_time(format_ctx);
-		if (container_start != AV_NOPTS_VALUE && format_ctx->start_time != AV_NOPTS_VALUE)
+		if (container_start != AV_NOPTS_VALUE && format_ctx->start_time != AV_NOPTS_VALUE) {
 			duration = std::max<int64_t>(0, duration - (container_start - format_ctx->start_time));
+		}
 		avformat_close_input(&format_ctx);
 		return (double)duration / AV_TIME_BASE; // Convert to seconds.
 	}
@@ -156,15 +157,18 @@ int Video::open(const String& video_path) {
 	for (int i = 0; i < av_format_ctx->nb_streams; i++) {
 		AVCodecParameters* av_codec_params = av_format_ctx->streams[i]->codecpar;
 
-		if (!avcodec_find_decoder(av_codec_params->codec_id))
+		if (!avcodec_find_decoder(av_codec_params->codec_id)) {
 			continue;
+		}
 
 		if (av_codec_params->codec_type == AVMEDIA_TYPE_VIDEO &&
-			!(av_format_ctx->streams[i]->disposition & AV_DISPOSITION_ATTACHED_PIC))
+			!(av_format_ctx->streams[i]->disposition & AV_DISPOSITION_ATTACHED_PIC)) {
 			video_streams.append(i);
-		else if (av_codec_params->codec_type == AVMEDIA_TYPE_AUDIO)
+		} else if (av_codec_params->codec_type == AVMEDIA_TYPE_AUDIO) {
 			audio_streams.append(i);
+		}
 	}
+
 	// Initialize audio.
 	if (!audio_streams.is_empty()) {
 		audio_stream.instantiate();
@@ -274,7 +278,6 @@ int Video::open(const String& video_path) {
 				FFmpeg::print_av_error("Video: Reached max attempts trying to get first frame!", response);
 				break;
 			}
-
 			attempts++;
 		} else if (response == AVERROR_EOF) {
 			FFmpeg::print_av_error("Video: Reached EOF trying to get first frame!", response);
@@ -286,8 +289,9 @@ int Video::open(const String& video_path) {
 	}
 
 	// Checking for interlacing and what type of interlacing.
-	if (av_frame->flags & AV_FRAME_FLAG_INTERLACED)
+	if (av_frame->flags & AV_FRAME_FLAG_INTERLACED) {
 		interlaced = av_frame->flags & AV_FRAME_FLAG_TOP_FIELD_FIRST ? 1 : 2;
+	}
 	full_color_range = av_frame->color_range == AVCOL_RANGE_JPEG;
 
 	// Getting frame rate.
@@ -310,8 +314,9 @@ int Video::open(const String& video_path) {
 		AVRational guessed_rate_q = av_guess_frame_rate(av_format_ctx.get(), av_stream, av_frame.get());
 		double guessed_rate = av_q2d(guessed_rate_q);
 
-		if (guessed_rate > 0.1)
+		if (guessed_rate > 0.1) {
 			framerate = guessed_rate;
+		}
 	}
 	// - Make sure we have a valid framerate after all checks.
 	if (framerate <= 0) {
@@ -360,7 +365,8 @@ int Video::open(const String& video_path) {
 			sws_getContext(resolution.x, resolution.y, (AVPixelFormat)av_frame->format, resolution.x, resolution.y,
 						   new_format, sws_flag, NULL, NULL, NULL));
 
-		// We will use av_hw_frame to convert the frame data to as we won't use keyframe_pos anyway without hw decoding.
+		// We will use av_hw_frame to convert the frame data to as we won't use keyframe_pos anyway without hw
+		// decoding.
 		av_sws_frame = make_unique_avframe();
 		av_sws_frame->format = new_format;
 		av_sws_frame->width = resolution.x;
@@ -415,8 +421,9 @@ int Video::open(const String& video_path) {
 	loaded = true;
 	current_frame = 0;
 	last_decoded_frame = 0;
-	if (_decode_to_frame(0, false) < 0)
+	if (_decode_to_frame(0, false) < 0) {
 		last_decoded_frame = -1; // Decoder state is unknown after an error, so the next frame needs a seek.
+	}
 
 	_add_to_cache(0);
 	_copy_frame_data();
@@ -470,8 +477,9 @@ bool Video::seek_frame(int frame_nr) {
 
 	frame_nr = std::max(frame_nr, 0);
 	if ((current_frame == frame_nr && av_frame->data[0] != nullptr) || _load_from_cache(frame_nr)) {
-		if (frame_dirty)
+		if (frame_dirty) {
 			_copy_frame_data();
+		}
 		return true;
 	}
 
@@ -568,8 +576,9 @@ bool Video::seek_frame(int frame_nr) {
 		}
 	}
 
-	if (frame_dirty)
+	if (frame_dirty) {
 		_copy_frame_data();
+	}
 	current_frame = frame_nr;
 	if (landed_late) {
 		// The decoder is past frame_nr, so this frame can't be cached or decoded on from.
@@ -582,20 +591,25 @@ bool Video::seek_frame(int frame_nr) {
 }
 
 bool Video::next_frame(bool skip) {
-	if (!loaded)
+	if (!loaded) {
 		return false;
-	if (!skip && _load_from_cache(current_frame + 1))
+	}
+	if (!skip && _load_from_cache(current_frame + 1)) {
 		return true;
-	if (last_decoded_frame < 0 || last_decoded_frame != current_frame)
+	}
+	if (last_decoded_frame < 0 || last_decoded_frame != current_frame) {
 		return seek_frame(current_frame + 1);
+	}
 
 	int next_frame_nr = current_frame + 1;
 	int decoded = _decode_to_frame(next_frame_nr, false);
-	if (decoded == 0 && at_eof && next_frame_nr >= frame_count)
+	if (decoded == 0 && at_eof && next_frame_nr >= frame_count) {
 		return false;
+	}
 
-	if (!skip && frame_dirty)
+	if (!skip && frame_dirty) {
 		_copy_frame_data();
+	}
 	current_frame = next_frame_nr;
 	if (decoded < 0) {
 		last_decoded_frame = -1; // Decoder state is unknown after an error, so the next frame needs a seek.
@@ -713,11 +727,12 @@ Dictionary Video::get_stream_metadata(int stream_index) {
 		dict[entry->key] = entry->value;
 	}
 
-	if (!dict.has("title"))
+	if (!dict.has("title")) {
 		dict.set("title", "");
-	if (!dict.has("language"))
+	}
+	if (!dict.has("language")) {
 		dict.set("language", "");
-
+	}
 	return dict;
 }
 
@@ -727,7 +742,6 @@ int Video::get_chapter_count() {
 		_log_err("file is not open");
 		return 0;
 	}
-
 	return av_format_ctx->nb_chapters;
 }
 
@@ -737,12 +751,10 @@ float Video::get_chapter_start(int chapter_index) {
 		_log_err("file is not open");
 		return -1.0f;
 	}
-
 	if (chapter_index < 0 || chapter_index >= av_format_ctx->nb_chapters) {
 		_log_err("invalid chapter index");
 		return -1.0f;
 	}
-
 	AVChapter* chapter = av_format_ctx->chapters[chapter_index];
 	return chapter->start * av_q2d(chapter->time_base);
 }
@@ -753,12 +765,10 @@ float Video::get_chapter_end(int chapter_index) {
 		_log_err("file is not open");
 		return -1.0f;
 	}
-
 	if (chapter_index < 0 || chapter_index >= av_format_ctx->nb_chapters) {
 		_log_err("invalid chapter index");
 		return -1.0f;
 	}
-
 	AVChapter* chapter = av_format_ctx->chapters[chapter_index];
 	return chapter->end * av_q2d(chapter->time_base);
 }
@@ -769,19 +779,15 @@ Dictionary Video::get_chapter_metadata(int chapter_index) {
 		_log_err("file is not open");
 		return Dictionary();
 	}
-
 	if (chapter_index < 0 || chapter_index >= av_format_ctx->nb_chapters) {
 		_log_err("invalid chapter index");
 		return Dictionary();
 	}
-
 	Dictionary dict = Dictionary();
-
 	AVDictionaryEntry* entry = nullptr;
 	while ((entry = av_dict_get(av_format_ctx->chapters[chapter_index]->metadata, "", entry, AV_DICT_IGNORE_SUFFIX))) {
 		dict[entry->key] = entry->value;
 	}
-
 	return dict;
 }
 
@@ -789,15 +795,18 @@ Dictionary Video::get_chapter_metadata(int chapter_index) {
 int64_t Video::get_memory_usage() const {
 	int64_t memory = 0;
 	memory += file_buffer.size();
-	if (y_data.is_valid())
+	if (y_data.is_valid()) {
 		memory += y_data->get_data().size();
-	if (u_data.is_valid())
+	}
+	if (u_data.is_valid()) {
 		memory += u_data->get_data().size();
-	if (v_data.is_valid())
+	}
+	if (v_data.is_valid()) {
 		memory += v_data->get_data().size();
-	if (a_data.is_valid())
+	}
+	if (a_data.is_valid()) {
 		memory += a_data->get_data().size();
-
+	}
 	for (const auto& pair : frame_cache_map) {
 		if (pair.second) {
 			memory += av_image_get_buffer_size(static_cast<AVPixelFormat>(pair.second->format), pair.second->width,
@@ -843,17 +852,18 @@ void Video::_copy_frame_data() {
 		memcpy(u_data->ptrw(), av_sws_frame->data[1], u_data->get_size().x * u_data->get_size().y);
 		memcpy(v_data->ptrw(), av_sws_frame->data[2], v_data->get_size().x * v_data->get_size().y);
 
-		if (has_alpha)
+		if (has_alpha) {
 			memcpy(a_data->ptrw(), av_sws_frame->data[3], a_data->get_size().x * a_data->get_size().y);
-
+		}
 		av_frame_unref(av_sws_frame.get());
 	} else {
 		memcpy(y_data->ptrw(), av_frame->data[0], y_data->get_size().x * y_data->get_size().y);
 		memcpy(u_data->ptrw(), av_frame->data[1], u_data->get_size().x * u_data->get_size().y);
 		memcpy(v_data->ptrw(), av_frame->data[2], v_data->get_size().x * v_data->get_size().y);
 
-		if (has_alpha)
+		if (has_alpha) {
 			memcpy(a_data->ptrw(), av_frame->data[3], a_data->get_size().x * a_data->get_size().y);
+		}
 	}
 }
 
@@ -866,8 +876,9 @@ int Video::_seek_frame(int frame_nr) {
 	frame_timestamp = (int64_t)(frame_nr * average_frame_duration);
 	int64_t target_timestamp =
 		av_rescale_q(start_time_video + frame_timestamp, AVRational{1, 10000000}, av_stream->time_base);
-	if (av_stream->start_time != AV_NOPTS_VALUE) // Leading gap frames come before the first video frame.
+	if (av_stream->start_time != AV_NOPTS_VALUE) { // Leading gap frames come before the first video frame.
 		target_timestamp = std::max(target_timestamp, av_stream->start_time);
+	}
 
 	// Find the exact keyframe to jump to using binary search on our custom index.
 	const Keyframe* keyframe = _find_keyframe(target_timestamp);
@@ -902,30 +913,34 @@ int Video::_decode_to_frame(int frame_nr, bool skip_non_ref) {
 
 	// The decoder runs behind the packets, so go by the packets to stop discarding in time.
 	auto on_send = [&](const AVPacket* packet) {
-		if (!skip_non_ref)
+		if (!skip_non_ref) {
 			return;
+		}
 		int64_t packet_pts = packet->pts == AV_NOPTS_VALUE ? packet->dts : packet->pts;
-		if (packet_pts == AV_NOPTS_VALUE || _get_ticks(packet_pts) >= full_decode_ts)
+		if (packet_pts == AV_NOPTS_VALUE || _get_ticks(packet_pts) >= full_decode_ts) {
 			set_skip_non_ref(false); // Without a timestamp we can't tell, so everything from here gets decoded.
-		else
+		} else {
 			discarded_ts = std::max(discarded_ts, _get_ticks(packet_pts));
+		}
 	};
 
 	set_skip_non_ref(skip_non_ref);
 	while (true) {
 		if (av_next_frame->data[0] == nullptr) {
-			if (at_eof)
+			if (at_eof) {
 				break;
+			}
 			int response = FFmpeg::get_frame(av_format_ctx.get(), av_codec_ctx.get(), av_stream->index,
 											 av_next_frame.get(), av_packet.get(), on_send);
 			if (response == AVERROR_EOF) {
 				at_eof = true;
 				break;
 			} else if (response < 0) {
-				bool recoverable = response == AVERROR(EAGAIN) || response == AVERROR(EWOULDBLOCK) ||
-								   response == AVERROR_INVALIDDATA;
-				if (recoverable && ++attempts <= max_attempts)
+				bool recoverable =
+					response == AVERROR(EAGAIN) || response == AVERROR(EWOULDBLOCK) || response == AVERROR_INVALIDDATA;
+				if (recoverable && ++attempts <= max_attempts) {
 					continue;
+				}
 				FFmpeg::print_av_error("Video: Couldn't decode frame!", response);
 				decoded = -1;
 				break;
@@ -944,9 +959,9 @@ int Video::_decode_to_frame(int frame_nr, bool skip_non_ref) {
 		}
 		// Without timestamps we can only count frames.
 		bool past_target = pts == AV_NOPTS_VALUE ? decoded >= frame_nr - last_decoded_frame : pts > target_ts;
-		if (past_target && has_frame)
+		if (past_target && has_frame) {
 			break;
-
+		}
 		av_frame_unref(av_frame.get());
 		av_frame_move_ref(av_frame.get(), av_next_frame.get());
 		frame_dirty = true;
@@ -958,8 +973,9 @@ int Video::_decode_to_frame(int frame_nr, bool skip_non_ref) {
 	set_skip_non_ref(false);
 	av_packet_unref(av_packet.get());
 	// A packet after our frame got discarded, it could have been the one for the target.
-	if (decoded >= 0 && discarded_ts > _get_frame_pts_ticks(av_frame.get()))
+	if (decoded >= 0 && discarded_ts > _get_frame_pts_ticks(av_frame.get())) {
 		return AVERROR(EAGAIN);
+	}
 	return decoded;
 }
 
@@ -1030,12 +1046,10 @@ void Video::_add_to_cache(int frame_nr) {
 	if (max_cache_size <= 0) {
 		return;
 	}
-
 	// Check if cached already.
 	if (frame_cache_map.find(frame_nr) != frame_cache_map.end()) {
 		return;
 	}
-
 	// Create a new ref-counted frame.
 	AVFrame* new_frame = av_frame_alloc();
 	if (!new_frame) {
@@ -1044,7 +1058,6 @@ void Video::_add_to_cache(int frame_nr) {
 		av_frame_free(&new_frame);
 		return;
 	}
-
 	frame_cache_map[frame_nr] = new_frame;
 	frame_cache_queue.push_back(frame_nr);
 
@@ -1067,17 +1080,16 @@ bool Video::_load_from_cache(int frame_nr, bool copy_data) {
 	if (it == frame_cache_map.end()) {
 		return false;
 	}
-
 	av_frame_unref(av_frame.get());
 	if (av_frame_ref(av_frame.get(), it->second) < 0) {
 		return false;
 	}
-
 	current_frame = frame_nr;
-	if (copy_data)
+	if (copy_data) {
 		_copy_frame_data();
-	else
+	} else {
 		frame_dirty = true;
+	}
 	return true;
 }
 

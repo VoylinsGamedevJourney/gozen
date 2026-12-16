@@ -225,7 +225,6 @@ void AudioStreamFFmpegPlayback::_seek(double p_position) {
 	AVRational time_base = audio_stream_ffmpeg->av_stream->time_base;
 	int64_t target_ts =
 		audio_stream_ffmpeg->start_time + av_rescale_q(p_position * AV_TIME_BASE, AV_TIME_BASE_Q, time_base);
-
 	mixed = static_cast<int64_t>(p_position * mix_rate);
 
 	AVFormatContext* format_ctx = audio_stream_ffmpeg->av_format_ctx.get();
@@ -294,6 +293,7 @@ void AudioStreamFFmpegPlayback::_seek(double p_position) {
 			size_t byte_size = av_decoded_frame->nb_samples * audio_stream_ffmpeg->bytes_per_sample;
 			byte_size *= 2;
 			mix_rate = av_frame->sample_rate;
+			mixed = static_cast<int64_t>(p_position * mix_rate);
 
 			int64_t silence_samples = 0;
 			if (frame_pts != AV_NOPTS_VALUE && frame_pts > target_ts) {
@@ -332,11 +332,9 @@ void AudioStreamFFmpegPlayback::_seek(double p_position) {
 			}
 			mixed = static_cast<int64_t>(p_position * mix_rate);
 		}
-
 		av_frame_unref(av_frame.get());
 		av_frame_unref(av_decoded_frame.get());
 	}
-
 	audio_stream_ffmpeg->mutex->unlock();
 	fill_buffer();
 }

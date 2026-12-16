@@ -90,7 +90,6 @@ PackedByteArray Audio::_get_audio(AVFormatContext*& format_ctx, AVStream*& strea
 		} else if (format_ctx->duration != AV_NOPTS_VALUE && format_ctx->duration > 0) {
 			stream_duration_sec = (double)format_ctx->duration / AV_TIME_BASE;
 		}
-
 		int64_t total_size = 0;
 		if (stream_duration_sec > 0.0) {
 			total_size = (int64_t)(stream_duration_sec * TARGET_SAMPLE_RATE) * bytes_per_sample * 2;
@@ -100,7 +99,6 @@ PackedByteArray Audio::_get_audio(AVFormatContext*& format_ctx, AVStream*& strea
 		}
 		audio_data.resize(total_size);
 	}
-
 	bool first_frame = true;
 	int64_t samples_to_discard = 0;
 
@@ -108,7 +106,6 @@ PackedByteArray Audio::_get_audio(AVFormatContext*& format_ctx, AVStream*& strea
 		if (av_frame->nb_samples <= 0) {
 			break;
 		}
-
 		if (first_frame) {
 			first_frame = false;
 			int64_t frame_pts =
@@ -191,16 +188,15 @@ PackedByteArray Audio::_get_audio(AVFormatContext*& format_ctx, AVStream*& strea
 		av_frame_unref(av_frame.get());
 		av_frame_unref(av_decoded_frame.get());
 
-		if (max_bytes > 0 && current_size >= max_bytes)
+		if (max_bytes > 0 && current_size >= max_bytes) {
 			break;
+		}
 	}
-
-	if (current_size < audio_data.size())
+	if (current_size < audio_data.size()) {
 		audio_data.resize(current_size);
-
+	}
 	// Cleanup.
 	avcodec_flush_buffers(codec_ctx.get());
-
 	return audio_data;
 }
 
@@ -222,12 +218,10 @@ PackedByteArray Audio::get_audio_data(String file_path, int stream_index, double
 			fetch_duration = Math::max(0.0, duration + start_time);
 		}
 	}
-
 	String actual_path = file_path;
 	if (actual_path.begins_with("user://")) {
 		actual_path = ProjectSettings::get_singleton()->globalize_path(actual_path);
 	}
-
 	if (actual_path.begins_with("res://")) {
 		if (!(format_ctx = avformat_alloc_context())) {
 			_log_err("Failed to allocate AVFormatContext");
@@ -240,7 +234,6 @@ PackedByteArray Audio::get_audio_data(String file_path, int stream_index, double
 			_log_err("Couldn't load file from res:// at path '" + file_path + "'");
 			return data;
 		}
-
 		buffer_data.ptr = file_buffer.ptrw();
 		buffer_data.size = file_buffer.size();
 		buffer_data.offset = 0;
@@ -249,7 +242,6 @@ PackedByteArray Audio::get_audio_data(String file_path, int stream_index, double
 		avio_ctx = make_unique_ffmpeg<AVIOContext, AVIOContextDeleter>(
 			avio_alloc_context(avio_ctx_buffer, FFmpeg::AVIO_CTX_BUFFER_SIZE, 0, &buffer_data,
 							   &FFmpeg::read_buffer_packet, nullptr, &FFmpeg::seek_buffer));
-
 		if (!avio_ctx) {
 			av_free(avio_ctx_buffer);
 			_log_err("Failed to create avio_ctx");
@@ -285,14 +277,12 @@ PackedByteArray Audio::get_audio_data(String file_path, int stream_index, double
 			}
 		}
 	}
-
 	// Discard all non-audio streams.
 	for (int i = 0; i < format_ctx->nb_streams; i++) {
 		if (i != stream_index) {
 			format_ctx->streams[i]->discard = AVDISCARD_ALL;
 		}
 	}
-
 	if (stream_index >= 0 && stream_index < format_ctx->nb_streams) {
 		AVCodecParameters* av_codec_params = format_ctx->streams[stream_index]->codecpar;
 		// Nothing to fetch when only silence before the start was requested, padding takes care of that.
@@ -302,7 +292,6 @@ PackedByteArray Audio::get_audio_data(String file_path, int stream_index, double
 	} else if (stream_index != -1) {
 		_log_err("Invalid stream index");
 	}
-
 	avformat_close_input(&format_ctx);
 
 	// Apply pre-padding.
@@ -322,8 +311,9 @@ PackedByteArray Audio::get_audio_data(String file_path, int stream_index, double
 			int64_t missing_bytes = target_size - current_size;
 			data.resize(target_size);
 			memset(data.ptrw() + current_size, 0, missing_bytes);
-		} else if (data.size() > target_size)
+		} else if (data.size() > target_size) {
 			data.resize(target_size);
+		}
 	}
 	return data;
 }
@@ -338,36 +328,34 @@ PackedByteArray Audio::combine_data(PackedByteArray audio_one, PackedByteArray a
 
 	size_t samples_to_mix = samples_two;
 	if (start_sample + samples_to_mix > samples_one) {
-		if (start_sample >= samples_one)
+		if (start_sample >= samples_one) {
 			return audio_one;
+		}
 		samples_to_mix = samples_one - start_sample;
 	}
 
 	for (size_t i = 0; i < samples_to_mix; i++)
 		pw_one[start_sample + i] = Math::clamp(pw_one[start_sample + i] + p_two[i], -32768, 32767);
-
 	return audio_one;
 }
 
 
 PackedByteArray Audio::change_db(PackedByteArray audio_data, float db) {
 	static std::unordered_map<float, double> cache;
-
 	const size_t sample_count = audio_data.size() / 2;
 	int16_t* pw_data = reinterpret_cast<int16_t*>(audio_data.ptrw());
 
 	const auto search = cache.find(db);
 	double value;
-
 	if (search == cache.end()) {
 		value = std::pow(10.0, db / 20.0);
 		cache[db] = value;
-	} else
+	} else {
 		value = search->second;
-
-	for (size_t i = 0; i < sample_count; i++)
+	}
+	for (size_t i = 0; i < sample_count; i++) {
 		pw_data[i] = Math::clamp((int32_t)(pw_data[i] * value), -32768, 32767);
-
+	}
 	return audio_data;
 }
 
@@ -377,11 +365,13 @@ PackedByteArray Audio::change_to_mono(PackedByteArray audio_data, bool left) {
 	int16_t* pw_data = reinterpret_cast<int16_t*>(audio_data.ptrw());
 
 	if (left) {
-		for (size_t i = 0; i < sample_count; i += 2)
+		for (size_t i = 0; i < sample_count; i += 2) {
 			pw_data[i + 1] = pw_data[i];
+		}
 	} else {
-		for (size_t i = 0; i < sample_count; i += 2)
+		for (size_t i = 0; i < sample_count; i += 2) {
 			pw_data[i] = pw_data[i + 1];
+		}
 	}
 	return audio_data;
 }
@@ -411,7 +401,6 @@ PackedByteArray Audio::change_speed(PackedByteArray audio_data, float speed) {
 
 		return (int16_t)Math::clamp(val, -32768.0f, 32767.0f);
 	};
-
 	for (int64_t i = 0; i < new_sample_count; ++i) {
 		double src_index_d = i * (double)speed;
 		int64_t src_index = (int64_t)src_index_d;
@@ -433,7 +422,6 @@ PackedByteArray Audio::apply_dynamic_volume(PackedByteArray audio_data, PackedFl
 	if (audio_data.size() == 0 || frame_volumes.size() == 0) {
 		return audio_data;
 	}
-
 	const int sample_count = audio_data.size() / 4; // 16-bit stereo samples.
 	int16_t* pw_data = reinterpret_cast<int16_t*>(audio_data.ptrw());
 	int samples_per_frame = std::ceil(mix_rate / framerate);
@@ -444,7 +432,6 @@ PackedByteArray Audio::apply_dynamic_volume(PackedByteArray audio_data, PackedFl
 		if (Math::is_equal_approx(volume_linear, 1.0f)) {
 			continue;
 		}
-
 		int start_sample = frame * samples_per_frame;
 		int end_sample =
 			(frame == total_frames - 1) ? sample_count : MIN(start_sample + samples_per_frame, sample_count);
@@ -491,7 +478,6 @@ PackedByteArray Audio::apply_pan(PackedByteArray audio_data, float pan) {
 
 	float left_mult = std::min(1.0f, 1.0f - pan);
 	float right_mult = std::min(1.0f, 1.0f + pan);
-
 	for (size_t i = 0; i < sample_count; i += 2) {
 		pw_data[i] = Math::clamp((int32_t)(pw_data[i] * left_mult), -32768, 32767);
 		pw_data[i + 1] = Math::clamp((int32_t)(pw_data[i + 1] * right_mult), -32768, 32767);
@@ -503,7 +489,6 @@ PackedByteArray Audio::apply_pan(PackedByteArray audio_data, float pan) {
 PackedByteArray Audio::apply_channel_swap(PackedByteArray audio_data) {
 	int16_t* pw_data = reinterpret_cast<int16_t*>(audio_data.ptrw());
 	size_t sample_count = audio_data.size() / 2;
-
 	for (size_t i = 0; i < sample_count; i += 2) {
 		std::swap(pw_data[i], pw_data[i + 1]);
 	}
@@ -514,7 +499,6 @@ PackedByteArray Audio::apply_channel_swap(PackedByteArray audio_data) {
 PackedByteArray Audio::apply_stereo_to_mono(PackedByteArray audio_data) {
 	int16_t* pw_data = reinterpret_cast<int16_t*>(audio_data.ptrw());
 	size_t sample_count = audio_data.size() / 2;
-
 	for (size_t i = 0; i < sample_count; i += 2) {
 		int32_t mixed = (pw_data[i] + pw_data[i + 1]) / 2;
 		pw_data[i] = (int16_t)mixed;
@@ -528,12 +512,10 @@ PackedByteArray Audio::apply_retro_filter(PackedByteArray audio_data, int bit_de
 	if (bit_depth >= 16 || bit_depth <= 0) {
 		return audio_data;
 	}
-
 	int16_t* pw_data = reinterpret_cast<int16_t*>(audio_data.ptrw());
 	size_t sample_count = audio_data.size() / 2;
 	int shift = 16 - bit_depth;
 	int16_t mask = (int16_t)(0xFFFF << shift);
-
 	for (size_t i = 0; i < sample_count; i++) {
 		pw_data[i] = pw_data[i] & mask;
 	}
@@ -544,7 +526,6 @@ PackedByteArray Audio::apply_pitch(PackedByteArray audio_data, float pitch_scale
 	if (Math::is_equal_approx(pitch_scale, 1.0f) || audio_data.size() == 0) {
 		return audio_data;
 	}
-
 	size_t frame_count = audio_data.size() / 4;
 	const int16_t* in_data = reinterpret_cast<const int16_t*>(audio_data.ptr());
 
@@ -559,7 +540,6 @@ PackedByteArray Audio::apply_pitch(PackedByteArray audio_data, float pitch_scale
 	PackedFloat32Array float_out;
 	float_out.resize(frame_count * 2);
 	float* p_out = (float*)float_out.ptrw();
-
 	for (size_t i = 0; i < frame_count * 2; ++i) {
 		p_in[i] = in_data[i] / 32768.0f;
 	}
@@ -570,13 +550,10 @@ PackedByteArray Audio::apply_pitch(PackedByteArray audio_data, float pitch_scale
 	long fft_size = 2048;
 	long osamp = 4;
 	float sample_rate = 44100.0f;
-
 	shift_l->PitchShift(pitch_scale, frame_count, fft_size, osamp, sample_rate, p_in, p_out, 2);
 	shift_r->PitchShift(pitch_scale, frame_count, fft_size, osamp, sample_rate, p_in + 1, p_out + 1, 2);
-
 	delete shift_l;
 	delete shift_r;
-
 	for (size_t i = 0; i < frame_count * 2; ++i) {
 		float val = p_out[i] * 32768.0f;
 		out_data_16[i] = (int16_t)Math::clamp((int32_t)val, -32768, 32767);
@@ -587,29 +564,25 @@ PackedByteArray Audio::apply_pitch(PackedByteArray audio_data, float pitch_scale
 
 // Mainly used for waveform generating stuff atm.
 Error Audio::open(String file_path, int stream_index) {
-	if (loaded)
+	if (loaded) {
 		close();
-
+	}
 	AVFormatContext* temp_format_ctx = nullptr;
-
 	String actual_path = file_path;
 	if (actual_path.begins_with("user://")) {
 		actual_path = ProjectSettings::get_singleton()->globalize_path(actual_path);
 	}
-
 	if (actual_path.begins_with("res://")) {
 		if (!(temp_format_ctx = avformat_alloc_context())) {
 			_log_err("Failed to allocate AVFormatContext");
 			return ERR_CANT_CREATE;
 		}
-
 		file_buffer_inst = FileAccess::get_file_as_bytes(file_path);
 		if (file_buffer_inst.is_empty()) {
 			avformat_free_context(temp_format_ctx);
 			_log_err("Couldn't load file from res:// at path '" + file_path + "'");
 			return ERR_FILE_NOT_FOUND;
 		}
-
 		buffer_data_inst.ptr = file_buffer_inst.ptrw();
 		buffer_data_inst.size = file_buffer_inst.size();
 		buffer_data_inst.offset = 0;
@@ -636,9 +609,7 @@ Error Audio::open(String file_path, int stream_index) {
 			return ERR_CANT_OPEN;
 		}
 	}
-
 	format_ctx_inst = make_unique_ffmpeg<AVFormatContext, AVFormatCtxInputDeleter>(temp_format_ctx);
-
 	if (avformat_find_stream_info(format_ctx_inst.get(), NULL)) {
 		_log_err("Couldn't find stream info");
 		close();
@@ -656,14 +627,12 @@ Error Audio::open(String file_path, int stream_index) {
 			}
 		}
 	}
-
 	// Getting rid of all non-audio streams.
 	for (int i = 0; i < format_ctx_inst->nb_streams; i++) {
 		if (i != stream_index) {
 			format_ctx_inst->streams[i]->discard = AVDISCARD_ALL;
 		}
 	}
-
 	if (stream_index >= 0 && stream_index < format_ctx_inst->nb_streams) {
 		AVCodecParameters* av_codec_params = format_ctx_inst->streams[stream_index]->codecpar;
 		if (av_codec_params->codec_type == AVMEDIA_TYPE_AUDIO) {
@@ -677,14 +646,12 @@ Error Audio::open(String file_path, int stream_index) {
 		_log_err("Invalid stream index");
 		return ERR_CANT_OPEN;
 	}
-
 	const AVCodec* codec = avcodec_find_decoder(stream_inst->codecpar->codec_id);
 	if (!codec) {
 		_log_err("Couldn't find any decoder for audio!");
 		close();
 		return ERR_CANT_OPEN;
 	}
-
 	codec_ctx_inst = make_unique_ffmpeg<AVCodecContext, AVCodecCtxDeleter>(avcodec_alloc_context3(codec));
 	if (codec_ctx_inst == NULL) {
 		_log_err("Couldn't allocate context for audio!");
@@ -695,7 +662,6 @@ Error Audio::open(String file_path, int stream_index) {
 		close();
 		return ERR_CANT_OPEN;
 	}
-
 	FFmpeg::enable_multithreading(codec_ctx_inst.get(), codec);
 	codec_ctx_inst->pkt_timebase = stream_inst->time_base;
 	codec_ctx_inst->request_sample_fmt = AV_SAMPLE_FMT_S16;
@@ -704,11 +670,9 @@ Error Audio::open(String file_path, int stream_index) {
 		close();
 		return ERR_CANT_OPEN;
 	}
-
 	if (codec_ctx_inst->ch_layout.nb_channels == 0) {
 		av_channel_layout_default(&codec_ctx_inst->ch_layout, 2);
 	}
-
 	const AVChannelLayout TARGET_LAYOUT = AV_CHANNEL_LAYOUT_STEREO;
 	SwrContext* temp_swr_ctx = nullptr;
 	int response =
@@ -720,7 +684,6 @@ Error Audio::open(String file_path, int stream_index) {
 		close();
 		return ERR_CANT_OPEN;
 	}
-
 	bytes_per_sample_inst = av_get_bytes_per_sample(AV_SAMPLE_FMT_S16);
 	loaded = true;
 	last_returned_time = -1.0;
@@ -734,9 +697,9 @@ PackedByteArray Audio::get_audio_data_chunk(double start_time, double duration) 
 	const AVChannelLayout TARGET_LAYOUT = AV_CHANNEL_LAYOUT_STEREO;
 
 	PackedByteArray audio_data = PackedByteArray();
-	if (!loaded)
+	if (!loaded) {
 		return audio_data;
-
+	}
 	int64_t pre_padding_bytes = 0;
 	double fetch_start_time = start_time;
 	double fetch_duration = duration;
@@ -745,9 +708,14 @@ PackedByteArray Audio::get_audio_data_chunk(double start_time, double duration) 
 		fetch_start_time = 0;
 		if (duration > 0) {
 			fetch_duration = Math::max(0.0, duration + start_time);
+			if (fetch_duration <= 0.0) {
+				int64_t target_size = (int64_t)(duration * TARGET_SAMPLE_RATE) * bytes_per_sample_inst * 2;
+				audio_data.resize(target_size);
+				memset(audio_data.ptrw(), 0, target_size);
+				return audio_data;
+			}
 		}
 	}
-
 	UniqueAVPacket av_packet = make_unique_avpacket();
 	UniqueAVFrame av_frame = make_unique_avframe();
 	UniqueAVFrame av_decoded_frame = make_unique_avframe();
@@ -755,7 +723,6 @@ PackedByteArray Audio::get_audio_data_chunk(double start_time, double duration) 
 		_log_err("Couldn't allocate frames/packet for audio!");
 		return audio_data;
 	}
-
 	bool needs_seek = false;
 	if (last_returned_time < 0.0) {
 		needs_seek = true;
@@ -777,7 +744,6 @@ PackedByteArray Audio::get_audio_data_chunk(double start_time, double duration) 
 		leftover_buffer_inst.clear();
 		last_returned_time = fetch_start_time;
 	}
-
 	// Whole samples only, else the leftover of the next chunk starts halfway a sample.
 	const int64_t max_allowed_bytes = 2147483600 - 4; // Max PackedByteArray size, kept to whole samples.
 	size_t current_size = 0;
@@ -831,9 +797,9 @@ PackedByteArray Audio::get_audio_data_chunk(double start_time, double duration) 
 
 	while (current_size < max_bytes && !(FFmpeg::get_frame(format_ctx_inst.get(), codec_ctx_inst.get(),
 														   stream_inst->index, av_frame.get(), av_packet.get()))) {
-		if (av_frame->nb_samples <= 0)
+		if (av_frame->nb_samples <= 0) {
 			break;
-
+		}
 		if (first_frame) {
 			first_frame = false;
 			int64_t frame_pts = av_frame->pts;
@@ -867,7 +833,6 @@ PackedByteArray Audio::get_audio_data_chunk(double start_time, double duration) 
 				}
 			}
 		}
-
 		av_decoded_frame->format = TARGET_FORMAT;
 		av_decoded_frame->ch_layout = TARGET_LAYOUT;
 		av_decoded_frame->sample_rate = TARGET_SAMPLE_RATE;
@@ -909,7 +874,6 @@ PackedByteArray Audio::get_audio_data_chunk(double start_time, double duration) 
 				samples_to_discard = 0;
 			}
 		}
-
 		size_t byte_size = samples_to_copy * bytes_per_sample_inst * 2;
 		size_t bytes_needed = max_bytes - current_size;
 		if (byte_size <= bytes_needed) {
@@ -926,11 +890,9 @@ PackedByteArray Audio::get_audio_data_chunk(double start_time, double duration) 
 			leftover_buffer_inst.resize(old_leftover_size + excess_bytes);
 			memcpy(leftover_buffer_inst.ptrw() + old_leftover_size, data_ptr + bytes_needed, excess_bytes);
 		}
-
 		av_frame_unref(av_frame.get());
 		av_frame_unref(av_decoded_frame.get());
 	}
-
 	if (current_size < audio_data.size()) {
 		audio_data.resize(current_size);
 	}
