@@ -20,6 +20,8 @@ extends Resource
 
 @export_category("Audio Effects")
 @export var audio_effect: AudioEffect
+## A module can provide this processor instead of a native AudioEffect resource.
+@export var audio_processor: AudioEffectProcessor ## Optional custom PCM processor for playback and export.
 
 
 var keyframes: Dictionary = {} ## { param_id: { frame_number: value }}
@@ -81,6 +83,9 @@ func deep_copy() -> Effect:
 
 	if copy.audio_effect:
 		copy.audio_effect = copy.audio_effect.duplicate(true)
+	# Keep processor resources independent when copying effects and worker snapshots.
+	if copy.audio_processor:
+		copy.audio_processor = copy.audio_processor.duplicate(true) as AudioEffectProcessor
 	return copy
 
 

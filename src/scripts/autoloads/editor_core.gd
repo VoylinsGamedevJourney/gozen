@@ -87,6 +87,11 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	# Poll PCM jobs and fill preview buffers without waiting for audio workers.
+	AudioClipPreviewJob.collect_retired()
+	for player: AudioPlayer in audio_players:
+		if player: player.collect_pcm_preview()
+
 	var completed: Array[int] = []
 	for video_id: int in active_tasks:
 		if !WorkerThreadPool.is_task_completed(active_tasks[video_id] as int): continue
@@ -291,6 +296,9 @@ func _on_closing_editor() -> void:
 		if player == null: continue
 		player.cleanup()
 
+	# Join retired PCM workers only when closing the editor.
+	AudioClipPreviewJob.finish_retired()
+
 	for compositor: VisualCompositor in compositors:
 		if compositor == null: continue
 		compositor.cleanup()
@@ -312,7 +320,10 @@ func _on_file_reloaded(file: FileData) -> void:
 	_on_clips_updated()
 
 
+## PCM preview snapshots are invalidated by the existing clip/effect update signals.
 func _on_clips_updated() -> void:
+	for player: AudioPlayer in audio_players:
+		if player: player.invalidate_pcm_preview()
 	prev_frame = -1
 	loaded_clips.fill(null)
 	clips_to_update.fill(false)
@@ -720,7 +731,8 @@ func _set_is_playing(value: bool) -> void:
 func set_playback_speed(value: float) -> void:
 	playback_speed = value
 	for player: AudioPlayer in audio_players:
-		if player.clip: player.player.pitch_scale = playback_speed * player.clip.speed
+		# PCM previews already include the clip speed.
+		if player.clip: player.player.pitch_scale = player.get_pitch_scale()
 	pitch_shift_effect.pitch_scale = 1.0 / playback_speed
 	playback_speed_changed.emit()
 

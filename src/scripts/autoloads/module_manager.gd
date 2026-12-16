@@ -538,7 +538,8 @@ func register_effects() -> void:
 
 func _register_effect(module_effect: GoZenModuleEffect) -> void:
 	var effect: Effect = module_effect.effect
-	if !effect.audio_effect: # Visual.
+	# A custom PCM processor alone is enough to register an audio effect.
+	if !effect.audio_effect and !effect.audio_processor: # Visual.
 		if !EffectsHandler.visual_effect_instances.has(effect.id):
 			EffectsHandler.visual_effects[effect.nickname] = effect.id
 			EffectsHandler.visual_effect_instances[effect.id] = effect

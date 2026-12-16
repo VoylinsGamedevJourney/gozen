@@ -593,46 +593,13 @@ func _get_audio_for_frame(frame_nr: int, active_audio_tracks: Array[Dictionary])
 			var clip: ClipData = TrackLogic.get_clip_at_overlap(track, frame_nr)
 			if clip and clip.type & Type.GROUP_AUDIO and not clip.effects.is_muted:
 				var info: Dictionary = _get_clip_audio_info(clip)
-				var clip_global_start: int = int((float(clip.start) / framerate) * MIX_RATE)
-				var clip_global_end: int = int((float(clip.end) / framerate) * MIX_RATE)
-				var expected_bytes: int = (clip_global_end - clip_global_start) * 4
-
-				# Get full audio for clip.
-				var fetch_duration: float = info.duration * clip.speed
-				var audio_data: PackedByteArray = Audio.get_audio_data(info.path as String, info.stream_index as int, info.start as float, fetch_duration)
-				if not is_equal_approx(clip.speed, 1.0):
-					audio_data = Audio.change_speed(audio_data, clip.speed)
-					if clip.preserve_pitch:
-						audio_data = Audio.apply_pitch(audio_data, clampf(1.0 / clip.speed, 0.01, 16.0))
-
-				# Apply static effects.
-				for effect: Effect in clip.effects.audio:
-					if not effect.is_enabled: continue
-					if effect.id == "pitch":
-						var pitch_scale: float = effect.get_value(effect.params[0], 0)
-						if not is_equal_approx(pitch_scale, 1.0):
-							audio_data = Audio.apply_pitch(audio_data, pitch_scale)
-
-				if audio_data.size() < expected_bytes:
-					var padding: int = expected_bytes - audio_data.size()
-					var zeros: PackedByteArray = []
-					if zeros.resize(padding):
-						_error("Couldn't resize zeros array!")
-					audio_data.append_array(zeros)
-				elif audio_data.size() > expected_bytes:
-					audio_data = audio_data.slice(0, expected_bytes)
-
-				# Apply effects like fade, ...
-				var fade_in: int = clip.effects.fade_audio.x
-				var fade_out: int = clip.effects.fade_audio.y
-				if fade_in > 0 or fade_out > 0:
-					var total_samples: int = int(expected_bytes / 4.0)
-					var fade_in_samples: int = int((float(fade_in) / framerate) * MIX_RATE)
-					var fade_out_samples: int = int((float(fade_out) / framerate) * MIX_RATE)
-					audio_data = Audio.apply_fade(audio_data, fade_in_samples, fade_out_samples, 0, total_samples)
+				# Prepare the same source PCM as the custom preview path.
+				var audio_data: PackedByteArray = AudioClipProcessor.prepare_audio(clip, info, framerate)
 
 				active_dict["clip"] = clip
 				active_dict["audio_data"] = audio_data
+				# Each active clip on a track owns its export processor history.
+				active_dict["audio_processors"] = {}
 				active_audio_tracks[track] = active_dict
 
 		if not active_dict.is_empty():
@@ -660,48 +627,9 @@ func _get_audio_for_frame(frame_nr: int, active_audio_tracks: Array[Dictionary])
 						frame_audio.append_array(zeros)
 
 					# Apply per-frame effects.
-					for effect: Effect in clip.effects.audio:
-						if not effect.is_enabled: continue
-
-						var volume_db: float = 0.0
-						var apply: bool = false
-
-						if effect.id == "volume":
-							var offset_in_clip_frames: int = frame_nr - clip.start
-							volume_db = effect.get_value(effect.params[0], offset_in_clip_frames)
-							apply = true
-						elif effect.id == "normalize":
-							var offset_in_clip_frames: int = frame_nr - clip.start
-							var target_db: float = effect.get_value(effect.params[0], offset_in_clip_frames)
-							var peak_db: float = FileLogic.get_clip_peak_db(clip)
-							volume_db = target_db - peak_db
-							apply = true
-						elif effect.id == "pan":
-							var offset_in_clip_frames: int = frame_nr - clip.start
-							var pan_val: float = effect.get_value(effect.params[0], offset_in_clip_frames)
-							if not is_equal_approx(pan_val, 0.0):
-								frame_audio = Audio.apply_pan(frame_audio, pan_val)
-						elif effect.id == "channel_swap":
-							var offset_in_clip_frames: int = frame_nr - clip.start
-							var swap_active: bool = effect.get_value(effect.params[0], offset_in_clip_frames)
-							if swap_active:
-								frame_audio = Audio.apply_channel_swap(frame_audio)
-						elif effect.id == "stereo_to_mono":
-							var offset_in_clip_frames: int = frame_nr - clip.start
-							var mono_active: bool = effect.get_value(effect.params[0], offset_in_clip_frames)
-							if mono_active:
-								frame_audio = Audio.apply_stereo_to_mono(frame_audio)
-						elif effect.id == "retro_filter":
-							var offset_in_clip_frames: int = frame_nr - clip.start
-							var depth: int = effect.get_value(effect.params[0], offset_in_clip_frames) as int
-							if depth < 16:
-								frame_audio = Audio.apply_retro_filter(frame_audio, depth)
-
-						if apply:
-							var volume_linear: float = db_to_linear(volume_db)
-							if not is_equal_approx(volume_linear, 1.0):
-								var frame_volumes: PackedFloat32Array = PackedFloat32Array([volume_linear])
-								frame_audio = Audio.apply_dynamic_volume(frame_audio, frame_volumes, MIX_RATE, framerate)
+					# Use the shared effect chain before mixing this frame into the master audio.
+					var peak_db: float = FileLogic.get_clip_peak_db(clip) if AudioClipProcessor.needs_peak(clip.effects.audio) else 0.0
+					frame_audio = AudioClipProcessor.process_frame(frame_audio, clip, frame_nr, framerate, active_dict.audio_processors, peak_db)
 					master_audio = Audio.combine_data(master_audio, frame_audio, 0)
 	return master_audio
 
