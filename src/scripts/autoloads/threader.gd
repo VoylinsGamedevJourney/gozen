@@ -33,6 +33,16 @@ func _process(_delta: float) -> void:
 		callback.call()
 
 
+func _exit_tree() -> void:
+	mutex.lock()
+	var pending_tasks: Array[Task] = tasks.duplicate()
+	tasks.clear()
+	timed_tasks.clear()
+	mutex.unlock()
+	for task: Task in pending_tasks:
+		WorkerThreadPool.wait_for_task_completion(task.id)
+
+
 func add_task(todo: Callable, after_todo: Callable = Callable()) -> void:
 	var task: Task = Task.new(WorkerThreadPool.add_task(todo), after_todo)
 	mutex.lock()

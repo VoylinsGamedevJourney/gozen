@@ -5,8 +5,14 @@ var _data: UndoRedo = UndoRedo.new()
 
 
 
-func _ready() -> void: _data.max_steps = 200
-func _on_closing_editor() -> void: _data.free()
+func _ready() -> void:
+	_data.max_steps = 200
+	tree_exiting.connect(_on_closing_editor)
+
+
+func _on_closing_editor() -> void:
+	_data.clear_history()
+	_data.free()
 
 
 #--- Handling ---

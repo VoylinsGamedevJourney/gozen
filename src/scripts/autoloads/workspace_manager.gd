@@ -53,6 +53,13 @@ func _ready() -> void:
 	_load_available_workspaces()
 
 
+func _exit_tree() -> void:
+	for panel: Control in active_panels.values():
+		if panel.get_parent() == null:
+			panel.free()
+	active_panels.clear()
+
+
 func get_workspaces_dir() -> String:
 	return Utils.get_config_dir().path_join("workspaces")
 

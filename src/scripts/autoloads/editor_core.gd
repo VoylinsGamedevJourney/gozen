@@ -295,6 +295,11 @@ func _on_closing_editor() -> void:
 		if compositor == null: continue
 		compositor.cleanup()
 
+	loaded_clips.clear()
+	clips_to_update.clear()
+	clips_instance_index.clear()
+	clip_instances.clear()
+
 	view_textures.clear()
 	audio_players.clear()
 	track_viewports.clear()

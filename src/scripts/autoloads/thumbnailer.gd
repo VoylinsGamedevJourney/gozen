@@ -86,6 +86,8 @@ func get_project_thumb(project_path: String) -> Texture2D:
 	if FileAccess.file_exists(path):
 		var image: Image = Image.load_from_file(ProjectSettings.globalize_path(path))
 		if image and not image.is_empty():
+			if image.get_format() != Image.FORMAT_RGBA8:
+				image.convert(Image.FORMAT_RGBA8)
 			return ImageTexture.create_from_image(image)
 	return _get_default_thumb(Library.THUMB_DEFAULT_VIDEO)
 
