@@ -216,8 +216,8 @@ func _setup_codec_option_buttons() -> void:
 	audio_codec_option_button.add_item("Vorbis", Encoder.AudioCodec.A_VORBIS) # NO_TRANSLATE
 	audio_codec_option_button.add_item("FLAC", Encoder.AudioCodec.A_FLAC) # NO_TRANSLATE
 
-	audio_channels_option_button.add_item("Stereo", 2)
-	audio_channels_option_button.add_item("Mono", 1)
+	audio_channels_option_button.add_item(tr("Stereo"), 2)
+	audio_channels_option_button.add_item(tr("Mono"), 1)
 
 
 func apply_profile_by_name(profile_name: String) -> void:
@@ -245,14 +245,14 @@ func _delete_custom_profile(index: int) -> void:
 
 
 func add_profile(profile: RenderProfile, save_path: String = "") -> void:
-	var tooltip: String = "Profile: %s" % profile.profile_name
+	var tooltip: String = tr("Profile: %s") % profile.profile_name
 	if !save_path.is_empty() and option_button_render_profiles.item_count == custom_profile_id_start:
-		option_button_render_profiles.add_separator("Custom render profiles")
+		option_button_render_profiles.add_separator(tr("Custom render profiles"))
 	option_button_render_profiles.add_item(profile.profile_name)
 
 	var item_index: int = option_button_render_profiles.item_count - 1
 	if !save_path.is_empty(): # Custom profile.
-		tooltip += "\n\nShift click to delete."
+		tooltip += "\n\n" + tr("Shift click to delete.")
 		option_button_render_profiles.set_item_metadata(item_index, save_path)
 	else:
 		option_button_render_profiles.set_item_metadata(item_index, profile.resource_path)

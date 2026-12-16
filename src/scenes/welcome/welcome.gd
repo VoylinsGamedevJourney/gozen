@@ -158,9 +158,9 @@ func _setup_welcome_tab() -> void:
 
 
 func _setup_basics_tab() -> void:
-	option_button_video_drag.add_item("Keep Audio & Video linked")
+	option_button_video_drag.add_item(tr("Keep Audio & Video linked"))
 	option_button_video_drag.set_item_metadata(0, false)
-	option_button_video_drag.add_item("Always split Audio to a new track")
+	option_button_video_drag.add_item(tr("Always split Audio to a new track"))
 	option_button_video_drag.set_item_metadata(1, true)
 
 	var default_split: bool = Settings.get_module_setting("core_timeline_panel", "video_drag_default_split", false)
@@ -169,11 +169,11 @@ func _setup_basics_tab() -> void:
 			Settings.set_module_setting(
 					"core_timeline_panel", "video_drag_default_split",
 					option_button_video_drag.get_item_metadata(index)))
-	option_button_clip_preview.add_item("Off")
+	option_button_clip_preview.add_item(tr("Off"))
 	option_button_clip_preview.set_item_metadata(0, 0)
-	option_button_clip_preview.add_item("Minimal")
+	option_button_clip_preview.add_item(tr("Minimal"))
 	option_button_clip_preview.set_item_metadata(1, 1)
-	option_button_clip_preview.add_item("Continuous")
+	option_button_clip_preview.add_item(tr("Continuous"))
 	option_button_clip_preview.set_item_metadata(2, 2)
 
 	var current_preview_mode: int = Settings.get_module_setting("core_timeline_panel", "clip_previews", 1) as int
@@ -193,7 +193,7 @@ func _bind_shortcut(line_edit: LineEdit, action: String) -> void:
 	line_edit.focus_entered.connect(func() -> void:
 			listening_line_edit = line_edit
 			listening_action = action
-			line_edit.text = "Press any key...")
+			line_edit.text = tr("Press any key..."))
 
 
 func _setup_editing_tab() -> void:
@@ -215,8 +215,8 @@ func _setup_editing_tab() -> void:
 
 
 func _setup_effects_tab() -> void:
-	option_button_default_keyframe_type.add_item("Linear", 0)
-	option_button_default_keyframe_type.add_item("Smooth", 1)
+	option_button_default_keyframe_type.add_item(tr("Linear"), 0)
+	option_button_default_keyframe_type.add_item(tr("Smooth"), 1)
 	option_button_default_keyframe_type.selected = Settings.get_default_keyframe_type()
 	option_button_default_keyframe_type.item_selected.connect(func(index: int) -> void:
 			Settings.set_default_keyframe_type(option_button_default_keyframe_type.get_item_id(index)))
@@ -243,9 +243,9 @@ func _setup_extras_tab() -> void:
 	check_button_auto_save.button_pressed = Settings.get_auto_save()
 	check_button_auto_save.toggled.connect(Settings.set_auto_save)
 
-	option_button_empty_space.add_item("Seek Playhead")
+	option_button_empty_space.add_item(tr("Seek Playhead"))
 	option_button_empty_space.set_item_metadata(0, 0)
-	option_button_empty_space.add_item("Clear Selection")
+	option_button_empty_space.add_item(tr("Clear Selection"))
 	option_button_empty_space.set_item_metadata(1, 1)
 
 	var current_action: int = Settings.get_module_setting("core_timeline_panel", "empty_space_click_action", 0)

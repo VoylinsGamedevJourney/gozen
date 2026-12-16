@@ -115,7 +115,6 @@ class ButtonScore:
 		return a.score > b.score
 
 
-
 #--- Print logic ---
 
 func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])

@@ -307,7 +307,7 @@ func on_keyframe_all_pressed(effect: Effect, is_visual: bool) -> void:
 	if not has_keyframeable:
 		return
 
-	UndoManager.create_action("Keyframe all parameters")
+	UndoManager.create_action(tr("Keyframe all parameters"))
 
 	var index: int = get_effect_index(active_clip, effect, is_visual)
 	for param: EffectParam in effect.params:
@@ -336,7 +336,7 @@ func on_keyframe_all_pressed(effect: Effect, is_visual: bool) -> void:
 func _create_string_control(param: EffectParam, update_call: Callable, effect_ui: EffectUI) -> Control:
 	if param.id == "font":
 		var option_button: OptionButton = OptionButton.new()
-		option_button.add_item("Default")
+		option_button.add_item(tr("Default"))
 		option_button.set_item_metadata(0, "")
 		var fonts: Array = Array(Settings.available_system_fonts)
 		fonts.sort()
@@ -368,43 +368,42 @@ func _create_string_control(param: EffectParam, update_call: Callable, effect_ui
 func _create_enum_option_control(param: EffectParam, update_call: Callable) -> OptionButton:
 	var option_button: OptionButton = OptionButton.new()
 	if param.id == "text_h_align":
-		option_button.add_item("Left", HORIZONTAL_ALIGNMENT_LEFT)
-		option_button.add_item("Center", HORIZONTAL_ALIGNMENT_CENTER)
-		option_button.add_item("Right", HORIZONTAL_ALIGNMENT_RIGHT)
+		option_button.add_item(tr("Left"), HORIZONTAL_ALIGNMENT_LEFT)
+		option_button.add_item(tr("Center"), HORIZONTAL_ALIGNMENT_CENTER)
+		option_button.add_item(tr("Right"), HORIZONTAL_ALIGNMENT_RIGHT)
 	elif param.id == "text_v_align":
-		option_button.add_item("Top", VERTICAL_ALIGNMENT_TOP)
-		option_button.add_item("Center", VERTICAL_ALIGNMENT_CENTER)
-		option_button.add_item("Bottom", VERTICAL_ALIGNMENT_BOTTOM)
+		option_button.add_item(tr("Top"), VERTICAL_ALIGNMENT_TOP)
+		option_button.add_item(tr("Center"), VERTICAL_ALIGNMENT_CENTER)
+		option_button.add_item(tr("Bottom"), VERTICAL_ALIGNMENT_BOTTOM)
 	elif param.id == "mode":
-		option_button.add_item("Mix (Normal)", 0)
-		option_button.add_item("Add", 1)
-		option_button.add_item("Subtract", 2)
-		option_button.add_item("Multiply", 3)
-		option_button.add_item("Premultiplied Alpha", 4)
+		option_button.add_item(tr("Mix (Normal)"), 0)
+		option_button.add_item(tr("Add"), 1)
+		option_button.add_item(tr("Subtract"), 2)
+		option_button.add_item(tr("Multiply"), 3)
+		option_button.add_item(tr("Premultiplied Alpha"), 4)
 	elif param.id == "font_weight":
-		option_button.add_item("Thin", 100)
-		option_button.add_item("Extra Light", 200)
-		option_button.add_item("Light", 300)
-		option_button.add_item("Regular", 400)
-		option_button.add_item("Medium", 500)
-		option_button.add_item("Semi Bold", 600)
-		option_button.add_item("Bold", 700)
-		option_button.add_item("Extra Bold", 800)
-		option_button.add_item("Black", 900)
+		option_button.add_item(tr("Thin"), 100)
+		option_button.add_item(tr("Extra Light"), 200)
+		option_button.add_item(tr("Light"), 300)
+		option_button.add_item(tr("Regular"), 400)
+		option_button.add_item(tr("Medium"), 500)
+		option_button.add_item(tr("Semi Bold"), 600)
+		option_button.add_item(tr("Bold"), 700)
+		option_button.add_item(tr("Extra Bold"), 800)
+		option_button.add_item(tr("Black"), 900)
 	elif param.id == "color_shape":
-		option_button.add_item("Solid color", 0)
-		option_button.add_item("Linear", 1)
-		option_button.add_item("Bi-linear", 2)
-		option_button.add_item("Radial", 3)
-		option_button.add_item("Square", 4)
-		option_button.add_item("Conical (symmetric)", 5)
-		option_button.add_item("Conical (asymmetric)", 6)
-		option_button.add_item("Spiral (clockwise)", 7)
-		option_button.add_item("Spiral (counter-clockwise)", 8)
+		option_button.add_item(tr("Solid color"), 0)
+		option_button.add_item(tr("Linear"), 1)
+		option_button.add_item(tr("Bi-linear"), 2)
+		option_button.add_item(tr("Radial"), 3)
+		option_button.add_item(tr("Square"), 4)
+		option_button.add_item(tr("Conical (symmetric)"), 5)
+		option_button.add_item(tr("Conical (asymmetric)"), 6)
+		option_button.add_item(tr("Spiral (clockwise)"), 7)
+		option_button.add_item(tr("Spiral (counter-clockwise)"), 8)
 
 	for i: int in option_button.item_count:
 		option_button.set_item_metadata(i, option_button.get_item_id(i))
-
 	option_button.item_selected.connect(func(index: int) -> void:
 			update_call.call(option_button.get_item_id(index)))
 	option_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -519,7 +518,7 @@ func _create_vector2_control(param: EffectParam, default_value: Variant, update_
 
 	if param.is_linkable:
 		var link_button: TextureButton = create_icon_button(
-				Library.ICON_LINK, "Link X and Y.", Vector2(14, 14))
+				Library.ICON_LINK, tr("Link X and Y."), Vector2(14, 14))
 		link_button.toggle_mode = true
 		link_button.button_pressed = param.is_linked
 		link_button.modulate = Color(1, 1, 1, 1) if link_button.button_pressed else Color(1, 1, 1, 0.5)

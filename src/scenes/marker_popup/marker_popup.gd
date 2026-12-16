@@ -30,7 +30,7 @@ func _ready() -> void:
 	marker_line_edit.grab_focus()
 	marker_line_edit.select_all()
 	type_option_button.selected = last_type
-	time_label.text = "%s (Frame: %d)" % [
+	time_label.text = tr("%s (Frame: %d)") % [
 			Format.time_str_from_frame(current_frame_nr, Project.data.framerate, false),
 			current_frame_nr]
 

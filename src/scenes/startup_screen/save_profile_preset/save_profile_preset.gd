@@ -32,7 +32,7 @@ func _on_save_preset_button_pressed() -> void:
 	var user_profiles_path: String = Utils.get_config_dir().path_join("profiles/project")
 	var preset_name: String = line_edit_preset_name.text.strip_edges()
 	if preset_name.is_empty():
-		preset_name = "Custom"
+		preset_name = tr("Custom")
 
 	project_profile.profile_name = preset_name
 

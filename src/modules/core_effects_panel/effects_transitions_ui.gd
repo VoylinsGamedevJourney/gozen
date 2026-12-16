@@ -19,11 +19,11 @@ func create_ui(parent: Control) -> void:
 	var has_visual: bool = (active_clip.type & Type.GROUP_VISUAL) != 0
 	var has_audio: bool = (active_clip.type & Type.GROUP_AUDIO) != 0
 
-	parent.add_child(_create_side_header("Left Transition", true))
+	parent.add_child(_create_side_header(tr("Left Transition"), true))
 	if has_visual:
-		_create_fade_ui(parent, "Visual Fade (frames)", "FadeVisualIn", true, true, clip_effects.fade_visual.x)
+		_create_fade_ui(parent, tr("Visual Fade (frames)"), "FadeVisualIn", true, true, clip_effects.fade_visual.x)
 	if has_audio:
-		_create_fade_ui(parent, "Audio Fade (frames)", "FadeAudioIn", false, true, clip_effects.fade_audio.x)
+		_create_fade_ui(parent, tr("Audio Fade (frames)"), "FadeAudioIn", false, true, clip_effects.fade_audio.x)
 	if has_visual:
 		_create_transition_style_ui(parent, true, clip_effects.transition_left)
 		if clip_effects.transition_left:
@@ -32,11 +32,11 @@ func create_ui(parent: Control) -> void:
 
 	parent.add_child(HSeparator.new())
 
-	parent.add_child(_create_side_header("Right Transition", false))
+	parent.add_child(_create_side_header(tr("Right Transition"), false))
 	if has_visual:
-		_create_fade_ui(parent, "Visual Fade (frames)", "FadeVisualOut", true, false, clip_effects.fade_visual.y)
+		_create_fade_ui(parent, tr("Visual Fade (frames)"), "FadeVisualOut", true, false, clip_effects.fade_visual.y)
 	if has_audio:
-		_create_fade_ui(parent, "Audio Fade (frames)", "FadeAudioOut", false, false, clip_effects.fade_audio.y)
+		_create_fade_ui(parent, tr("Audio Fade (frames)"), "FadeAudioOut", false, false, clip_effects.fade_audio.y)
 	if has_visual:
 		_create_transition_style_ui(parent, false, clip_effects.transition_right)
 		if clip_effects.transition_right:
@@ -168,7 +168,7 @@ func _create_transition_style_ui(parent: Control, is_left: bool, transition: Eff
 	smooth_title_hbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	var smooth_label: Label = Label.new()
-	smooth_label.text = "Smooth"
+	smooth_label.text = tr("Smooth")
 	smooth_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	smooth_title_hbox.add_child(smooth_label)
 

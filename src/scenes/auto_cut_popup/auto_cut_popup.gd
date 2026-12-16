@@ -188,7 +188,6 @@ func _calculate_silences() -> void:
 			var start: int = roundi(float(padded_start - start_frame) / clip.speed)
 			var end: int = roundi(float(padded_end - start_frame) / clip.speed)
 			local_ranges.append(Vector2i(start, end))
-
 	wave_preview.set("silences", silences_sec)
 	wave_preview.queue_redraw()
 

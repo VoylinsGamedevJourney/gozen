@@ -76,10 +76,10 @@ func _update_estimate() -> void:
 		var remaining: float = Approximator.calculate_remaining(_progress_history, _target_value)
 		if remaining == 0.0:
 			if !_has_estimate:
-				estimated_time_label.text = tr("Estimated time") + " - --:--:--"
+				estimated_time_label.text = tr("Estimated time - %s") % "--:--:--"
 		elif remaining != -2.0:
 			_has_estimate = true
-			estimated_time_label.text = tr("Estimated time") + " - %s" % Format.time_str(remaining, true)
+			estimated_time_label.text = tr("Estimated time - %s") % Format.time_str(remaining, true)
 
 
 func set_state_file_loading(loading_size: int) -> void:
@@ -102,7 +102,7 @@ func update_file(path: String, status: int) -> void:
 
 	if status == -1: # Problem.
 		(file_labels[path] as Label).add_theme_color_override("font_color", get_theme_color("error_color", "ProgressOverlay"))
-		file_labels[path].tooltip_text = path + "\nThis file could not be loaded."
+		file_labels[path].tooltip_text = path + "\n" + tr("This file could not be loaded.")
 	elif status == 1: # Loaded.
 		(file_labels[path] as Label).add_theme_color_override("font_color", get_theme_color("loaded_color", "ProgressOverlay"))
 

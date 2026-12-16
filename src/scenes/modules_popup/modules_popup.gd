@@ -11,9 +11,9 @@ var _active_dialog: FileDialog = null
 
 func _ready() -> void:
 	tree.columns = 3
-	tree.set_column_title(0, "Module")
-	tree.set_column_title(1, "Description")
-	tree.set_column_title(2, "Actions")
+	tree.set_column_title(0, tr("Module"))
+	tree.set_column_title(1, tr("Description"))
+	tree.set_column_title(2, tr("Actions"))
 	tree.set_column_expand(0, false)
 	tree.set_column_custom_minimum_width(0, 250)
 	tree.set_column_expand(2, false)
@@ -81,7 +81,7 @@ func _populate_tree() -> void:
 		if delete_image and not delete_image.is_empty():
 			delete_image.resize(20, 20, Image.INTERPOLATE_BILINEAR)
 			delete_icon = ImageTexture.create_from_image(delete_image)
-		item.add_button(2, delete_icon, 0, false, "Delete Module")
+		item.add_button(2, delete_icon, 0, false, tr("Delete Module"))
 
 
 func _on_item_edited() -> void:

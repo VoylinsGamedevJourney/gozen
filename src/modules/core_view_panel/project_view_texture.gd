@@ -297,20 +297,20 @@ func _set_active_effect(effect: Effect) -> void:
 
 func _open_context_menu() -> void:
 	var popup: PopupMenu = PopupManager.create_menu()
-	popup.add_item("Save screenshot ...", PopupType.SAVE_SCREENSHOT)
-	popup.add_item("Save screenshot to project ...", PopupType.SAVE_SCREENSHOT_TO_PROJECT)
+	popup.add_item(tr("Save screenshot ..."), PopupType.SAVE_SCREENSHOT)
+	popup.add_item(tr("Save screenshot to project ..."), PopupType.SAVE_SCREENSHOT_TO_PROJECT)
 	popup.add_separator()
-	popup.add_check_item("Show safe areas", PopupType.TOGGLE_SAFE_AREAS)
+	popup.add_check_item(tr("Show safe areas"), PopupType.TOGGLE_SAFE_AREAS)
 	popup.set_item_checked(popup.get_item_index(PopupType.TOGGLE_SAFE_AREAS), show_safe_areas)
 	# popup.add_item("Copy screenshot to clipboard", PopupType.COPY_SCREENSHOT) # TODO: Godot doesn't have the option yet to set clipboard image
 	if not is_equal_approx(view_zoom, 1.0):
-		popup.add_item("Reset zoom", PopupType.RESET_ZOOM)
+		popup.add_item(tr("Reset zoom"), PopupType.RESET_ZOOM)
 	if not is_equal_approx(EditorCore.playback_speed, 1.0):
-		popup.add_item("Reset playback speed", PopupType.RESET_PLAYBACK_SPEED)
+		popup.add_item(tr("Reset playback speed"), PopupType.RESET_PLAYBACK_SPEED)
 	popup.add_separator()
 
 	popup.add_item(
-			"Close full screen preview" if preview_window else "Open full screen preview",
+			tr("Close full screen preview") if preview_window else tr("Open full screen preview"),
 			PopupType.TOGGLE_PREVIEW_WINDOW)
 	Utils.set_menu_action_shortcut(popup, PopupType.TOGGLE_PREVIEW_WINDOW, "toggle_fullscreen")
 	popup.id_pressed.connect(_on_popup_id_pressed)
@@ -326,7 +326,7 @@ func _on_popup_id_pressed(id: int) -> void:
 		EditorCore.playback_speed = 1.0
 	elif id in [PopupType.SAVE_SCREENSHOT, PopupType.SAVE_SCREENSHOT_TO_PROJECT]:
 		var file_dialog: FileDialog = PopupManager.create_file_dialog(
-				"Save screenshot ...",
+				tr("Save screenshot ..."),
 				FileDialog.FILE_MODE_SAVE_FILE,
 				["*.webp", "*.png", "*.jpg", "*.jpeg"])
 
@@ -358,7 +358,7 @@ func _on_popup_id_pressed(id: int) -> void:
 			preview_window.queue_free()
 			return
 		preview_window = Window.new()
-		preview_window.title = "GoZen Preview"
+		preview_window.title = tr("GoZen Preview")
 
 		var texture_rect: TextureRect = TextureRect.new()
 		texture_rect.expand_mode = TextureRect.EXPAND_IGNORE_SIZE

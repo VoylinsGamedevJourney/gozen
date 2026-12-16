@@ -224,7 +224,7 @@ func _build_recent_projects_ui() -> void:
 		vbox.add_child(path_label)
 
 		var date_label: Label = Label.new()
-		var mod_date_str: String = "Unknown"
+		var mod_date_str: String = tr("Unknown")
 		date_label.modulate = Color(1, 1, 1, 0.498)
 		date_label.mouse_filter = Control.MOUSE_FILTER_PASS
 		if data.modified_time > 0:
@@ -234,7 +234,7 @@ func _build_recent_projects_ui() -> void:
 		date_label.add_theme_font_size_override("font_size", 12)
 		vbox.add_child(date_label)
 
-		var tooltip: String = "%s\n%s\nModified: %s" % [data.title, data.path, mod_date_str]
+		var tooltip: String = "%s\n%s\n" + tr("Modified: %s") % [data.title, data.path, mod_date_str]
 		project_button.tooltip_text = tooltip
 
 		recent_projects_flow.add_child(project_button)
@@ -408,7 +408,7 @@ func _on_create_new_project_button_pressed() -> void:
 			path += Project.EXTENSION
 
 		if FileAccess.file_exists(path):
-			warning_label.text = "Already a project with this name in the current folder! %s" % path
+			warning_label.text = tr("Already a project with this name in the current folder! %s") % path
 			warning_label.tooltip_text = warning_label.text
 			warning_label.visible = true
 			return

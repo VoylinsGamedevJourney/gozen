@@ -82,7 +82,6 @@ func _ready() -> void:
 	# --safe-mode = starts the editor without any modules activated.
 	# --reset-layout = resets the editor layout to the default edit and render layouts.
 
-
 	var open_project_path: String = ""
 	var open_media_path: String = ""
 	var render_output_path: String = ""
@@ -262,7 +261,6 @@ func _on_cli_render_status_check(status: int, is_quick_render: bool) -> void:
 		if is_quick_render:
 			get_tree().quit()
 			return
-
 		var dialogs: Array[Node] = get_tree().root.find_children("*", "AcceptDialog", true, false)
 		for dialog: AcceptDialog in dialogs:
 			if not dialog.canceled.is_connected(get_tree().quit):
@@ -275,23 +273,22 @@ func _on_cli_render_status_check(status: int, is_quick_render: bool) -> void:
 func _create_project_popup_menu() -> void:
 	var menu: PopupMenu = PopupMenu.new()
 	menu.name = "Project"
-	menu.title = "Project"
+	menu.title = tr("Project")
 	menu_bar.add_child(menu)
-
 	menu.add_theme_constant_override("icon_max_width", 20)
 
-	menu.add_icon_item(load(Library.ICON_ADD) as Icon, "New project", 0)
+	menu.add_icon_item(load(Library.ICON_ADD) as Icon, tr("New project"), 0)
 	menu.add_separator()
-	menu.add_icon_item(load(Library.ICON_SAVE) as Icon, "Save project", 1)
+	menu.add_icon_item(load(Library.ICON_SAVE) as Icon, tr("Save project"), 1)
 	Utils.set_menu_action_shortcut(menu, 1, "save_project")
-	menu.add_icon_item(load(Library.ICON_SAVE) as Icon, "Save project as ...", 2)
+	menu.add_icon_item(load(Library.ICON_SAVE) as Icon, tr("Save project as ..."), 2)
 	Utils.set_menu_action_shortcut(menu, 2, "save_project_as")
 	if not OS.has_feature("lite"):
-		menu.add_icon_item(load(Library.ICON_FILE_VIDEO) as Icon, "Pack project ...", 3)
-		menu.set_item_tooltip(menu.get_item_index(3), "Create a zip file with the *.gozen project file and all files used in the project.")
+		menu.add_icon_item(load(Library.ICON_FILE_VIDEO) as Icon, tr("Pack project ..."), 3)
+		menu.set_item_tooltip(menu.get_item_index(3), tr("Create a zip file with the *.gozen project file and all files used in the project."))
 	menu.add_separator()
-	menu.add_icon_item(load(Library.ICON_OPEN) as Icon, "Open project", 4)
-	Utils.set_menu_action_shortcut(menu, 4, "open_project")
+	menu.add_icon_item(load(Library.ICON_OPEN) as Icon, tr("Open project"), 4)
+	Utils.set_menu_action_shortcut(menu, 4, tr("open_project"))
 
 	var recent_submenu: PopupMenu = PopupMenu.new()
 	recent_submenu.name = "RecentProjectsSubMenu"
@@ -363,7 +360,7 @@ func _on_project_popup_menu_id_pressed(id: int) -> void:
 func _create_edit_popup_menu() -> void:
 	var menu: PopupMenu = PopupMenu.new()
 	menu.name = "Edit"
-	menu.title = "Edit"
+	menu.title = tr("Edit")
 	menu_bar.add_child(menu)
 	menu.add_theme_constant_override("icon_max_width", 20)
 
@@ -397,9 +394,8 @@ func _on_edit_popup_menu_id_pressed(id: int) -> void:
 func _create_view_popup_menu() -> void:
 	var menu: PopupMenu = PopupMenu.new()
 	menu.name = "View"
-	menu.title = "View"
+	menu.title = tr("View")
 	menu_bar.add_child(menu)
-
 	menu.add_theme_constant_override("icon_max_width", 20)
 
 	menu.add_icon_item(load(Library.ICON_SAVE) as Icon, tr("Save workspace"), 0)
@@ -452,17 +448,17 @@ func _create_preferences_popup_menu() -> void:
 	var menu: PopupMenu = PopupMenu.new()
 	var is_macos_global_menu: bool = menu_bar.is_native_menu() and NativeMenu.has_system_menu(NativeMenu.APPLICATION_MENU_ID)
 	menu.name = "Preferences"
-	menu.title = "Preferences"
+	menu.title = tr("Preferences")
 	if is_macos_global_menu:
 		menu.system_menu_id = NativeMenu.APPLICATION_MENU_ID
 
 	menu.add_theme_constant_override("icon_max_width", 20)
-	menu.add_icon_item(load(Library.ICON_EDITOR_SETTINGS) as Icon, "Editor settings", 0)
+	menu.add_icon_item(load(Library.ICON_EDITOR_SETTINGS) as Icon, tr("Editor settings"), 0)
 	Utils.set_menu_action_shortcut(menu, 0, "open_settings")
 	if not OS.has_feature("lite"):
-		menu.add_icon_item(load(Library.ICON_MODULE_MANAGER) as Icon, "Module manager", 1)
+		menu.add_icon_item(load(Library.ICON_MODULE_MANAGER) as Icon, tr("Module manager"), 1)
 		menu.add_separator()
-		menu.add_icon_item(load(Library.ICON_COMMAND_PROMPT) as Icon, "Command bar", 2)
+		menu.add_icon_item(load(Library.ICON_COMMAND_PROMPT) as Icon, tr("Command bar"), 2)
 		Utils.set_menu_action_shortcut(menu, 2, "open_command_bar")
 
 	if is_macos_global_menu:
@@ -483,19 +479,18 @@ func _on_preferences_popup_menu_id_pressed(id: int) -> void:
 func _create_info_popup_menu() -> void:
 	var menu: PopupMenu = PopupMenu.new()
 	menu.name = "Info"
-	menu.title = "Info"
+	menu.title = tr("Info")
 	menu_bar.add_child(menu)
-
 	menu.add_theme_constant_override("icon_max_width", 20)
 
-	menu.add_icon_item(load(Library.ICON_BUG) as Icon, "Report bug", 0)
-	menu.add_icon_item(load(Library.ICON_MANUAL) as Icon, "Manual", 1)
-	menu.add_icon_item(load(Library.ICON_TUTORIALS) as Icon, "Tutorials", 2)
-	menu.add_icon_item(load(Library.ICON_LINK) as Icon, "Discord", 3)
+	menu.add_icon_item(load(Library.ICON_BUG) as Icon, tr("Report bug"), 0)
+	menu.add_icon_item(load(Library.ICON_MANUAL) as Icon, tr("Manual"), 1)
+	menu.add_icon_item(load(Library.ICON_TUTORIALS) as Icon, tr("Tutorials"), 2)
+	menu.add_icon_item(load(Library.ICON_LINK) as Icon, tr("Discord"), 3)
 	menu.add_separator()
-	menu.add_icon_item(load(Library.ICON_LINK) as Icon, "Website", 4)
-	menu.add_icon_item(load(Library.ICON_HELP) as Icon, "About GoZen", 5)
-	Utils.set_menu_action_shortcut(menu, 5, "help")
+	menu.add_icon_item(load(Library.ICON_LINK) as Icon, tr("Website"), 4)
+	menu.add_icon_item(load(Library.ICON_HELP) as Icon, tr("About GoZen"), 5)
+	Utils.set_menu_action_shortcut(menu, 5, tr("Help"))
 
 	menu.id_pressed.connect(_on_info_popup_menu_id_pressed)
 

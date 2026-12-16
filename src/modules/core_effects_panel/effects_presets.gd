@@ -216,7 +216,7 @@ func _prompt_save_custom_preset(prefix: String, build_save_data: Callable) -> vo
 	var confirm_lambda: Callable = func() -> void:
 			var preset_name: String = line_edit.text.strip_edges()
 			if preset_name.is_empty():
-				preset_name = "Custom"
+				preset_name = tr("Custom")
 			var path: String = PRESETS_PATH.path_join(prefix + "_" + preset_name.validate_filename() + ".preset")
 			var save_data: Variant = build_save_data.call()
 			if save_data != null:
@@ -289,7 +289,7 @@ func _apply_text_preset_from_path(path: String) -> void:
 
 	var old_keyframes: Dictionary = Effect.duplicate_keyframes(active_file.text_effect.keyframes)
 	var new_keyframes: Dictionary = Effect.duplicate_keyframes(new_effect.keyframes)
-	UndoManager.create_action("Apply text preset")
+	UndoManager.create_action(tr("Apply text preset"))
 	UndoManager.add_do(_set_text_effect_keyframes.bind(active_file, new_keyframes))
 	UndoManager.add_undo(_set_text_effect_keyframes.bind(active_file, old_keyframes))
 	UndoManager.commit_action()
@@ -310,7 +310,7 @@ func _apply_default_text_preset() -> void:
 
 	var old_keyframes: Dictionary = Effect.duplicate_keyframes(active_file.text_effect.keyframes)
 	var new_keyframes: Dictionary = Effect.duplicate_keyframes(new_effect.keyframes)
-	UndoManager.create_action("Apply default text preset")
+	UndoManager.create_action(tr("Apply default text preset"))
 	UndoManager.add_do(_set_text_effect_keyframes.bind(active_file, new_keyframes))
 	UndoManager.add_undo(_set_text_effect_keyframes.bind(active_file, old_keyframes))
 	UndoManager.commit_action()
@@ -403,7 +403,7 @@ func _apply_transitions_section_preset_from_path(path: String) -> void:
 		new_left = _deserialize_transition_preset(preset_data.get("transition_left", {}) as Dictionary)
 		new_right = _deserialize_transition_preset(preset_data.get("transition_right", {}) as Dictionary)
 
-	UndoManager.create_action("Apply transitions preset")
+	UndoManager.create_action(tr("Apply transitions preset"))
 	UndoManager.add_do(_set_clip_transitions_state.bind(
 			active_clip, new_fade_visual, new_fade_audio, new_left, new_right))
 	UndoManager.add_undo(_set_clip_transitions_state.bind(
@@ -428,7 +428,7 @@ func _apply_default_transitions_section_preset() -> void:
 	var new_left: Effect = _deserialize_transition_preset({}) if has_visual else (old_left.deep_copy() if old_left else null)
 	var new_right: Effect = _deserialize_transition_preset({}) if has_visual else (old_right.deep_copy() if old_right else null)
 
-	UndoManager.create_action("Apply default transitions preset")
+	UndoManager.create_action(tr("Apply default transitions preset"))
 	UndoManager.add_do(_set_clip_transitions_state.bind(
 			active_clip, new_fade_visual, new_fade_audio, new_left, new_right))
 	UndoManager.add_undo(_set_clip_transitions_state.bind(
@@ -476,7 +476,7 @@ func _apply_transition_side_preset_from_path(path: String, is_left: bool) -> voi
 		else:
 			new_right = loaded_transition
 
-	UndoManager.create_action("Apply transition preset")
+	UndoManager.create_action(tr("Apply transition preset"))
 	UndoManager.add_do(_set_clip_transitions_state.bind(
 			active_clip, new_fade_visual, new_fade_audio, new_left, new_right))
 	UndoManager.add_undo(_set_clip_transitions_state.bind(
@@ -519,7 +519,7 @@ func _reset_transition_side(is_left: bool) -> void:
 		else:
 			new_right = default_transition
 
-	UndoManager.create_action("Reset transition")
+	UndoManager.create_action(tr("Reset transition"))
 	UndoManager.add_do(_set_clip_transitions_state.bind(
 			active_clip, new_fade_visual, new_fade_audio, new_left, new_right))
 	UndoManager.add_undo(_set_clip_transitions_state.bind(
@@ -571,7 +571,7 @@ func _apply_preset(path: String, is_section: bool, is_visual: bool, effect: Effe
 		var old_effects: Array = _copy_effect_array(
 				active_clip.effects.video as Array if is_visual else active_clip.effects.audio as Array)
 
-		UndoManager.create_action("Apply section preset")
+		UndoManager.create_action(tr("Apply section preset"))
 		UndoManager.add_do(_set_section_effects.bind(active_clip, new_effects, is_visual))
 		UndoManager.add_undo(_set_section_effects.bind(active_clip, old_effects, is_visual))
 		UndoManager.commit_action()
@@ -590,7 +590,7 @@ func _apply_preset(path: String, is_section: bool, is_visual: bool, effect: Effe
 
 		var old_effect: Effect = effect.deep_copy()
 		old_effect.keyframes = effect.keyframes.duplicate(true)
-		UndoManager.create_action("Apply effect preset")
+		UndoManager.create_action(tr("Apply effect preset"))
 
 		var index: int = active_clip.effects.video.find(effect) if is_visual else active_clip.effects.audio.find(effect)
 		UndoManager.add_do(_replace_effect.bind(active_clip, index, new_effect, is_visual))
@@ -599,7 +599,7 @@ func _apply_preset(path: String, is_section: bool, is_visual: bool, effect: Effe
 
 
 func _apply_default_section_preset(is_visual: bool) -> void:
-	UndoManager.create_action("Apply default preset")
+	UndoManager.create_action(tr("Apply default preset"))
 	var old_effects: Array = _copy_effect_array(
 			active_clip.effects.video as Array if is_visual else active_clip.effects.audio as Array)
 

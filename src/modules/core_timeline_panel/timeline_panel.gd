@@ -942,7 +942,7 @@ func _commit_current_fade() -> void:
 			if has_both_fades:
 				clip.effects.fade_visual = old_other_fade
 
-		UndoManager.create_action("Change fade")
+		UndoManager.create_action(tr("Change fade"))
 		if primary_changed:
 			UndoManager.add_do(EffectsHandler._set_fade.bind(clip, is_visual, new_fade))
 			UndoManager.add_undo(EffectsHandler._set_fade.bind(clip, is_visual, old_fade))
@@ -1242,14 +1242,14 @@ func _add_popup_menu_items_clip(popup: PopupMenu) -> void:
 			audio_submenu.name = "AudioStreamsSubMenu"
 			for i: int in audio_streams_size:
 				var stream_index: int = file.audio_streams[i]
-				audio_submenu.add_radio_check_item("Audio Track %d" % (i + 1), stream_index)
+				audio_submenu.add_radio_check_item(tr("Audio Track %d") % (i + 1), stream_index)
 				var current_index: int = right_click_clip.effects.audio_stream_index
 				if current_index == -1: current_index = file.audio_streams[0]
 				audio_submenu.set_item_checked(i, stream_index == current_index)
 			popup.add_child(audio_submenu)
-			popup.add_submenu_node_item("Select Audio Track", audio_submenu)
+			popup.add_submenu_node_item(tr("Select Audio Track"), audio_submenu)
 			audio_submenu.id_pressed.connect(func(id: int) -> void:
-					UndoManager.create_action("Change audio track")
+					UndoManager.create_action(tr("Change audio track"))
 					UndoManager.add_do(ClipLogic._set_audio_stream.bind(right_click_clip.effects, id))
 					UndoManager.add_undo(ClipLogic._set_audio_stream.bind(right_click_clip.effects, right_click_clip.effects.audio_stream_index))
 					UndoManager.commit_action())
@@ -1313,7 +1313,7 @@ func _on_popup_action_clip_split_at_playhead() -> void:
 
 
 func _on_popup_action_create_text_clip() -> void:
-	_create_temp_clip_at("temp://text", right_click_track, right_click_frame, "Create text clip")
+	_create_temp_clip_at("temp://text", right_click_track, right_click_frame, tr("Create text clip"))
 
 
 func _on_popup_action_create_color_clip() -> void:
@@ -1326,7 +1326,7 @@ func _on_popup_action_create_color_clip() -> void:
 					"temp://color#" + selected_color.to_html(),
 					target_track,
 					target_frame,
-					"Create color clip"), CONNECT_ONE_SHOT)
+					tr("Create color clip")), CONNECT_ONE_SHOT)
 
 
 func _on_popup_action_remove_empty_space() -> void:
@@ -1610,7 +1610,7 @@ func remove_empty_space_all_tracks_at(track_index: int, frame_nr: int) -> void:
 	if clips_to_move.is_empty() and markers_to_move.is_empty():
 		return
 
-	UndoManager.create_action("Remove empty space (all tracks)")
+	UndoManager.create_action(tr("Remove empty space (all tracks)"))
 	for clip: ClipData in clips_to_move:
 		UndoManager.add_do(ClipLogic._move.bind(clip, clip.track, clip.start - empty_space_size))
 		UndoManager.add_undo(ClipLogic._move.bind(clip, clip.track, clip.start))

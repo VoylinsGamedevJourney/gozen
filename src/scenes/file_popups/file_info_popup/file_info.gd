@@ -46,18 +46,18 @@ func load_data(file_id: int) -> void:
 	label_path.tooltip_text = file.path
 
 	var type: String
-	if file.type == Type.VIDEO: label_type.text = "Video"
-	elif file.type == Type.TEXT: label_type.text = "Text"
-	elif file.type == Type.AUDIO: label_type.text = "Audio"
-	elif file.type == Type.IMAGE: label_type.text = "Image"
-	elif file.type == Type.COLOR: label_type.text = "Color"
-	elif file.type == Type.SCENE: label_type.text = "Scene"
+	if file.type == Type.VIDEO: label_type.text = tr("Video")
+	elif file.type == Type.TEXT: label_type.text = tr("Text")
+	elif file.type == Type.AUDIO: label_type.text = tr("Audio")
+	elif file.type == Type.IMAGE: label_type.text = tr("Image")
+	elif file.type == Type.COLOR: label_type.text = tr("Color")
+	elif file.type == Type.SCENE: label_type.text = tr("Scene")
 
 	if not file.path.begins_with("temp://"):
 		label_size.text = String.humanize_size(
 				FileAccess.get_size(ProjectSettings.globalize_path(file.path)))
 	else:
-		label_size.text = "In memory"
+		label_size.text = tr("In memory")
 
 	grid_video.visible = false
 	grid_audio.visible = false
@@ -87,23 +87,23 @@ func load_data(file_id: int) -> void:
 			if video_bitrate > 0:
 				label_video_bitrate.text = String.humanize_size(video_bitrate) + "/s"
 			else:
-				label_video_bitrate.text = "Unknown"
+				label_video_bitrate.text = tr("Unknown")
 
 			label_b_frames.text = str(video.get_b_frames())
 
 			label_pixel_format.text = video.get_pixel_format().to_upper()
 			label_color_space.text = video.get_color_profile().to_upper()
 			label_aspect_ratio.text = str(snappedf(video.get_sar(), 0.01))
-			label_scanning.text = "Interlaced" if video.get_interlaced() else "Progressive"
+			label_scanning.text = tr("Interlaced") if video.get_interlaced() else tr("Progressive")
 
-			var audio: AudioStream = video.get_audio()
+			var audio: AudioStreamFFmpeg = video.get_audio()
 			if audio != null:
 				label_audio_codec.text = audio.get_audio_codec().to_upper()
 				var audio_bitrate: int = audio.get_audio_bitrate()
 				if audio_bitrate > 0:
 					label_audio_bitrate.text = String.humanize_size(audio_bitrate) + "/s"
 				else:
-					label_audio_bitrate.text = "Unknown"
+					label_audio_bitrate.text = tr("Unknown")
 				label_audio_duration.text = Format.time_str(file.duration / Project.data.framerate, false)
 				label_audio_streams.text = str(maxi(1, file.audio_streams.size()))
 			else:
@@ -121,7 +121,7 @@ func load_data(file_id: int) -> void:
 			if audio_bitrate > 0:
 				label_audio_bitrate.text = String.humanize_size(audio_bitrate) + "/s"
 			else:
-				label_audio_bitrate.text = "Unknown"
+				label_audio_bitrate.text = tr("Unknown")
 	elif file.type == Type.IMAGE:
 		match_project_button.visible = true
 		label_duration.text = "-" # NO_TRANSLATE
@@ -131,7 +131,7 @@ func load_data(file_id: int) -> void:
 			resolution = image.get_size()
 			label_resolution.text = "%dx%d" % [resolution.x, resolution.y]
 		else:
-			label_resolution.text = "Unknown"
+			label_resolution.text = tr("Unknown")
 
 
 func _on_match_project_button_pressed() -> void:

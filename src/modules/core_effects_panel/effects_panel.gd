@@ -156,7 +156,7 @@ func _get_drag_data_effect(pos: Vector2, data: DragDataEffect) -> Variant:
 	drag_data.is_visual = data.is_visual
 	drag_data.effect_index = index
 	drag_data.effect = data.effect
-	preview.text = "Moving: " + data.effect.nickname
+	preview.text = tr("Moving: %s") + data.effect.nickname
 	set_drag_preview(preview)
 	return drag_data
 
@@ -394,7 +394,7 @@ func _create_effect_list_section(section: FoldableContainer, is_visual: bool) ->
 func _add_audio_stream_selector(parent_vbox: VBoxContainer) -> void:
 	var hbox: HBoxContainer = HBoxContainer.new()
 	var label: Label = Label.new()
-	label.text = "Audio Track"
+	label.text = tr("Audio Track")
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	var option_button: OptionButton = OptionButton.new()
@@ -403,12 +403,12 @@ func _add_audio_stream_selector(parent_vbox: VBoxContainer) -> void:
 		current_index = active_file.audio_streams[0]
 
 	for i: int in active_file.audio_streams.size():
-		option_button.add_item("Track %d" % (i + 1), active_file.audio_streams[i])
+		option_button.add_item(tr("Track %d") % (i + 1), active_file.audio_streams[i])
 		if active_file.audio_streams[i] == current_index:
 			option_button.selected = i
 
 	option_button.item_selected.connect(func(index: int) -> void:
-			UndoManager.create_action("Change audio track")
+			UndoManager.create_action(tr("Change audio track"))
 			UndoManager.add_do(
 					ClipLogic._set_audio_stream.bind(
 							active_clip.effects,
@@ -432,9 +432,9 @@ func _create_effect_ui(effect: Effect, is_visual: bool, is_file_effect: bool = f
 
 	var container: FoldableContainer = FoldableContainer.new()
 	if is_file_effect and effect.id == "text":
-		container.title = "Text Properties"
+		container.title = tr("Text Properties")
 	elif is_file_effect and effect.id == "color":
-		container.title = "Color Properties"
+		container.title = tr("Color Properties")
 	else:
 		container.title = effect.nickname
 	container.tooltip_text = effect.tooltip
@@ -518,7 +518,7 @@ func _create_effect_ui(effect: Effect, is_visual: bool, is_file_effect: bool = f
 			if effect_ui.param_id != "":
 				var param: EffectParam = EffectParamUI.get_param_by_id(effect, effect_ui.param_id)
 				if param == null:
-					_error("Effect param not found: ", effect_ui.param_id)
+					_error(tr("Effect param not found: %s") % effect_ui.param_id)
 					continue
 				var param_hbox: HBoxContainer = create_effect_param_hbox(
 						param, effect, is_visual, effect_ui)
@@ -549,7 +549,7 @@ func _on_reset_text_effect() -> void:
 	var text_effect: Effect = active_file.text_effect
 	var old_keyframes: Dictionary = Effect.duplicate_keyframes(text_effect.keyframes)
 
-	UndoManager.create_action("Reset text effect")
+	UndoManager.create_action(tr("Reset text effect"))
 	UndoManager.add_do(_reset_text_effect)
 	UndoManager.add_undo(_restore_text_effect_keyframes.bind(old_keyframes))
 	UndoManager.commit_action()

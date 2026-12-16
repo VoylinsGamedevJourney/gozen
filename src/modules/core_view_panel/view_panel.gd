@@ -100,7 +100,7 @@ func _on_time_label_gui_input(event: InputEvent) -> void:
 
 
 func _on_frame_changed() -> void:
-	frame_label.text = tr("Frame") + ": %s" % EditorCore.visual_frame_nr
+	frame_label.text = tr("Frame: %s") % EditorCore.visual_frame_nr
 	time_label.text = Format.time_str_from_frame(EditorCore.visual_frame_nr, Project.data.framerate, false)
 
 
