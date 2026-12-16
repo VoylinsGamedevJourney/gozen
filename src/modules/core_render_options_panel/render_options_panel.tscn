@@ -5,7 +5,7 @@
 [ext_resource type="Texture2D" uid="uid://68jlumpok6fc" path="res://assets/icons/save.tres" id="2_ix4f4"]
 [ext_resource type="Texture2D" uid="uid://diadjef0vgd1o" path="res://assets/icons/arrow_down.tres" id="3_bqj0i"]
 
-[node name="RenderOptionsPanel" type="PanelContainer" unique_id=956249024 node_paths=PackedStringArray("button_save_render_profile", "option_button_render_profiles", "path_line_edit", "video_toggle", "video_grid", "video_codec_option_button", "video_quality_hslider", "video_quality_spin_box", "video_gop_spin_box", "video_bframes_spin_box", "video_speed_label", "video_speed_hslider", "video_speed_spin_box", "audio_toggle", "audio_grid", "audio_codec_option_button", "audio_channels_option_button", "threads_spin_box", "render_region_check_button", "region_start_spinbox", "region_end_spinbox")]
+[node name="RenderOptionsPanel" type="PanelContainer" unique_id=956249024 node_paths=PackedStringArray("button_save_render_profile", "option_button_render_profiles", "path_line_edit", "video_toggle", "video_grid", "video_codec_option_button", "video_quality_hslider", "video_quality_spin_box", "video_gop_spin_box", "video_bframes_spin_box", "video_speed_label", "video_speed_hslider", "video_speed_spin_box", "audio_toggle", "audio_grid", "audio_codec_option_button", "audio_channels_option_button", "audio_bitrate_label", "audio_bitrate_spinbox", "threads_spin_box", "render_region_check_button", "region_start_spinbox", "region_end_spinbox")]
 custom_minimum_size = Vector2(200, 100)
 anchors_preset = 15
 anchor_right = 1.0
@@ -32,6 +32,8 @@ audio_toggle = NodePath("Margin/Panel/Margin/ScrollContainer/VBox/AudioTitleHBox
 audio_grid = NodePath("Margin/Panel/Margin/ScrollContainer/VBox/AudioGrid")
 audio_codec_option_button = NodePath("Margin/Panel/Margin/ScrollContainer/VBox/AudioGrid/AudioCodecOptionButton")
 audio_channels_option_button = NodePath("Margin/Panel/Margin/ScrollContainer/VBox/AudioGrid/AudioChannelsOptionButton")
+audio_bitrate_label = NodePath("Margin/Panel/Margin/ScrollContainer/VBox/AudioGrid/BitRateLabel")
+audio_bitrate_spinbox = NodePath("Margin/Panel/Margin/ScrollContainer/VBox/AudioGrid/BitRateSpinBox")
 threads_spin_box = NodePath("Margin/Panel/Margin/ScrollContainer/VBox/ThreadsGrid/ThreadsSpinBox")
 render_region_check_button = NodePath("Margin/Panel/Margin/ScrollContainer/VBox/RenderRegionHBox/RenderRegionCheckButton")
 region_start_spinbox = NodePath("Margin/Panel/Margin/ScrollContainer/VBox/RenderRegionHBox/RegionStartSpinBox")
@@ -287,6 +289,23 @@ text = "Audio channels"
 auto_translate_mode = 2
 layout_mode = 2
 size_flags_horizontal = 3
+
+[node name="BitRateLabel" type="Label" parent="Margin/Panel/Margin/ScrollContainer/VBox/AudioGrid" unique_id=1874562293]
+custom_minimum_size = Vector2(150, 0)
+layout_mode = 2
+tooltip_text = "Target audio bit-rate in kbps. Higher values improve audio quality at the cost of a larger file size."
+mouse_filter = 1
+text = "Audio bit-rate"
+
+[node name="BitRateSpinBox" type="SpinBox" parent="Margin/Panel/Margin/ScrollContainer/VBox/AudioGrid" unique_id=2039394519]
+layout_mode = 2
+tooltip_text = "Target audio bit-rate in kbps. Higher values improve audio quality at the cost of a larger file size."
+min_value = 16.0
+max_value = 512.0
+value = 128.0
+alignment = 2
+suffix = "kbps"
+custom_arrow_step = 32.0
 
 [node name="Line2" type="HSeparator" parent="Margin/Panel/Margin/ScrollContainer/VBox" unique_id=212317307]
 layout_mode = 2

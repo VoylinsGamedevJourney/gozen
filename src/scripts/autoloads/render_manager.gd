@@ -194,6 +194,8 @@ func start_render(export_path: String, profile: RenderProfile, threads: int, sta
 		_info("h264 preset", profile.h264_preset)
 	_info("Audio codec", profile.audio_codec)
 	_info("Audio channels", profile.audio_channels)
+	if profile.audio_codec not in [Encoder.AudioCodec.A_NONE, Encoder.AudioCodec.A_PCM, Encoder.AudioCodec.A_WAV, Encoder.AudioCodec.A_FLAC]:
+		_info("Audio bit-rate", "%d kbps" % profile.audio_bit_rate)
 	_info("Cores/threads", threads)
 	_info("Frames to process", end_frame - start_frame + 1)
 	_footer()
@@ -236,6 +238,7 @@ func start_render(export_path: String, profile: RenderProfile, threads: int, sta
 	encoder.set_b_frames(profile.b_frames)
 	encoder.set_audio_codec_id(profile.audio_codec)
 	encoder.set_audio_channels(profile.audio_channels)
+	encoder.set_audio_bit_rate(profile.audio_bit_rate * 1000)
 	encoder.set_threads(threads)
 
 	await start_encoder(start_frame, end_frame)

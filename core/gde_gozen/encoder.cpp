@@ -194,7 +194,10 @@ bool Encoder::_add_audio_stream() {
 
 	FFmpeg::enable_multithreading(av_codec_ctx_audio.get(), av_codec, threads);
 
-	av_codec_ctx_audio->bit_rate = audio_bit_rate;
+	if (audio_codec_id != AV_CODEC_ID_PCM_S16LE && audio_codec_id != AV_CODEC_ID_FLAC &&
+		audio_codec_id != AV_CODEC_ID_WAVPACK) {
+		av_codec_ctx_audio->bit_rate = _get_clean_audio_bit_rate();
+	}
 	const enum AVSampleFormat* sample_fmts;
 	int num_sample_fmts;
 	avcodec_get_supported_config(nullptr, av_codec, AV_CODEC_CONFIG_SAMPLE_FORMAT, 0, (const void**)&sample_fmts,
@@ -258,6 +261,49 @@ bool Encoder::_add_audio_stream() {
 	}
 
 	return true;
+}
+
+int Encoder::_get_clean_audio_bit_rate() const {
+	switch (audio_codec_id) {
+	case AV_CODEC_ID_MP2: {
+		static constexpr int MP2_BITRATES[] = {
+			32000, 48000, 56000, 64000, 80000, 96000, 112000, 128000, 160000, 192000, 224000, 256000, 320000, 384000,
+		};
+		int closest_bit_rate = MP2_BITRATES[0];
+		int smallest_diff = std::abs(audio_bit_rate - closest_bit_rate);
+		for (int candidate_bit_rate : MP2_BITRATES) {
+			int diff = std::abs(audio_bit_rate - candidate_bit_rate);
+			if (diff < smallest_diff) {
+				smallest_diff = diff;
+				closest_bit_rate = candidate_bit_rate;
+			}
+		}
+		return closest_bit_rate;
+	}
+	case AV_CODEC_ID_MP3: {
+		static constexpr int MP3_BITRATES[] = {
+			32000, 40000, 48000, 56000, 64000, 80000, 96000, 112000, 128000, 160000, 192000, 224000, 256000, 320000,
+		};
+		int closest_bit_rate = MP3_BITRATES[0];
+		int smallest_diff = std::abs(audio_bit_rate - closest_bit_rate);
+		for (int candidate_bit_rate : MP3_BITRATES) {
+			int diff = std::abs(audio_bit_rate - candidate_bit_rate);
+			if (diff < smallest_diff) {
+				smallest_diff = diff;
+				closest_bit_rate = candidate_bit_rate;
+			}
+		}
+		return closest_bit_rate;
+	}
+	case AV_CODEC_ID_OPUS: {
+		int max_opus_bit_rate = (audio_channels == 1) ? 256000 : 510000;
+		return Math::clamp(audio_bit_rate, 6000, max_opus_bit_rate);
+	}
+	case AV_CODEC_ID_VORBIS:
+		return Math::clamp(audio_bit_rate, 48000, 500000);
+	default:
+		return Math::clamp(audio_bit_rate, 32000, 512000);
+	}
 }
 
 bool Encoder::_open_output_file() {

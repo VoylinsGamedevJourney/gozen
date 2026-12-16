@@ -1,6 +1,4 @@
 extends PanelContainer
-# TODO: Enable the option to change Audio Bit rate (will need lots of work).
-
 
 @export var button_save_render_profile: TextureButton
 @export var option_button_render_profiles: OptionButton
@@ -26,6 +24,8 @@ extends PanelContainer
 @export var audio_grid: GridContainer
 @export var audio_codec_option_button: OptionButton
 @export var audio_channels_option_button: OptionButton
+@export var audio_bitrate_label: Label
+@export var audio_bitrate_spinbox: SpinBox
 
 @export_category("Threads")
 @export var threads_spin_box: SpinBox
@@ -69,15 +69,12 @@ func _ready() -> void:
 	video_gop_spin_box.value_changed.connect(_on_render_settings_changed.unbind(1))
 	video_bframes_spin_box.value_changed.connect(_on_render_settings_changed.unbind(1))
 	video_codec_option_button.item_selected.connect(_on_render_settings_changed.unbind(1))
-	audio_codec_option_button.item_selected.connect(_on_render_settings_changed.unbind(1))
-	audio_channels_option_button.item_selected.connect(_on_render_settings_changed.unbind(1))
+	audio_codec_option_button.item_selected.connect(_on_audio_codec_option_button_item_selected)
+	audio_channels_option_button.item_selected.connect(_on_audio_channels_option_button_item_selected)
+	audio_bitrate_spinbox.value_changed.connect(_on_render_settings_changed.unbind(1))
 
 	video_toggle.toggled.connect(_on_video_toggled)
 	audio_toggle.toggled.connect(_on_audio_toggled)
-
-	audio_codec_option_button.item_selected.connect(func(_index: int) -> void:
-			if not video_toggle.button_pressed:
-				_update_extension_in_path())
 
 	option_button_render_profiles.item_selected.connect(_on_render_profile_option_button_item_selected)
 
@@ -176,6 +173,7 @@ func _on_video_toggled(toggled_on: bool) -> void:
 	else:
 		for i: int in audio_codec_option_button.item_count:
 			audio_codec_option_button.set_item_disabled(i, false)
+		_update_audio_bitrate_ui()
 		_update_extension_in_path()
 	_on_render_settings_changed()
 
@@ -299,6 +297,12 @@ func load_profile(profile: RenderProfile) -> void:
 			audio_channels_option_button.selected = index
 			break
 
+	_update_audio_bitrate_ui()
+	audio_bitrate_spinbox.set_value_no_signal(clampf(
+			profile.audio_bit_rate,
+			audio_bitrate_spinbox.min_value,
+			audio_bitrate_spinbox.max_value))
+
 	video_toggle.set_pressed_no_signal(true)
 	audio_toggle.set_pressed_no_signal(true)
 	video_grid.visible = true
@@ -391,6 +395,58 @@ func _on_video_codec_option_button_item_selected(index: int) -> void:
 	if audio_codec_option_button.get_selected_id() not in allowed:
 		var audio_codec_index: int = audio_codec_option_button.get_item_index(allowed[0])
 		audio_codec_option_button.select(audio_codec_index)
+	_update_audio_bitrate_ui()
+
+
+func _on_audio_codec_option_button_item_selected(_index: int) -> void:
+	_update_audio_bitrate_ui()
+	if not video_toggle.button_pressed:
+		_update_extension_in_path()
+	_on_render_settings_changed()
+
+
+func _on_audio_channels_option_button_item_selected(_index: int) -> void:
+	_update_audio_bitrate_ui()
+	_on_render_settings_changed()
+
+
+func _update_audio_bitrate_ui() -> void:
+	var selected_audio_codec_id: int = audio_codec_option_button.get_selected_id()
+	var is_lossless: bool = selected_audio_codec_id in [
+			Encoder.AudioCodec.A_WAV, Encoder.AudioCodec.A_PCM, Encoder.AudioCodec.A_FLAC, ]
+
+	audio_bitrate_label.visible = !is_lossless
+	audio_bitrate_spinbox.visible = !is_lossless
+	if is_lossless:
+		return
+
+	var selected_channels: int = audio_channels_option_button.get_selected_id()
+	var min_bitrate: float = 32.0
+	var max_bitrate: float = 512.0
+
+	# Not in a loop so match is fine here. :p
+	match selected_audio_codec_id:
+		Encoder.AudioCodec.A_MP2:
+			min_bitrate = 32.0
+			max_bitrate = 384.0
+		Encoder.AudioCodec.A_MP3:
+			min_bitrate = 32.0
+			max_bitrate = 320.0
+		Encoder.AudioCodec.A_AAC:
+			min_bitrate = 32.0
+			max_bitrate = 512.0
+		Encoder.AudioCodec.A_OPUS:
+			min_bitrate = 16.0
+			max_bitrate = 256.0 if selected_channels == 1 else 510.0
+		Encoder.AudioCodec.A_VORBIS:
+			min_bitrate = 48.0
+			max_bitrate = 500.0
+
+	audio_bitrate_spinbox.min_value = min_bitrate
+	audio_bitrate_spinbox.max_value = max_bitrate
+	var clamped_bitrate: float = clampf(audio_bitrate_spinbox.value, min_bitrate, max_bitrate)
+	if not is_equal_approx(audio_bitrate_spinbox.value, clamped_bitrate):
+		audio_bitrate_spinbox.set_value_no_signal(clamped_bitrate)
 
 
 func _on_start_render_button_pressed(draft: bool = false) -> void:
@@ -399,10 +455,8 @@ func _on_start_render_button_pressed(draft: bool = false) -> void:
 
 	var video_only: bool = not audio_toggle.button_pressed
 	var audio_only: bool = not video_toggle.button_pressed
-
 	var export_path: String = path_line_edit.text
 	var extension: String = _get_current_extension()
-
 	if export_path.is_empty():
 		export_path = Project.get_project_path().get_basename() + extension
 	elif export_path.get_extension().to_lower() != extension.replace(".", ""):
@@ -429,6 +483,7 @@ func _on_start_render_button_pressed(draft: bool = false) -> void:
 	profile.video_codec = video_codec_option_button.get_selected_id() as Encoder.VideoCodec
 	profile.audio_codec = audio_codec_option_button.get_selected_id() as Encoder.AudioCodec
 	profile.audio_channels = audio_channels_option_button.get_selected_id() as RenderProfile.AudioChannels
+	profile.audio_bit_rate = int(audio_bitrate_spinbox.value)
 	profile.crf = int(video_quality_spin_box.value)
 	profile.gop = int(video_gop_spin_box.value)
 	profile.b_frames = int(video_bframes_spin_box.value)
@@ -494,6 +549,7 @@ func _save_custom_profile(profile_name: String, icon_path: String) -> void:
 	new_profile.video_codec = video_codec_option_button.get_selected_id() as Encoder.VideoCodec
 	new_profile.audio_codec = audio_codec_option_button.get_selected_id() as Encoder.AudioCodec
 	new_profile.audio_channels = audio_channels_option_button.get_selected_id() as RenderProfile.AudioChannels
+	new_profile.audio_bit_rate = int(audio_bitrate_spinbox.value)
 	new_profile.crf = int(video_quality_spin_box.value)
 	new_profile.gop = int(video_gop_spin_box.value)
 	new_profile.b_frames = int(video_bframes_spin_box.value)

@@ -69,6 +69,7 @@ class Encoder : public Resource {
 	// Private classes
 	bool _add_video_stream();
 	bool _add_audio_stream();
+	int _get_clean_audio_bit_rate() const;
 	bool _open_output_file();
 	bool _write_header();
 	bool _push_audio_to_fifo(const uint8_t** in_data, int in_samples);

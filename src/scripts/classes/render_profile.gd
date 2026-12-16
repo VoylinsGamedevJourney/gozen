@@ -16,6 +16,7 @@ enum AudioChannels { MONO = 1, STEREO = 2}
 @export_category("Audio")
 @export var audio_codec: Encoder.AudioCodec = Encoder.AudioCodec.A_NONE
 @export var audio_channels: AudioChannels = AudioChannels.STEREO
+@export_range(16, 512, 1, "suffix:kbps") var audio_bit_rate: int = 128
 
 @export_category("Advanced Video")
 @export var b_frames: int = 0 ## Higher value equals better compression, but longer render times.
