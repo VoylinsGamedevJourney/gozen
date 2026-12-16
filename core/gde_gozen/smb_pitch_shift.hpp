@@ -2,8 +2,9 @@
 
 #include <cmath>
 #include <cstring>
+#include <godot_cpp/core/defs.hpp>
+#include <godot_cpp/core/error_macros.hpp>
 #include <godot_cpp/core/math.hpp>
-#include <godot_cpp/variant/utility_functions.hpp>
 
 using namespace godot;
 
@@ -81,6 +82,11 @@ class SMBPitchShift {
   public:
 	void PitchShift(float pitchShift, long numSampsToProcess, long fftFrameSize, long osamp, float sampleRate,
 					float* indata, float* outdata, int stride) {
+		ERR_FAIL_COND_MSG(fftFrameSize < 2 || fftFrameSize > MAX_FRAME_LENGTH || !is_power_of_2(fftFrameSize),
+						  "Invalid FFT frame size for PitchShift.");
+		ERR_FAIL_COND_MSG(osamp < 1 || osamp > fftFrameSize, "Invalid oversampling factor for PitchShift.");
+
+		const size_t fftBufferSize = static_cast<size_t>(fftFrameSize) * sizeof(float);
 		double magn, phase, tmp, window, real, imag;
 		double freqPerBin, expct;
 		long i, k, qpd, index, inFifoLatency, stepSize, fftFrameSize2;
@@ -137,12 +143,6 @@ class SMBPitchShift {
 					gAnaFreq[k] = tmp;
 				}
 
-				size_t fftBufferSize = static_cast<size_t>(fftFrameSize) * sizeof(float);
-				if (fftFrameSize > MAX_FRAME_LENGTH) {
-					UtilityFunctions::printerr(
-						"Audio: Invalid FFT frame size for PitchShift. This is a bug, please report.");
-					return;
-				}
 				memset(gSynMagn, 0, fftBufferSize);
 				memset(gSynFreq, 0, fftBufferSize);
 				for (k = 0; k <= fftFrameSize2; k++) {

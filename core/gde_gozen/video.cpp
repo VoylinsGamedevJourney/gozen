@@ -1213,7 +1213,7 @@ void Video::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("get_audio"), &Video::get_audio);
 
 	// Metadata getters
-	ClassDB::bind_method(D_METHOD("get_path"), &Video::get_path);
+	ClassDB::bind_method(D_METHOD("get_video_path"), &Video::get_video_path);
 
 	ClassDB::bind_method(D_METHOD("get_resolution"), &Video::get_resolution);
 	ClassDB::bind_method(D_METHOD("get_actual_resolution"), &Video::get_actual_resolution);

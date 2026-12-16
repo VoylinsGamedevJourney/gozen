@@ -172,7 +172,7 @@ class Video : public Resource {
 	inline Ref<AudioStreamFFmpeg> get_audio() const { return audio_stream; }
 
 	// Metadata getters
-	inline String get_path() const { return path; }
+	inline String get_video_path() const { return path; }
 
 	inline Vector2i get_resolution() const { return resolution; }
 	inline Vector2i get_actual_resolution() const { return actual_resolution; }
