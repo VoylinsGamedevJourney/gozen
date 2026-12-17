@@ -5,12 +5,12 @@
   version,
 
   gde_gozen,
-  godot_4_7,
+  godot_4_8,
   ffmpeg-full,
   makeBinaryWrapper,
 }:
 let
-  godot = godot_4_7;
+  godot = godot_4_8;
   preset = "Linux_x86_64";
 in
 stdenv.mkDerivation {

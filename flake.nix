@@ -17,7 +17,7 @@
             gde_gozen = (self'.packages.gde_gozen.override { target = "debug"; });
           in
           pkgs.mkShell {
-            nativeBuildInputs = [ pkgs.godot_4_7 ];
+            nativeBuildInputs = [ pkgs.godot_4_8 ];
             buildInputs = [ gde_gozen ];
 
             shellHook = ''

@@ -215,8 +215,6 @@ def main() -> ExitCode:
     print("^===================^")
     print()
 
-    os.chdir("./core")
-
     if sys.version_info < (3, 10):
         print("Python 3.10+ is required to run this script!")
         return ExitCode.UNSUPPORTED_PYTHON_VERSION
@@ -227,6 +225,7 @@ def main() -> ExitCode:
             return err
 
     git_check()
+    os.chdir("./core")
 
     target_platform = (
         "windows"

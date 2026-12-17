@@ -78,7 +78,7 @@ def clone_dep(
             GIT_PATH,
             "clone",
             repo,
-            str(source_dir),
+            str(source_dir)
         ]
 
     cmd += [arg for (k, v) in kwargs.items() for arg in (k, v)]

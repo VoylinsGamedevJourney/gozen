@@ -11,7 +11,7 @@ on:
       godot_version:
         description: The Godot version to use
         type: string
-        default: '4.7.2-stable'
+        default: '4.8-stable'
         required: true
 
 permissions:
