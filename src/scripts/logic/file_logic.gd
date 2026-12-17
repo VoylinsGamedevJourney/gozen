@@ -687,10 +687,12 @@ func _load_video(file: FileData) -> void:
 		else:
 			_error("Couldn't open proxy video at path '%s'!" % file.proxy_path)
 
+	var old_video: Variant
+	var old_pool: Array
 	if !is_proxy_loaded and temp_video.open(path_to_load) != OK:
 		_mutex.lock()
-		var old_video: Variant = data.get(file.id)
-		var old_pool: Array = video_pools.get(file.id, [])
+		old_video = data.get(file.id)
+		old_pool = video_pools.get(file.id, [])
 		data[file.id] = null
 		video_pools[file.id] = []
 		_mutex.unlock()
@@ -702,8 +704,8 @@ func _load_video(file: FileData) -> void:
 	temp_video.set_cache_size(Settings.get_video_cache_size())
 
 	_mutex.lock()
-	var old_video: Variant = data.get(file.id)
-	var old_pool: Array = video_pools.get(file.id, [])
+	old_video = data.get(file.id)
+	old_pool = video_pools.get(file.id, [])
 	data[file.id] = temp_video
 	video_pools[file.id] = []
 	_mutex.unlock()

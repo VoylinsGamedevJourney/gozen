@@ -29,9 +29,8 @@ const BLOCKED_CLASSES: PackedStringArray = [
 		"ZIPPacker", "PCKPacker", ]
 ## Not blocked, but requires extra checking.
 const DANGEROUS_CLASSES: PackedStringArray = [
-		"OS", "FileAccess", "DirAccess", "Engine", "ClassDB",
-		"ProjectSettings", "ResourceUID", "DisplayServer",
-		"GDExtensionManager", "JavaScriptBridge", "JavaClassWrapper",
+		"FileAccess", "DirAccess", "Engine", "ClassDB", "ProjectSettings",
+		"ResourceUID", "DisplayServer", "GDExtensionManager",
 		"ResourceLoader", "ResourceSaver", "Marshalls", "DataManager", ]
 #endregion
 

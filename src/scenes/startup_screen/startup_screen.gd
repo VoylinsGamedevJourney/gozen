@@ -236,9 +236,7 @@ func _build_recent_projects_ui() -> void:
 
 		var tooltip: String = "%s\n%s\n" + tr("Modified: %s") % [data.title, data.path, mod_date_str]
 		project_button.tooltip_text = tooltip
-
 		recent_projects_flow.add_child(project_button)
-
 	# Set the focus on the first project so it can be opened with enter.
 	if recent_projects_flow.get_child_count() > 0:
 		var first_button: Button = recent_projects_flow.get_child(0) as Button

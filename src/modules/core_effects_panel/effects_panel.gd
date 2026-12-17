@@ -28,8 +28,8 @@ var drop_indicator_pos: int = -1
 var drop_indicator_vbox: VBoxContainer = null
 var _drag_overlays: Array[Control] = []
 
-var clip_enable_visuals_button: CheckButton = CheckButton.new()
-var clip_enable_audio_button: CheckButton = CheckButton.new()
+var clip_enable_visuals_button: CheckButton
+var clip_enable_audio_button: CheckButton
 
 var _vbox_visuals: VBoxContainer = null
 var _vbox_audio: VBoxContainer = null
@@ -48,6 +48,8 @@ func _ready() -> void:
 	_presets = EffectsPresetsScript.new(self, _load_effects, _on_reset_effect)
 	_transitions_ui = EffectsTransitionsUIScript.new(_param_ui, _presets)
 
+	clip_enable_audio_button = CheckButton.new()
+	clip_enable_visuals_button = CheckButton.new()
 	clip_enable_audio_button.flat = true
 	clip_enable_visuals_button.flat = true
 	clip_enable_audio_button.tooltip_text = tr("Enable clip audio.")

@@ -409,7 +409,7 @@ func _delete_effect(module_effect: GoZenModuleEffect) -> void:
 		EffectsHandler.visual_effects.erase(effect.nickname)
 		EffectsHandler.visual_effect_instances.erase(effect.id)
 		EffectsHandler.shader_cache.erase(effect.shader_path)
-	elif effect.audio_effect:
+	elif effect.audio_effect or effect.audio_processor:
 		EffectsHandler.audio_effects.erase(effect.nickname)
 		EffectsHandler.audio_effect_instances.erase(effect.id)
 
