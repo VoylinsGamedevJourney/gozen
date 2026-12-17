@@ -723,8 +723,12 @@ func _on_graph_mouse_motion(event: InputEventMouseMotion) -> void:
 	if drag_mode == HoverType.NONE and not _is_scrubbing:
 		_hit_test(event.position)
 	elif _is_scrubbing:
-		var frame_nr: int = clampi(roundi(_x_to_frame(event.position.x)), 0, maxi(0, clip.duration - 1))
-		EditorCore.scrub_to_frame(clip.start + frame_nr)
+		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			var frame_nr: int = clampi(roundi(_x_to_frame(event.position.x)), 0, maxi(0, clip.duration - 1))
+			EditorCore.scrub_to_frame(clip.start + frame_nr)
+		else:
+			_is_scrubbing = false
+			EditorCore.finish_scrub()
 	elif drag_mode == HoverType.KEYFRAME:
 		var new_frame: int = roundi(_x_to_frame(event.position.x))
 		if drag_start_frame == 0:

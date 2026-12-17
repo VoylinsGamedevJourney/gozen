@@ -90,6 +90,9 @@ class Video : public Resource {
 	int sws_flag = SWS_BILINEAR;
 	int smart_seek_threshold = 100;
 
+	// Keyframe timestamp of the last seek_frame_fast() preview, to skip decoding it again.
+	int64_t fast_seek_keyframe_pts = AV_NOPTS_VALUE;
+
 	// Caching - Increases ram usage, but provides smoother backwards seeking.
 	std::unordered_map<int, AVFrame*> frame_cache_map;
 	std::deque<int> frame_cache_queue;
@@ -156,6 +159,7 @@ class Video : public Resource {
 	inline bool is_open() { return loaded; }
 
 	bool seek_frame(int frame_nr);
+	bool seek_frame_fast(int frame_nr);
 	bool next_frame(bool skip = false);
 
 	PackedInt32Array get_streams(int stream_type);

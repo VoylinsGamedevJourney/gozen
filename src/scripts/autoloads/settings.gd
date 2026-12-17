@@ -457,6 +457,14 @@ func get_video_cache_size() -> int:
 	return data.video_cache_size
 
 
+func set_fast_scrubbing(value: bool) -> void:
+	data.fast_scrubbing = value
+
+
+func get_fast_scrubbing() -> bool:
+	return data.fast_scrubbing
+
+
 func set_video_decoder_threads(value: int) -> void:
 	if data.video_decoder_threads != value:
 		data.video_decoder_threads = value

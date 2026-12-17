@@ -77,6 +77,8 @@ func _gui_input(event: InputEvent) -> void:
 
 func _gui_input_mouse_button_left(event: InputEventMouseButton) -> void:
 	if event.pressed:
+		if scrubbing: # The release got missed, so end the previous scrub first.
+			EditorCore.finish_scrub()
 		_update_hover_state(event.position)
 		_drag_start_pos = event.position
 

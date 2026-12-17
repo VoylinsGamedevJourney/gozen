@@ -447,6 +447,7 @@ void Video::close() {
 	framerate = 0;
 	current_frame = -1;
 	last_decoded_frame = -1;
+	fast_seek_keyframe_pts = AV_NOPTS_VALUE;
 	frame_dirty = false;
 	at_eof = false;
 	using_sws = false;
@@ -590,9 +591,170 @@ bool Video::seek_frame(int frame_nr) {
 	return true;
 }
 
+bool Video::seek_frame_fast(int frame_nr) {
+	if (!loaded) {
+		return _log_err("Not open");
+	}
+
+	frame_nr = std::max(frame_nr, 0);
+	if ((current_frame == frame_nr && av_frame->data[0] != nullptr) || _load_from_cache(frame_nr)) {
+		if (frame_dirty) {
+			_copy_frame_data();
+		}
+		return true;
+	}
+
+	if (!has_timestamps) {
+		return seek_frame(frame_nr);
+	}
+
+	// Only decode forward a few frames; larger jumps are faster via keyframe seek on heavy codecs (e.g. 4K HEVC).
+	const int fast_forward_limit = std::min(std::max(1, smart_seek_threshold), 12);
+	if (last_decoded_frame >= 0 &&
+		(current_frame == last_decoded_frame || frame_cache_map.find(last_decoded_frame) != frame_cache_map.end())) {
+		int decode_difference = frame_nr - last_decoded_frame;
+		if (decode_difference > 0 && decode_difference <= fast_forward_limit) {
+			return seek_frame(frame_nr);
+		}
+	}
+
+	int64_t target_timestamp = av_rescale_q(start_time_video + (int64_t)(frame_nr * average_frame_duration),
+											AVRational{1, 10000000}, av_stream->time_base);
+	if (av_stream->start_time != AV_NOPTS_VALUE) { // Leading gap frames come before the first video frame.
+		target_timestamp = std::max(target_timestamp, av_stream->start_time);
+	}
+	if (keyframes.empty() || target_timestamp > index_end_pts) {
+		_populate_keyframes();
+	}
+
+	const Keyframe* keyframe = _find_keyframe(target_timestamp);
+	int64_t keyframe_pts = keyframe ? keyframe->pts : AV_NOPTS_VALUE;
+	// current_frame == -1 marks a fast-seek preview, so check against its keyframe timestamp to avoid re-decoding.
+	if (keyframe_pts != AV_NOPTS_VALUE && keyframe_pts == fast_seek_keyframe_pts && current_frame == -1 &&
+		av_frame->data[0] != nullptr) {
+		if (frame_dirty) {
+			_copy_frame_data();
+		}
+		return true;
+	}
+
+	avcodec_flush_buffers(av_codec_ctx.get());
+	av_frame_unref(av_frame.get());
+	av_frame_unref(av_next_frame.get());
+	at_eof = false;
+	frame_dirty = false;
+	current_frame = -1;
+	fast_seek_keyframe_pts = AV_NOPTS_VALUE;
+	// The reader is past a keyframe now and the decoder is flushed, so the next
+	// seek_frame() has to do a real seek instead of decoding forward from here.
+	last_decoded_frame = -1;
+
+	int seek_res = -1;
+	if (frame_nr == 0 && ts_format) {
+		seek_res = av_seek_frame(av_format_ctx.get(), -1, 0, AVSEEK_FLAG_BYTE);
+	} else if (keyframe_pts != AV_NOPTS_VALUE) {
+		seek_res = av_seek_frame(av_format_ctx.get(), av_stream->index, keyframe_pts, AVSEEK_FLAG_BACKWARD);
+	}
+	if (seek_res < 0) {
+		keyframe_pts = AV_NOPTS_VALUE;
+		seek_res = av_seek_frame(av_format_ctx.get(), av_stream->index, target_timestamp, AVSEEK_FLAG_BACKWARD);
+		if (seek_res >= 0) {
+			_populate_keyframes(); // The demuxer could have indexed more while seeking.
+		}
+	}
+	if (seek_res < 0) {
+		return seek_frame(frame_nr);
+	}
+
+	// Read and decode only the keyframe packet, draining immediately so FF_THREAD_FRAME
+	// doesn't require filling the entire thread pipeline with subsequent P/B frames.
+	// A flushed decoder can only start from a keyframe, so packets before one get skipped.
+	const int max_packets_read = 256;
+	const int max_skipped_video_packets = 16;
+	bool got_frame = false;
+	bool needs_keyframe = true;
+	int packets_sent = 0;
+	int skipped_video_packets = 0;
+	for (int packets_read = 0; packets_sent < 8 && packets_read < max_packets_read; packets_read++) {
+		av_packet_unref(av_packet.get());
+		if (av_read_frame(av_format_ctx.get(), av_packet.get()) < 0) {
+			break;
+		}
+		if (av_packet->stream_index != av_stream->index) {
+			continue;
+		}
+		if (needs_keyframe && !(av_packet->flags & AV_PKT_FLAG_KEY)) {
+			// Bail early on formats without keyframe flags (e.g. unindexed AVI or intra-refresh H.264).
+			if (++skipped_video_packets >= max_skipped_video_packets) {
+				break;
+			}
+			continue;
+		}
+		skipped_video_packets = 0;
+		needs_keyframe = false;
+		int send_res = avcodec_send_packet(av_codec_ctx.get(), av_packet.get());
+		av_packet_unref(av_packet.get());
+		if (send_res < 0 && send_res != AVERROR_INVALIDDATA) {
+			break;
+		}
+		packets_sent++;
+		int recv_res = avcodec_receive_frame(av_codec_ctx.get(), av_frame.get());
+		if (recv_res == 0) {
+			got_frame = true;
+			break;
+		} else if (recv_res == AVERROR(EAGAIN)) {
+			avcodec_send_packet(av_codec_ctx.get(), nullptr);
+			if (avcodec_receive_frame(av_codec_ctx.get(), av_frame.get()) == 0) {
+				got_frame = true;
+			}
+			avcodec_flush_buffers(av_codec_ctx.get());
+			if (got_frame) {
+				break;
+			}
+			needs_keyframe = true;
+		} else {
+			break; // Broken keyframe, the normal seek can deal with this.
+		}
+	}
+	av_packet_unref(av_packet.get());
+
+	if (!got_frame || av_frame->data[0] == nullptr) {
+		return seek_frame(frame_nr);
+	}
+
+	int64_t frame_pts = _get_frame_pts_ticks(av_frame.get());
+	// Nothing comes before the first decodable frame, so landing on it is never late.
+	bool landed_late = frame_pts != AV_NOPTS_VALUE && frame_pts > _get_frame_end_ticks(frame_nr) &&
+					   (first_frame_ticks == AV_NOPTS_VALUE || frame_pts > first_frame_ticks);
+	if (landed_late) {
+		return seek_frame(frame_nr); // Landed past the target, can happen with formats without a proper index.
+	}
+
+	if (keyframe_pts == AV_NOPTS_VALUE && frame_pts != AV_NOPTS_VALUE) {
+		_populate_keyframes(); // The demuxer could have indexed the keyframe while seeking or reading.
+		int64_t decoded_raw_pts =
+			av_frame->best_effort_timestamp == AV_NOPTS_VALUE ? av_frame->pts : av_frame->best_effort_timestamp;
+		const Keyframe* indexed_kf = _find_keyframe(target_timestamp);
+		// Only reuse if we actually decoded at or after this indexed keyframe (avoid sticking on an earlier one).
+		if (indexed_kf && indexed_kf->pts <= decoded_raw_pts) {
+			keyframe_pts = indexed_kf->pts;
+		}
+	}
+
+	_copy_frame_data();
+	// Keep current_frame at -1 so the exact seek always runs after the preview.
+	fast_seek_keyframe_pts = keyframe_pts;
+	return true;
+}
+
 bool Video::next_frame(bool skip) {
 	if (!loaded) {
 		return false;
+	}
+	if (current_frame < 0) {
+		int64_t pts = av_frame && av_frame->data[0] != nullptr ? _get_frame_pts_ticks(av_frame.get()) : AV_NOPTS_VALUE;
+		int next_nr = pts != AV_NOPTS_VALUE ? std::max(0, (int)std::llround(pts / average_frame_duration)) + 1 : 0;
+		return seek_frame(next_nr);
 	}
 	if (!skip && _load_from_cache(current_frame + 1)) {
 		return true;
@@ -1112,6 +1274,7 @@ void Video::_bind_methods() {
 	ClassDB::bind_method(D_METHOD("is_open"), &Video::is_open);
 
 	ClassDB::bind_method(D_METHOD("seek_frame", "frame_nr"), &Video::seek_frame);
+	ClassDB::bind_method(D_METHOD("seek_frame_fast", "frame_nr"), &Video::seek_frame_fast);
 	ClassDB::bind_method(D_METHOD("next_frame", "skip"), &Video::next_frame);
 
 	ClassDB::bind_method(D_METHOD("get_streams", "stream_type"), &Video::get_streams);

@@ -232,6 +232,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if Timeline.current_state in [Timeline.State.MOVING, Timeline.State.DROPPING]:
 			return
 		ClipLogic.clear_selection()
+		if Timeline.current_state == Timeline.State.SCRUBBING:
+			EditorCore.finish_scrub() # The release won't end it anymore after the state change.
 		Timeline.current_state = Timeline.State.SELECT
 		_on_ui_cancel()
 
@@ -537,8 +539,11 @@ func _on_gui_input_mouse_motion(event: InputEventMouseMotion) -> void:
 	elif Timeline.current_state == Timeline.State.FADING:
 		_handle_fade_motion(event.position)
 	elif Timeline.current_state == Timeline.State.SCRUBBING:
-		if event.button_mask & MOUSE_BUTTON_LEFT:
+		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 			EditorCore.scrub_to_frame(get_frame_from_mouse(event.position))
+		else:
+			Timeline.current_state = Timeline.State.SELECT
+			EditorCore.finish_scrub()
 	elif Timeline.current_state == Timeline.State.BOX_SELECTING:
 		Timeline.box_select_end = event.position
 		mouse_default_cursor_shape = Control.CURSOR_CROSS

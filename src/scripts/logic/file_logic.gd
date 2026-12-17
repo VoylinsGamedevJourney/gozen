@@ -182,6 +182,8 @@ func _delete(file: FileData) -> void:
 			clip.effects.ato_file = -1
 
 	_mutex.lock()
+	var old_video: Variant = data.get(file.id)
+	var old_pool: Array = video_pools.get(file.id, [])
 	if !files.erase(file.id) or !data.erase(file.id):
 		_error("File id '%s' isn't present in files/data!" % file.id)
 
@@ -195,6 +197,8 @@ func _delete(file: FileData) -> void:
 	_pending_scene_security.erase(file.id)
 	_missing_file_ids.erase(file.id)
 	_mutex.unlock()
+	if old_video is Video or not old_pool.is_empty():
+		_close_old_videos.call_deferred(old_video, old_pool)
 
 	Project.unsaved_changes = true
 	FFmpeg.free_memory()
@@ -538,8 +542,16 @@ func load_data(file: FileData, is_already_in_project: bool = true) -> void:
 	if not file.path.begins_with("temp://") and not FileAccess.file_exists(file.path):
 		if not data.has(file.id) or data[file.id] != null:
 			NotificationManager.warning(tr("File missing or moved: ") + file.path.get_file())
+		_mutex.lock()
+		var old_video: Variant = data.get(file.id)
+		var old_pool: Array = video_pools.get(file.id, [])
 		_missing_file_ids[file.id] = true
 		data[file.id] = null
+		if video_pools.has(file.id):
+			video_pools[file.id] = []
+		_mutex.unlock()
+		if old_video is Video or not old_pool.is_empty():
+			_close_old_videos.call_deferred(old_video, old_pool)
 		return
 	_missing_file_ids.erase(file.id)
 	if file.path.begins_with("temp://"):
@@ -677,21 +689,27 @@ func _load_video(file: FileData) -> void:
 
 	if !is_proxy_loaded and temp_video.open(path_to_load) != OK:
 		_mutex.lock()
+		var old_video: Variant = data.get(file.id)
+		var old_pool: Array = video_pools.get(file.id, [])
 		data[file.id] = null
+		video_pools[file.id] = []
 		_mutex.unlock()
+		if old_video is Video or not old_pool.is_empty():
+			_close_old_videos.call_deferred(old_video, old_pool)
 		return _error("Couldn't open video at path '%s'!" % file.path)
 
 	temp_video.set_smart_seek_threshold(Settings.get_video_smart_seek_threshold())
 	temp_video.set_cache_size(Settings.get_video_cache_size())
 
 	_mutex.lock()
+	var old_video: Variant = data.get(file.id)
+	var old_pool: Array = video_pools.get(file.id, [])
 	data[file.id] = temp_video
-	if video_pools.has(file.id):
-		for video: Video in video_pools[file.id]:
-			video.close()
-		video_pools.erase(file.id)
 	video_pools[file.id] = []
 	_mutex.unlock()
+	# EditorCore could still be seeking on the old instances, so they get closed on the main thread.
+	if old_video is Video or not old_pool.is_empty():
+		_close_old_videos.call_deferred(old_video, old_pool)
 
 	var audio_source: Video = temp_video
 	var close_audio_source: bool = false
@@ -1446,6 +1464,23 @@ func _process_video_load_queue() -> void:
 		Threader.add_task(_load_video.bind(file), _on_video_loaded_from_queue.bind(file))
 
 
+func _wait_for_video_task(video: Video) -> void:
+	var video_id: int = video.get_instance_id()
+	if EditorCore.active_tasks.has(video_id):
+		if WorkerThreadPool.wait_for_task_completion(EditorCore.active_tasks[video_id] as int):
+			_error("Something went wrong waiting for task completion!")
+		EditorCore.active_tasks.erase(video_id)
+
+
+## The old main video only gets kept alive here until its tasks are done.
+func _close_old_videos(old_video: Variant, old_pool: Array) -> void:
+	for video: Variant in old_pool + [old_video]:
+		if video is Video:
+			_wait_for_video_task(video as Video)
+	for video: Video in old_pool:
+		video.close()
+
+
 func _on_video_loaded_from_queue(file: FileData) -> void:
 	video_loaded.emit(file)
 	_active_video_loads -= 1
@@ -1456,30 +1491,30 @@ func _on_video_loaded_from_queue(file: FileData) -> void:
 				ProxyHandler.request_generation(file)
 
 
-func _update_video_cache_size(value: int) -> void:
+func _get_loaded_videos() -> Array[Video]:
+	var videos: Array[Video] = []
 	for file: FileData in get_all_video_files():
 		_mutex.lock()
 		var temp_video: Variant = data.get(file.id)
 		if temp_video is Video:
-			var video: Video = temp_video
-			video.set_cache_size(value)
+			videos.append(temp_video as Video)
 			if video_pools.has(file.id):
 				for video_instance: Video in video_pools[file.id]:
-					video_instance.set_cache_size(value)
+					videos.append(video_instance)
 		_mutex.unlock()
+	return videos
+
+
+func _update_video_cache_size(value: int) -> void:
+	for video: Video in _get_loaded_videos():
+		_wait_for_video_task(video)
+		video.set_cache_size(value)
 
 
 func _update_video_smart_seek_threshold(value: int) -> void:
-	for file: FileData in get_all_video_files():
-		_mutex.lock()
-		var temp_video: Variant = data.get(file.id)
-		if temp_video is Video:
-			var video: Video = temp_video
-			video.set_smart_seek_threshold(value)
-			if video_pools.has(file.id):
-				for video_instance: Video in video_pools[file.id]:
-					video_instance.set_smart_seek_threshold(value)
-		_mutex.unlock()
+	for video: Video in _get_loaded_videos():
+		_wait_for_video_task(video)
+		video.set_smart_seek_threshold(value)
 
 
 ## Check if a file is (still) valid or not.

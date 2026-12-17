@@ -311,6 +311,12 @@ func get_settings_menu_options() -> Dictionary: ## { String: Array }
 				Settings.set_video_cache_size,
 				tr("frames"),
 				tr("The maximum number of decoded frames to keep in RAM. Higher values enable smoother backward seeking and scrubbing but increase memory usage.")),
+		create_label(tr("Fast Scrubbing")),
+		create_check_button(
+				Settings.get_fast_scrubbing(),
+				default_settings.fast_scrubbing,
+				Settings.set_fast_scrubbing,
+				tr("Show nearest keyframe previews while dragging the playhead, then refine to the exact frame when pausing or releasing. Disable for exact frames while dragging.")),
 	]
 
 	if not OS.has_feature("lite"):

@@ -10,7 +10,9 @@ signal done_prefetching_before_play
 
 const PLAYBACK_SPEEDS: Array[float] = [0.25, 0.5, 1.0, 1.5, 2.0, 4.0]
 
-const FINAL_AUDIO_SEEK_DELAY: int = 300 ## Miliseconds
+const FINAL_AUDIO_SEEK_DELAY: int = 300 ## Milliseconds
+const SCRUB_THROTTLE_MS: int = 33 ## Milliseconds
+const SCRUB_EXACT_REFINE_DELAY_MS: int = 120 ## Milliseconds
 const INSTANCE_LOOKAHEAD_SECONDS: float = 2.0
 const PREFETCH_LOOKAHEAD_SECONDS: float = 1.3
 
@@ -47,6 +49,15 @@ var active_tasks: Dictionary = {} ## { video instance id: task_id }
 
 var _scrub_frame: int = -1
 var _last_scrub_time: int = 0
+var _is_scrubbing: bool = false
+var _scrub_dragging: bool = false
+var _scrub_one_shot: bool = false
+var _scrub_mouse_held: bool = false
+var _scrub_video_ids: Array[int] = []
+var _scrub_last_input_time: int = 0
+var _needs_exact_scrub_refine: bool = false
+var _suppress_frame_setter: bool = false
+var _setting_is_playing: bool = false
 
 # Audio variables to fix audio glitching on playing after seek.
 var _last_frame_change_time: int = 0
@@ -86,11 +97,19 @@ func _ready() -> void:
 
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and _is_scrubbing and not _scrub_one_shot:
+		finish_scrub()
+
+
 func _process(delta: float) -> void:
 	# Poll PCM jobs and fill preview buffers without waiting for audio workers.
 	AudioClipPreviewJob.collect_retired()
 	for player: AudioPlayer in audio_players:
 		if player: player.collect_pcm_preview()
+
+	if _is_scrubbing and _scrub_mouse_held and not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		finish_scrub()
 
 	var completed: Array[int] = []
 	for video_id: int in active_tasks:
@@ -102,26 +121,46 @@ func _process(delta: float) -> void:
 		if !active_tasks.erase(video_id):
 			_error("Couldn't erase '%s' from active_tasks!" % video_id)
 
-	if _scrub_frame != -1 and Time.get_ticks_msec() - _last_scrub_time > 50:
-		if frame_nr != _scrub_frame:
-			set_frame(_scrub_frame)
-		_last_scrub_time = Time.get_ticks_msec()
-		_scrub_frame = -1
+	if not _scrub_video_ids.is_empty():
+		var all_done: bool = true
+		for video_id: int in _scrub_video_ids:
+			if active_tasks.has(video_id):
+				all_done = false
+				break
+		if all_done and not _needs_draw:
+			_scrub_video_ids.clear()
+			_last_scrub_time = Time.get_ticks_msec()
+			_end_one_shot_scrub()
+			if Project.is_loaded and not data_ready: # A set_frame() during the seek already asks for a full update.
+				update_views(false)
+				_needs_draw = true # The render thread reads the frame data, so no new seeks before it's drawn.
 
-	if not is_playing and _needs_final_audio_seek:
+	if _scrub_video_ids.is_empty() and not _needs_draw and not data_ready:
+		if _scrub_frame != -1 and Time.get_ticks_msec() - _last_scrub_time >= SCRUB_THROTTLE_MS:
+			var target_scrub_frame: int = _scrub_frame
+			_scrub_frame = -1
+			var use_fast: bool = _scrub_dragging and not _scrub_one_shot and Settings.get_fast_scrubbing()
+			_needs_exact_scrub_refine = use_fast
+			if frame_nr != target_scrub_frame or prev_frame == -1: # -1 when the clips got updated.
+				_start_async_scrub(target_scrub_frame, use_fast)
+			elif not use_fast:
+				_end_one_shot_scrub()
+		elif _is_scrubbing and _needs_exact_scrub_refine and _scrub_frame == -1:
+			if Time.get_ticks_msec() - _scrub_last_input_time >= SCRUB_EXACT_REFINE_DELAY_MS:
+				_needs_exact_scrub_refine = false
+				_start_async_scrub(frame_nr, false)
+
+	if not is_playing and not _is_scrubbing and _needs_final_audio_seek:
 		if Time.get_ticks_msec() - _last_frame_change_time > FINAL_AUDIO_SEEK_DELAY:
 			_needs_final_audio_seek = false
-			for track: int in TrackLogic.tracks.size():
-				var audio_clip: ClipData = find_audio(frame_nr, track)
-				if audio_clip:
-					var instance_index: int = _get_instance_for_clip(audio_clip)
-					audio_players[track]._last_seek_time = 0
-					audio_players[track].set_audio(audio_clip, instance_index)
+			_sync_final_audio_seek()
 
 	if data_ready and !_needs_draw:
 		update_views()
+		if _is_scrubbing:
+			_needs_draw = true
 
-	if is_playing:
+	if is_playing and not _is_scrubbing:
 		_prefetch_upcoming_clips()
 		time_elapsed += delta * playback_speed
 
@@ -151,6 +190,7 @@ func _on_resolution_changed() -> void:
 
 
 func _rebuild_structure() -> void:
+	_wait_for_scrub_tasks()
 	var track_size: int = TrackLogic.tracks.size()
 	background.size = Project.data.resolution
 	viewport.size = background.size
@@ -213,6 +253,11 @@ func _rebuild_structure() -> void:
 
 		add_child(track_viewport)
 		track_viewports[index] = track_viewport
+
+	if _is_scrubbing: # The loaded clips got cleared, so the scrub has to start over.
+		prev_frame = -1
+		data_ready = false
+		_scrub_frame = visual_frame_nr
 
 
 func _get_instance_for_clip(clip: ClipData) -> int:
@@ -287,6 +332,7 @@ func _prefetch_upcoming_clips() -> void:
 
 
 func _on_closing_editor() -> void:
+	_scrub_video_ids.clear()
 	for video_id: int in active_tasks:
 		if WorkerThreadPool.wait_for_task_completion(active_tasks[video_id] as int):
 			_error("Failed waiting for task completion on exit.")
@@ -322,12 +368,17 @@ func _on_file_reloaded(file: FileData) -> void:
 
 ## PCM preview snapshots are invalidated by the existing clip/effect update signals.
 func _on_clips_updated() -> void:
+	_wait_for_scrub_tasks()
 	for player: AudioPlayer in audio_players:
 		if player: player.invalidate_pcm_preview()
 	prev_frame = -1
 	loaded_clips.fill(null)
 	clips_to_update.fill(false)
 	clips_instance_index.fill(-1)
+	if _is_scrubbing:
+		data_ready = false
+		_scrub_frame = visual_frame_nr
+		return
 	set_frame_nr(frame_nr)
 
 
@@ -351,11 +402,21 @@ func on_play_pressed() -> void:
 
 
 func set_frame_nr(value: int) -> void:
+	if _suppress_frame_setter:
+		frame_nr = value
+		return
 	if !Project.is_loaded: return
+	_wait_for_scrub_tasks()
+	_scrub_frame = -1
+	_is_scrubbing = false
+	_scrub_dragging = false
+	_scrub_mouse_held = false
+	_needs_exact_scrub_refine = false
 
 	var end: int = Project.data.timeline_end
 	if value > end:
-		is_playing = false
+		if is_playing:
+			is_playing = false
 		value = end
 		for i: int in audio_players.size():
 			audio_players[i].stop()
@@ -365,14 +426,19 @@ func set_frame_nr(value: int) -> void:
 	visual_frame_changed.emit()
 	var is_seek: bool = frame_nr != prev_frame + 1
 
-	for track: int in TrackLogic.tracks.size():
-		var audio_clip: ClipData = find_audio(frame_nr, track)
-		if audio_clip:
-			var instance_index: int = _get_instance_for_clip(audio_clip)
-			audio_players[track].set_audio(audio_clip, instance_index)
-		elif is_seek or audio_players[track].stop_frame == frame_nr:
-			# Stop track on seek, or if we naturally reached the end of the clip.
-			audio_players[track].stop()
+	if is_playing:
+		for track: int in TrackLogic.tracks.size():
+			var audio_clip: ClipData = find_audio(frame_nr, track)
+			if audio_clip:
+				var instance_index: int = _get_instance_for_clip(audio_clip)
+				audio_players[track].set_audio(audio_clip, instance_index)
+			elif is_seek or audio_players[track].stop_frame == frame_nr:
+				# Stop track on seek, or if we naturally reached the end of the clip.
+				audio_players[track].stop()
+	else:
+		for track: int in audio_players.size():
+			if audio_players[track].is_playing():
+				audio_players[track].stop()
 	prev_frame = frame_nr
 	set_frame(frame_nr)
 
@@ -390,6 +456,56 @@ func set_frame(new_frame: int = frame_nr + 1) -> void:
 		frame_nr = new_frame
 		return
 
+	var has_extra_clip: bool = _update_loaded_clips()
+	if frame_nr == Project.data.timeline_end and is_playing:
+		is_playing = false
+
+	data_ready = true
+	_needs_draw = _needs_draw or has_extra_clip
+
+
+## One-shot scrubs (undo/redo) end by themselves, drags end with finish_scrub().
+func scrub_to_frame(frame_target: int, one_shot: bool = false) -> void:
+	frame_target = maxi(frame_target, 0)
+	if Project.is_loaded and not one_shot: # Undo/redo update the timeline end deferred, so it can't be trusted here.
+		frame_target = mini(frame_target, Project.data.timeline_end)
+	if frame_target != visual_frame_nr:
+		visual_frame_nr = frame_target
+		visual_frame_changed.emit()
+		_scrub_frame = frame_target
+		_scrub_dragging = _is_scrubbing and not one_shot
+		_scrub_one_shot = one_shot
+		_scrub_mouse_held = not one_shot and Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT)
+		_scrub_last_input_time = Time.get_ticks_msec()
+		if not _is_scrubbing and is_playing:
+			for player: AudioPlayer in audio_players:
+				player.play(false)
+		_is_scrubbing = true
+
+
+func finish_scrub() -> void:
+	_wait_for_scrub_tasks()
+	var was_scrubbing: bool = _is_scrubbing or _scrub_frame != -1 or _needs_exact_scrub_refine
+	var final_target: int = _scrub_frame if _scrub_frame != -1 else visual_frame_nr
+	_scrub_frame = -1
+	_is_scrubbing = false
+	_scrub_dragging = false
+	_scrub_mouse_held = false
+	_needs_exact_scrub_refine = false
+	if was_scrubbing and Project.is_loaded:
+		if is_playing:
+			for player: AudioPlayer in audio_players:
+				player._last_seek_time = 0
+		prev_frame = -1
+		set_frame_nr(final_target)
+		if is_playing:
+			time_elapsed = 0.0
+			_needs_final_audio_seek = false
+			for player: AudioPlayer in audio_players:
+				player.play(true)
+
+
+func _update_loaded_clips() -> bool:
 	# Cleanup of unused instances.
 	var needed_clips: Array[int] = []
 	var look_ahead: int = int(Project.data.framerate * INSTANCE_LOOKAHEAD_SECONDS)
@@ -430,30 +546,94 @@ func set_frame(new_frame: int = frame_nr + 1) -> void:
 		loaded_clips[track] = null
 		if view_textures[track].texture != null:
 			view_textures[track].texture = null
-	if frame_nr == Project.data.timeline_end:
-		is_playing = false
 
-	var has_extra_clip: bool = false
 	for clip: ClipData in loaded_clips:
 		if clip and clip.type & Type.GROUP_EXTRA:
-			has_extra_clip = true
-			break
-
-	data_ready = true
-	_needs_draw = has_extra_clip
+			return true
+	return false
 
 
-func scrub_to_frame(frame_target: int) -> void:
-	if frame_target != visual_frame_nr:
-		visual_frame_nr = frame_target
+func _wait_for_scrub_tasks() -> void:
+	if _scrub_video_ids.is_empty():
+		return
+	for video_id: int in _scrub_video_ids:
+		if active_tasks.has(video_id):
+			if WorkerThreadPool.wait_for_task_completion(active_tasks[video_id] as int):
+				_error("Something went wrong waiting for scrub task completion!")
+			active_tasks.erase(video_id)
+	_scrub_video_ids.clear()
+
+
+func _start_async_scrub(target_frame: int, fast: bool) -> void:
+	if !Project.is_loaded:
+		return
+	data_ready = false
+	target_frame = clampi(target_frame, 0, Project.data.timeline_end)
+	if _scrub_frame == -1 and visual_frame_nr != target_frame:
+		visual_frame_nr = target_frame
 		visual_frame_changed.emit()
-		_scrub_frame = frame_target
+	_suppress_frame_setter = true
+	frame_nr = target_frame
+	_suppress_frame_setter = false
+	prev_frame = frame_nr
+	_last_frame_change_time = Time.get_ticks_msec()
+	_needs_final_audio_seek = true
+
+	var has_extra_clip: bool = _update_loaded_clips()
+	_needs_draw = has_extra_clip
+	var shared_video_ids: Dictionary = {}
+	var requests: Array[Dictionary] = _collect_video_decode_requests(shared_video_ids)
+	if not shared_video_ids.is_empty():
+		_last_scrub_time = Time.get_ticks_msec()
+		data_ready = true
+		return
+	if requests.is_empty():
+		_last_scrub_time = Time.get_ticks_msec()
+		if not fast:
+			_end_one_shot_scrub()
+		if has_extra_clip:
+			data_ready = true
+		else:
+			update_views(false)
+			_needs_draw = true # The render thread reads the frame data, so no new seeks before it's drawn.
+		return
+
+	for req: Dictionary in requests:
+		var video: Video = req["video"] as Video
+		var video_id: int = video.get_instance_id()
+		var target_nr: int = req["target"] as int
+		var seek_call: Callable = video.seek_frame_fast.bind(target_nr) if fast else video.seek_frame.bind(target_nr)
+		active_tasks[video_id] = WorkerThreadPool.add_task(seek_call)
+		_scrub_video_ids.append(video_id)
 
 
-func finish_scrub() -> void:
-	if _scrub_frame != -1:
-		if frame_nr != _scrub_frame: set_frame(_scrub_frame)
-		_scrub_frame = -1
+## Ends a one-shot scrub once its exact frame is in, resuming playback from there if playing.
+func _end_one_shot_scrub() -> void:
+	if not _is_scrubbing or not _scrub_one_shot or _needs_exact_scrub_refine or _scrub_frame != -1:
+		return
+	_is_scrubbing = false
+	_scrub_dragging = false
+	_scrub_mouse_held = false
+	if is_playing:
+		if Project.is_loaded and frame_nr >= Project.data.timeline_end:
+			is_playing = false
+			return
+		time_elapsed = 0.0
+		_needs_final_audio_seek = false
+		_sync_final_audio_seek()
+		for player: AudioPlayer in audio_players:
+			player.play(true)
+
+
+func _sync_final_audio_seek() -> void:
+	for track: int in TrackLogic.tracks.size():
+		var audio_clip: ClipData = find_audio(frame_nr, track)
+		if audio_clip:
+			var instance_index: int = _get_instance_for_clip(audio_clip)
+			audio_players[track]._last_seek_time = 0
+			audio_players[track].set_audio(audio_clip, instance_index)
+		else:
+			audio_players[track].stop()
 
 
 #--- Audio handling ---
@@ -551,10 +731,22 @@ func update_data(track: int) -> void:
 			scene_viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 
 
-func update_views() -> void:
+func update_views(decode_videos: bool = true) -> void:
+	var shared_video_ids: Dictionary = {}
+	if decode_videos:
+		_wait_for_scrub_tasks()
+		_end_one_shot_scrub() # The refine could have finished here, nothing else would end it.
+		shared_video_ids = _decode_loaded_videos_parallel()
 	for track_id: int in loaded_clips.size():
 		if TrackLogic.tracks[track_id].is_visible and loaded_clips[track_id]:
-			update_view(track_id, clips_to_update[track_id], clips_instance_index[track_id])
+			var decode_track: bool = false
+			if decode_videos and not shared_video_ids.is_empty():
+				var clip: ClipData = loaded_clips[track_id]
+				if clip.type == Type.VIDEO:
+					var file: FileData = FileLogic.get_data(clip.file)
+					var video: Video = FileLogic.get_video_reader(file, clips_instance_index[track_id]) if file else null
+					decode_track = video != null and shared_video_ids.has(video.get_instance_id())
+			update_view(track_id, clips_to_update[track_id], clips_instance_index[track_id], decode_track)
 			clips_to_update[track_id] = false
 		elif view_textures[track_id].texture != null:
 			view_textures[track_id].texture = null
@@ -563,7 +755,7 @@ func update_views() -> void:
 	frame_changed.emit()
 
 
-func update_view(track_id: int, update: bool, instance_index: int) -> void:
+func update_view(track_id: int, update: bool, instance_index: int, decode_video: bool = true) -> void:
 	var clip: ClipData = loaded_clips[track_id]
 	if not clip.effects.is_showing:
 		if view_textures[track_id].texture != null:
@@ -583,7 +775,8 @@ func update_view(track_id: int, update: bool, instance_index: int) -> void:
 	var transition_left: Effect = clip.effects.transition_left
 	var transition_right: Effect = clip.effects.transition_right
 	var effects: Array[Effect] = clip.effects.video
-	_load_video_frame(clip, relative_frame, instance_index)
+	if decode_video:
+		_load_video_frame(clip, relative_frame, instance_index)
 
 	if clip.type == Type.TEXT:
 		var texture_rid: RID = track_viewports[track_id].get_texture().get_rid()
@@ -660,6 +853,86 @@ func clear_scene_instances(file_id: int = -1) -> void:
 		track_viewport.remove_meta("file_id")
 
 
+func _calc_video_target_frame(file: FileData, video: Video, relative_frame: int) -> int:
+	var target_frame_nr: int = roundi((float(relative_frame) / Project.data.framerate) * video.get_framerate())
+	if file.path.to_lower().ends_with(".gif"):
+		var frame_count: int = maxi(1, video.get_frame_count())
+		target_frame_nr = target_frame_nr % frame_count
+		if target_frame_nr < 0:
+			target_frame_nr += frame_count
+	else:
+		target_frame_nr = clampi(target_frame_nr, 0, maxi(0, video.get_frame_count() - 1))
+	return target_frame_nr
+
+
+func _collect_video_decode_requests(shared_video_ids: Dictionary = {}) -> Array[Dictionary]:
+	var requests: Array[Dictionary] = []
+	var seen_targets: Dictionary = {} # { video_id: target_frame_nr }
+	for track_id: int in loaded_clips.size():
+		if !TrackLogic.tracks[track_id].is_visible:
+			continue
+		var clip: ClipData = loaded_clips[track_id]
+		if !clip or clip.type != Type.VIDEO or !clip.effects.is_showing:
+			continue
+		var file: FileData = FileLogic.get_data(clip.file)
+		if !file:
+			continue
+		var video: Video = FileLogic.get_video_reader(file, clips_instance_index[track_id])
+		if !video:
+			continue
+		var video_id: int = video.get_instance_id()
+		var clip_frame: int = frame_nr - clip.start
+		var relative_frame: int = int(clip_frame * clip.speed) + clip.begin
+		var target_frame_nr: int = _calc_video_target_frame(file, video, relative_frame)
+		if seen_targets.has(video_id):
+			if seen_targets[video_id] != target_frame_nr:
+				shared_video_ids[video_id] = true
+			continue
+		seen_targets[video_id] = target_frame_nr
+		# Wait for any running prefetch task before reading or mutating this Video.
+		if active_tasks.has(video_id):
+			if WorkerThreadPool.wait_for_task_completion(active_tasks[video_id] as int):
+				_error("Something went wrong waiting for task completion!")
+			active_tasks.erase(video_id)
+		if video.get_current_frame() == target_frame_nr:
+			continue
+		requests.append({ "video": video, "target": target_frame_nr })
+	return requests
+
+
+func _decode_loaded_videos_parallel() -> Dictionary:
+	var shared_video_ids: Dictionary = {}
+	var requests: Array[Dictionary] = _collect_video_decode_requests(shared_video_ids)
+	if not shared_video_ids.is_empty():
+		requests = requests.filter(func(req: Dictionary) -> bool:
+				return not shared_video_ids.has((req["video"] as Video).get_instance_id()))
+	if requests.is_empty():
+		return shared_video_ids
+
+	if requests.size() == 1:
+		var video: Video = requests[0]["video"] as Video
+		var target_nr: int = requests[0]["target"] as int
+		if !video.seek_frame(target_nr):
+			_error("Error occured when seeking video relative_frame!")
+		return shared_video_ids
+
+	# Each task only writes its own index, which is thread safe as the size doesn't change.
+	var seek_failed: Array[bool] = []
+	var task_ids: Array[int] = []
+	seek_failed.resize(requests.size())
+	for i: int in requests.size():
+		var video: Video = requests[i]["video"] as Video
+		var target_nr: int = requests[i]["target"] as int
+		task_ids.append(WorkerThreadPool.add_task(func() -> void: seek_failed[i] = !video.seek_frame(target_nr)))
+
+	for task_id: int in task_ids:
+		if WorkerThreadPool.wait_for_task_completion(task_id):
+			_error("Something went wrong waiting for parallel video seek task!")
+	if seek_failed.has(true):
+		_error("Error occured when seeking video relative_frame!")
+	return shared_video_ids
+
+
 func _load_video_frame(clip: ClipData, relative_frame: int, instance_index: int = 0) -> void:
 	if !clip or clip.type != Type.VIDEO:
 		return
@@ -669,15 +942,7 @@ func _load_video_frame(clip: ClipData, relative_frame: int, instance_index: int 
 	if !video: return # Check if video is done loading.
 
 	var video_id: int = video.get_instance_id()
-	var target_frame_nr: int = roundi((float(relative_frame) / Project.data.framerate) * video.get_framerate())
-	if file.path.to_lower().ends_with(".gif"):
-		var frame_count: int = maxi(1, video.get_frame_count())
-		target_frame_nr = target_frame_nr % frame_count
-
-		if target_frame_nr < 0:
-			target_frame_nr += frame_count
-	else:
-		target_frame_nr = clampi(target_frame_nr, 0, maxi(0, video.get_frame_count() - 1))
+	var target_frame_nr: int = _calc_video_target_frame(file, video, relative_frame)
 
 	# If a prefetch task is currently running on this video instance,
 	# we MUST wait for it to finish to prevent multi-threading crashes in C++.
@@ -696,6 +961,24 @@ func _load_video_frame(clip: ClipData, relative_frame: int, instance_index: int 
 
 ## Should not be set outside of this script.
 func _set_is_playing(value: bool) -> void:
+	if _setting_is_playing:
+		return
+	var was_scrubbing: bool = _is_scrubbing or _scrub_frame != -1 or _needs_exact_scrub_refine
+	var scrub_target: int = _scrub_frame if _scrub_frame != -1 else visual_frame_nr
+	_wait_for_scrub_tasks()
+	_scrub_frame = -1
+	_is_scrubbing = false
+	_scrub_dragging = false
+	_scrub_mouse_held = false
+	_needs_exact_scrub_refine = false
+	if not value:
+		is_playing = false
+	if was_scrubbing: # Seek to the exact frame, as the scrub won't refine its preview anymore.
+		_setting_is_playing = true
+		set_frame_nr(scrub_target)
+		_setting_is_playing = false
+		if value and Project.is_loaded and frame_nr >= Project.data.timeline_end:
+			value = false
 	if value:
 		_prefetch_upcoming_clips()
 		if active_tasks.size() != 0:
@@ -712,20 +995,18 @@ func _set_is_playing(value: bool) -> void:
 				if !active_tasks.erase(video_id):
 					_error("Couldn't erase '%s' from active_tasks!" % video_id)
 			done_prefetching_before_play.emit()
+	if value and not Project.is_loaded:
+		value = false
 	is_playing = value
-	if is_playing:
+	var play_audio: bool = is_playing and not _is_scrubbing
+	if play_audio:
 		time_elapsed = 0.0 # Reset timing on play to ensure perfect sync.
 		if _needs_final_audio_seek:
 			_needs_final_audio_seek = false
-			for track: int in TrackLogic.tracks.size():
-				var audio_clip: ClipData = find_audio(frame_nr, track)
-				if audio_clip:
-					var instance_index: int = _get_instance_for_clip(audio_clip)
-					audio_players[track]._last_seek_time = 0
-					audio_players[track].set_audio(audio_clip, instance_index)
+			_sync_final_audio_seek()
 	for player: AudioPlayer in audio_players:
-		player.play(value)
-	play_changed.emit(value)
+		player.play(play_audio)
+	play_changed.emit(is_playing)
 
 
 func set_playback_speed(value: float) -> void:

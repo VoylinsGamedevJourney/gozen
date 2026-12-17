@@ -171,9 +171,9 @@ func ripple_delete(clips_to_delete: Array[ClipData]) -> void:
 
 	if !EditorCore.is_playing:
 		UndoManager.add_do(
-				EditorCore.scrub_to_frame.bind(leftmost_frame))
+				EditorCore.scrub_to_frame.bind(leftmost_frame, true))
 		UndoManager.add_undo(
-				EditorCore.scrub_to_frame.bind(EditorCore.visual_frame_nr))
+				EditorCore.scrub_to_frame.bind(EditorCore.visual_frame_nr, true))
 	UndoManager.commit_action()
 
 
@@ -234,9 +234,9 @@ func ripple_delete_all_tracks(clips_to_delete: Array[ClipData]) -> void:
 
 	if !EditorCore.is_playing:
 		UndoManager.add_do(
-				EditorCore.scrub_to_frame.bind(gap_start))
+				EditorCore.scrub_to_frame.bind(gap_start, true))
 		UndoManager.add_undo(
-				EditorCore.scrub_to_frame.bind(EditorCore.visual_frame_nr))
+				EditorCore.scrub_to_frame.bind(EditorCore.visual_frame_nr, true))
 	UndoManager.commit_action()
 
 
@@ -392,8 +392,8 @@ func ripple_resize(requests: Array[RequestClipResize]) -> void:
 				UndoManager.add_undo(_move.bind(
 						following_clip, following_clip.track, following_clip.start))
 	if has_start_trim and !EditorCore.is_playing:
-		UndoManager.add_do(EditorCore.scrub_to_frame.bind(leftmost_frame))
-		UndoManager.add_undo(EditorCore.scrub_to_frame.bind(EditorCore.visual_frame_nr))
+		UndoManager.add_do(EditorCore.scrub_to_frame.bind(leftmost_frame, true))
+		UndoManager.add_undo(EditorCore.scrub_to_frame.bind(EditorCore.visual_frame_nr, true))
 	UndoManager.commit_action()
 
 

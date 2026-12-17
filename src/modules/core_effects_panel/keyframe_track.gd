@@ -65,20 +65,30 @@ func _gui_input(event: InputEvent) -> void:
 		_gui_pan_gesture(event as InputEventPanGesture)
 
 
-func _gui_mouse_motion(_event: InputEventMouseMotion) -> void:
+func _gui_mouse_motion(event: InputEventMouseMotion) -> void:
 	var mouse_x: float = get_local_mouse_position().x
 	var frame: int = _get_frame_at_x(mouse_x)
 
 	var max_frame_index: int = maxi(0, clip_duration - 1)
 	if _is_dragging:
-		if get_local_mouse_position().distance_to(_drag_start_pos) > 3.0:
+		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
+			if get_local_mouse_position().distance_to(_drag_start_pos) > 3.0:
+				frame = clampi(frame, 0, max_frame_index)
+				keyframe_dragged_to.emit(frame)
+				queue_redraw()
+		else:
+			_is_dragging = false
+			_dragged_frame = -1
+			EditorCore.finish_scrub()
+			queue_redraw()
+	elif _is_scrubbing:
+		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
 			frame = clampi(frame, 0, max_frame_index)
 			keyframe_dragged_to.emit(frame)
 			queue_redraw()
-	elif _is_scrubbing:
-		frame = clampi(frame, 0, max_frame_index)
-		keyframe_dragged_to.emit(frame)
-		queue_redraw()
+		else:
+			_is_scrubbing = false
+			EditorCore.finish_scrub()
 	else:
 		_hovered_frame = _find_closest_keyframe(frame)
 		if _hovered_frame != -1:
