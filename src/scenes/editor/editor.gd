@@ -288,7 +288,7 @@ func _create_project_popup_menu() -> void:
 		menu.set_item_tooltip(menu.get_item_index(3), tr("Create a zip file with the *.gozen project file and all files used in the project."))
 	menu.add_separator()
 	menu.add_icon_item(load(Library.ICON_OPEN) as Icon, tr("Open project"), 4)
-	Utils.set_menu_action_shortcut(menu, 4, tr("open_project"))
+	Utils.set_menu_action_shortcut(menu, 4, "open_project")
 
 	var recent_submenu: PopupMenu = PopupMenu.new()
 	recent_submenu.name = "RecentProjectsSubMenu"
@@ -490,7 +490,7 @@ func _create_info_popup_menu() -> void:
 	menu.add_separator()
 	menu.add_icon_item(load(Library.ICON_LINK) as Icon, tr("Website"), 4)
 	menu.add_icon_item(load(Library.ICON_HELP) as Icon, tr("About GoZen"), 5)
-	Utils.set_menu_action_shortcut(menu, 5, tr("Help"))
+	Utils.set_menu_action_shortcut(menu, 5, "help")
 
 	menu.id_pressed.connect(_on_info_popup_menu_id_pressed)
 

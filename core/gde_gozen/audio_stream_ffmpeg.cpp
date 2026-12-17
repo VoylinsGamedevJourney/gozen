@@ -44,6 +44,7 @@ int AudioStreamFFmpeg::open(const String& path, int stream_index) {
 
 		if (!avio_ctx) {
 			av_free(avio_ctx_buffer);
+			avformat_free_context(temp_format_ctx);
 			mutex->unlock();
 			_log_err("Failed to create avio_ctx");
 			return ERR_CANT_CREATE;

@@ -82,9 +82,10 @@ int Video::open(const String& video_path) {
 							   &FFmpeg::read_buffer_packet, nullptr, &FFmpeg::seek_buffer));
 
 		if (!avio_ctx) {
-			close();
 			av_free(avio_ctx_buffer);
 			avio_ctx_buffer = nullptr;
+			avformat_free_context(temp_format_ctx);
+			close();
 			_log_err("Failed to create avio_ctx");
 			return ERR_CANT_CREATE;
 		}
@@ -408,7 +409,7 @@ int Video::open(const String& video_path) {
 								? 0
 								: (int64_t)(av_stream->start_time * stream_time_base_video) - start_time_video;
 		frame_count = av_stream->nb_frames + std::max<int64_t>(0, std::llround(start_gap / average_frame_duration));
-	} else {
+	} else if (duration != AV_NOPTS_VALUE) {
 		// The container duration can include a lead from streams which don't get played.
 		int64_t lead = container_start == AV_NOPTS_VALUE || av_format_ctx->start_time == AV_NOPTS_VALUE
 						   ? 0
@@ -416,6 +417,12 @@ int Video::open(const String& video_path) {
 		frame_count = static_cast<int>(std::round(
 			(static_cast<double>(std::max<int64_t>(0, duration - lead)) / static_cast<double>(AV_TIME_BASE)) *
 			framerate));
+	} else {
+		int64_t start_gap = av_stream->start_time == AV_NOPTS_VALUE
+								? 0
+								: (int64_t)(av_stream->start_time * stream_time_base_video) - start_time_video;
+		int64_t total_ticks = (int64_t)(av_stream->duration * stream_time_base_video) + std::max<int64_t>(0, start_gap);
+		frame_count = static_cast<int>(std::max<int64_t>(0, std::llround(total_ticks / average_frame_duration)));
 	}
 
 	loaded = true;

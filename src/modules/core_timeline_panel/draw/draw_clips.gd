@@ -107,7 +107,7 @@ func _draw() -> void:
 			lod = 4
 
 		_audio_wave = wave_dict.get(lod, PackedFloat32Array()) as PackedFloat32Array
-		_has_visual_preview = clip_preview_mode != 0 and (clip.type & Type.GROUP_VISUAL) != 0
+		_has_visual_preview = clip_preview_mode != 0 and (clip.type & (Type.VIDEO | Type.IMAGE)) != 0
 
 		var is_muted: bool = TrackLogic.tracks[clip.track].is_muted or clip.effects.is_muted
 		var allow_preview_split: bool = false
@@ -119,7 +119,7 @@ func _draw() -> void:
 		# - Clip previews (Drawn behind audio waves when overlapping)
 		if clip_preview_mode != 0 and final_rect.size.x >= 4.0 and clip_rect.size.x >= 8.0:
 			var preview_rect: Rect2 = clip_rect
-			var is_preview_split: bool = _has_visual_preview and !_audio_wave.is_empty() and !is_muted and allow_preview_split
+			var is_preview_split: bool = _has_visual_preview and !_audio_wave.is_empty() and allow_preview_split
 			if is_preview_split:
 				preview_rect.size.y = clip_rect.size.y * (1.0 - WAVE_HEIGHT_RATIO)
 			_draw_clip_previews(clip, preview_rect, visible_rect, clip_preview_mode, !is_preview_split)

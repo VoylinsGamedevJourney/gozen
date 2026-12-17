@@ -11,7 +11,7 @@ nickname = "Shape"
 tooltip = "Choose between a solid color or a gradient shape."
 default_value = 0
 min_value = 0
-max_value = 11
+max_value = 8
 metadata/_custom_type_script = "uid://c68tgvx8rgvd4"
 
 [sub_resource type="Resource" id="Resource_ewleq"]

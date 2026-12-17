@@ -554,6 +554,10 @@ func _apply_preset(path: String, is_section: bool, is_visual: bool, effect: Effe
 			return
 
 		var new_effects: Array = []
+		if is_visual:
+			for existing: Effect in active_clip.effects.video:
+				if existing.id == "scene_effect_params":
+					new_effects.append(existing.deep_copy())
 		for effect_value: Variant in (data as Array):
 			var effect_id: String = (effect_value as Dictionary).get("id", "")
 			var new_effect: Effect
@@ -588,23 +592,29 @@ func _apply_preset(path: String, is_section: bool, is_visual: bool, effect: Effe
 		EffectsHandler._apply_param_exceptions(new_effect)
 		new_effect.set_default_keyframe()
 
+		var index: int = active_clip.effects.video.find(effect) if is_visual else active_clip.effects.audio.find(effect)
+		if index == -1:
+			return
 		var old_effect: Effect = effect.deep_copy()
 		old_effect.keyframes = effect.keyframes.duplicate(true)
 		UndoManager.create_action(tr("Apply effect preset"))
-
-		var index: int = active_clip.effects.video.find(effect) if is_visual else active_clip.effects.audio.find(effect)
 		UndoManager.add_do(_replace_effect.bind(active_clip, index, new_effect, is_visual))
 		UndoManager.add_undo(_replace_effect.bind(active_clip, index, old_effect, is_visual))
 		UndoManager.commit_action()
 
 
 func _apply_default_section_preset(is_visual: bool) -> void:
+	if not active_clip:
+		return
 	UndoManager.create_action(tr("Apply default preset"))
 	var old_effects: Array = _copy_effect_array(
 			active_clip.effects.video as Array if is_visual else active_clip.effects.audio as Array)
 
 	var new_effects: Array = []
 	if is_visual:
+		for existing: Effect in active_clip.effects.video:
+			if existing.id == "scene_effect_params":
+				new_effects.append(existing.deep_copy())
 		var transform_effect: Effect = (load(Library.EFFECT_VISUAL_TRANSFORM) as Effect).deep_copy()
 		for param: EffectParam in transform_effect.params:
 			if param.id == "pivot":

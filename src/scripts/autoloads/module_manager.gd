@@ -134,30 +134,25 @@ func _apply_modules() -> void:
 			var module_resource: Resource = load(module_tres)
 			if module_resource is GoZenModule:
 				loaded_gozen_modules.append(module_resource)
-	if !OS.has_feature("lite"):
+	if !OS.has_feature("lite") and !is_safe_mode:
 		var config_changed: bool = false
 		for filename: String in loaded_modules.keys():
 			if pending_filenames.has(filename):
 				continue
 
 			var module_config: Dictionary = loaded_modules[filename]
-			var installed_module_path: String = get_modules_global_path().path_join(filename)
-			if FileAccess.file_exists(installed_module_path):
-				var current_md5: String = FileAccess.get_md5(installed_module_path)
-				if !current_md5.is_empty() and str(module_config.get("md5", "")) != current_md5:
-					module_config["md5"] = current_md5
-					config_changed = true
+			if !module_config.get("enabled", false):
+				continue
 
-			if module_config.get("enabled", false):
-				for module: GoZenModule in loaded_gozen_modules:
-					if module.resource_path.get_base_dir().get_file() == filename.get_basename() or module.name.to_lower().replace(" ", "_") == filename.get_basename():
-						var module_version: String = module.get_version()
-						if module_config.get("name") == filename or str(module_config.get("version", "")) != module_version or str(module_config.get("description", "")) != module.description:
-							module_config["name"] = module.name
-							module_config["description"] = module.description
-							module_config["version"] = module_version
-							config_changed = true
-						break
+			for module: GoZenModule in loaded_gozen_modules:
+				if module.resource_path.get_base_dir().get_file() == filename.get_basename() or module.name.to_lower().replace(" ", "_") == filename.get_basename():
+					var module_version: String = module.get_version()
+					if module_config.get("name") == filename or str(module_config.get("version", "")) != module_version or str(module_config.get("description", "")) != module.description:
+						module_config["name"] = module.name
+						module_config["description"] = module.description
+						module_config["version"] = module_version
+						config_changed = true
+					break
 		if config_changed:
 			_save_config()
 
@@ -453,7 +448,8 @@ func _check_module_updates() -> void:
 
 		var security_issues: PackedStringArray = PCKChecker.submit(source_path)
 		if security_issues.is_empty():
-			return _apply_module_update(filename, module_config, source_path, new_md5)
+			_apply_module_update(filename, module_config, source_path, new_md5)
+			continue
 		show_security_popup(
 				str(module_config.get("name", filename)),
 				security_issues,

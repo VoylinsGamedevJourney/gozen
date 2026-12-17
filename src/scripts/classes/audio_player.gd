@@ -77,9 +77,11 @@ func cleanup() -> void:
 	if _using_pcm: _clear_pcm_preview()
 	_discard_pcm_job()
 	if player != null:
-		player.queue_free()
-	else:
-		player.free()
+		if player.is_inside_tree():
+			player.queue_free()
+		else:
+			player.free()
+		player = null
 	var actual_index: int = AudioServer.get_bus_index(bus_name)
 	if actual_index >= 0:
 		AudioServer.remove_bus(actual_index)
@@ -364,7 +366,7 @@ func _set_pcm_audio(audio_clip: ClipData, target_file: FileData, time_offset: fl
 		file.id, file.path, time_offset, stream_index, framerate, clip.effects.fade_audio, _pcm_source_mtime]
 	# Pitch is a whole-clip operation in the existing export pipeline.
 	for effect: Effect in clip.effects.audio:
-		if effect.is_enabled and effect.id == "pitch" and not effect.params.is_empty():
+		if effect.is_enabled and effect.id == "pitch" and !effect.audio_processor and not effect.params.is_empty():
 			key.append(effect.get_value(effect.params[0], 0))
 	# A changed source key invalidates both the cached audio and any old worker results.
 	if _pcm_key != key:

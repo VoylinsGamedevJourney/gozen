@@ -557,10 +557,18 @@ func _update_keyframe_all_button(effect: Effect, container: FoldableContainer, f
 	if !keyframe_all_button:
 		return
 
+	var is_solid_color: bool = false
+	if effect.id == "color":
+		var shape_param: EffectParam = get_param_by_id(effect, "color_shape")
+		if shape_param:
+			is_solid_color = (effect.get_value(shape_param, frame_nr) as int) == 0
+
 	var all_keyframed: bool = true
 	var has_keyframeable: bool = false
 	var all_smooth: bool = true
 	for param: EffectParam in effect.params:
+		if is_solid_color and param.id in ["color_2", "pos_1", "pos_2"]:
+			continue
 		if param.keyframeable:
 			has_keyframeable = true
 			var effect_keyframes: Dictionary = effect.keyframes.get(param.id, {}) as Dictionary

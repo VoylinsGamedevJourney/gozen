@@ -12,6 +12,7 @@ func _ready() -> void:
 	if OS.has_feature("lite"):
 		return # No commands for lite :p
 
+	set_message_translation(false)
 	register(Command.new(tr("Open editor settings"), PopupManager.open.bind(PopupManager.EDITOR_SETTINGS), "open_settings"))
 	register(Command.new(tr("Open project settings"), PopupManager.open.bind(PopupManager.PROJECT_SETTINGS), "open_project_settings"))
 	register(Command.new(tr("Open module manager"), PopupManager.open.bind(PopupManager.MODULE_MANAGER), ""))
@@ -80,6 +81,8 @@ func _ready() -> void:
 	register(Command.new(tr("About GoZen"), PopupManager.open.bind(PopupManager.CREDITS), "help"))
 
 	register(Command.new(tr("Toggle fullscreen preview"), PopupManager.open.bind(PopupManager.FULLSCREEN_PREVIEW), "toggle_fullscreen"))
+	set_message_translation(true)
+	_localize_commands()
 
 	Settings.on_localization_updated.connect(_localize_commands)
 

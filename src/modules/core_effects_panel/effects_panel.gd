@@ -158,7 +158,7 @@ func _get_drag_data_effect(pos: Vector2, data: DragDataEffect) -> Variant:
 	drag_data.is_visual = data.is_visual
 	drag_data.effect_index = index
 	drag_data.effect = data.effect
-	preview.text = tr("Moving: %s") + data.effect.nickname
+	preview.text = tr("Moving: %s") % data.effect.nickname
 	set_drag_preview(preview)
 	return drag_data
 
@@ -197,7 +197,18 @@ func _drop_effect(at_pos: Vector2, data: Variant, is_visual: bool, vbox: VBoxCon
 			var child: Control = vbox.get_child(index) as Control
 			if at_pos.y > child.position.y + (child.size.y / 2.0):
 				new_index = index - child_offset + 1
-		if new_index > old_index:
+		if is_visual:
+			var visual_indices: Array[int] = []
+			for i: int in active_clip.effects.video.size():
+				if active_clip.effects.video[i].id != "scene_effect_params":
+					visual_indices.append(i)
+			var old_slot: int = visual_indices.find(old_index)
+			if old_slot == -1:
+				return
+			if new_index > old_slot:
+				new_index -= 1
+			new_index = visual_indices[clampi(new_index, 0, visual_indices.size() - 1)]
+		elif new_index > old_index:
 			new_index -= 1
 
 		if old_index != new_index:
@@ -552,12 +563,12 @@ func _on_reset_text_effect() -> void:
 	var old_keyframes: Dictionary = Effect.duplicate_keyframes(text_effect.keyframes)
 
 	UndoManager.create_action(tr("Reset text effect"))
-	UndoManager.add_do(_reset_text_effect)
-	UndoManager.add_undo(_restore_text_effect_keyframes.bind(old_keyframes))
+	UndoManager.add_do(_reset_text_effect.bind(text_effect))
+	UndoManager.add_undo(_restore_text_effect_keyframes.bind(text_effect, old_keyframes))
 	UndoManager.commit_action()
 
-func _reset_text_effect() -> void:
-	var text_effect: Effect = active_file.text_effect
+
+func _reset_text_effect(text_effect: Effect) -> void:
 	text_effect.keyframes.clear()
 	text_effect.set_default_keyframe()
 	Project.unsaved_changes = true
@@ -565,8 +576,7 @@ func _reset_text_effect() -> void:
 	EffectsHandler.effects_updated.emit()
 
 
-func _restore_text_effect_keyframes(old_keyframes: Dictionary) -> void:
-	var text_effect: Effect = active_file.text_effect
+func _restore_text_effect_keyframes(text_effect: Effect, old_keyframes: Dictionary) -> void:
 	text_effect.keyframes = Effect.duplicate_keyframes(old_keyframes)
 	text_effect._cache_dirty = true
 	Project.unsaved_changes = true
@@ -664,8 +674,18 @@ func _on_switch_enabled(effect: Effect, is_visual: bool) -> void:
 	var index: int = EffectParamUI.get_effect_index(active_clip, effect, is_visual)
 	EffectsHandler.switch_enabled(active_clip, index, is_visual)
 
-	var container: Control = _vbox_visuals if is_visual else _vbox_audio
-	var child_index: int = index + (0 if is_visual else _get_audio_child_offset())
+	var container: Control = _vbox_audio
+	var child_index: int = index + _get_audio_child_offset()
+	if is_visual:
+		if effect.id == "scene_effect_params":
+			container = section_module
+			child_index = 0
+		else:
+			container = _vbox_visuals
+			child_index = index
+			for i: int in range(0, index):
+				if active_clip.effects.video[i].id == "scene_effect_params":
+					child_index -= 1
 	if !container or child_index < 0 or container.get_child_count() <= child_index:
 		return
 

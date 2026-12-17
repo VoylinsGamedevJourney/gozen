@@ -219,7 +219,7 @@ func _draw_preview_box(target_rect: Rect2) -> void:
 
 
 func _should_draw_wave_bottom_section(type_flags: int) -> bool:
-	if (type_flags & Type.GROUP_VISUAL) == 0:
+	if (type_flags & (Type.VIDEO | Type.IMAGE)) == 0:
 		return false
 	return (Settings.get_module_setting("core_timeline_panel", "clip_previews", 1) as int) != 0
 

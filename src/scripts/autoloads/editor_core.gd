@@ -313,7 +313,9 @@ func _prefetch_upcoming_clips() -> void:
 				continue
 
 			var file: FileData = FileLogic.get_data(upcoming_clip.file)
-			var video: Video = FileLogic.get_video_reader(file, index)
+			var video: Video = FileLogic.get_video_reader(file, index) if file else null
+			if !video:
+				continue
 			var video_id: int = video.get_instance_id()
 			if active_tasks.has(video_id):
 				continue

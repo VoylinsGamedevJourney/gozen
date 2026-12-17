@@ -233,7 +233,7 @@ func _generate_thumb(file: FileData, try: int = 0) -> void:
 		Type.IMAGE: image = Image.load_from_file(file.path)
 		Type.AUDIO: image = FileLogic.generate_audio_thumb(file)
 		Type.VIDEO: image = _get_video_thumb(file)
-		Type.SCENE: image = _get_default_thumb(Library.THUMB_DEFAULT_SCENE).get_image()
+		Type.SCENE: image = (load(Library.THUMB_DEFAULT_SCENE) as Texture2D).get_image()
 
 	if !image:
 		if try < 2:
@@ -255,6 +255,7 @@ func _on_audio_wave_generated(file: FileData) -> void:
 		# Remove the potentially flat/empty cached thumbnail data.
 		Threader.mutex.lock()
 		if data.has(file.path):
+			thumb_cache.erase(folder_files.path_join(FILE_NAME % data[file.path]))
 			if !data.erase(file.path):
 				_error("Couldn't erase '%s' from data!" % file.path)
 			_save_data()

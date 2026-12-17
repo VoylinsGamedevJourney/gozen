@@ -269,6 +269,8 @@ func _find_closest_keyframe(target_frame: int) -> int:
 
 func set_zoom(new_zoom: float, global_mouse_x: float = -1.0) -> void:
 	var scroll: ScrollContainer = get_parent() as ScrollContainer
+	if not scroll:
+		return
 	var old_zoom: float = zoom
 	var clamped_new_zoom: float = clampf(new_zoom, MIN_ZOOM, MAX_ZOOM)
 	if clamped_new_zoom == old_zoom:

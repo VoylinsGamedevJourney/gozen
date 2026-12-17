@@ -17,6 +17,7 @@ var param_position_2: EffectParam
 var _drag_index: int = -1
 var _hovered_index: int = -1
 var _drag_start_value: Vector2i = Vector2i.ZERO
+var _drag_target_frame: int = 0
 var _drag_had_keyframe: bool = false
 var _drag_has_moved: bool = false
 
@@ -64,7 +65,7 @@ func _input_mouse_motion(event: InputEventMouseMotion, control: Control, frame: 
 				project_position = anchor_position + Vector2.from_angle(snapped_angle) * offset.length()
 
 		var param_id: String = "pos_1" if _drag_index == 0 else "pos_2"
-		_set_keyframe_raw(frame, param_id, Vector2i(roundi(project_position.x), roundi(project_position.y)))
+		_set_keyframe_raw(_drag_target_frame, param_id, Vector2i(roundi(project_position.x), roundi(project_position.y)))
 		control.queue_redraw()
 		control.accept_event()
 	else:
@@ -80,7 +81,11 @@ func _input_mouse_button_left(event: InputEventMouseButton, control: Control, fr
 		if _hovered_index != -1:
 			var param_id: String = "pos_1" if _hovered_index == 0 else "pos_2"
 			var position_keyframes: Dictionary = effect.keyframes.get(param_id, {}) as Dictionary
-			_drag_had_keyframe = position_keyframes.size() <= 1 or position_keyframes.has(frame)
+			if position_keyframes.size() == 1:
+				_drag_target_frame = position_keyframes.keys()[0] as int
+			else:
+				_drag_target_frame = 0 if position_keyframes.is_empty() else frame
+			_drag_had_keyframe = position_keyframes.has(_drag_target_frame)
 			_drag_has_moved = false
 			_drag_index = _hovered_index
 			_drag_start_value = Vector2i(effect.get_value(param_position_1 if _hovered_index == 0 else param_position_2, frame) as Vector2i)
@@ -90,9 +95,9 @@ func _input_mouse_button_left(event: InputEventMouseButton, control: Control, fr
 			var param_id: String = "pos_1" if _drag_index == 0 else "pos_2"
 			var final_value: Vector2i = Vector2i(effect.get_value(param_position_1 if _drag_index == 0 else param_position_2, frame) as Vector2i)
 			if _drag_had_keyframe:
-				_set_keyframe_raw(frame, param_id, _drag_start_value)
+				_set_keyframe_raw(_drag_target_frame, param_id, _drag_start_value)
 			else:
-				_erase_keyframe_raw(frame, param_id)
+				_erase_keyframe_raw(_drag_target_frame, param_id)
 			EffectsHandler.update_param(clip, -2, true, param_id, final_value, false)
 		_drag_index = -1
 		_drag_has_moved = false
@@ -135,12 +140,7 @@ func _set_keyframe_raw(frame: int, param_id: String, value: Variant) -> void:
 	if !effect.keyframes.has(param_id):
 		effect.keyframes[param_id] = {}
 
-	var target_frame: int = frame
-	var param_keyframes: Dictionary = effect.keyframes[param_id] as Dictionary
-	if param_keyframes.size() <= 1 and !param_keyframes.has(frame):
-		target_frame = 0
-
-	effect.keyframes[param_id][target_frame] = value
+	effect.keyframes[param_id][frame] = value
 	effect._cache_dirty = true
 	EffectsHandler.effects_updated.emit()
 
@@ -167,6 +167,8 @@ func _project_to_control(project_position: Vector2, control: Control) -> Vector2
 
 
 func _control_to_project(control_position: Vector2, control: Control) -> Vector2:
+	if control.size.x <= 0.0 or control.size.y <= 0.0:
+		return Vector2.ZERO
 	var ratio: Vector2 = Vector2(Project.data.resolution) / control.size
 	return control_position * ratio
 

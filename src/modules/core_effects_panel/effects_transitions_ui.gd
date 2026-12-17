@@ -68,8 +68,10 @@ func update_ui_values(transition_vbox: VBoxContainer) -> void:
 		if spinbox:
 			var value: int = fade_data[1] as int
 			var opposite_fade: int = fade_data[2] as int
+			spinbox.set_block_signals(true)
 			spinbox.max_value = maxi(0, active_clip.duration - opposite_fade)
-			spinbox.set_value_no_signal(value)
+			spinbox.value = value
+			spinbox.set_block_signals(false)
 			if spinbox.get_parent().has_node("TitleHBox/ResetButton"):
 				(spinbox.get_parent().get_node("TitleHBox/ResetButton") as Control).visible = (value != 0)
 

@@ -273,7 +273,8 @@ func _on_update_encoder_status(status: Status) -> void:
 	if progress_int == last_displayed_progress and status == Status.FRAMES_SEND:
 		return
 	last_displayed_progress = progress_int
-	progress_overlay.update(progress_int, status_str)
+	if progress_overlay != null:
+		progress_overlay.update(progress_int, status_str)
 
 
 func _render_finished() -> void:

@@ -57,9 +57,10 @@ int VideoThumbnailer::generate_thumb_sheets(const String& video_path, const Stri
 							   &FFmpeg::read_buffer_packet, nullptr, &FFmpeg::seek_buffer));
 
 		if (!avio_ctx) {
-			_close();
 			av_free(avio_ctx_buffer);
 			avio_ctx_buffer = nullptr;
+			avformat_free_context(temp_format_ctx);
+			_close();
 			_log_err("Failed to create avio_ctx");
 			return ERR_CANT_CREATE;
 		}
@@ -321,17 +322,20 @@ int VideoThumbnailer::generate_thumb_sheets(const String& video_path, const Stri
 		}
 
 		if (thumb_image.is_null() || thumb_image->is_empty()) {
-			continue;
+			thumb_image = last_thumb_image;
+		} else {
+			last_thumb_image = thumb_image;
 		}
-		last_thumb_image = thumb_image;
 
-		const int column = thumb_index_in_sheet % SHEET_COLUMNS;
-		const int row = thumb_index_in_sheet / SHEET_COLUMNS;
-		const int offset_x = (THUMB_WIDTH - thumb_image->get_width()) / 2;
-		const int offset_y = (THUMB_HEIGHT - thumb_image->get_height()) / 2;
+		if (thumb_image.is_valid() && !thumb_image->is_empty()) {
+			const int column = thumb_index_in_sheet % SHEET_COLUMNS;
+			const int row = thumb_index_in_sheet / SHEET_COLUMNS;
+			const int offset_x = (THUMB_WIDTH - thumb_image->get_width()) / 2;
+			const int offset_y = (THUMB_HEIGHT - thumb_image->get_height()) / 2;
 
-		sheet_image->blit_rect(thumb_image, Rect2i(0, 0, thumb_image->get_width(), thumb_image->get_height()),
-							   Vector2i(column * THUMB_WIDTH + offset_x, row * THUMB_HEIGHT + offset_y));
+			sheet_image->blit_rect(thumb_image, Rect2i(0, 0, thumb_image->get_width(), thumb_image->get_height()),
+								   Vector2i(column * THUMB_WIDTH + offset_x, row * THUMB_HEIGHT + offset_y));
+		}
 		thumb_index_in_sheet++;
 
 		if (thumb_index_in_sheet >= THUMBS_PER_SHEET) {

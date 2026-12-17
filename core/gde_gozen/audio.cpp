@@ -244,6 +244,7 @@ PackedByteArray Audio::get_audio_data(String file_path, int stream_index, double
 							   &FFmpeg::read_buffer_packet, nullptr, &FFmpeg::seek_buffer));
 		if (!avio_ctx) {
 			av_free(avio_ctx_buffer);
+			avformat_free_context(format_ctx);
 			_log_err("Failed to create avio_ctx");
 			return data;
 		}

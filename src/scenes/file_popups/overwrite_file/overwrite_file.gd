@@ -8,7 +8,7 @@ signal confirmed
 
 
 
-func set_data() -> void:
+func _ready() -> void:
 	confirm_button.grab_focus()
 
 

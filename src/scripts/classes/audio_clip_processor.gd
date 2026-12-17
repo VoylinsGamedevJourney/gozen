@@ -61,7 +61,7 @@ static func prepare_audio(clip: ClipData, info: Dictionary, framerate: float) ->
 	# Apply static effects.
 	for effect: Effect in clip.effects.audio:
 		if not effect.is_enabled: continue
-		if effect.id == "pitch":
+		if effect.id == "pitch" and !effect.audio_processor and not effect.params.is_empty():
 			var pitch_scale: float = effect.get_value(effect.params[0], 0)
 			if not is_equal_approx(pitch_scale, 1.0):
 				audio_data = Audio.apply_pitch(audio_data, pitch_scale)

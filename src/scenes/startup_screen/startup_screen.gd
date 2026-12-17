@@ -234,7 +234,7 @@ func _build_recent_projects_ui() -> void:
 		date_label.add_theme_font_size_override("font_size", 12)
 		vbox.add_child(date_label)
 
-		var tooltip: String = "%s\n%s\n" + tr("Modified: %s") % [data.title, data.path, mod_date_str]
+		var tooltip: String = "%s\n%s\n%s" % [data.title, data.path, tr("Modified: %s") % mod_date_str]
 		project_button.tooltip_text = tooltip
 		recent_projects_flow.add_child(project_button)
 	# Set the focus on the first project so it can be opened with enter.

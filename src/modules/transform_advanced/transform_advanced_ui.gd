@@ -162,6 +162,7 @@ func _on_param_selected(index: int) -> void:
 	selected_keyframe = -1
 	drag_mode = HoverType.NONE
 
+	_sync_from_main_keyframes()
 	_update_bounds()
 	_update_graph_size()
 	_update_keyframe_spinboxes()
@@ -207,7 +208,12 @@ func _sync_from_main_keyframes() -> void:
 			changed = true
 			continue
 
-		for check_frame: int in frames_to_check:
+		var component_frames: Array[int] = frames_to_check.duplicate()
+		for frame_nr: int in advanced_keyframes:
+			if frame_nr not in component_frames:
+				component_frames.append(frame_nr)
+
+		for check_frame: int in component_frames:
 			if not main_keyframes.has(check_frame) and advanced_keyframes.has(check_frame):
 				advanced_keyframes.erase(check_frame)
 				_set_advanced_keyframes(advanced_keyframes, component)
@@ -619,9 +625,9 @@ func _on_graph_mouse_button_left(event: InputEventMouseButton) -> void:
 
 			UndoManager.create_action("Add Keyframe")
 			UndoManager.add_do(_swap_state.bind(
-					current_param_id, new_advanced_state, new_baked_keyframes))
+					effect, current_param_id, new_advanced_state, new_baked_keyframes))
 			UndoManager.add_undo(_swap_state.bind(
-					current_param_id, old_advanced_state, old_baked_keyframes))
+					effect, current_param_id, old_advanced_state, old_baked_keyframes))
 			UndoManager.commit_action()
 
 			selected_keyframe = frame_nr
@@ -655,19 +661,21 @@ func _on_graph_mouse_button_left(event: InputEventMouseButton) -> void:
 		graph.queue_redraw()
 	else: # Released.
 		if drag_mode in [HoverType.KEYFRAME, HoverType.HANDLE_IN, HoverType.HANDLE_OUT]:
+			drag_mode = HoverType.NONE
 			var new_advanced_state: Dictionary = _capture_advanced_state()
 
 			@warning_ignore("unsafe_method_access")
 			var new_baked_keyframes: Dictionary = effect.keyframes.get(current_param_id, {}).duplicate(true)
-			_restore_advanced_state(drag_start_keyframes_advanced)
-			effect.keyframes[current_param_id] = drag_start_keyframes
+			if new_advanced_state != drag_start_keyframes_advanced or new_baked_keyframes != drag_start_keyframes:
+				_restore_advanced_state(drag_start_keyframes_advanced)
+				effect.keyframes[current_param_id] = drag_start_keyframes
 
-			UndoManager.create_action("Edit Keyframe Curve")
-			UndoManager.add_do(_swap_state.bind(
-					current_param_id, new_advanced_state, new_baked_keyframes))
-			UndoManager.add_undo(_swap_state.bind(
-					current_param_id, drag_start_keyframes_advanced, drag_start_keyframes))
-			UndoManager.commit_action()
+				UndoManager.create_action("Edit Keyframe Curve")
+				UndoManager.add_do(_swap_state.bind(
+						effect, current_param_id, new_advanced_state, new_baked_keyframes))
+				UndoManager.add_undo(_swap_state.bind(
+						effect, current_param_id, drag_start_keyframes_advanced, drag_start_keyframes))
+				UndoManager.commit_action()
 		elif _is_scrubbing:
 			EditorCore.finish_scrub()
 		drag_mode = HoverType.NONE
@@ -694,9 +702,9 @@ func _on_graph_mouse_button_right() -> void:
 
 	UndoManager.create_action("Delete Keyframe")
 	UndoManager.add_do(_swap_state.bind(
-			current_param_id, new_advanced_state, new_baked_keyframes))
+			effect, current_param_id, new_advanced_state, new_baked_keyframes))
 	UndoManager.add_undo(_swap_state.bind(
-			current_param_id, old_advanced_state, old_baked_keyframes))
+			effect, current_param_id, old_advanced_state, old_baked_keyframes))
 	UndoManager.commit_action()
 
 	if selected_keyframe == hovered_frame:
@@ -742,9 +750,9 @@ func _on_graph_mouse_motion(event: InputEventMouseMotion) -> void:
 			sorted_frames.sort()
 
 		var index: int = sorted_frames.find(drag_frame)
-		new_frame = clampi(new_frame,
-				sorted_frames[index-1] + 1 if index > 0 else 0,
-				sorted_frames[index+1] - 1 if index < sorted_frames.size()-1 else maxi(0, clip.duration - 1))
+		var min_frame: int = sorted_frames[index - 1] + 1 if index > 0 else 0
+		var max_frame: int = sorted_frames[index + 1] - 1 if index < sorted_frames.size() - 1 else maxi(0, clip.duration - 1)
+		new_frame = clampi(new_frame, min_frame, maxi(min_frame, max_frame))
 
 		var new_value: float = _y_to_value(event.position.y)
 		var param: EffectParam = _get_current_param()
@@ -898,7 +906,7 @@ func _update_keyframe_spinboxes() -> void:
 	var sorted_frames: Array[int] = _get_sorted_advanced_keyframes()
 	var keyframe_index: int = sorted_frames.find(selected_keyframe)
 	var min_frame: int = sorted_frames[keyframe_index - 1] + 1 if keyframe_index > 0 else 0
-	var max_frame: int = (
+	var max_frame: int = maxi(min_frame,
 			sorted_frames[keyframe_index + 1] - 1
 			if keyframe_index < sorted_frames.size() - 1
 			else maxi(0, clip.duration - 1))
@@ -952,7 +960,7 @@ func _on_frame_spinbox_value_changed(value: float) -> void:
 	var sorted_frames: Array[int] = _get_sorted_advanced_keyframes()
 	var keyframe_index: int = sorted_frames.find(selected_keyframe)
 	var min_frame: int = sorted_frames[keyframe_index - 1] + 1 if keyframe_index > 0 else 0
-	var max_frame: int = (
+	var max_frame: int = maxi(min_frame,
 			sorted_frames[keyframe_index + 1] - 1
 			if keyframe_index < sorted_frames.size() - 1
 			else maxi(0, clip.duration - 1))
@@ -982,9 +990,9 @@ func _on_frame_spinbox_value_changed(value: float) -> void:
 	selected_keyframe = new_frame
 	UndoManager.create_action("Move Keyframe")
 	UndoManager.add_do(_swap_state.bind(
-			current_param_id, new_advanced_state, new_baked_keyframes))
+			effect, current_param_id, new_advanced_state, new_baked_keyframes))
 	UndoManager.add_undo(_swap_state.bind(
-			current_param_id, old_advanced_state, old_baked_keyframes))
+			effect, current_param_id, old_advanced_state, old_baked_keyframes))
 	UndoManager.commit_action()
 
 
@@ -1032,23 +1040,21 @@ func _on_value_spinbox_value_changed(value: float) -> void:
 	var action_name: String = "Edit Keyframe Value_%s_%s_%d" % [current_param_id, current_component, selected_keyframe]
 	UndoManager.create_action(action_name, UndoRedo.MERGE_ENDS)
 	UndoManager.add_do(_swap_state.bind(
-			current_param_id, new_advanced_state, new_baked_keyframes))
+			effect, current_param_id, new_advanced_state, new_baked_keyframes))
 	UndoManager.add_undo(_swap_state.bind(
-			current_param_id, old_advanced_state, old_baked_keyframes))
+			effect, current_param_id, old_advanced_state, old_baked_keyframes))
 	UndoManager.commit_action()
 
 
-func _swap_state(param_id: String, advanced_by_component: Dictionary, baked_keyframes: Dictionary) -> void:
-	_restore_advanced_state(advanced_by_component, param_id)
+static func _swap_state(target_effect: Effect, param_id: String, advanced_by_component: Dictionary, baked_keyframes: Dictionary) -> void:
+	for storage_component: String in advanced_by_component:
+		var hidden_id: String = "_adv_" + param_id + "_" + str(storage_component)
+		target_effect.keyframes[hidden_id] = (advanced_by_component[storage_component] as Dictionary).duplicate(true)
 	if baked_keyframes.is_empty():
-		effect.keyframes.erase(param_id)
+		target_effect.keyframes.erase(param_id)
 	else:
-		effect.keyframes[param_id] = baked_keyframes.duplicate(true)
-	effect._cache_dirty = true
-	if selected_keyframe != -1 and not _get_advanced_keyframes().has(selected_keyframe):
-		selected_keyframe = -1
-	_update_keyframe_spinboxes()
-	graph.queue_redraw()
+		target_effect.keyframes[param_id] = baked_keyframes.duplicate(true)
+	target_effect._cache_dirty = true
 	EffectsHandler.effects_updated.emit()
 
 
