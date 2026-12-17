@@ -255,7 +255,7 @@ def main() -> ExitCode:
         _print_options("Do you want to (re)compile ffmpeg?", ["yes", "no"]) == "yes"
     )
 
-    if _print_options("Clean Scons?", ["yes", "no"]) == 1:
+    if _print_options("Clean Scons?", ["yes", "no"]) == "yes":
         subprocess.run(["scons", "--clean"], cwd="./")
 
     # Install dependencies
