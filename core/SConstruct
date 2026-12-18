@@ -25,36 +25,14 @@ if "linux" in platform and arch == "arm64":
 
 
 env.Append(
-    CPPPATH=[
-        f"ffmpeg/bin_{platform}/include",
-        f"ffmpeg/bin_{platform}/dav1d/include",
-        f"ffmpeg/bin_{platform}/svtav1/include",
-        f"ffmpeg/bin_{platform}/x264/include",
-        f"ffmpeg/bin_{platform}/mp3lame/include",
-        f"ffmpeg/bin_{platform}/ogg/include",
-        f"ffmpeg/bin_{platform}/opus/include",
-        f"ffmpeg/bin_{platform}/vorbis/include",
-        f"ffmpeg/bin_{platform}/vpx/include",
-    ],
-    LIBPATH=[
-        f"ffmpeg/bin_{platform}/lib",
-        f"ffmpeg/bin_{platform}/dav1d/lib",
-        f"ffmpeg/bin_{platform}/svtav1/lib",
-        f"ffmpeg/bin_{platform}/x264/lib",
-        f"ffmpeg/bin_{platform}/mp3lame/lib",
-        f"ffmpeg/bin_{platform}/ogg/lib",
-        f"ffmpeg/bin_{platform}/opus/lib",
-        f"ffmpeg/bin_{platform}/vorbis/lib",
-        f"ffmpeg/bin_{platform}/vpx/lib",
-    ],
-)
+        CPPPATH=[f"gozen_ffmpeg/bin/{platform}_{arch}/include"],
+        LIBPATH=[f"gozen_ffmpeg/bin/{platform}_{arch}/lib"])
 
 
 if "linux" in platform and use_system == "yes":
     env.Append(
         CPPPATH=["/usr/include/ffmpeg/"],
-        LIBS=LIBS_COMMON,
-    )
+        LIBS=LIBS_COMMON)
 elif "linux" in platform:
     march_flags = {"x86_64": "x86-64", "arm64": "armv8-a"}
 

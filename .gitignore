@@ -10,6 +10,7 @@ aom_build
 *.os*
 *.os
 *.os
+*.o
 
 *.sh
 *.exe
@@ -23,11 +24,10 @@ core/opus_src
 core/svtav1_src
 core/vorbis_src
 core/vpx_src
+core/x264_src
 .github/Archive.zip
 
 bin
-core/x264_src
-core/x265_src
 
 *.zip
 
@@ -41,3 +41,4 @@ result-*
 # Ignore NixOS interactive test driver history
 **/.nixos-test-history
 /core/dav1d_src
+/core/godot_cpp/gen

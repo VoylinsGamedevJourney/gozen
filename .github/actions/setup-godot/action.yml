@@ -56,19 +56,19 @@ runs:
 
         # Editor
         echo "Downloading Godot Editor (Windows)..."
-        curl -L -o godot_win.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_win64.exe.zip"
-        unzip -q -o godot_win.zip
-        mv Godot_v${GODOT_VERSION}_win64.exe "$INSTALL_DIR/godot.exe"
-        rm godot_win.zip
+        curl -fsSL -o godot_win.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_win64.exe.zip"
+        powershell.exe -NoProfile -Command "Expand-Archive -Path 'godot_win.zip' -DestinationPath '.' -Force"
+        mv "Godot_v${GODOT_VERSION}_win64.exe" "$INSTALL_DIR/godot.exe"
+        rm -f godot_win.zip
 
         # Templates
         APPDATA_PATH=$(cygpath "$APPDATA")/Godot/export_templates/${TEMPLATE_VERSION}
         echo "Downloading Templates (Windows)..."
-        curl -L -o templates.tpz "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+        curl -fsSL -o templates.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
         mkdir -p "$APPDATA_PATH"
-        unzip -q -o templates.tpz -d temp_templates
+        powershell.exe -NoProfile -Command "Expand-Archive -Path 'templates.zip' -DestinationPath 'temp_templates' -Force"
         mv temp_templates/templates/* "$APPDATA_PATH"/
-        rm -rf temp_templates templates.tpz
+        rm -rf temp_templates templates.zip
 
     - name: Add Godot to PATH (Windows)
       if: inputs.os == 'windows'
@@ -82,17 +82,21 @@ runs:
         GODOT_VERSION: ${{ inputs.godot-version }}
       run: |
         TEMPLATE_VERSION="${GODOT_VERSION/-/.}"
+        MACOS_ARCH=$(uname -m)
 
         echo "Downloading Godot Editor..."
-        curl -L -o godot_macos.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.universal.zip"
+        if ! curl -fsSL -o godot_macos.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.${MACOS_ARCH}.zip"; then
+          curl -fsSL -o godot_macos.zip "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_macos.universal.zip"
+        fi
         unzip -q -o godot_macos.zip
+        sudo rm -rf /Applications/Godot.app
         sudo mv Godot.app /Applications/Godot.app
-        rm godot_macos.zip
+        rm -f godot_macos.zip
 
         TEMPLATES_PATH=~/Library/Application\ Support/Godot/export_templates/${TEMPLATE_VERSION}
 
         echo "Downloading Export Templates..."
-        curl -L -o godot_templates.tpz "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
+        curl -fsSL -o godot_templates.tpz "https://github.com/godotengine/godot-builds/releases/download/${GODOT_VERSION}/Godot_v${GODOT_VERSION}_export_templates.tpz"
 
         mkdir -p "$TEMPLATES_PATH"
         unzip -q -o godot_templates.tpz -d /tmp/godot_templates

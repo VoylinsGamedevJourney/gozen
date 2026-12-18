@@ -1,8 +1,4 @@
-[submodule "core/godot_cpp"]
-	path = core/godot_cpp
-	url = https://github.com/godotengine/godot-cpp.git
-	ignore = dirty
-[submodule "core/ffmpeg"]
-	path = core/ffmpeg
-	url = https://github.com/FFmpeg/FFmpeg.git
+[submodule "core/gozen_ffmpeg"]
+	path = core/gozen_ffmpeg
+	url = https://codeberg.org/gozen/gozen_core
 	ignore = dirty

@@ -10,6 +10,10 @@ on:
         description: The Godot version to use
         type: string
         default: '4.8-stable'
+      ffmpeg_run_id:
+        description: Optional gozen_core workflow run ID (leave empty for latest)
+        type: string
+        default: ''
   workflow_call:
     inputs:
       version:
@@ -18,53 +22,24 @@ on:
       godot_version:
         description: The Godot version to use
         type: string
+      ffmpeg_run_id:
+        description: Optional gozen_core workflow run ID (leave empty for latest)
+        type: string
+        default: ''
 
 env:
   APP_NAME: GoZen
-  PATH_FFMPEG: core/ffmpeg/bin_linux
+  FFMPEG_REPO: VoylinsGamedevJourney/gozen_core
+  PATH_FFMPEG: core/gozen_ffmpeg/bin/linux_x86_64
   PATH_EXPORT: bin/linux_x86_64
 
 run-name: "Build GoZen Linux Release: v${{ inputs.version }} by @${{ github.actor }}"
 
 jobs:
-# Start FFMPEG build
-  ffmpeg-compile-x86_64:
-    name: Compile FFmpeg - Linux x86_64
-    runs-on: ubuntu-22.04
-    steps:
-      - name: Installing dependencies
-        run: |
-          sudo add-apt-repository ppa:git-core/ppa
-          sudo apt update
-
-          sudo apt-get install -y git git-svn bash yasm nasm python3 python3-pip scons gcc diffutils make wget unzip tar \
-          cmake autoconf automake libtool ninja-build pkg-config \
-          binutils-aarch64-linux-gnu gcc-aarch64-linux-gnu \
-          libnuma-dev fuse libfuse2 desktop-file-utils patchelf meson
-
-      - name: Checkout submodules
-        uses: actions/checkout@v5
-        with:
-          submodules: recursive
-
-      - name: Compile FFmpeg
-        run: |
-          export PKG_CONFIG_PATH=/usr/lib/x86_64-linux-gnu/pkgconfig:$PKG_CONFIG_PATH
-          python -m core.build_ffmpeg --platform linux --arch x86_64 --threads 4
-
-      - name: Upload artifact
-        uses: actions/upload-artifact@v6
-        with:
-          name: ffmpeg_linux_x86_64
-          path: ${{ env.PATH_FFMPEG }}
-          retention-days: 1
-# End FFMPEG
-
-# Start GDExtension
+# Start GDExtension.
   build-gde:
     name: Build Linux GDE (${{ matrix.target }})
     runs-on: ubuntu-22.04
-    needs: ffmpeg-compile-x86_64
     defaults:
       run:
         shell: bash
@@ -79,20 +54,40 @@ jobs:
             target: template_release
             scons_flags: platform=linux arch=x86_64
     steps:
-      - name: Checkout submodules
+      - name: Checkout repository
         uses: actions/checkout@v5
-        with:
-          submodules: recursive
 
       # Setting up environment.
       - name: Setup Linux dependencies
         uses: ./.github/actions/setup-linux-deps
 
-      # Fetch FFmpeg.
+      # Find latest non-expired FFmpeg artifact run in gozen-ffmpeg.
+      - name: Resolve FFmpeg artifact run ID
+        id: resolve-ffmpeg-run
+        env:
+          GH_TOKEN: ${{ secrets.FFMPEG_ARTIFACT_TOKEN }}
+          REQUESTED_RUN_ID: ${{ inputs.ffmpeg_run_id }}
+        run: |
+          if [ -n "$REQUESTED_RUN_ID" ]; then
+            WORKFLOW_RUN_ID="$REQUESTED_RUN_ID"
+          else
+            WORKFLOW_RUN_ID=$(gh api \
+              "repos/${{ env.FFMPEG_REPO }}/actions/artifacts?name=ffmpeg_linux_x86_64&per_page=20" \
+              --jq '[.artifacts[] | select(.expired == false)] | .[0].workflow_run.id // empty')
+          fi
+          if [ -z "$WORKFLOW_RUN_ID" ]; then
+            echo "Error: No non-expired ffmpeg_linux_x86_64 artifact found in ${{ env.FFMPEG_REPO }}." >&2
+            exit 1
+          fi
+          echo "workflow_run_id=$WORKFLOW_RUN_ID" >> "$GITHUB_OUTPUT"
+
       - name: Download FFmpeg
         uses: actions/download-artifact@v8
         with:
           name: ffmpeg_linux_x86_64
+          repository: ${{ env.FFMPEG_REPO }}
+          run-id: ${{ steps.resolve-ffmpeg-run.outputs.workflow_run_id }}
+          github-token: ${{ secrets.FFMPEG_ARTIFACT_TOKEN }}
           path: ${{ env.PATH_FFMPEG }}
 
       # Compile.
@@ -100,25 +95,22 @@ jobs:
         working-directory: ./core
         run: scons -j$(nproc) target=${{ matrix.target }} ${{ matrix.scons_flags }}
 
-      # Upload
+      # Upload.
       - name: Upload artifact
         uses: actions/upload-artifact@v6
         with:
           name: linux_gde_${{ matrix.target }}_x86_64
           path: bin/linux_x86_64
           retention-days: 1
-# End GDExtension
+# End GDExtension.
 
-# Start full build
+# Start full build.
   export-gozen:
     name: Export linux
     needs: build-gde
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v5
-        with:
-          submodules: recursive
-
       - uses: ./.github/actions/setup-linux-deps
       - uses: ./.github/actions/setup-godot
         with:
@@ -215,18 +207,15 @@ jobs:
         with:
           name: GoZen_AppImage
           path: ${{ env.APP_NAME }}.AppImage
-# End full build
+# End full build.
 
-# Start lite build
+# Start lite build.
   export-gozen-lite:
     name: Export linux lite
     needs: build-gde
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v5
-        with:
-          submodules: recursive
-
       - uses: ./.github/actions/setup-linux-deps
       - uses: ./.github/actions/setup-godot
         with:
@@ -323,4 +312,4 @@ jobs:
         with:
           name: GoZen_AppImage_lite
           path: ${{ env.APP_NAME }}_lite.AppImage
-# End lite build
+# End lite build.

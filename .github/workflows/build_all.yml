@@ -1,5 +1,4 @@
 name: GoZen build all platforms
-
 on:
   workflow_dispatch:
     inputs:
@@ -13,6 +12,11 @@ on:
         type: string
         default: '4.8-stable'
         required: true
+      ffmpeg_run_id:
+        description: Optional gozen_core workflow run ID (leave empty for latest)
+        type: string
+        default: ''
+        required: false
 
 permissions:
   actions: write
@@ -26,6 +30,7 @@ jobs:
     with:
       version: ${{ inputs.version }}
       godot_version: ${{ inputs.godot_version }}
+      ffmpeg_run_id: ${{ inputs.ffmpeg_run_id }}
     secrets: inherit
 
   build-macos:
@@ -34,6 +39,7 @@ jobs:
     with:
       version: ${{ inputs.version }}
       godot_version: ${{ inputs.godot_version }}
+      ffmpeg_run_id: ${{ inputs.ffmpeg_run_id }}
     secrets: inherit
 
   build-windows:
@@ -42,4 +48,5 @@ jobs:
     with:
       version: ${{ inputs.version }}
       godot_version: ${{ inputs.godot_version }}
+      ffmpeg_run_id: ${{ inputs.ffmpeg_run_id }}
     secrets: inherit

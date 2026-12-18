@@ -30,7 +30,7 @@ import subprocess
 import sys
 from enum import IntEnum
 
-from core import build_ffmpeg, utils
+from core import utils
 
 DEFAULT_THREADS: int = os.cpu_count() or 4
 
@@ -197,14 +197,19 @@ def install_windows_deps() -> ExitCode:
 
 
 def git_check() -> None:
+    submodule_build_script = os.path.join("gozen_ffmpeg", "build_ffmpeg.py")
+    if os.path.exists(submodule_build_script):
+        return
+
     match _print_options(
-        "Init submodules (If this is a fresh git clone, you should pick initialize)",
-        ["no", "initialize"]
-        ):
+        "FFmpeg submodule is missing. Initialize core/gozen_ffmpeg?",
+        ["initialize", "no"],
+    ):
         case "initialize":
             subprocess.run(
                 [utils.GIT_PATH, "submodule", "update", "--init", "--recursive"],
-                cwd="./",
+                cwd="..",
+                check=True,
             )
 
 
@@ -272,10 +277,19 @@ def main() -> ExitCode:
 
     start_time = datetime.datetime.now()
 
-    # Compile ffmpeg
+     # Compile ffmpeg
     if should_compile_ffmpeg:
-        build_ffmpeg.compile_ffmpeg(target_platform, arch, int(threads))
+        from core.gozen_ffmpeg import build_ffmpeg
 
+        runtime_output_directory = os.path.abspath(
+            os.path.join("..", "bin", f"{target_platform}_{arch}")
+        )
+        build_ffmpeg.compile_ffmpeg(
+            target_platform,
+            arch,
+            int(threads),
+            runtime_output_directory=runtime_output_directory,
+        )
     print(f"Built ffmpeg in {str_dt(datetime.datetime.now() - start_time)}\n")
 
     # Compile GDE GoZen
