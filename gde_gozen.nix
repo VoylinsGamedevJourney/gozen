@@ -11,6 +11,11 @@
   autoPatchelfHook,
   ffmpeg-full,
 }:
+let
+  arch = "x86_64";
+  platform = "linux";
+  ffmpegPath = "./gozen_ffmpeg/bin/${platform}_${arch}";
+in
 stdenv.mkDerivation {
   pname = "gde-gozen";
   inherit version;
@@ -33,10 +38,10 @@ stdenv.mkDerivation {
   preBuild = ''
     cd ./core
 
-    mkdir -p ./ffmpeg/bin_linux
+    mkdir -p ${ffmpegPath}
 
-    cp -dr ${ffmpeg-full.dev}/include ./ffmpeg/bin_linux/include
-    cp -dr ${ffmpeg-full.lib}/lib ./ffmpeg/bin_linux/lib
+    cp -dr ${ffmpeg-full.dev}/include ${ffmpegPath}/include
+    cp -dr ${ffmpeg-full.lib}/lib ${ffmpegPath}/lib
   '';
 
   buildPhase = ''
@@ -45,7 +50,7 @@ stdenv.mkDerivation {
     scons \
       -j$NIX_BUILD_CORES \
       platform=linux \
-      arch=x86_64 \
+      arch=${arch} \
       target=template_${target} \
       use_system=yes
 
@@ -65,6 +70,6 @@ stdenv.mkDerivation {
     description = "Video playback addon for the Godot game engine";
     homepage = "https://gozen.voylin.com/";
     license = lib.licenses.lgpl21Plus;
-    platforms = [ "x86_64-linux" ];
+    platforms = [ "${arch}-${platform}" ];
   };
 }
