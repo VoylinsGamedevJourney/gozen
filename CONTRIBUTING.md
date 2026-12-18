@@ -52,16 +52,16 @@ We welcome code contributions! Please follow these steps to make contributions g
 ### Project overview
 GoZen is an open-source video editor developed using the Godot game engine (we follow the stable version releases). The primary languages used are GDScript and C++ (for the GDExtension). The project is licensed under the GPL-3.0 license, partly due to the use of FFmpeg with the GPL-compatible codecs. GoZen will stay open-source under the GPL license, even if we end up moving away from FFmpeg since most libraries for handling video files fall under this license anyway.
 
-### Setting up your development enviroment
+### Setting up your development environment
 1. **Prerequisites:**
     * Get the latest stable version of [the Godot Engine](https://godotengine.org);
-    * Install git;
+    * Install `git` and the build dependencies listed in [the README](./README.md#building-from-source);
     * Familiarity with GDScript and Godot workflow ([Godot Docs](https://docs.godotengine.org/en/stable/));
     * (Optional) Familiarity with C++ and GDExtension if you plan on working on the GDE GoZen part of the editor;
-    * (Optional) knowledge of video/audio formats and FFmpeg can be helpful;
+    * (Optional) Knowledge of video/audio formats and FFmpeg can be helpful;
 1. **Fork the repo:**
     * [Fork the GoZen project from Codeberg](https://codeberg.org/gozen/gozen/fork) to create your own copy of GoZen to work in;
-    * Clone your fork to your local machine
+    * Clone your fork to your local machine with `--recursive` (or let `build.py` initialize the FFmpeg submodule);
 1. **Build the GDE:**
     * Run `build.py` with python3 from the main project folder;
     * Follow the steps to build for your system (choose debug);
@@ -91,7 +91,7 @@ Improving documentation (README, code comments, Godot docs, Wiki) is a valuable 
 Since GoZen is a visual editor, feedback on the user interface and experience is very helpful, especially given the "minimalist" goal. Open issues to provide feedback or suggestions.
 
 ## Translations
-Translation contributions are not yet necessary due to the early alpha stage, but we plan to add support for internationalization in the future. Stay tuned!
+If you would like to help translate GoZen, please refer to [the translation README](./src/translations/README.md) for instructions on how to contribute localizations.
 
 ## Financial contributions
 If you want to support GoZen financially, you can do so via Ko-fi. This helps support my overall work, including GoZen development, videos, and other projects.
