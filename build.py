@@ -73,9 +73,7 @@ def _print_options(title: str, options: list[str]) -> str:
         # Index
         if choice.isdecimal() and choice.isascii() and 1 <= int(choice) <= len(options):
             return options[int(choice) - 1]
-
         print(f"Invalid choice: {choice}." + (" Please try again." if i < 4 else ""))
-
     print("Aborting...")
     sys.exit(ExitCode.INVALID_OPTION)
 
@@ -95,7 +93,6 @@ def _print_nums(title: str, min: int, max: int | None, default: int) -> int:
         if choice.isdecimal() and choice.isascii() and low <= int(choice) <= high:
             return int(choice)
         print(f"Invalid choice: {choice}." + (" Please try again." if i < 4 else ""))
-
     print("Aborting...")
     sys.exit(ExitCode.INVALID_OPTION)
 
@@ -112,9 +109,7 @@ def windows_detected() -> ExitCode:
         print("\t1. Download Git installer from https://git-scm.com/")
         print("\t2. Run the installer to install Git")
 
-        print(
-            "If Git is installed at a non-standard path, please set the GOZEN_GIT_PATH environment variable."
-        )
+        print("If Git is installed at a non-standard path, please set the GOZEN_GIT_PATH environment variable.")
         print("Use --help for more information.")
 
         input("After installation, run this script again.\nPress Enter to exit...")
@@ -134,14 +129,7 @@ def windows_detected() -> ExitCode:
         # So, we restart the script in the UCRT64 environment.
         # Restarting in UCRT64 is a better option than restarting in a windows environment
         # because we will already know the install path of MSYS2="/".
-        res = utils.run_command(
-            ["python3", __file__],
-            cwd="./",
-            use_msys2=True,
-            env={
-                "GOZEN_GIT_PATH": utils.GIT_PATH,
-            },
-        )
+        res = utils.run_command(["python3", __file__], cwd="./", use_msys2=True, env={"GOZEN_GIT_PATH": utils.GIT_PATH})
 
         # For restarting in a windows environment:
         # explorer.exe resets the PATH environment variable then executes `python3 build.py`
@@ -155,14 +143,11 @@ def windows_detected() -> ExitCode:
             print("\t1. Download MSYS2 installer from https://www.msys2.org/")
             print("\t2. Run the installer to install MSYS2")
 
-            print(
-                "If MSYS2 is installed at a custom location, please set the GOZEN_MSYS2_DIR environment variable."
-            )
+            print("If MSYS2 is installed at a custom location, please set the GOZEN_MSYS2_DIR environment variable.")
             print("Use --help for more information.")
 
             input("After installation, run this script again.\nPress Enter to exit...")
             return ExitCode.DEP_NOT_FOUND
-
         return ExitCode.SUCCESS
 
 
@@ -174,10 +159,7 @@ def install_windows_deps() -> ExitCode:
         print("Installing necessary MSYS2 dependencies ...")
 
         if utils.is_current_msys2():
-            input(
-                "The terminal will automatically close after update.\nPress Enter to continue..."
-            )
-
+            input("The terminal will automatically close after update.\nPress Enter to continue...")
         install_success = utils.install_msys2_required_deps(missing_packages)
 
         if not install_success:
@@ -190,27 +172,27 @@ def install_windows_deps() -> ExitCode:
 
             input("Press Enter to exit...")
             return ExitCode.DEP_NOT_FOUND
-
         print("Successfully installed the required MSYS2 dependencies!")
-
     return ExitCode.SUCCESS
 
 
 def git_check() -> None:
-    submodule_build_script = os.path.join("gozen_ffmpeg", "build_ffmpeg.py")
+    repository_root = os.path.dirname(os.path.abspath(__file__))
+    submodule_build_script = os.path.join(repository_root, "core", "gozen_ffmpeg", "build_ffmpeg.py")
     if os.path.exists(submodule_build_script):
         return
 
-    match _print_options(
-        "FFmpeg submodule is missing. Initialize core/gozen_ffmpeg?",
-        ["initialize", "no"],
-    ):
+    if not os.path.exists(os.path.join(repository_root, ".git")):
+        print("Error: core/gozen_ffmpeg is missing and this is not a git repository.\n"
+                "Please clone GoZen with `git clone --recursive` or place gozen_core inside core/gozen_ffmpeg.")
+        sys.exit(ExitCode.DEP_NOT_FOUND)
+
+    match _print_options("FFmpeg submodule is missing. Initialize core/gozen_ffmpeg?", ["initialize", "no"]):
         case "initialize":
             subprocess.run(
                 [utils.GIT_PATH, "submodule", "update", "--init", "--recursive"],
-                cwd="..",
-                check=True,
-            )
+                cwd=repository_root,
+                check=True)
 
 
 def main() -> ExitCode:
@@ -248,16 +230,9 @@ def main() -> ExitCode:
 
     print("(Debug version is required to be build!)")
     target = _print_options("Select target", [TARGET_DEV, TARGET_RELEASE])
-    threads = _print_nums(
-        "Choose number of threads",
-        1,
-        os.cpu_count(),
-        DEFAULT_THREADS,
-    )
+    threads = _print_nums("Choose number of threads", 1, os.cpu_count(), DEFAULT_THREADS)
 
-    should_compile_ffmpeg = (
-        _print_options("Do you want to (re)compile ffmpeg?", ["yes", "no"]) == "yes"
-    )
+    should_compile_ffmpeg = (_print_options("Do you want to (re)compile ffmpeg?", ["yes", "no"]) == "yes")
 
     if _print_options("Clean Scons?", ["yes", "no"]) == "yes":
         subprocess.run(["scons", "--clean"], cwd="./")
@@ -265,7 +240,6 @@ def main() -> ExitCode:
     # Install dependencies
     if utils.CURR_PLATFORM == "windows":
         err = install_windows_deps()
-
         if err != 0:
             return err
 
@@ -281,34 +255,16 @@ def main() -> ExitCode:
     if should_compile_ffmpeg:
         from core.gozen_ffmpeg import build_ffmpeg
 
-        runtime_output_directory = os.path.abspath(
-            os.path.join("..", "bin", f"{target_platform}_{arch}")
-        )
-        build_ffmpeg.compile_ffmpeg(
-            target_platform,
-            arch,
-            int(threads),
-            runtime_output_directory=runtime_output_directory,
-        )
+        runtime_output_directory = os.path.abspath(os.path.join("..", "bin", f"{target_platform}_{arch}"))
+        build_ffmpeg.compile_ffmpeg(target_platform, arch, int(threads), runtime_output_directory=runtime_output_directory)
     print(f"Built ffmpeg in {str_dt(datetime.datetime.now() - start_time)}\n")
 
     # Compile GDE GoZen
-    command = [
-        "scons",
-        f"-j{threads}",
-        f"target=template_{target}",
-        f"platform={target_platform}",
-        f"arch={arch}",
-    ]
+    command = ["scons", f"-j{threads}", f"target=template_{target}", f"platform={target_platform}", f"arch={arch}"]
     if target_platform == "windows":
         command += ["use_static_cpp=yes", "use_mingw=yes"]
 
-    res = utils.run_command(
-        command,
-        cwd="./",
-        use_msys2=utils.CURR_PLATFORM == "windows",
-    )
-
+    res = utils.run_command(command, cwd="./", use_msys2=utils.CURR_PLATFORM == "windows")
     if res.returncode != 0:
         print("Build failed.")
         return ExitCode.ERROR
@@ -347,19 +303,11 @@ if __name__ == "__main__":
 
         # Compile GDE GoZen
         res = utils.run_command(
-            [
-                "scons",
-                f"-j{threads}",
-                f"target=template_{target}",
-                f"platform={target_platform}",
-                f"arch={arch}",
-            ],
-            cwd="./",
-            use_msys2=utils.CURR_PLATFORM == "windows",
-        )
+                ["scons", f"-j{threads}", f"target=template_{target}", f"platform={target_platform}", f"arch={arch}"],
+                cwd="./",
+                use_msys2=utils.CURR_PLATFORM == "windows")
         sys.exit(0)
     elif len(sys.argv) > 1:
         print("Unknown argument:", sys.argv[1])
         sys.exit(ExitCode.ERROR)
-
     sys.exit(main())
