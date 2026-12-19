@@ -1,5 +1,7 @@
 #!/usr/bin/env python
+import os
 import platform as os_platform
+import shutil
 
 LIBS_COMMON = ["avformat", "avcodec", "swscale", "swresample", "avutil"]
 
@@ -16,6 +18,7 @@ libpath = f"../bin/{platform}_{arch}/libgozen{env_suffix}{env_shlibsuffix}"
 
 use_mingw = ARGUMENTS.get("use_mingw", "no")
 use_system = ARGUMENTS.get("use_system", "no")
+use_steam = ARGUMENTS.get("steam", "no")
 
 
 if "linux" in platform and arch == "arm64":
@@ -165,6 +168,36 @@ elif "macos" in platform:
     else:
         env.Append(CCFLAGS=["-arch", "x86_64"], LINKFLAGS=["-arch", "x86_64"])
 
+if use_steam == "yes":
+    steam_sdk_path = ""
+    for candidate_path in [
+            os.environ.get("GOZEN_STEAMWORKS_SDK", ""),
+            os.path.abspath("steamworks_sdk"),
+            os.path.abspath(os.path.join("..", "steamworks_sdk"))]:
+        if candidate_path and os.path.exists(os.path.join(candidate_path, "public", "steam", "steam_api.h")):
+            steam_sdk_path = candidate_path
+            break
+
+    env.Append(CPPPATH=[os.path.join(steam_sdk_path, "public")], CPPDEFINES=["GOZEN_STEAM_ENABLED"])
+    bin_output_dir = os.path.abspath(os.path.join("..", "bin", f"{platform}_{arch}"))
+    os.makedirs(bin_output_dir, exist_ok=True)
+    if "linux" in platform:
+        redist_subdir = "linuxarm64" if arch == "arm64" else "linux64"
+        redist_dir = os.path.join(steam_sdk_path, "redistributable_bin", redist_subdir)
+        steam_runtime_lib = os.path.join(redist_dir, "libsteam_api.so")
+        shutil.copy2(steam_runtime_lib, os.path.join(bin_output_dir, "libsteam_api.so"))
+        env.Append(LIBPATH=[redist_dir], LIBS=["steam_api"], LINKFLAGS=["-Wl,-rpath,$ORIGIN"])
+    elif "windows" in platform:
+        redist_dir = os.path.join(steam_sdk_path, "redistributable_bin", "win64")
+        steam_runtime_dll = os.path.join(redist_dir, "steam_api64.dll")
+        steam_import_lib = os.path.join(redist_dir, "steam_api64.lib")
+        shutil.copy2(steam_runtime_dll, os.path.join(bin_output_dir, "steam_api64.dll"))
+        env.Append(LIBS=[File(steam_import_lib)])
+    elif "macos" in platform:
+        redist_dir = os.path.join(steam_sdk_path, "redistributable_bin", "osx")
+        steam_runtime_dylib = os.path.join(redist_dir, "libsteam_api.dylib")
+        shutil.copy2(steam_runtime_dylib, os.path.join(bin_output_dir, "libsteam_api.dylib"))
+        env.Append(LIBPATH=[redist_dir], LIBS=["steam_api"], LINKFLAGS=["-Wl,-rpath,@loader_path"])
 
 src = Glob("gde_gozen/*.cpp")
 sharedlib = env.SharedLibrary(libpath, src)
