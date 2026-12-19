@@ -25,7 +25,7 @@ extends PanelContainer
 @export var option_button_default_keyframe_type: OptionButton
 
 @export_group("Module related buttons")
-@export var button_steam_workshop: Button
+@export var button_gozen_modules: Button
 @export var button_gozen_module_repo: Button
 
 @export_group("Rendering related buttons")
@@ -61,7 +61,10 @@ func _ready() -> void:
 	button_flow_tutorials.pressed.connect(URL.open_tutorials)
 	button_flow_discord.pressed.connect(URL.open_discord)
 	button_flow_source_code.pressed.connect(URL.open_repo)
-	button_steam_workshop.pressed.connect(URL.open_steam_workshop)
+	if OS.has_feature("steam"):
+		button_gozen_modules.pressed.connect(URL.open_steam_workshop)
+	else:
+		button_gozen_modules.pressed.connect(URL.open_modules_itch)
 	button_gozen_module_repo.pressed.connect(URL.open_module_repo)
 
 	_setup_welcome_tab()

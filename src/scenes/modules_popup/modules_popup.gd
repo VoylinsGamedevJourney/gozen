@@ -26,6 +26,14 @@ func _ready() -> void:
 	tree.item_edited.connect(_on_item_edited)
 	ModuleManager.modules_updated.connect(_populate_tree)
 
+	if OS.has_feature("steam") and ModuleManager.is_steam_workshop_available():
+		var workshop_button: Button = Button.new()
+		workshop_button.custom_minimum_size = Vector2(0, 30)
+		workshop_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		workshop_button.text = tr("Browse Workshop")
+		workshop_button.pressed.connect(URL.open_steam_workshop)
+		install_button.get_parent().add_child(workshop_button)
+		install_button.get_parent().move_child(workshop_button, install_button.get_index())
 	_populate_tree()
 
 
@@ -46,8 +54,10 @@ func _populate_tree() -> void:
 		var module_dir: String = module.resource_path.get_base_dir().get_file()
 		var module_name_normalized: String = module.name.to_lower().replace(" ", "_")
 		for filename: String in ModuleManager.loaded_modules.keys():
+			var module_entry: Dictionary = ModuleManager.loaded_modules[filename] as Dictionary
 			var base_filename: String = filename.get_basename()
-			if module_dir == base_filename or module_name_normalized == base_filename:
+			var entry_module_dir: String = str(module_entry.get("module_dir", ""))
+			if (!entry_module_dir.is_empty() and module_dir == entry_module_dir) or module_dir == base_filename or module_name_normalized == base_filename:
 				is_user_module = true
 				break
 		if is_user_module:
@@ -69,9 +79,11 @@ func _populate_tree() -> void:
 		var module_display_name: String = str(data.get("name", filename))
 		var module_version: String = str(data.get("version", "1.0"))
 
+		var is_workshop_module: bool = str(data.get("source", "")) == "workshop"
+		var source_suffix: String = " [Workshop]" if is_workshop_module else ""
 		item.set_cell_mode(0, TreeItem.CELL_MODE_CHECK)
 		item.set_checked(0, data.get("enabled", false) as bool)
-		item.set_text(0, "%s - v%s" % [module_display_name, module_version])
+		item.set_text(0, "%s - v%s%s" % [module_display_name, module_version, source_suffix])
 		item.set_editable(0, true)
 		item.set_metadata(0, filename)
 		item.set_text(1, str(data.get("description", "")))
@@ -81,7 +93,8 @@ func _populate_tree() -> void:
 		if delete_image and not delete_image.is_empty():
 			delete_image.resize(20, 20, Image.INTERPOLATE_BILINEAR)
 			delete_icon = ImageTexture.create_from_image(delete_image)
-		item.add_button(2, delete_icon, 0, false, tr("Delete Module"))
+		var delete_tooltip: String = tr("Unsubscribe & Delete Module") if is_workshop_module else tr("Delete Module")
+		item.add_button(2, delete_icon, 0, false, delete_tooltip)
 
 
 func _on_item_edited() -> void:
