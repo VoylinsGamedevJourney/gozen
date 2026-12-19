@@ -1,13 +1,16 @@
 [gd_resource type="Resource" script_class="Effect" format=3 uid="uid://dcswap1effect"]
 
-[ext_resource type="Script" uid="uid://d25iocjdybfbl" path="res://scripts/classes/effect_ui.gd" id="1_ojpf6"]
-[ext_resource type="Script" uid="uid://c68tgvx8rgvd4" path="res://scripts/classes/effect_param.gd" id="1_param"]
-[ext_resource type="Script" uid="uid://jveevg12khsa" path="res://scripts/classes/effect.gd" id="2_effect"]
+[ext_resource type="Script" uid="uid://d25iocjdybfbl" path="res://scripts/classes/effect_ui.gd" id="1_bnrqk"]
+[ext_resource type="Script" uid="uid://n20c5ck6w7y" path="res://modules/core_effects/audio/channel_swap.gd" id="1_iimh3"]
+[ext_resource type="Script" uid="uid://c68tgvx8rgvd4" path="res://scripts/classes/effect_param.gd" id="2_p1v7f"]
+[ext_resource type="Script" uid="uid://jveevg12khsa" path="res://scripts/classes/effect.gd" id="3_o1rh0"]
 
-[sub_resource type="AudioEffectAmplify" id="AudioEffectAmplify_swap"]
+[sub_resource type="Resource" id="Resource_xb5ah"]
+script = ExtResource("1_iimh3")
+metadata/_custom_type_script = "uid://n20c5ck6w7y"
 
 [sub_resource type="Resource" id="Resource_ojpf6"]
-script = ExtResource("1_param")
+script = ExtResource("2_p1v7f")
 id = "active"
 nickname = "Active"
 default_value = true
@@ -16,8 +19,8 @@ max_value = null
 metadata/_custom_type_script = "uid://c68tgvx8rgvd4"
 
 [resource]
-script = ExtResource("2_effect")
+script = ExtResource("3_o1rh0")
 id = "channel_swap"
 nickname = "Channel swap"
-params = Array[ExtResource("1_param")]([SubResource("Resource_ojpf6")])
-audio_effect = SubResource("AudioEffectAmplify_swap")
+params = Array[ExtResource("2_p1v7f")]([SubResource("Resource_ojpf6")])
+audio_processor = SubResource("Resource_xb5ah")

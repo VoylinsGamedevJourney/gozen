@@ -34,12 +34,10 @@ Users can install external modules via the Module Manager UI (Preferences > Modu
 1. A restart is should not be required (but depends on the module and the functionality it adds);
 
 ### 5. Custom PCM Audio Effects
-
 This section describes the custom PCM audio processor API. Modules can provide a GDScript audio processor for both playback and export without creating a native Godot AudioEffect. Existing native-only clips retain their normal
 playback path. This is not an API of unmodified GoZen.
 
 #### Creating an effect
-
 Create a script extending `AudioEffectProcessor` under your module folder.
 For example, `res://modules/example_audio/audio/gain_processor.gd`:
 
@@ -66,7 +64,6 @@ paths inside the module folder. Use the existing module packaging workflow descr
 an unmodified release. The patched host must provide `AudioEffectProcessor`.
 
 #### Processor contract
-
 - `initialize(sample_rate)` resets private DSP state for a new processing instance.
 - `process_samples(left, right, sample_rate, params)` modifies normalized float
   channel arrays in place. Preserve sample count and return finite values.
@@ -85,7 +82,6 @@ an unmodified release. The patched host must provide `AudioEffectProcessor`.
   Avoid waiting, I/O and excessive allocation in the processing callback.
 
 #### Processing flow
-
 `AudioClipProcessor.prepare_audio()` resolves the timeline-sized source PCM using
 native decoding, clip speed, pitch, padding and fades. `process_frame()` then
 runs the supported per-frame effect chain using interpolated parameters and a
@@ -108,7 +104,6 @@ at a time and is returned on collection. Effect layout changes reset the process
 chain. Seeking and resynchronization reset stream history; pause also resets it.
 
 #### Where to read the implementation
-
 | Script (relative to `src/`) | Responsibility |
 | --- | --- |
 | `scripts/classes/audio_effect_processor.gd` | Module-facing DSP contract and PCM adapter |
@@ -121,7 +116,6 @@ chain. Seeking and resynchronization reset stream history; pause also resets it.
 | `scripts/autoloads/editor_core.gd` | Main-thread polling and invalidation |
 
 #### Limitations and testing
-
 - Native-only module effects still require a PCM processor for export. On a PCM
   clip such effects run afterward on the native preview bus, not in the shared
   export chain. Mixed chains are therefore not guaranteed to match.
