@@ -101,6 +101,72 @@ jobs:
           name: macos_gde_${{ matrix.target }}_arm64
           path: bin/macos_arm64
           retention-days: 1
+      build-gde-steam:
+    name: Build MacOS Steam GDE (${{ matrix.target }})
+    runs-on: macos-latest
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: macos
+            target: template_debug
+            scons_flags: platform=macos arch=arm64 steam=yes
+          - platform: macos
+            target: template_release
+            scons_flags: platform=macos arch=arm64 steam=yes
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup MacOS dependencies
+        run: brew install scons pkg-config
+
+      - name: Setup Steamworks SDK
+        uses: ./.github/actions/setup-steamworks
+        with:
+          steamworks-sdk-url: ${{ vars.STEAMWORKS_SDK_URL }}
+
+      - name: Resolve FFmpeg artifact run ID
+        id: resolve-ffmpeg-run
+        env:
+          GH_TOKEN: ${{ secrets.FFMPEG_ARTIFACT_TOKEN }}
+          REQUESTED_RUN_ID: ${{ inputs.ffmpeg_run_id }}
+        run: |
+          if [ -n "$REQUESTED_RUN_ID" ]; then
+            WORKFLOW_RUN_ID="$REQUESTED_RUN_ID"
+          else
+            WORKFLOW_RUN_ID=$(gh api \
+              "repos/${{ env.FFMPEG_REPO }}/actions/artifacts?name=ffmpeg_macos_arm64&per_page=20" \
+              --jq '[.artifacts[] | select(.expired == false)] | .[0].workflow_run.id // empty')
+          fi
+          if [ -z "$WORKFLOW_RUN_ID" ]; then
+            echo "Error: No non-expired ffmpeg_macos_arm64 artifact found in ${{ env.FFMPEG_REPO }}." >&2
+            exit 1
+          fi
+          echo "workflow_run_id=$WORKFLOW_RUN_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Download FFmpeg
+        uses: actions/download-artifact@v8
+        with:
+          name: ffmpeg_macos_arm64
+          repository: ${{ env.FFMPEG_REPO }}
+          run-id: ${{ steps.resolve-ffmpeg-run.outputs.workflow_run_id }}
+          github-token: ${{ secrets.FFMPEG_ARTIFACT_TOKEN }}
+          path: ${{ env.PATH_FFMPEG }}
+
+      - name: Compile Steam GDE
+        working-directory: ./core
+        run: scons -j$(sysctl -n hw.logicalcpu) target=${{ matrix.target }} ${{ matrix.scons_flags }}
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: macos_gde_steam_${{ matrix.target }}_arm64
+          path: bin/macos_arm64
+          retention-days: 1
 # End GDExtension.
 
 # Start full build.
@@ -354,3 +420,48 @@ jobs:
             ${{ env.PATH_EXPORT }}/GoZen_lite.app
             ${{ env.PATH_EXPORT }}/README_MACOS.txt
 # End lite build.
+
+# Start Steam build.
+  export-gozen-steam:
+    name: Export macos steam
+    needs: build-gde-steam
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-godot
+        with:
+          godot-version: ${{ inputs.godot_version }}
+          os: macos
+
+      - name: Fetch Steam GDE libs (debug)
+        uses: actions/download-artifact@v8
+        with:
+          name: macos_gde_steam_template_debug_arm64
+          path: ${{ env.PATH_EXPORT }}
+          merge-multiple: true
+
+      - name: Fetch Steam GDE libs (release)
+        uses: actions/download-artifact@v8
+        with:
+          name: macos_gde_steam_template_release_arm64
+          path: ${{ env.PATH_EXPORT }}
+          merge-multiple: true
+
+      - name: Prepare & export
+        working-directory: ./src
+        run: |
+          sed -i '' 's|^config/version\s*=.*|config/version="${{ inputs.version }}"|' project.godot
+
+          mkdir -p ../${{ env.PATH_EXPORT }}
+          Godot --import project.godot --headless --quit || true
+          Godot --headless --export-release "macOS_steam" ../${{ env.PATH_EXPORT }}/GoZen.app
+          cp ../LICENSE ../${{ env.PATH_EXPORT }}/
+
+      - name: Upload Steam MacOS export
+        uses: actions/upload-artifact@v6
+        with:
+          name: steam_GoZen_MacOS
+          path: |
+            ${{ env.PATH_EXPORT }}/GoZen.app
+            ${{ env.PATH_EXPORT }}/LICENSE
+# End Steam build.

@@ -105,6 +105,76 @@ jobs:
           name: windows_gde_${{ matrix.target }}_x86_64
           path: ${{ env.PATH_EXPORT }}
           retention-days: 1
+
+  build-gde-steam:
+    name: Build Windows Steam GDE (${{ matrix.target }})
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - target: template_debug
+            scons_flags: platform=windows arch=x86_64 use_static_cpp=yes use_mingw=yes steam=yes
+          - target: template_release
+            scons_flags: platform=windows arch=x86_64 use_static_cpp=yes use_mingw=yes steam=yes
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Windows dependencies
+        uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: git mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-scons mingw-w64-ucrt-x86_64-python make
+
+      - name: Setup Steamworks SDK
+        uses: ./.github/actions/setup-steamworks
+        with:
+          steamworks-sdk-url: ${{ vars.STEAMWORKS_SDK_URL }}
+
+      - name: Resolve FFmpeg artifact run ID
+        id: resolve-ffmpeg-run
+        shell: bash
+        env:
+          GH_TOKEN: ${{ secrets.FFMPEG_ARTIFACT_TOKEN }}
+          REQUESTED_RUN_ID: ${{ inputs.ffmpeg_run_id }}
+        run: |
+          if [ -n "$REQUESTED_RUN_ID" ]; then
+            WORKFLOW_RUN_ID="$REQUESTED_RUN_ID"
+          else
+            WORKFLOW_RUN_ID=$(gh api \
+              "repos/${{ env.FFMPEG_REPO }}/actions/artifacts?name=ffmpeg_windows_x86_64&per_page=20" \
+              --jq '[.artifacts[] | select(.expired == false)] | .[0].workflow_run.id // empty')
+          fi
+          if [ -z "$WORKFLOW_RUN_ID" ]; then
+            echo "Error: No non-expired ffmpeg_windows_x86_64 artifact found in ${{ env.FFMPEG_REPO }}." >&2
+            exit 1
+          fi
+          echo "workflow_run_id=$WORKFLOW_RUN_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Download FFmpeg
+        uses: actions/download-artifact@v8
+        with:
+          name: ffmpeg_windows_x86_64
+          repository: ${{ env.FFMPEG_REPO }}
+          run-id: ${{ steps.resolve-ffmpeg-run.outputs.workflow_run_id }}
+          github-token: ${{ secrets.FFMPEG_ARTIFACT_TOKEN }}
+          path: ${{ env.PATH_FFMPEG }}
+
+      - name: Compile Steam GDE
+        working-directory: ./core
+        run: scons -j$(nproc) target=${{ matrix.target }} ${{ matrix.scons_flags }}
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: windows_gde_steam_${{ matrix.target }}_x86_64
+          path: ${{ env.PATH_EXPORT }}
+          retention-days: 1
 # End GDExtension.
 
 # Start full build.
@@ -262,3 +332,81 @@ jobs:
           name: GoZen_Windows_lite
           path: ${{ env.PATH_EXPORT }}
 # End lite build.
+
+# Start Steam build.
+  export-gozen-steam:
+    name: Export Windows steam
+    needs: build-gde-steam
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          update: true
+          install: git zip unzip mingw-w64-ucrt-x86_64-gcc
+
+      - name: Download rcedit
+        shell: bash
+        run: |
+          curl -L -o rcedit.exe https://github.com/electron/rcedit/releases/download/v2.0.0/rcedit-x64.exe
+          mkdir -p /c/Program\ Files/Godot
+          mv rcedit.exe /c/Program\ Files/Godot/rcedit.exe
+
+      - uses: ./.github/actions/setup-godot
+        with:
+          godot-version: ${{ inputs.godot_version }}
+          os: windows
+
+      - name: Fetch Steam GDE libs (debug)
+        uses: actions/download-artifact@v8
+        with:
+          name: windows_gde_steam_template_debug_x86_64
+          path: ${{ env.PATH_EXPORT }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          merge-multiple: true
+
+      - name: Fetch Steam GDE libs (release)
+        uses: actions/download-artifact@v8
+        with:
+          name: windows_gde_steam_template_release_x86_64
+          path: ${{ env.PATH_EXPORT }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          merge-multiple: true
+
+      - name: Copy MinGW runtime DLLs
+        run: |
+          cp /ucrt64/bin/libgcc_s_seh-1.dll ${{ env.PATH_EXPORT }}/
+          cp /ucrt64/bin/libstdc++-6.dll ${{ env.PATH_EXPORT }}/
+          cp /ucrt64/bin/libwinpthread-1.dll ${{ env.PATH_EXPORT }}/
+
+      - name: Configure Godot rcedit path
+        shell: bash
+        run: |
+          export PATH=$PATH:"/c/Program Files/Godot"
+          godot --headless --quit
+          echo 'export/windows/rcedit = "C:/Program Files/Godot/rcedit.exe"' >> src/export_presets.cfg
+
+      - name: Export Windows Steam
+        working-directory: ./src
+        run: |
+          export PATH=$PATH:"/c/Program Files/Godot":"$(pwd)/../${{ env.PATH_EXPORT }}"
+          sed -i 's|^config/version\s*=.*|config/version="${{ inputs.version }}"|' project.godot
+          mkdir -p ../${{ env.PATH_EXPORT }}
+          godot --import project.godot --headless --quit || true
+          godot --headless --export-release "Windows_x86_64_steam" ../${{ env.PATH_EXPORT }}/GoZen.exe
+
+      - name: Bundle Windows Steam
+        working-directory: ${{ env.PATH_EXPORT }}
+        run: |
+          rm -f *.tmp *template_debug*
+          cp ../../LICENSE .
+
+      - uses: actions/upload-artifact@v6
+        with:
+          name: steam_GoZen_Windows
+          path: ${{ env.PATH_EXPORT }}
+# End Steam build.
