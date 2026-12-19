@@ -22,6 +22,7 @@ extends Resource
 @export var audio_effect: AudioEffect
 ## A module can provide this processor instead of a native AudioEffect resource.
 @export var audio_processor: AudioEffectProcessor ## Optional custom PCM processor for playback and export.
+@export var audio_processor_script: Script: set = _set_audio_processor_script ## If you have audio_processor set, you don't need to set this.
 
 
 var keyframes: Dictionary = {} ## { param_id: { frame_number: value }}
@@ -202,3 +203,15 @@ func get_custom_overlay() -> EffectOverlay:
 	if not custom_overlay_path.is_empty() and ResourceLoader.exists(custom_overlay_path):
 		return (load(custom_overlay_path) as GDScript).new()
 	return null
+
+
+func _set_audio_processor_script(script_resource: Script) -> void:
+	audio_processor_script = script_resource
+	if Engine.is_editor_hint() or script_resource == null or audio_processor != null:
+		return
+	if script_resource is GDScript and script_resource.can_instantiate():
+		var processor_instance: Variant = (script_resource as GDScript).new()
+		if processor_instance is AudioEffectProcessor:
+			audio_processor = processor_instance as AudioEffectProcessor
+		else:
+			push_error("Audio processor script '%s' must extend AudioEffectProcessor!" % script_resource.resource_path)

@@ -5,10 +5,6 @@
 [ext_resource type="Script" uid="uid://c68tgvx8rgvd4" path="res://scripts/classes/effect_param.gd" id="2_p1v7f"]
 [ext_resource type="Script" uid="uid://jveevg12khsa" path="res://scripts/classes/effect.gd" id="3_o1rh0"]
 
-[sub_resource type="Resource" id="Resource_xb5ah"]
-script = ExtResource("1_iimh3")
-metadata/_custom_type_script = "uid://n20c5ck6w7y"
-
 [sub_resource type="Resource" id="Resource_ojpf6"]
 script = ExtResource("2_p1v7f")
 id = "active"
@@ -23,4 +19,4 @@ script = ExtResource("3_o1rh0")
 id = "channel_swap"
 nickname = "Channel swap"
 params = Array[ExtResource("2_p1v7f")]([SubResource("Resource_ojpf6")])
-audio_processor = SubResource("Resource_xb5ah")
+audio_processor_script = ExtResource("1_iimh3")
