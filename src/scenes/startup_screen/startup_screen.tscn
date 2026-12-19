@@ -4,6 +4,8 @@
 [ext_resource type="Script" uid="uid://fhvnu4547w3e" path="res://scenes/startup_screen/startup_screen.gd" id="1_sgta6"]
 [ext_resource type="Texture2D" uid="uid://sh8txndv1wtu" path="res://assets/startup_images/clay_banks.png" id="2_5viva"]
 [ext_resource type="Texture2D" uid="uid://cwv5gaisvmwv7" path="res://icon.svg" id="3_gatud"]
+[ext_resource type="PackedScene" uid="uid://coa8wbuehijoe" path="res://shaders/holiday/holiday.tscn" id="3_wn5y3"]
+[ext_resource type="Script" uid="uid://b7x6xhqysdnun" path="res://shaders/holiday/holiday.gd" id="4_ncffq"]
 [ext_resource type="Texture2D" uid="uid://dnu8bvnwyip72" path="res://assets/icons/settings_static.tres" id="5_gatud"]
 [ext_resource type="Texture2D" uid="uid://dfxltgi71luah" path="res://assets/icons/brick_static.tres" id="6_j711k"]
 [ext_resource type="Texture2D" uid="uid://dmqhsyh4vjsnp" path="res://assets/icons/search.tres" id="7_80ee3"]
@@ -49,6 +51,10 @@ startup_image = NodePath("Margin/Control/Panel/VBox/StartupImage")
 startup_image_credit_label = NodePath("Margin/Control/Panel/VBox/StartupImage/OverlayHBox/ImageAuthor")
 module_manager_button = NodePath("Margin/Control/Panel/VBox/StartupImage/ModuleManager")
 metadata/_edit_lock_ = true
+
+[node name="Holiday" parent="." unique_id=1302376739 instance=ExtResource("3_wn5y3")]
+layout_mode = 2
+script = ExtResource("4_ncffq")
 
 [node name="Margin" type="MarginContainer" parent="." unique_id=1031554955]
 layout_mode = 2

@@ -583,15 +583,16 @@ func _get_audio_for_frame(frame_nr: int, active_audio_tracks: Array[Dictionary])
 	for track: int in TrackLogic.tracks.size():
 		if TrackLogic.tracks[track].is_muted: continue
 		var active_dict: Dictionary = active_audio_tracks[track]
+		var clip: ClipData
 
 		# Check if clip is still valid.
 		if not active_dict.is_empty():
-			var clip: ClipData = active_dict.clip
+			clip = active_dict.clip
 			if frame_nr >= clip.end or clip.effects.is_muted:
 				active_dict.clear() # Clip ended or muted.
 
 		if active_dict.is_empty():
-			var clip: ClipData = TrackLogic.get_clip_at_overlap(track, frame_nr)
+			clip = TrackLogic.get_clip_at_overlap(track, frame_nr)
 			if clip and clip.type & Type.GROUP_AUDIO and not clip.effects.is_muted:
 				var info: Dictionary = _get_clip_audio_info(clip)
 				# Prepare the same source PCM as the custom preview path.
@@ -603,35 +604,37 @@ func _get_audio_for_frame(frame_nr: int, active_audio_tracks: Array[Dictionary])
 				active_dict["audio_processors"] = {}
 				active_audio_tracks[track] = active_dict
 
-		if not active_dict.is_empty():
-			var clip: ClipData = active_dict.clip
-			if frame_nr >= clip.start and frame_nr < clip.end:
-				var clip_global_start: int = int((float(clip.start) / framerate) * MIX_RATE)
-				var frame_global_start: int = int((float(frame_nr) / framerate) * MIX_RATE)
-				var frame_global_end: int = int((float(frame_nr + 1) / framerate) * MIX_RATE)
+		if !active_dict.is_empty():
+			continue
 
-				var start_byte: int = (frame_global_start - clip_global_start) * 4
-				var bytes_to_copy: int = (frame_global_end - frame_global_start) * 4
+		clip = active_dict.clip
+		if frame_nr >= clip.start and frame_nr < clip.end:
+			var clip_global_start: int = int((float(clip.start) / framerate) * MIX_RATE)
+			var frame_global_start: int = int((float(frame_nr) / framerate) * MIX_RATE)
+			var frame_global_end: int = int((float(frame_nr + 1) / framerate) * MIX_RATE)
 
-				var clip_audio: PackedByteArray = active_dict.audio_data
+			var start_byte: int = (frame_global_start - clip_global_start) * 4
+			var bytes_to_copy: int = (frame_global_end - frame_global_start) * 4
 
-				if start_byte >= 0 and start_byte < clip_audio.size():
-					var slice_end: int = mini(start_byte + bytes_to_copy, clip_audio.size())
-					var frame_audio: PackedByteArray = clip_audio.slice(start_byte, slice_end)
+			var clip_audio: PackedByteArray = active_dict.audio_data
 
-					# Add padding if needed.
-					if frame_audio.size() < bytes_to_copy:
-						var padding: int = bytes_to_copy - frame_audio.size()
-						var zeros: PackedByteArray = []
-						if zeros.resize(padding):
-							_error("Couldn't resize zeros array!")
-						frame_audio.append_array(zeros)
+			if start_byte >= 0 and start_byte < clip_audio.size():
+				var slice_end: int = mini(start_byte + bytes_to_copy, clip_audio.size())
+				var frame_audio: PackedByteArray = clip_audio.slice(start_byte, slice_end)
 
-					# Apply per-frame effects.
-					# Use the shared effect chain before mixing this frame into the master audio.
-					var peak_db: float = FileLogic.get_clip_peak_db(clip) if AudioClipProcessor.needs_peak(clip.effects.audio) else 0.0
-					frame_audio = AudioClipProcessor.process_frame(frame_audio, clip, frame_nr, framerate, active_dict.audio_processors, peak_db)
-					master_audio = Audio.combine_data(master_audio, frame_audio, 0)
+				# Add padding if needed.
+				if frame_audio.size() < bytes_to_copy:
+					var padding: int = bytes_to_copy - frame_audio.size()
+					var zeros: PackedByteArray = []
+					if zeros.resize(padding):
+						_error("Couldn't resize zeros array!")
+					frame_audio.append_array(zeros)
+
+				# Apply per-frame effects.
+				# Use the shared effect chain before mixing this frame into the master audio.
+				var peak_db: float = FileLogic.get_clip_peak_db(clip) if AudioClipProcessor.needs_peak(clip.effects.audio) else 0.0
+				frame_audio = AudioClipProcessor.process_frame(frame_audio, clip, frame_nr, framerate, active_dict.audio_processors as Dictionary, peak_db)
+				master_audio = Audio.combine_data(master_audio, frame_audio, 0)
 	return master_audio
 
 

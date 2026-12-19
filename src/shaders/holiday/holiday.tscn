@@ -1,0 +1,6 @@
+[gd_scene format=3 uid="uid://coa8wbuehijoe"]
+
+[node name="Holiday" type="ColorRect" unique_id=1302376739]
+size_flags_horizontal = 17
+size_flags_vertical = 17
+color = Color(1, 1, 1, 0)
