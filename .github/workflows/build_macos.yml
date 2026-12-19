@@ -101,7 +101,7 @@ jobs:
           name: macos_gde_${{ matrix.target }}_arm64
           path: bin/macos_arm64
           retention-days: 1
-      build-gde-steam:
+  build-gde-steam:
     name: Build MacOS Steam GDE (${{ matrix.target }})
     runs-on: macos-latest
     defaults:
