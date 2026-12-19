@@ -12,6 +12,10 @@ void initialize_gozen_library_init_module(ModuleInitializationLevel p_level) {
 	ClassDB::register_class<FFmpeg>();
 	ClassDB::register_class<Video>();
 	ClassDB::register_class<VideoThumbnailer>();
+
+#ifdef GOZEN_STEAM_ENABLED
+	ClassDB::register_class<SteamWorkshop>();
+#endif
 }
 
 void uninitialize_gozen_library_init_module(ModuleInitializationLevel p_level) {

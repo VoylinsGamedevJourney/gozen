@@ -7,6 +7,10 @@
 #include "video.hpp"
 #include "video_thumbnailer.hpp"
 
+#ifdef GOZEN_STEAM_ENABLED
+#include "steam_workshop.hpp"
+#endif
+
 #include <gdextension_interface.h>
 #include <godot_cpp/core/class_db.hpp>
 #include <godot_cpp/core/defs.hpp>
