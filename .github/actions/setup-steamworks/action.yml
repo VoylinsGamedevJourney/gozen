@@ -46,7 +46,7 @@ runs:
             VENV_PYTHON="${VENV_DIR}/bin/python"
           fi
           "${VENV_PYTHON}" -m pip install --quiet gdown
-          "${VENV_PYTHON}" -m gdown --fuzzy "${STEAMWORKS_SDK_URL}" -O "${ARCHIVE_PATH}"
+          "${VENV_PYTHON}" -m gdown "${STEAMWORKS_SDK_URL}" -O "${ARCHIVE_PATH}"
         else
           curl -fSL "${STEAMWORKS_SDK_URL}" -o "${ARCHIVE_PATH}"
         fi
