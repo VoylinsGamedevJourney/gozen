@@ -23,6 +23,7 @@ func set_data(missing_files: Array[FileData]) -> void:
 		var button_relink: Button = Button.new()
 		label.text = file.nickname
 		label.tooltip_text = file.path
+		label.mouse_filter = Control.MOUSE_FILTER_PASS
 		label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		button_relink.text = tr("Re-link file")
