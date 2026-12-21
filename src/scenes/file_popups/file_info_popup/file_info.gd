@@ -73,7 +73,7 @@ func load_data(file_id: int) -> void:
 		# We could try to look if there's an instance open already but ...
 		# opening it again is easier XD
 		var video: Video = Video.new()
-		if video.open(file.path) == OK:
+		if FileAccess.file_exists(file.path) and video.open(file.path) == OK:
 			resolution = video.get_resolution()
 			framerate = video.get_framerate()
 
@@ -114,7 +114,7 @@ func load_data(file_id: int) -> void:
 		label_audio_streams.text = str(maxi(1, file.audio_streams.size()))
 
 		var audio_stream: AudioStreamFFmpeg = AudioStreamFFmpeg.new()
-		if audio_stream.open(file.path) == OK:
+		if FileAccess.file_exists(file.path) and audio_stream.open(file.path) == OK:
 			label_audio_duration.text = Format.time_str(audio_stream.get_length(), false)
 			var audio_bitrate: int = audio_stream.get_audio_bitrate()
 			label_audio_codec.text = audio_stream.get_audio_codec().to_upper()
@@ -126,7 +126,7 @@ func load_data(file_id: int) -> void:
 		match_project_button.visible = true
 		label_duration.text = "-" # NO_TRANSLATE
 		label_framerate.text = "-" # NO_TRANSLATE
-		var image: Image = Image.load_from_file(file.path)
+		var image: Image = Image.load_from_file(file.path) if FileAccess.file_exists(file.path) else null
 		if image:
 			resolution = image.get_size()
 			label_resolution.text = "%dx%d" % [resolution.x, resolution.y]

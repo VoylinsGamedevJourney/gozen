@@ -81,8 +81,8 @@ func _handle_draggable() -> void:
 		else:
 			_split_audio = SPLIT_AUDIO.CTRL
 		_offset_frames = 0
-		for file_id: int in _draggable.ids:
-			_offset_frames += _handle_draggable_file(FileLogic.get_data(file_id))
+		for file: FileData in _draggable.get_preview_files():
+			_offset_frames += _handle_draggable_file(file)
 		return
 
 	# For preview clips only.
@@ -107,6 +107,8 @@ func _handle_draggable() -> void:
 
 
 func _handle_draggable_file(file: FileData) -> int: ## Returns file duration.
+	if !file:
+		return 0
 	var multi_audio_streams: bool = file.audio_streams.size() > 0
 	var is_video: bool = file.type & Type.VIDEO
 	var is_split_video: bool = multi_audio_streams and is_video and _split_audio != 0

@@ -6,14 +6,17 @@ extends PanelContainer
 
 var folder: String
 var folder_path: String
+var confirm_callback: Callable = Callable()
 
 
 
-func set_data(folder_name: String, path: String) -> void:
+func set_data(folder_name: String, path: String, callback: Callable = Callable()) -> void:
 	folder = folder_name
 	folder_path = path
+	confirm_callback = callback
 	rename_line_edit.text = folder
 	rename_line_edit.grab_focus()
+	rename_line_edit.select_all()
 
 
 func _input(event: InputEvent) -> void:
@@ -43,7 +46,10 @@ func _on_rename_folder_line_edit_text_submitted(new_nickname: String) -> void:
 			new_path = "/" + new_folder_name + "/"
 		else:
 			new_path = parent_path + "/" + new_folder_name + "/"
-		FolderLogic.rename(folder_path, new_path)
+		if confirm_callback.is_valid():
+			confirm_callback.call(folder_path, new_path)
+		else:
+			FolderLogic.rename(folder_path, new_path)
 	_on_cancel_button_pressed()
 
 

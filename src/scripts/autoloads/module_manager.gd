@@ -640,6 +640,16 @@ func _register_uid(uid_text: String, resource_path: String) -> void:
 				ResourceUID.set_id(uid_id, resource_path)
 
 
+#--- Extra ---
+
+func get_module_scene(module_folder: String, scene_index: int) -> GoZenModuleScene:
+	for module: GoZenModule in loaded_gozen_modules:
+		if module.resource_path.get_base_dir().get_file() == module_folder:
+			if scene_index >= 0 and scene_index < module.custom_scenes.size():
+				return module.custom_scenes[scene_index]
+	return null
+
+
 #--- PCK checking ---
 
 func is_scene_pck_trusted(scene_path: String, scene_md5: String) -> bool:

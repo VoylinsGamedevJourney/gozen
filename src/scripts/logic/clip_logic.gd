@@ -22,10 +22,13 @@ func get_new_id(ids: Array = clips.keys()) -> int: return Utils.get_unique_id(id
 
 #--- Handling ---
 
-func add(requests: Array[RequestClipAdd]) -> void:
+func add(requests: Array[RequestClipAdd], files_to_insert: Array[FileData] = []) -> void:
 	if requests.is_empty(): return
 
 	UndoManager.create_action("Add new clip(s)")
+
+	for file: FileData in files_to_insert:
+		UndoManager.add_do(FileLogic._restore.bind(file))
 
 	var current_track_size: int = TrackLogic.tracks.size()
 	var existing_keys: Array[int] = clips.keys()
@@ -49,24 +52,26 @@ func add(requests: Array[RequestClipAdd]) -> void:
 		new_clip.file = request.file.id
 		new_clip.track = request.track
 		new_clip.start = request.frame
-		new_clip.duration = FileLogic.get_data(request.file.id).duration
+		new_clip.duration = request.file.duration
 		if request.duration > 0:
 			new_clip.duration = request.duration
 
-		new_clip.effects = _create_default_effects(new_clip.type, request.file.id)
+		new_clip.effects = _create_default_effects(new_clip.type, request.file.id, request.file)
 
 		new_clip.effects.is_muted = request.is_muted
 		new_clip.effects.audio_stream_index = request.audio_index
 		if request.group_id != -1:
 			new_clip.groups.append(request.group_id)
 
-		if FileLogic.get_data(request.file.id).path.to_lower().ends_with(".gif"):
+		if request.file.path.to_lower().ends_with(".gif"):
 			new_clip.effects.is_muted = true
 		UndoManager.add_do(_restore_clip.bind(new_clip))
 		UndoManager.add_undo(_delete.bind(new_clip))
 		active_clips.append(new_clip)
-	UndoManager.commit_action()
+	for file_index: int in range(files_to_insert.size() - 1, -1, -1):
+		UndoManager.add_undo(FileLogic._delete.bind(files_to_insert[file_index]))
 
+	UndoManager.commit_action()
 	if active_clips.size() > 0:
 		selected.emit(active_clips[-1])
 
@@ -1270,10 +1275,10 @@ func _create_default_transition() -> Effect:
 	return null
 
 
-func _create_default_effects(file_type: int, file_id: int = -1) -> ClipEffects:
+func _create_default_effects(file_type: int, file_id: int = -1, file_data: FileData = null) -> ClipEffects:
 	var effects: ClipEffects = ClipEffects.new()
 	if file_type == Type.COLOR:
-		effects.color_effect = _create_default_color_effect(file_id)
+		effects.color_effect = _create_default_color_effect(file_id, file_data)
 	if file_type & Type.GROUP_VISUAL:
 		var resolution: Vector2i = Project.get_resolution()
 		var transform_effect: Effect = (load(Library.EFFECT_VISUAL_TRANSFORM) as Effect).deep_copy()
@@ -1284,7 +1289,10 @@ func _create_default_effects(file_type: int, file_id: int = -1) -> ClipEffects:
 		transform_effect.set_default_keyframe()
 		effects.video.append(transform_effect)
 		if file_type == Type.SCENE and file_id != -1:
-			var scene_module_data: GoZenModuleScene = FileLogic.data.get(file_id)
+			var raw_scene_data: Variant = FileLogic.data.get(file_id)
+			var scene_module_data: GoZenModuleScene = raw_scene_data as GoZenModuleScene if raw_scene_data is GoZenModuleScene else null
+			if !scene_module_data and file_data and file_data.path.begins_with("temp://scene#"):
+				scene_module_data = FileLogic.get_module_scene_from_path(file_data.path)
 			var scene_effect: Effect = Effect.new()
 			scene_effect.id = "scene_effect_params"
 			scene_effect.nickname = "Scene Parameters"
@@ -1304,7 +1312,7 @@ func _create_default_effects(file_type: int, file_id: int = -1) -> ClipEffects:
 	return effects
 
 
-func _create_default_color_effect(file_id: int = -1) -> Effect:
+func _create_default_color_effect(file_id: int = -1, file_data: FileData = null) -> Effect:
 	var color_effect: Effect = (load(Library.EFFECT_COLOR) as Effect).deep_copy()
 	var initial_color: Color = Color.WHITE
 	if file_id != -1:
@@ -1312,9 +1320,9 @@ func _create_default_color_effect(file_id: int = -1) -> Effect:
 		if raw_color is Color:
 			initial_color = raw_color as Color
 		else:
-			var file_data: FileData = FileLogic.get_data(file_id)
-			if file_data and file_data.path.contains("#"):
-				initial_color = Color.from_string(file_data.path.get_slice("#", 1), Color.WHITE)
+			var target_file: FileData = file_data if file_data else FileLogic.get_data(file_id)
+			if target_file and target_file.path.contains("#"):
+				initial_color = Color.from_string(target_file.path.get_slice("#", 1), Color.WHITE)
 	color_effect.change_default_param("color_1", initial_color)
 	EffectsHandler._apply_param_exceptions(color_effect)
 	color_effect.set_default_keyframe()

@@ -790,9 +790,24 @@ func _drop_data(_p: Vector2, data: Variant) -> void:
 	elif data is not Draggable or Timeline.current_state not in [Timeline.State.DROPPING, Timeline.State.MOVING]:
 		return
 	elif Timeline.draggable.is_file: # Creating new clips (ids are file ids!)
+		var files_to_insert: Array[FileData] = []
+		var file_ids: Array[int] = Timeline.draggable.ids
+		var extra_files: Dictionary[int, FileData] = {}
+		if Timeline.draggable.is_library:
+			var resolved: Dictionary = FileLogic.resolve_library_drag(Timeline.draggable)
+			file_ids = resolved["file_ids"] as Array[int]
+			files_to_insert = resolved["new_files"] as Array[FileData]
+			for new_file: FileData in files_to_insert:
+				extra_files[new_file.id] = new_file
+		if file_ids.is_empty():
+			Timeline.draggable = null
+			_update_clips = true
+			draw_clips.queue_redraw()
+			draw_preview.queue_redraw()
+			return
 		var requests: Array[RequestClipAdd] = _build_file_drop_requests(
-				Timeline.draggable.ids, Timeline.draggable.track_offset, Timeline.draggable.frame_offset)
-		ClipLogic.add(requests)
+				file_ids, Timeline.draggable.track_offset, Timeline.draggable.frame_offset, extra_files)
+		ClipLogic.add(requests, files_to_insert)
 	else: # Moving clips.
 		var move_requests: Array[RequestClipMove] = []
 		for clip_id: int in Timeline.draggable.ids:
@@ -1752,7 +1767,7 @@ func _get_drop_split_flags() -> Array[bool]:
 	return [split_all_audio, split_extra_audio]
 
 
-func _build_file_drop_requests(file_ids: Array[int], base_track: int, base_frame: int) -> Array[RequestClipAdd]:
+func _build_file_drop_requests(file_ids: Array[int], base_track: int, base_frame: int, extra_files: Dictionary[int, FileData] = {}) -> Array[RequestClipAdd]:
 	var split_flags: Array[bool] = _get_drop_split_flags()
 	var split_all_audio: bool = split_flags[0]
 	var split_extra_audio: bool = split_flags[1]
@@ -1762,7 +1777,9 @@ func _build_file_drop_requests(file_ids: Array[int], base_track: int, base_frame
 	var existing_group_ids: Array[int] = ClipLogic._get_all_group_ids()
 
 	for file_id: int in file_ids:
-		var file: FileData = FileLogic.get_data(file_id)
+		var file: FileData = extra_files.get(file_id, FileLogic.get_data(file_id))
+		if !file:
+			continue
 		var target_frame: int = base_frame + total_duration
 		var minimum_streams_to_split: int = 0 if split_all_audio else 1
 		var should_split: bool = (

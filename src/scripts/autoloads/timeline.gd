@@ -149,11 +149,18 @@ func _find_fade_snap_offset(clip: ClipData, current_clip: ClipData, is_visual: b
 
 func can_drop_new_clips(track: int, frame: int, safe_zone: int, split_audio: bool = false, split_extra_audio: bool = false) -> bool:
 	draggable.track_offset = track
+	var preview_files: Array[FileData] = draggable.get_preview_files()
+	if preview_files.is_empty():
+		return false
+
+	if draggable.is_library:
+		for file: FileData in preview_files:
+			if !file.path.begins_with("temp://") and !FileAccess.file_exists(file.path):
+				return false
 
 	var max_track_needed: int = track
 	if split_audio or split_extra_audio:
-		for file_id: int in draggable.ids:
-			var file: FileData = FileLogic.get_data(file_id)
+		for file: FileData in preview_files:
 			if file.type == Type.VIDEO and file.audio_streams.size() > 0:
 				var added_tracks: int = file.audio_streams.size()
 				if split_extra_audio:

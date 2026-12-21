@@ -16,6 +16,7 @@ signal audio_loaded(file: FileData)
 
 signal request_drop_folder(screen_pos: Vector2)
 signal files_dropped_and_loaded(files: Array[FileData], screen_pos: Vector2)
+signal library_updated
 
 
 const MAX_16_BIT_VALUE: float = 32767.0 ## For the audio 16 bits/2 (stereo).
@@ -23,6 +24,10 @@ const MAX_CONCURRENT_VIDEO_LOADS: int = 4
 
 
 var files: Dictionary[int, FileData]
+
+var library_folders: Array[String] = []
+var library_items: Dictionary[String, Dictionary] = {}
+var library_module_scene_folders: Dictionary[String, String] = {}
 
 # Runtime file data.
 var data: Dictionary[int, Variant] = {} ## Can be Video, AudioStreamFFmpeg, Texture2D, Color, or Scene.
@@ -56,6 +61,9 @@ func _ready() -> void:
 	Settings.on_video_cache_size_changed.connect(_update_video_cache_size)
 	Settings.on_video_smart_seek_threshold.connect(_update_video_smart_seek_threshold)
 	Project.resolution_changed.connect(_on_project_resolution_changed)
+	if not OS.has_feature("lite"):
+		_load_library()
+		ModuleManager.modules_updated.connect(func() -> void: library_updated.emit())
 
 
 func _notification(what: int) -> void:
@@ -79,7 +87,7 @@ func _startup_loading() -> void:
 
 func _on_project_resolution_changed() -> void:
 	for file: FileData in files.values():
-		if file.type == Type.IMAGE:
+		if file.type == Type.IMAGE or _missing_file_ids.has(file.id):
 			load_data(file)
 			reloaded.emit(file)
 
@@ -152,6 +160,16 @@ func _create_file(path: String) -> FileData:
 			file.type = Type.COLOR
 			file.duration = Settings.get_color_duration()
 			file.nickname = "Color #" + path.get_slice("#", 1)
+		elif path.begins_with("temp://scene#"):
+			file.type = Type.SCENE
+			var module_scene: GoZenModuleScene = get_module_scene_from_path(path)
+			file.duration = module_scene.default_duration if module_scene else 300
+			if module_scene and not module_scene.resource_name.is_empty():
+				file.nickname = module_scene.resource_name
+			elif module_scene and module_scene.scene and not module_scene.scene.resource_path.is_empty() and not module_scene.scene.resource_path.contains("::"):
+				file.nickname = Format.clean_file_name(module_scene.scene.resource_path.get_file().get_basename())
+			else:
+				file.nickname = "Scene"
 	return null if file.type == Type.EMPTY else file
 
 
@@ -539,14 +557,19 @@ func open_import_folder_dialog() -> void:
 
 ## (Re)load the data of a file.
 func load_data(file: FileData, is_already_in_project: bool = true) -> void:
-	if not file.path.begins_with("temp://") and not FileAccess.file_exists(file.path):
-		if not data.has(file.id) or data[file.id] != null:
+	if !file.path.begins_with("temp://") and !FileAccess.file_exists(file.path):
+		if !_missing_file_ids.has(file.id):
 			NotificationManager.warning(tr("File missing or moved: ") + file.path.get_file())
+		var missing_replacement: Variant = null
+		if (file.type & Type.GROUP_VISUAL) != 0:
+			missing_replacement = _get_missing_texture()
+		elif file.type == Type.AUDIO:
+			missing_replacement = AudioStreamWAV.new()
 		_mutex.lock()
 		var old_video: Variant = data.get(file.id)
 		var old_pool: Array = video_pools.get(file.id, [])
 		_missing_file_ids[file.id] = true
-		data[file.id] = null
+		data[file.id] = missing_replacement
 		if video_pools.has(file.id):
 			video_pools[file.id] = []
 		_mutex.unlock()
@@ -554,6 +577,8 @@ func load_data(file: FileData, is_already_in_project: bool = true) -> void:
 			_close_old_videos.call_deferred(old_video, old_pool)
 		return
 	_missing_file_ids.erase(file.id)
+
+	var scene_data: GoZenModuleScene = null
 	if file.path.begins_with("temp://"):
 		if file.path.begins_with("temp://color"):
 			var color_hex: String = file.path.get_slice("#", 1) if file.path.contains("#") else "ffffffff"
@@ -564,6 +589,16 @@ func load_data(file: FileData, is_already_in_project: bool = true) -> void:
 			if file.text_effect.keyframes.is_empty():
 				file.text_effect.set_default_keyframe()
 			data[file.id] = file.text_effect
+		elif file.path.begins_with("temp://scene#"):
+			scene_data = get_module_scene_from_path(file.path)
+			if scene_data != null:
+				data[file.id] = scene_data
+				file.duration = scene_data.default_duration
+			else:
+				if !_missing_file_ids.has(file.id):
+					NotificationManager.warning(tr("Module scene not found: ") + file.nickname)
+				_missing_file_ids[file.id] = true
+				data[file.id] = _get_missing_texture()
 		else:
 			data[file.id] = null
 		return
@@ -666,9 +701,14 @@ func load_data(file: FileData, is_already_in_project: bool = true) -> void:
 		data[file.id] = null
 		return
 
-	var scene_data: GoZenModuleScene = module_data.custom_scenes[0]
+	scene_data = module_data.custom_scenes[0]
 	data[file.id] = scene_data
 	file.duration = scene_data.default_duration
+	for clip: ClipData in ClipLogic.clips.values():
+		if clip.file == file.id:
+			EffectsHandler.sync_project_effects(ClipLogic.clips, files)
+			EffectsHandler.effects_updated.emit()
+			break
 
 
 func _load_video(file: FileData) -> void:
@@ -843,6 +883,8 @@ func _create_wave_for_stream(file: FileData, stream_index: int, current_index: i
 	var bytes_size: float = 4.0 # 16 bit * stereo.
 	var sample_step: int = 15
 
+	if not FileAccess.file_exists(file.path):
+		return
 	var audio_reader: Audio = Audio.new()
 	if audio_reader.open(file.path, stream_index) != OK:
 		return
@@ -1004,6 +1046,8 @@ func reload(file: FileData) -> void:
 
 
 func get_video_reader(file: FileData, instance_index: int) -> Video:
+	if file == null or _missing_file_ids.has(file.id) or (not file.path.begins_with("temp://") and not FileAccess.file_exists(file.path)):
+		return null
 	_mutex.lock()
 	if instance_index == 0:
 		var res: Video = data.get(file.id) as Video
@@ -1050,7 +1094,9 @@ func get_video_reader(file: FileData, instance_index: int) -> Video:
 
 
 func get_audio_stream(file: FileData, instance_index: int, stream_index: int = -1) -> AudioStreamFFmpeg:
-	if file.type == Type.VIDEO:
+	if file == null or _missing_file_ids.has(file.id) or (not file.path.begins_with("temp://") and not FileAccess.file_exists(file.path)):
+		return null
+	elif file.type == Type.VIDEO:
 		_mutex.lock()
 		var empty_wave: bool = audio_wave.has(file.id) and audio_wave[file.id].is_empty()
 		_mutex.unlock()
@@ -1161,12 +1207,11 @@ func _check_external_modifications() -> void:
 	var modified_files: Array[FileData] = []
 	var missing_files: Array[int] = []
 	var shortened_files: Array[FileData] = []
-
 	for file: FileData in files.values():
 		if file.path.begins_with("temp://") or _pending_scene_security.has(file.id):
 			continue
 		elif not FileAccess.file_exists(file.path):
-			if data.has(file.id) and !missing_files.has(file.id):
+			if data.has(file.id) and !_missing_file_ids.has(file.id) and !missing_files.has(file.id):
 				missing_files.append(file.id)
 			continue
 
@@ -1454,7 +1499,9 @@ func update_audio_waves() -> void:
 
 func reload_videos() -> void:
 	for file: FileData in get_all_video_files():
-		if not _video_load_queue.has(file):
+		if !FileAccess.file_exists(file.path):
+			load_data(file)
+		elif !_video_load_queue.has(file):
 			_video_load_queue.append(file)
 	_process_video_load_queue()
 
@@ -1576,6 +1623,540 @@ func _find_subfolder_files_async(dropped_paths: Array[String], progress: Progres
 				await get_tree().process_frame
 		folders = new_folders
 	return result
+
+
+#--- Missing logic ---
+
+func is_missing(file_id: int) -> bool: ## Check if a file is present or missing.
+	return _missing_file_ids.has(file_id)
+
+
+func _get_missing_texture() -> ImageTexture:
+	var missing_image: Image = (load("uid://clx4bs11xyg7v") as Texture2D).get_image() # missing.webp in assets.
+	missing_image.convert(Image.FORMAT_RGBA8)
+	if missing_image.get_size() != Project.data.resolution:
+		_scale_image_to_fit(missing_image, Project.data.resolution)
+	return ImageTexture.create_from_image(missing_image)
+
+
+#--- Library stuff ---
+
+func get_library_path() -> String:
+	return Utils.get_config_dir().path_join("library")
+
+
+func _load_library() -> void:
+	library_folders.clear()
+	library_items.clear()
+	library_module_scene_folders.clear()
+
+	var library_path: String = get_library_path()
+	if !FileAccess.file_exists(library_path):
+		return
+
+	var file: FileAccess = FileAccess.open(library_path, FileAccess.READ)
+	if !file:
+		return _error("Couldn't open library file at '%s'!" % library_path)
+	var parsed: Variant = str_to_var(file.get_as_text())
+	file.close()
+	if typeof(parsed) != TYPE_DICTIONARY:
+		return _error("Invalid library file format at '%s'!" % library_path)
+
+	var library_dict: Dictionary = parsed as Dictionary
+	if library_dict.has("folders"):
+		for folder_value: Variant in (library_dict["folders"] as Array):
+			var folder: String = str(folder_value)
+			if folder.begins_with("/") and folder.ends_with("/") and folder != "/":
+				if folder not in library_folders:
+					library_folders.append(folder)
+		library_folders.sort()
+
+	if library_dict.has("items"):
+		var raw_items: Dictionary = library_dict["items"] as Dictionary
+		for item_key: Variant in raw_items:
+			var item_id: String = str(item_key)
+			var raw_entry: Variant = raw_items[item_key]
+			if typeof(raw_entry) == TYPE_DICTIONARY:
+				var entry: Dictionary = (raw_entry as Dictionary).duplicate(true)
+				entry["id"] = item_id
+				var item_folder: String = str(entry.get("folder", "/"))
+				if item_folder != "/" and item_folder not in library_folders:
+					item_folder = "/"
+				entry["folder"] = item_folder
+				library_items[item_id] = entry
+
+	if library_dict.has("module_scene_folders"):
+		var raw_mod_folders: Dictionary = library_dict["module_scene_folders"] as Dictionary
+		for key: Variant in raw_mod_folders:
+			var folder: String = str(raw_mod_folders[key])
+			if folder == "/" or folder in library_folders:
+				library_module_scene_folders[str(key)] = folder
+
+
+func _save_library() -> void:
+	if OS.has_feature("lite"):
+		return # Library is a "full" version feature.
+
+	var library_path: String = get_library_path()
+	var temp_path: String = library_path + ".tmp"
+	var file: FileAccess = FileAccess.open(temp_path, FileAccess.WRITE)
+	if !file:
+		return _error("Couldn't open library file for writing at '%s'!" % temp_path)
+
+	var save_dict: Dictionary = {
+			"folders": library_folders,
+			"items": library_items,
+			"module_scene_folders": library_module_scene_folders}
+	if !file.store_string(var_to_str(save_dict)) or file.get_error():
+		file.close()
+		return _error("Couldn't write library file at '%s'!" % temp_path)
+	file.close()
+
+	if FileAccess.file_exists(library_path) and DirAccess.remove_absolute(library_path) != OK:
+		_error("Couldn't remove old library file at '%s'!" % library_path)
+	if DirAccess.rename_absolute(temp_path, library_path) != OK:
+		_error("Couldn't rename temp library file to '%s'!" % library_path)
+
+
+func get_library_module_scenes() -> Array[Dictionary]:
+	if OS.has_feature("lite"):
+		return []
+
+	var result: Array[Dictionary] = []
+	for module: GoZenModule in ModuleManager.loaded_gozen_modules:
+		if !module or module.custom_scenes.is_empty():
+			continue
+		var module_folder: String = module.resource_path.get_base_dir().get_file()
+		var module_name: String = module.name if !module.name.is_empty() else module_folder
+		for scene_index: int in module.custom_scenes.size():
+			var module_scene: GoZenModuleScene = module.custom_scenes[scene_index]
+			if !module_scene or !module_scene.scene:
+				continue
+
+			var item_id: String = "module:%s:%d" % [module_folder, scene_index]
+			var scene_name: String = ""
+			if !module_scene.resource_name.is_empty():
+				scene_name = module_scene.resource_name
+			elif !module_scene.scene.resource_path.is_empty() and !module_scene.scene.resource_path.contains("::"):
+				scene_name = Format.clean_file_name(module_scene.scene.resource_path.get_file().get_basename())
+			elif module.custom_scenes.size() > 1:
+				scene_name = "%s (%d)" % [module_name, scene_index + 1]
+			else:
+				scene_name = module_name
+
+			var target_folder: String = library_module_scene_folders.get(item_id, "/")
+			if target_folder != "/" and target_folder not in library_folders:
+				target_folder = "/"
+			result.append({
+					"id": item_id,
+					"path": "temp://scene#%s/%d" % [module_folder, scene_index],
+					"type": Type.SCENE,
+					"nickname": scene_name,
+					"folder": target_folder,
+					"duration": module_scene.default_duration,
+					"audio_streams": [],
+					"is_module_scene": true,
+					"module_name": module_name,
+					"module_folder": module_folder,
+					"scene_index": scene_index})
+	return result
+
+
+func get_all_library_items() -> Dictionary[String, Dictionary]:
+	var all_items: Dictionary[String, Dictionary] = {}
+	for item_id: String in library_items:
+		all_items[item_id] = library_items[item_id]
+	for module_entry: Dictionary in get_library_module_scenes():
+		all_items[str(module_entry["id"])] = module_entry
+	return all_items
+
+
+func add_files_to_library(files_to_add: Array[FileData], target_folder: String = "/") -> int:
+	if OS.has_feature("lite") or files_to_add.is_empty():
+		return 0
+	var added_count: int = 0
+	var used_numeric_ids: Array[int] = []
+	for existing_id: String in library_items:
+		var numeric_part: String = existing_id.trim_prefix("item_")
+		if numeric_part.is_valid_int():
+			used_numeric_ids.append(numeric_part.to_int())
+
+	_ensure_library_folder_chain(target_folder)
+	for file_data: FileData in files_to_add:
+		if file_data == null or file_data.path.begins_with("temp://scene#"):
+			continue
+		if _has_library_duplicate(file_data, target_folder):
+			continue
+
+		var numeric_id: int = Utils.get_unique_id(used_numeric_ids)
+		used_numeric_ids.append(numeric_id)
+		var item_id: String = "item_%d" % numeric_id
+		var entry: Dictionary = {
+				"id": item_id,
+				"path": file_data.path,
+				"type": file_data.type,
+				"nickname": file_data.nickname,
+				"folder": target_folder,
+				"duration": file_data.duration,
+				"audio_streams": file_data.audio_streams.duplicate()}
+		if file_data.type == Type.TEXT and file_data.text_effect:
+			entry["text_effect"] = file_data.text_effect.serialize()
+		library_items[item_id] = entry
+		added_count += 1
+	if added_count > 0:
+		_save_library()
+		library_updated.emit()
+	return added_count
+
+
+func add_folder_to_library(folder_path: String) -> int:
+	if OS.has_feature("lite") or folder_path == "/" or not folder_path.ends_with("/"):
+		return 0
+
+	var parts: PackedStringArray = folder_path.split("/", false)
+	if parts.is_empty():
+		return 0
+
+	var root_target: String = "/" + parts[-1] + "/"
+	var folder_created: bool = _ensure_library_folder_chain(root_target)
+	for sub_folder: String in FolderLogic.folders:
+		if sub_folder.begins_with(folder_path):
+			var relative_sub: String = sub_folder.trim_prefix(folder_path)
+			if _ensure_library_folder_chain(root_target + relative_sub):
+				folder_created = true
+	var added_count: int = 0
+	var used_numeric_ids: Array[int] = []
+	for existing_id: String in library_items:
+		var numeric_part: String = existing_id.trim_prefix("item_")
+		if numeric_part.is_valid_int():
+			used_numeric_ids.append(numeric_part.to_int())
+
+	for file_data: FileData in files.values():
+		if !file_data.folder.begins_with(folder_path):
+			continue
+		if file_data.path.begins_with("temp://scene#"):
+			continue
+
+		var target_folder: String = root_target + file_data.folder.trim_prefix(folder_path)
+		_ensure_library_folder_chain(target_folder)
+		if _has_library_duplicate(file_data, target_folder):
+			continue
+
+		var numeric_id: int = Utils.get_unique_id(used_numeric_ids)
+		used_numeric_ids.append(numeric_id)
+		var item_id: String = "item_%d" % numeric_id
+		var entry: Dictionary = {
+				"id": item_id,
+				"path": file_data.path,
+				"type": file_data.type,
+				"nickname": file_data.nickname,
+				"folder": target_folder,
+				"duration": file_data.duration,
+				"audio_streams": file_data.audio_streams.duplicate()}
+		if file_data.type == Type.TEXT and file_data.text_effect:
+			entry["text_effect"] = file_data.text_effect.serialize()
+		library_items[item_id] = entry
+		added_count += 1
+	if added_count > 0 or folder_created:
+		_save_library()
+		library_updated.emit()
+	return added_count
+
+
+func _has_library_duplicate(file_data: FileData, target_folder: String) -> bool:
+	var is_temporary: bool = file_data.path.begins_with("temp://")
+	for existing_entry: Dictionary in library_items.values():
+		if !is_temporary:
+			if str(existing_entry.get("path", "")) == file_data.path:
+				return true
+		elif str(existing_entry.get("path", "")) == file_data.path \
+				and str(existing_entry.get("nickname", "")) == file_data.nickname \
+				and str(existing_entry.get("folder", "/")) == target_folder:
+			return true
+	return false
+
+
+func _ensure_library_folder_chain(folder_path: String) -> bool:
+	if folder_path == "/":
+		return false
+
+	var parts: PackedStringArray = folder_path.split("/", false)
+	var current_path: String = "/"
+	var created: bool = false
+	for part: String in parts:
+		current_path += part + "/"
+		if current_path not in library_folders:
+			library_folders.append(current_path)
+			created = true
+	if created:
+		library_folders.sort()
+	return created
+
+
+func remove_from_library(item_ids: Array[String]) -> void:
+	if OS.has_feature("lite") or item_ids.is_empty():
+		return
+
+	var changed: bool = false
+	for item_id: String in item_ids:
+		if library_items.has(item_id):
+			library_items.erase(item_id)
+			changed = true
+	if changed:
+		_save_library()
+		library_updated.emit()
+
+
+func rename_library_item(item_id: String, new_nickname: String) -> void:
+	if OS.has_feature("lite") or not library_items.has(item_id):
+		return
+
+	var clean_name: String = new_nickname.strip_edges()
+	if !clean_name.is_empty():
+		library_items[item_id]["nickname"] = clean_name
+		_save_library()
+		library_updated.emit()
+
+
+func create_library_folder(folder_path: String) -> void:
+	if OS.has_feature("lite") or folder_path == "/" or not folder_path.ends_with("/"):
+		return
+	elif _ensure_library_folder_chain(folder_path):
+		_save_library()
+		library_updated.emit()
+
+
+func rename_library_folder(old_path: String, new_path: String) -> void:
+	if OS.has_feature("lite") or old_path == "/" or new_path == "/" or old_path == new_path:
+		return
+	elif new_path in library_folders or new_path.begins_with(old_path):
+		return
+
+	var changed: bool = false
+	for i: int in library_folders.size():
+		if library_folders[i].begins_with(old_path):
+			library_folders[i] = new_path + library_folders[i].trim_prefix(old_path)
+			changed = true
+
+	if changed:
+		library_folders.sort()
+		for item_id: String in library_items:
+			var item_folder: String = str(library_items[item_id].get("folder", "/"))
+			if item_folder.begins_with(old_path):
+				library_items[item_id]["folder"] = new_path + item_folder.trim_prefix(old_path)
+		for module_key: String in library_module_scene_folders:
+			var mod_folder: String = library_module_scene_folders[module_key]
+			if mod_folder.begins_with(old_path):
+				library_module_scene_folders[module_key] = new_path + mod_folder.trim_prefix(old_path)
+		_save_library()
+		library_updated.emit()
+
+
+func delete_library_folder(folder_path: String) -> void:
+	if OS.has_feature("lite") or folder_path == "/":
+		return
+
+	var changed: bool = false
+	for i: int in range(library_folders.size() - 1, -1, -1):
+		if library_folders[i].begins_with(folder_path):
+			library_folders.remove_at(i)
+			changed = true
+
+	for item_id: String in library_items.keys():
+		var item_folder: String = str(library_items[item_id].get("folder", "/"))
+		if item_folder.begins_with(folder_path):
+			library_items.erase(item_id)
+			changed = true
+
+	for module_key: String in library_module_scene_folders.keys():
+		if library_module_scene_folders[module_key].begins_with(folder_path):
+			library_module_scene_folders.erase(module_key)
+			changed = true
+
+	if changed:
+		_save_library()
+		library_updated.emit()
+
+
+func move_library_items(item_ids: Array[String], folder_paths: Array[String], target_folder: String) -> void:
+	if OS.has_feature("lite"):
+		return
+
+	var changed: bool = false
+	for item_id: String in item_ids:
+		if library_items.has(item_id):
+			var in_dragged_folder: bool = false
+			var current_folder: String = str(library_items[item_id].get("folder", "/"))
+			for dragged_folder: String in folder_paths:
+				if current_folder.begins_with(dragged_folder):
+					in_dragged_folder = true
+					break
+			if !in_dragged_folder and current_folder != target_folder:
+				library_items[item_id]["folder"] = target_folder
+				changed = true
+		elif item_id.begins_with("module:"):
+			var in_dragged_folder: bool = false
+			var current_mod_folder: String = library_module_scene_folders.get(item_id, "/")
+			for dragged_folder: String in folder_paths:
+				if current_mod_folder.begins_with(dragged_folder):
+					in_dragged_folder = true
+					break
+			if !in_dragged_folder and current_mod_folder != target_folder:
+				if target_folder == "/":
+					library_module_scene_folders.erase(item_id)
+				else:
+					library_module_scene_folders[item_id] = target_folder
+				changed = true
+	var top_folders: Array[String] = []
+	for folder_path: String in folder_paths:
+		if folder_path != "/":
+			var is_sub: bool = false
+			for other: String in folder_paths:
+				if folder_path != other and folder_path.begins_with(other):
+					is_sub = true
+					break
+			if !is_sub:
+				top_folders.append(folder_path)
+
+	for folder_path: String in top_folders:
+		var folder_name: String = folder_path.trim_suffix("/").get_file()
+		var new_path: String = target_folder + folder_name + "/"
+		if !target_folder.begins_with(folder_path) and folder_path != new_path and new_path not in library_folders:
+			for i: int in library_folders.size():
+				if library_folders[i].begins_with(folder_path):
+					library_folders[i] = new_path + library_folders[i].trim_prefix(folder_path)
+					changed = true
+			for item_id: String in library_items:
+				var item_folder: String = str(library_items[item_id].get("folder", "/"))
+				if item_folder.begins_with(folder_path):
+					library_items[item_id]["folder"] = new_path + item_folder.trim_prefix(folder_path)
+			for module_key: String in library_module_scene_folders:
+				var mod_folder: String = library_module_scene_folders[module_key]
+				if mod_folder.begins_with(folder_path):
+					library_module_scene_folders[module_key] = new_path + mod_folder.trim_prefix(folder_path)
+	if changed:
+		library_folders.sort()
+		_save_library()
+		library_updated.emit()
+
+
+func create_preview_file_for_library_item(entry: Dictionary, refresh_media_duration: bool = false) -> FileData:
+	var preview_file: FileData = FileData.new()
+	var item_id: String = str(entry.get("id", ""))
+	preview_file.id = -maxi(1, absi(item_id.hash()))
+	preview_file.path = str(entry.get("path", ""))
+	preview_file.type = entry.get("type", Type.EMPTY) as int
+	preview_file.nickname = str(entry.get("nickname", ""))
+	preview_file.folder = str(entry.get("folder", "/"))
+	preview_file.duration = entry.get("duration", 300) as int
+
+	var raw_streams: Array = entry.get("audio_streams", []) as Array
+	preview_file.audio_streams.assign(raw_streams)
+	if refresh_media_duration:
+		if preview_file.type == Type.IMAGE:
+			preview_file.duration = Settings.get_image_duration()
+		elif preview_file.type == Type.COLOR:
+			preview_file.duration = Settings.get_color_duration()
+		elif preview_file.type == Type.TEXT:
+			preview_file.duration = Settings.get_text_duration()
+		elif preview_file.type in [Type.VIDEO, Type.AUDIO] and FileAccess.file_exists(preview_file.path):
+			var calculated_duration: int = floori(Video.get_duration(preview_file.path) * Project.data.framerate)
+			if calculated_duration > 0:
+				preview_file.duration = calculated_duration
+		elif preview_file.type == Type.SCENE and preview_file.path.begins_with("temp://scene#"):
+			var module_scene: GoZenModuleScene = get_module_scene_from_path(preview_file.path)
+			if module_scene:
+				preview_file.duration = module_scene.default_duration
+	return preview_file
+
+
+func create_file_from_library(entry: Dictionary, existing_ids: Array = files.keys()) -> FileData:
+	var entry_path: String = str(entry.get("path", ""))
+	if entry_path.is_empty():
+		return null
+
+	var file_data: FileData = _create_file(entry_path)
+	if !file_data:
+		return null
+
+	file_data.id = get_new_id(existing_ids)
+	var entry_nickname: String = str(entry.get("nickname", ""))
+	if !entry_nickname.is_empty():
+		file_data.nickname = entry_nickname
+
+	if file_data.type == Type.TEXT:
+		if entry.has("text_effect") and typeof(entry["text_effect"]) == TYPE_DICTIONARY:
+			file_data.text_effect = (load(Library.EFFECT_TEXT) as Effect).deep_copy()
+			file_data.text_effect.deserialize(entry["text_effect"] as Dictionary)
+			file_data.text_effect.set_default_keyframe()
+	elif file_data.type == Type.VIDEO:
+		var raw_streams: Array = entry.get("audio_streams", []) as Array
+		file_data.audio_streams.assign(raw_streams)
+	return file_data
+
+
+func import_library_item_to_project(entry: Dictionary) -> void:
+	var entry_path: String = str(entry.get("path", ""))
+	if entry_path.is_empty():
+		return
+	if !entry_path.begins_with("temp://") and not FileAccess.file_exists(entry_path):
+		NotificationManager.warning(tr("File missing or moved: ") + entry_path.get_file())
+		return
+
+	if !entry_path.begins_with("temp://") or entry_path.begins_with("temp://scene#"):
+		for existing_file: FileData in files.values():
+			if existing_file.path == entry_path:
+				NotificationManager.info(tr("File '%s' is already in the project.") % existing_file.nickname)
+				return
+
+	var new_file: FileData = create_file_from_library(entry, files.keys())
+	if new_file:
+		UndoManager.create_action(tr("Add library file to project"))
+		UndoManager.add_do(_restore.bind(new_file))
+		UndoManager.add_undo(_delete.bind(new_file))
+		UndoManager.commit_action()
+
+
+func resolve_library_drag(draggable: Draggable) -> Dictionary:
+	var resolved_file_ids: Array[int] = []
+	var new_files: Array[FileData] = []
+	var used_ids: Array[int] = files.keys()
+	var path_to_file: Dictionary[String, FileData] = {}
+	for existing_file: FileData in files.values():
+		path_to_file[existing_file.path] = existing_file
+
+	for entry: Dictionary in draggable.library_items:
+		var entry_path: String = str(entry.get("path", ""))
+		var entry_type: int = entry.get("type", Type.EMPTY) as int
+		if entry_path.is_empty() or entry_type == Type.EMPTY:
+			continue
+		if !entry_path.begins_with("temp://") and !FileAccess.file_exists(entry_path):
+			continue
+
+		var reusable_file: FileData = null
+		if (!entry_path.begins_with("temp://") or entry_path.begins_with("temp://scene#")) and path_to_file.has(entry_path):
+			reusable_file = path_to_file[entry_path]
+
+		if reusable_file != null:
+			resolved_file_ids.append(reusable_file.id)
+		else:
+			var new_file: FileData = create_file_from_library(entry, used_ids)
+			if new_file != null:
+				used_ids.append(new_file.id)
+				if !entry_path.begins_with("temp://") or entry_path.begins_with("temp://scene#"):
+					path_to_file[entry_path] = new_file
+				new_files.append(new_file)
+				resolved_file_ids.append(new_file.id)
+	return {"file_ids": resolved_file_ids, "new_files": new_files}
+
+
+func get_module_scene_from_path(scene_path: String) -> GoZenModuleScene:
+	if scene_path.begins_with("temp://scene#"):
+		var scene_ref: String = scene_path.trim_prefix("temp://scene#")
+		var parts: PackedStringArray = scene_ref.split("/", false)
+		if parts.size() >= 2 and parts[1].is_valid_int():
+			return ModuleManager.get_module_scene(parts[0], parts[1].to_int())
+	return null
 
 
 #--- Print logic ---

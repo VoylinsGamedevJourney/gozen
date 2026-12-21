@@ -143,6 +143,11 @@ func get_thumb(file: FileData) -> Texture2D:
 		return cached_temp_texture
 	elif file.path == "temp://text":
 		return _get_default_thumb(Library.THUMB_DEFAULT_TEXT)
+	elif file.path.begins_with("temp://scene"):
+		return _get_default_thumb(Library.THUMB_DEFAULT_SCENE)
+
+	if not file.path.begins_with("temp://") and not FileAccess.file_exists(file.path):
+		return _get_default_thumb("res://assets/missing.webp")
 
 	# Check if thumb has been made and actually exists.
 	# If file didn't exist, deleting entry to create new.
@@ -161,6 +166,8 @@ func get_thumb(file: FileData) -> Texture2D:
 	Threader.mutex.unlock()
 
 	if !thumb_available:
+		if file.id < 0 and file.type == Type.AUDIO:
+			return _get_default_thumb(Library.THUMB_DEFAULT_AUDIO)
 		if FileAccess.file_exists(file.path) and not thumbs_todo.has(file):
 			thumbs_todo.append(file)
 		match file.type: # Add the correct placeholder image.

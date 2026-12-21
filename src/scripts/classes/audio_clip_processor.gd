@@ -51,8 +51,14 @@ static func prepare_audio(clip: ClipData, info: Dictionary, framerate: float) ->
 	var expected_bytes: int = (clip_global_end - clip_global_start) * 4
 
 	# Get full audio for clip.
+	var file_path: String = info.path as String
+	if file_path.is_empty() or !FileAccess.file_exists(file_path):
+		var silent_audio: PackedByteArray = []
+		if silent_audio.resize(expected_bytes):
+			push_error("Couldn't resize silent_audio array!")
+		return silent_audio
 	var fetch_duration: float = info.duration * clip.speed
-	var audio_data: PackedByteArray = Audio.get_audio_data(info.path as String, info.stream_index as int, info.start as float, fetch_duration)
+	var audio_data: PackedByteArray = Audio.get_audio_data(file_path, info.stream_index as int, info.start as float, fetch_duration)
 	if not is_equal_approx(clip.speed, 1.0):
 		audio_data = Audio.change_speed(audio_data, clip.speed)
 		if clip.preserve_pitch:

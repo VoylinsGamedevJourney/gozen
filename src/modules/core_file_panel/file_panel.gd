@@ -25,6 +25,16 @@ enum PopupAction {
 	FOLDER_RENAME,
 	FOLDER_DELETE,
 
+	# Library actions
+	ADD_TO_LIBRARY,
+	LIBRARY_ADD_TO_PROJECT,
+	LIBRARY_RENAME,
+	LIBRARY_REMOVE,
+	LIBRARY_FOLDER_CREATE,
+	LIBRARY_FOLDER_RENAME,
+	LIBRARY_FOLDER_DELETE,
+	LIBRARY_MODULE_INFO,
+
 	# Panel actions
 	OPEN_SETTINGS }
 
@@ -34,12 +44,18 @@ const DRAG_OFFSET_PIXELS: int = 75
 
 
 @export var tree: Tree
+@export var library_tree: Tree
+@export var switch_to_files_button: TextureButton
+@export var switch_to_library_button: TextureButton
 @export var file_menu_button: MenuButton
 @export var search_line_edit: LineEdit
 
 
 var folder_items: Dictionary[String, TreeItem] = {} ## { folder_path: tree_item }
 var file_items: Dictionary[int, TreeItem] = {} ## { file: tree_item }
+var library_folder_items: Dictionary[String, TreeItem] = {} ## { folder_path: tree_item }
+var library_file_items: Dictionary[String, TreeItem] = {} ## { item_id: tree_item }
+var _is_library_mode: bool = false
 var _tree_rebuild_pending: bool = false
 var _file_info_cache: Dictionary[int, Dictionary] = {}
 var _show_text_files: bool = true
@@ -83,13 +99,30 @@ func _ready() -> void:
 	file_popup.id_pressed.connect(_file_menu_pressed)
 	search_line_edit.text_changed.connect(_on_search_text_changed)
 
+	if OS.has_feature("lite"):
+		switch_to_files_button.visible = false
+		switch_to_library_button.visible = false
+		library_tree.visible = false
+	else:
+		switch_to_files_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		switch_to_library_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		switch_to_files_button.pressed.connect(_set_library_mode.bind(false))
+		switch_to_library_button.pressed.connect(_set_library_mode.bind(true))
+
+		library_tree.set_drag_forwarding(_get_library_drag_data, _can_drop_library_data, _drop_library_data)
+		library_tree.item_mouse_selected.connect(_library_item_clicked)
+		library_tree.empty_clicked.connect(_library_item_clicked.bind(true))
+		FileLogic.library_updated.connect(_rebuild_library_tree)
+		_rebuild_library_tree()
+		_set_library_mode(false)
+
 	# This is necessary for when opening .gozen files direclty or through cmd.
 	if Project.is_loaded:
 		_on_project_ready()
 
 
 func _input(event: InputEvent) -> void:
-	if not PopupManager._open_popups.is_empty():
+	if !PopupManager._open_popups.is_empty():
 		return
 
 	var focus_owner: Control = get_viewport().gui_get_focus_owner()
@@ -98,24 +131,33 @@ func _input(event: InputEvent) -> void:
 			search_line_edit.release_focus()
 			get_viewport().set_input_as_handled()
 		return
-
-	if is_visible_in_tree() and Project.is_loaded and get_global_rect().has_point(get_global_mouse_position()):
-		var selected_items: Array[TreeItem] = _get_selected_items()
+	elif is_visible_in_tree() and Project.is_loaded and get_global_rect().has_point(get_global_mouse_position()):
+		var active_tree: Tree = library_tree if _is_library_mode else tree
+		var selected_items: Array[TreeItem] = _get_selected_items(active_tree)
 		var is_rename_pressed: bool = (
 				event.is_action_pressed("rename_file", false, true)
 				if InputMap.has_action("rename_file")
 				else (event is InputEventKey and (event as InputEventKey).pressed and not (event as InputEventKey).echo and (event as InputEventKey).keycode == KEY_F2))
 
 		if event.is_action_pressed("ui_cancel", false, true):
-			tree.deselect_all()
+			active_tree.deselect_all()
 			get_viewport().set_input_as_handled()
 		elif not selected_items.is_empty() and event.is_action_pressed("delete_file", false, true):
-			_delete_selected()
+			if _is_library_mode:
+				_delete_selected_library()
+			else:
+				_delete_selected()
 			get_viewport().set_input_as_handled()
 		elif selected_items.size() == 1 and is_rename_pressed:
 			var selected_item: TreeItem = selected_items[0]
 			selected_item.select(0)
-			if str(selected_item.get_metadata(0)).is_valid_int():
+			if _is_library_mode:
+				var metadata: String = str(selected_item.get_metadata(0))
+				if metadata.begins_with("/"):
+					_on_popup_action_library_folder_rename()
+				elif FileLogic.library_items.has(metadata):
+					_on_popup_action_library_rename()
+			elif str(selected_item.get_metadata(0)).is_valid_int():
 				_on_popup_action_file_rename()
 			else:
 				_on_popup_action_folder_rename()
@@ -167,6 +209,8 @@ func _tree_item_clicked(_mouse_pos: Vector2, button_index: int, empty: bool = fa
 		var selected_items: Array[TreeItem] = _get_selected_items()
 		if selected_items.size() > 1:
 			var multi_popup: PopupMenu = PopupManager.create_menu()
+			if !OS.has_feature("lite"):
+				multi_popup.add_item(tr("Add to library (%d)") % selected_items.size(), PopupAction.ADD_TO_LIBRARY)
 			multi_popup.add_item(tr("Delete (%d)") % selected_items.size(), PopupAction.DELETE)
 			Utils.set_menu_action_shortcut(multi_popup, PopupAction.DELETE, "delete_file")
 			multi_popup.add_separator(tr("Folder options"))
@@ -194,7 +238,7 @@ func _tree_item_clicked(_mouse_pos: Vector2, button_index: int, empty: bool = fa
 			if file.path.contains("temp://"):
 				popup.add_separator(tr("Image options"))
 				popup.add_item(tr("Save image as ..."), PopupAction.SAVE_TEMP_AS)
-		elif file.type == Type.VIDEO and not OS.has_feature("lite"):
+		elif file.type == Type.VIDEO and !OS.has_feature("lite"):
 			popup.add_separator(tr("Video options"))
 
 			if Settings.get_use_proxies():
@@ -211,6 +255,8 @@ func _tree_item_clicked(_mouse_pos: Vector2, button_index: int, empty: bool = fa
 			popup.add_item(tr("Duplicate"), PopupAction.DUPLICATE)
 
 		popup.add_separator("Extra")
+		if !OS.has_feature("lite") and not file.path.begins_with("temp://scene#"):
+			popup.add_item(tr("Add to library"), PopupAction.ADD_TO_LIBRARY)
 		popup.add_item(tr("File Info"), PopupAction.FILE_INFO)
 
 		popup.add_separator(tr("Folder options"))
@@ -237,8 +283,9 @@ func _tree_item_clicked(_mouse_pos: Vector2, button_index: int, empty: bool = fa
 
 		var folder_path: String = str(metadata)
 		popup.add_item(tr("Create folder"), PopupAction.FOLDER_CREATE)
-
 		if folder_path != "/":
+			if !OS.has_feature("lite"):
+				popup.add_item(tr("Add to library"), PopupAction.ADD_TO_LIBRARY)
 			popup.add_item(tr("Rename folder"), PopupAction.FOLDER_RENAME)
 			popup.add_item(tr("Delete folder"), PopupAction.FOLDER_DELETE)
 	popup.add_separator()
@@ -268,6 +315,14 @@ func _on_popup_option_pressed(option_id: int) -> void:
 		PopupAction.FOLDER_CREATE: _on_popup_action_folder_create()
 		PopupAction.FOLDER_RENAME: _on_popup_action_folder_rename()
 		PopupAction.FOLDER_DELETE: _on_popup_action_folder_delete()
+
+		PopupAction.ADD_TO_LIBRARY: _on_popup_action_add_to_library()
+		PopupAction.LIBRARY_ADD_TO_PROJECT: _on_popup_action_library_add_to_project()
+		PopupAction.LIBRARY_RENAME: _on_popup_action_library_rename()
+		PopupAction.LIBRARY_REMOVE: _on_popup_action_library_remove()
+		PopupAction.LIBRARY_FOLDER_CREATE: _on_popup_action_library_folder_create()
+		PopupAction.LIBRARY_FOLDER_RENAME: _on_popup_action_library_folder_rename()
+		PopupAction.LIBRARY_FOLDER_DELETE: _on_popup_action_library_folder_delete()
 
 		PopupAction.OPEN_SETTINGS: _on_popup_action_open_settings()
 
@@ -313,7 +368,18 @@ func _on_popup_action_file_relink() -> void:
 	var file: FileData = FileLogic.get_data(tree.get_selected().get_metadata(0) as int)
 	var dialog: FileDialog = PopupManager.create_file_dialog(
 			tr("Relink file ..."), FileDialog.FILE_MODE_OPEN_FILE)
-	dialog.current_dir = file.path.get_base_dir()
+	var global_path: String = ProjectSettings.globalize_path(file.path)
+	var target_directory: String = global_path.get_base_dir()
+	while !target_directory.is_empty() and !DirAccess.dir_exists_absolute(target_directory):
+		var parent_directory: String = target_directory.get_base_dir()
+		if parent_directory == target_directory:
+			target_directory = ""
+			break
+		target_directory = parent_directory
+	if !target_directory.is_empty() and DirAccess.dir_exists_absolute(target_directory):
+		dialog.current_dir = target_directory
+	else:
+		dialog.current_dir = Project.get_picker_path(OS.SYSTEM_DIR_MOVIES)
 	dialog.file_selected.connect(func(path: String) -> void:
 			FileLogic.relink_file(file, path))
 	add_child(dialog)
@@ -351,10 +417,10 @@ func _on_popup_action_file_extract_audio() -> void:
 ## Only for text.
 func _on_popup_action_file_duplicate() -> void:
 	var selected_item: TreeItem = tree.get_selected()
-	if not selected_item:
+	if !selected_item:
 		return
 	var file: FileData = FileLogic.get_data(selected_item.get_metadata(0) as int)
-	if not file or file.type != Type.TEXT:
+	if !file or file.type != Type.TEXT:
 		return _error("Duplicating only supported for text files right now!")
 	var new_file: FileData = FileLogic.duplicate_text(file)
 	tree.deselect_all()
@@ -478,15 +544,25 @@ func _add_file_to_tree(file: FileData) -> void:
 	file_items[file.id].set_icon_max_width(0, 70)
 	file_items[file.id].visible = _is_file_type_visible(file)
 
-	if !Thumbnailer.data.has(file.path) and file.type != Type.AUDIO and not file.path.begins_with("temp://"):
+	var is_missing: bool = !file.path.begins_with("temp://") and !FileAccess.file_exists(file.path)
+	if !is_missing and !Thumbnailer.data.has(file.path) and file.type != Type.AUDIO and !file.path.begins_with("temp://"):
 		file_items[file.id].set_icon_modulate(0, Color(1, 1, 1, 0.4))
 	_update_file_tooltip(file)
 	_sort_folder(file.folder)
 
 
 func _on_update_thumb(file: FileData) -> void:
+	if file.id < 0:
+		var all_library_items: Dictionary[String, Dictionary] = FileLogic.get_all_library_items()
+		for item_id: String in library_file_items:
+			if all_library_items.has(item_id):
+				if str(all_library_items[item_id].get("path", "")) == file.path:
+					library_file_items[item_id].set_icon(0, Thumbnailer.get_thumb(file))
+					library_file_items[item_id].set_icon_modulate(0, Color.WHITE)
+		return
+
 	if !FileLogic.has(file.id): return _on_deleted(file.id)
-	if not file_items.has(file.id): return
+	if !file_items.has(file.id): return
 
 	file_items[file.id].set_icon(0, Thumbnailer.get_thumb(file))
 	file_items[file.id].set_icon_modulate(0, Color.WHITE)
@@ -554,23 +630,29 @@ func _on_moved(file: FileData) -> void:
 
 func _on_path_updated(file: FileData) -> void:
 	_file_info_cache.erase(file.id)
-	if file.type == Type.COLOR and file_items.has(file.id):
+	if file_items.has(file.id):
 		var file_item: TreeItem = file_items[file.id]
-		if is_instance_valid(file_item):
-			file_item.set_icon(0, Thumbnailer.get_thumb(file))
+		file_item.set_icon(0, Thumbnailer.get_thumb(file))
 	_update_file_tooltip(file)
 
 
 func _on_file_reloaded(file: FileData) -> void:
 	_file_info_cache.erase(file.id)
+	if file_items.has(file.id):
+		file_items[file.id].set_icon(0, Thumbnailer.get_thumb(file))
+		var is_missing: bool = !file.path.begins_with("temp://") and !FileAccess.file_exists(file.path)
+		if is_missing or Thumbnailer.data.has(file.path) or file.type == Type.AUDIO or file.path.begins_with("temp://"):
+			file_items[file.id].set_icon_modulate(0, Color.WHITE)
+		else:
+			file_items[file.id].set_icon_modulate(0, Color(1, 1, 1, 0.4))
 	_update_file_tooltip(file)
 
 
 func _on_nickname_changed(file: FileData) -> void:
-	if not file_items.has(file.id): return
+	if !file_items.has(file.id):
+		return
 
 	var file_nickname: String = file.nickname
-
 	if Settings.get_use_proxies():
 		if !file.proxy_path.is_empty() and FileAccess.file_exists(file.proxy_path):
 			file_nickname += " [P]"
@@ -607,18 +689,15 @@ func _rebuild_tree() -> void:
 	var expanded_folders: Array[String] = []
 	for path: String in folder_items:
 		var item: TreeItem = folder_items[path]
-		if is_instance_valid(item) and not item.collapsed:
+		if !item.collapsed:
 			expanded_folders.append(path)
 
 	var selected_metadata: Variant = null
 	var selected_item: TreeItem = tree.get_selected()
-	if is_instance_valid(selected_item):
-		selected_metadata = selected_item.get_metadata(0)
-
+	selected_metadata = selected_item.get_metadata(0)
 	tree.clear()
 	folder_items.clear()
 	file_items.clear()
-
 	folder_items["/"] = tree.create_item()
 	folder_items["/"].set_metadata(0, "/")
 
@@ -630,17 +709,15 @@ func _rebuild_tree() -> void:
 		_add_file_to_tree(file)
 
 	for path: String in folder_items:
-		if folder_items.has(path) and is_instance_valid(folder_items[path]):
-			folder_items[path].collapsed = not (path in expanded_folders)
+		if folder_items.has(path):
+			folder_items[path].collapsed = false if path == "/" else !(path in expanded_folders)
 
 	if selected_metadata != null:
 		if typeof(selected_metadata) == TYPE_STRING:
-			if folder_items.has(selected_metadata) and is_instance_valid(folder_items[selected_metadata]):
+			if folder_items.has(selected_metadata):
 				folder_items[selected_metadata].select(0)
-		else:
-			if file_items.has(selected_metadata) and is_instance_valid(file_items[selected_metadata]):
-				file_items[selected_metadata].select(0)
-
+		elif file_items.has(selected_metadata):
+			file_items[selected_metadata].select(0)
 	_apply_search_filter(search_line_edit.text)
 
 
@@ -649,15 +726,20 @@ func _on_search_text_changed(new_text: String) -> void:
 
 
 func _apply_search_filter(search_query: String) -> void:
-	var root_item: TreeItem = folder_items.get("/")
-	if not is_instance_valid(root_item):
-		return
-
 	var normalized_query: String = search_query.strip_edges().to_lower()
+
+	var root_item: TreeItem = folder_items.get("/")
 	var child_item: TreeItem = root_item.get_first_child()
 	while child_item:
 		_filter_tree_item(child_item, normalized_query, false)
 		child_item = child_item.get_next()
+
+	if !OS.has_feature("lite"):
+		var library_root: TreeItem = library_folder_items.get("/")
+		var library_child: TreeItem = library_root.get_first_child()
+		while library_child:
+			_filter_library_tree_item(library_child, normalized_query, false)
+			library_child = library_child.get_next()
 
 
 func _on_module_setting_changed(module_folder: String, setting_id: String, value: Variant) -> void:
@@ -839,12 +921,12 @@ func _drop_list_data(at_position: Vector2, data: Variant) -> void:
 			FolderLogic.rename(folder_path, new_path)
 
 
-func _get_selected_items() -> Array[TreeItem]:
+func _get_selected_items(target_tree: Tree = tree) -> Array[TreeItem]:
 	var selected_items: Array[TreeItem] = []
-	var current: TreeItem = tree.get_next_selected(null)
+	var current: TreeItem = target_tree.get_next_selected(null)
 	while current:
 		selected_items.append(current)
-		current = tree.get_next_selected(current)
+		current = target_tree.get_next_selected(current)
 	return selected_items
 
 
@@ -901,7 +983,7 @@ func _update_all_tooltips() -> void:
 
 
 func _update_file_tooltip(file: FileData) -> void:
-	if not file or not file_items.has(file.id) or not is_instance_valid(file_items[file.id]):
+	if !file or !file_items.has(file.id):
 		return
 
 	var lines: PackedStringArray = [file.nickname]
@@ -915,7 +997,7 @@ func _update_file_tooltip(file: FileData) -> void:
 		Type.SCENE: type_name = tr("Scene")
 
 	var is_temp: bool = file.path.begins_with("temp://")
-	var is_missing: bool = not is_temp and not FileAccess.file_exists(file.path)
+	var is_missing: bool = !is_temp and !FileAccess.file_exists(file.path)
 	if is_missing:
 		lines.append("%s: %s (%s)" % [tr("Type"), type_name, tr("Missing")])
 	else:
@@ -928,7 +1010,7 @@ func _update_file_tooltip(file: FileData) -> void:
 	var raw_data: Variant = FileLogic.data.get(file.id)
 	if file.type == Type.VIDEO and raw_data is Video:
 		var video: Video = raw_data as Video
-		if not EditorCore.active_tasks.has(video.get_instance_id()):
+		if !EditorCore.active_tasks.has(video.get_instance_id()):
 			_file_info_cache[file.id] = {
 					"resolution": video.get_resolution(),
 					"framerate": video.get_framerate(),
@@ -943,7 +1025,7 @@ func _update_file_tooltip(file: FileData) -> void:
 				lines.append("%s: %dx%d (%.2f framerate)" % [tr("Resolution"), resolution.x, resolution.y, framerate])
 
 			var details: PackedStringArray = []
-			if not codec.is_empty():
+			if !codec.is_empty():
 				details.append("%s: %s" % [tr("Codec"), codec])
 			details.append("%s: %d" % [tr("Audio streams"), file.audio_streams.size()])
 			lines.append(" | ".join(details))
@@ -952,11 +1034,11 @@ func _update_file_tooltip(file: FileData) -> void:
 		var codec: String = audio_stream.get_audio_codec().to_upper()
 		var bitrate: int = audio_stream.get_audio_bitrate()
 		var details: PackedStringArray = []
-		if not codec.is_empty():
+		if !codec.is_empty():
 			details.append("%s: %s" % [tr("Codec"), codec])
 		if bitrate > 0:
 			details.append("%s: %s/s" % [tr("Bitrate"), String.humanize_size(bitrate)])
-		if not details.is_empty():
+		if !details.is_empty():
 			lines.append(" | ".join(details))
 	elif file.type == Type.COLOR:
 		var color_value: Variant = FileLogic.data.get(file.id)
@@ -966,22 +1048,515 @@ func _update_file_tooltip(file: FileData) -> void:
 			lines.append("%s: #%s" % [tr("Color"),
 					Color.from_string(file.path.get_slice("#", 1), Color.WHITE).to_html().to_upper()])
 
-	if file.type == Type.VIDEO and not file.proxy_path.is_empty() and FileAccess.file_exists(file.proxy_path):
+	if file.type == Type.VIDEO and !file.proxy_path.is_empty() and FileAccess.file_exists(file.proxy_path):
 		lines.append("%s: %s" % [tr("Proxy"), tr("Active") if Settings.get_use_proxies() else tr("Generated")])
 
 	if file.ato_active and file.ato_file != -1 and FileLogic.has(file.ato_file):
 		lines.append("%s: %s" % [tr("Replaced audio"), FileLogic.get_data(file.ato_file).nickname])
 
-	if not is_temp:
-		if not is_missing:
+	if !is_temp:
+		if !is_missing:
 			var file_size: int = FileAccess.get_size(ProjectSettings.globalize_path(file.path))
 			if file_size >= 0:
 				lines.append("%s: %s" % [tr("Size"), String.humanize_size(file_size)])
 		lines.append("%s: %s" % [tr("Path"), file.path])
 
-	if not Thumbnailer.data.has(file.path) and file.type != Type.AUDIO and not is_temp:
+	if !is_missing and !Thumbnailer.data.has(file.path) and file.type != Type.AUDIO and !is_temp:
 		lines.append(tr("(Loading thumbnail...)"))
 	file_items[file.id].set_tooltip_text(0, "\n".join(lines))
+
+
+#--- Library mode & tree handling ---
+
+func _set_library_mode(enabled: bool) -> void:
+	if OS.has_feature("lite"):
+		enabled = false
+	_is_library_mode = enabled
+	tree.visible = !enabled
+	library_tree.visible = enabled
+	file_menu_button.visible = !enabled
+	search_line_edit.placeholder_text = tr("Search library files ...") if enabled else tr("Search project files ...")
+	switch_to_files_button.modulate.a = 0.45 if enabled else 1.0
+	switch_to_library_button.modulate.a = 1.0 if enabled else 0.45
+	_apply_search_filter(search_line_edit.text)
+
+
+func _on_popup_action_add_to_library() -> void:
+	if OS.has_feature("lite"):
+		return
+	var selected_items: Array[TreeItem] = _get_selected_items(tree)
+	if selected_items.is_empty():
+		return
+
+	var selected_folders: Array[String] = []
+	var selected_files: Array[FileData] = []
+	for item: TreeItem in selected_items:
+		var metadata: Variant = item.get_metadata(0)
+		if str(metadata).is_valid_int():
+			var file_data: FileData = FileLogic.get_data(metadata as int)
+			if file_data:
+				selected_files.append(file_data)
+		else:
+			var folder_path: String = str(metadata)
+			if folder_path != "/" and folder_path not in selected_folders:
+				selected_folders.append(folder_path)
+
+	var top_folders: Array[String] = []
+	for folder_path: String in selected_folders:
+		var is_subfolder: bool = false
+		for other_folder: String in selected_folders:
+			if folder_path != other_folder and folder_path.begins_with(other_folder):
+				is_subfolder = true
+				break
+		if !is_subfolder:
+			top_folders.append(folder_path)
+
+	var standalone_files: Array[FileData] = []
+	for file_data: FileData in selected_files:
+		var in_selected_folder: bool = false
+		for folder_path: String in top_folders:
+			if file_data.folder.begins_with(folder_path):
+				in_selected_folder = true
+				break
+		if !in_selected_folder:
+			standalone_files.append(file_data)
+
+	var total_added: int = 0
+	for folder_path: String in top_folders:
+		total_added += FileLogic.add_folder_to_library(folder_path)
+	if !standalone_files.is_empty():
+		total_added += FileLogic.add_files_to_library(standalone_files)
+
+	if total_added > 0:
+		NotificationManager.info(tr("Added %d item(s) to library.") % total_added)
+	elif top_folders.is_empty():
+		NotificationManager.info(tr("Selected file(s) already exist in the library."))
+
+
+func _rebuild_library_tree() -> void:
+	if OS.has_feature("lite") or library_tree == null:
+		return
+
+	var expanded_folders: Array[String] = []
+	for path: String in library_folder_items:
+		var item: TreeItem = library_folder_items[path]
+		if !item.collapsed:
+			expanded_folders.append(path)
+
+	var selected_metadata: String = ""
+	var selected_item: TreeItem = library_tree.get_selected()
+	selected_metadata = str(selected_item.get_metadata(0))
+
+	library_tree.clear()
+	library_folder_items.clear()
+	library_file_items.clear()
+
+	library_folder_items["/"] = library_tree.create_item()
+	library_folder_items["/"].set_metadata(0, "/")
+
+	for folder_path: String in FileLogic.library_folders:
+		if !library_folder_items.has(folder_path):
+			_add_library_folder_to_tree(folder_path)
+
+	var all_items: Dictionary[String, Dictionary] = FileLogic.get_all_library_items()
+	for item_id: String in all_items:
+		_add_library_item_to_tree(all_items[item_id])
+
+	for path: String in library_folder_items:
+		if library_folder_items.has(path):
+			library_folder_items[path].collapsed = false if path == "/" else !(path in expanded_folders)
+
+	if !selected_metadata.is_empty():
+		if library_folder_items.has(selected_metadata):
+			library_folder_items[selected_metadata].select(0)
+		elif library_file_items.has(selected_metadata):
+			library_file_items[selected_metadata].select(0)
+
+	_apply_search_filter(search_line_edit.text)
+
+
+func _add_library_folder_to_tree(folder_path: String) -> void:
+	if library_folder_items.has(folder_path):
+		return
+
+	var folders: PackedStringArray = folder_path.split("/", false)
+	var check_path: String = "/"
+	var previous_folder: TreeItem = library_folder_items["/"]
+	for i: int in folders.size():
+		var parent_path: String = check_path
+		check_path += folders[i] + "/"
+		if !library_folder_items.has(check_path):
+			library_folder_items[check_path] = library_tree.create_item(previous_folder)
+			library_folder_items[check_path].set_custom_minimum_height(26)
+			library_folder_items[check_path].set_text(0, folders[i])
+			library_folder_items[check_path].set_icon(0, load(Library.ICON_FOLDER) as Icon)
+			library_folder_items[check_path].set_icon_max_width(0, 20)
+			library_folder_items[check_path].set_metadata(0, check_path)
+			_sort_library_folder(parent_path)
+		previous_folder = library_folder_items[check_path]
+
+
+func _add_library_item_to_tree(entry: Dictionary) -> void:
+	var item_id: String = str(entry.get("id", ""))
+	if item_id.is_empty() or library_file_items.has(item_id):
+		return
+
+	var folder_path: String = str(entry.get("folder", "/"))
+	if !library_folder_items.has(folder_path):
+		_add_library_folder_to_tree(folder_path)
+
+	var preview_file: FileData = FileLogic.create_preview_file_for_library_item(entry, false)
+	var item: TreeItem = library_tree.create_item(library_folder_items[folder_path])
+	item.set_text(0, preview_file.nickname)
+	item.set_metadata(0, item_id)
+	item.set_icon(0, Thumbnailer.get_thumb(preview_file))
+	item.set_icon_max_width(0, 70)
+
+	var is_missing: bool = !preview_file.path.begins_with("temp://") and !FileAccess.file_exists(preview_file.path)
+	if !is_missing and !Thumbnailer.data.has(preview_file.path) and preview_file.type != Type.AUDIO and !preview_file.path.begins_with("temp://"):
+		item.set_icon_modulate(0, Color(1, 1, 1, 0.4))
+
+	library_file_items[item_id] = item
+	_update_library_item_tooltip(item, entry)
+	_sort_library_folder(folder_path)
+
+
+func _sort_library_folder(folder_path: String) -> void:
+	var folder_item: TreeItem = library_folder_items[folder_path]
+	var sorted_folders: Array[TreeItem] = []
+	var sorted_files: Array[TreeItem] = []
+	var child: TreeItem = folder_item.get_first_child()
+
+	while child:
+		if str(child.get_metadata(0)).begins_with("/"):
+			sorted_folders.append(child)
+		else:
+			sorted_files.append(child)
+		child = child.get_next()
+
+	var first_child: TreeItem = folder_item.get_first_child()
+	var last_item: TreeItem = null
+	sorted_folders.sort_custom(func(item_a: TreeItem, item_b: TreeItem) -> bool:
+			return item_a.get_text(0).naturalnocasecmp_to(item_b.get_text(0)) < 0)
+	sorted_files.sort_custom(func(item_a: TreeItem, item_b: TreeItem) -> bool:
+			return item_a.get_text(0).naturalnocasecmp_to(item_b.get_text(0)) < 0)
+
+	for item: TreeItem in sorted_folders:
+		if last_item != null:
+			item.move_after(last_item)
+		elif item != first_child:
+			item.move_before(first_child)
+		last_item = item
+	for item: TreeItem in sorted_files:
+		if last_item != null:
+			item.move_after(last_item)
+		elif item != first_child:
+			item.move_before(first_child)
+		last_item = item
+
+
+func _update_library_item_tooltip(tree_item: TreeItem, entry: Dictionary) -> void:
+	var nickname: String = str(entry.get("nickname", ""))
+	var file_type: int = entry.get("type", Type.EMPTY) as int
+	var file_path: String = str(entry.get("path", ""))
+	var duration: int = entry.get("duration", 0) as int
+	var lines: PackedStringArray = [nickname]
+	var type_name: String = tr("Unknown")
+	match file_type:
+		Type.VIDEO: type_name = tr("Video")
+		Type.AUDIO: type_name = tr("Audio")
+		Type.IMAGE: type_name = tr("Image")
+		Type.TEXT: type_name = tr("Text")
+		Type.COLOR: type_name = tr("Color")
+		Type.SCENE: type_name = tr("Scene")
+
+	var is_temp: bool = file_path.begins_with("temp://")
+	var is_missing: bool = !is_temp and !FileAccess.file_exists(file_path)
+	if is_missing:
+		lines.append("%s: %s (%s)" % [tr("Type"), type_name, tr("Missing")])
+	else:
+		lines.append("%s: %s" % [tr("Type"), type_name])
+
+	if entry.get("is_module_scene", false) as bool:
+		lines.append(tr("Part of %s") % str(entry.get("module_name", "")))
+
+	if duration > 0 and Project.is_loaded:
+		var duration_str: String = Format.time_str_from_frame(duration, Project.data.framerate, false)
+		lines.append("%s: %s (%d %s)" % [tr("Duration"), duration_str, duration, tr("frames")])
+
+	if file_type == Type.COLOR:
+		lines.append("%s: #%s" % [tr("Color"), Color.from_string(file_path.get_slice("#", 1), Color.WHITE).to_html().to_upper()])
+
+	if !is_temp:
+		lines.append("%s: %s" % [tr("Path"), file_path])
+	tree_item.set_tooltip_text(0, "\n".join(lines))
+
+
+func _filter_library_tree_item(tree_item: TreeItem, normalized_query: String, force_show: bool) -> bool:
+	var metadata: String = str(tree_item.get_metadata(0))
+	if !metadata.begins_with("/"):
+		var is_match: bool = (
+				normalized_query.is_empty()
+				or force_show
+				or tree_item.get_text(0).to_lower().contains(normalized_query))
+		tree_item.visible = is_match
+		if !is_match:
+			tree_item.deselect(0)
+		return is_match
+	var child_item: TreeItem
+	if normalized_query.is_empty() or force_show:
+		tree_item.visible = true
+		child_item = tree_item.get_first_child()
+		while child_item:
+			_filter_library_tree_item(child_item, normalized_query, force_show)
+			child_item = child_item.get_next()
+		return true
+	var folder_matches: bool = tree_item.get_text(0).to_lower().contains(normalized_query)
+	var has_visible_child: bool = false
+	child_item = tree_item.get_first_child()
+	while child_item:
+		if _filter_library_tree_item(child_item, normalized_query, folder_matches):
+			has_visible_child = true
+		child_item = child_item.get_next()
+	var should_show: bool = folder_matches or has_visible_child
+	tree_item.visible = should_show
+	if has_visible_child:
+		tree_item.collapsed = false
+	return should_show
+
+
+func _library_item_clicked(_mouse_pos: Vector2, button_index: int, empty: bool = false) -> void:
+	if empty:
+		library_tree.deselect_all()
+		if button_index == MOUSE_BUTTON_LEFT:
+			return
+
+	if button_index != MOUSE_BUTTON_RIGHT:
+		return
+	elif !empty:
+		var selected_items: Array[TreeItem] = _get_selected_items(library_tree)
+		if selected_items.size() > 1:
+			var removable_count: int = 0
+			for item: TreeItem in selected_items:
+				var item_metadata: String = str(item.get_metadata(0))
+				if (item_metadata.begins_with("/") and item_metadata != "/") or FileLogic.library_items.has(item_metadata):
+					removable_count += 1
+			var multi_popup: PopupMenu = PopupManager.create_menu()
+			if removable_count > 0:
+				multi_popup.add_item(tr("Remove from library (%d)") % removable_count, PopupAction.LIBRARY_REMOVE)
+				Utils.set_menu_action_shortcut(multi_popup, PopupAction.LIBRARY_REMOVE, "delete_file")
+			multi_popup.add_separator(tr("Folder options"))
+			multi_popup.add_item(tr("Create folder"), PopupAction.LIBRARY_FOLDER_CREATE)
+			multi_popup.id_pressed.connect(_on_popup_option_pressed)
+			PopupManager.show_menu(multi_popup)
+			return
+	var target_item: TreeItem = library_folder_items["/"] if empty or library_tree.get_selected() == null else library_tree.get_selected()
+	var metadata: String = str(target_item.get_metadata(0))
+	var popup: PopupMenu = PopupManager.create_menu()
+	if metadata.begins_with("/"):
+		popup.add_item(tr("Create folder"), PopupAction.LIBRARY_FOLDER_CREATE)
+		if metadata != "/":
+			popup.add_item(tr("Rename folder"), PopupAction.LIBRARY_FOLDER_RENAME)
+			popup.add_item(tr("Delete folder"), PopupAction.LIBRARY_FOLDER_DELETE)
+	else:
+		var all_items: Dictionary[String, Dictionary] = FileLogic.get_all_library_items()
+		var entry: Dictionary = all_items.get(metadata, {})
+		if entry.get("is_module_scene", false) as bool:
+			popup.add_item(tr("Part of %s") % str(entry.get("module_name", "")), PopupAction.LIBRARY_MODULE_INFO)
+			popup.set_item_disabled(popup.get_item_index(PopupAction.LIBRARY_MODULE_INFO), true)
+			popup.add_item(tr("Add to project"), PopupAction.LIBRARY_ADD_TO_PROJECT)
+		else:
+			popup.add_item(tr("Rename"), PopupAction.LIBRARY_RENAME)
+			Utils.set_menu_action_shortcut(popup, PopupAction.LIBRARY_RENAME, "rename_file")
+			popup.add_item(tr("Add to project"), PopupAction.LIBRARY_ADD_TO_PROJECT)
+			popup.add_item(tr("Remove from library"), PopupAction.LIBRARY_REMOVE)
+			Utils.set_menu_action_shortcut(popup, PopupAction.LIBRARY_REMOVE, "delete_file")
+		popup.add_separator(tr("Folder options"))
+		popup.add_item(tr("Create folder"), PopupAction.LIBRARY_FOLDER_CREATE)
+	popup.id_pressed.connect(_on_popup_option_pressed)
+	PopupManager.show_menu(popup)
+
+
+func _on_popup_action_library_add_to_project() -> void:
+	var selected_item: TreeItem = library_tree.get_selected()
+	var item_id: String = str(selected_item.get_metadata(0))
+	var all_items: Dictionary[String, Dictionary] = FileLogic.get_all_library_items()
+	if all_items.has(item_id):
+		FileLogic.import_library_item_to_project(all_items[item_id])
+
+
+func _on_popup_action_library_rename() -> void:
+	var selected_item: TreeItem = library_tree.get_selected()
+	var item_id: String = str(selected_item.get_metadata(0))
+	if FileLogic.library_items.has(item_id):
+		var current_name: String = str(FileLogic.library_items[item_id].get("nickname", ""))
+		var popup: Control = PopupManager.get_popup(PopupManager.FILE_RENAME)
+		popup.call("set_data", null, current_name, func(new_name: String) -> void:
+				FileLogic.rename_library_item(item_id, new_name))
+
+
+func _on_popup_action_library_remove() -> void:
+	_delete_selected_library()
+
+
+func _on_popup_action_library_folder_create() -> void:
+	var popup: Control = PopupManager.get_popup(PopupManager.CREATE_FOLDER)
+	(popup.get("confirmed") as Signal).connect(func(folder_name: String) -> void:
+			folder_name = folder_name.strip_edges()
+			if folder_name not in ["", "/"]:
+				_create_library_folder_at_selected(folder_name), CONNECT_ONE_SHOT)
+	popup.call("set_data")
+
+
+func _create_library_folder_at_selected(folder_name: String) -> void:
+	var selected_item: TreeItem = library_tree.get_selected()
+	var parent_path: String = "/"
+	var metadata: String = str(selected_item.get_metadata(0))
+	if metadata.begins_with("/"):
+		parent_path = metadata
+	else:
+		var all_items: Dictionary[String, Dictionary] = FileLogic.get_all_library_items()
+		if all_items.has(metadata):
+			parent_path = str(all_items[metadata].get("folder", "/"))
+	if !parent_path.ends_with("/"):
+		parent_path += "/"
+	FileLogic.create_library_folder(parent_path + folder_name + "/")
+
+
+func _on_popup_action_library_folder_rename() -> void:
+	var selected_item: TreeItem = library_tree.get_selected()
+	var folder_path: String = str(selected_item.get_metadata(0))
+	if !folder_path.begins_with("/") or folder_path == "/":
+		return
+	var current_name: String = folder_path.trim_suffix("/").get_file()
+	var popup: Control = PopupManager.get_popup(PopupManager.FOLDER_RENAME)
+	popup.call("set_data", current_name, folder_path, func(old_path: String, new_path: String) -> void:
+			FileLogic.rename_library_folder(old_path, new_path))
+
+
+func _on_popup_action_library_folder_delete() -> void:
+	_delete_selected_library()
+
+
+func _delete_selected_library() -> void:
+	var selected_items: Array[TreeItem] = _get_selected_items(library_tree)
+	if selected_items.is_empty():
+		return
+
+	var selected_folders: Array[String] = []
+	var selected_item_ids: Array[String] = []
+	for item: TreeItem in selected_items:
+		var metadata: String = str(item.get_metadata(0))
+		if metadata.begins_with("/"):
+			if metadata != "/" and metadata not in selected_folders:
+				selected_folders.append(metadata)
+		elif FileLogic.library_items.has(metadata) and metadata not in selected_item_ids:
+			selected_item_ids.append(metadata)
+
+	var top_folders: Array[String] = []
+	for folder_path: String in selected_folders:
+		var is_subfolder: bool = false
+		for other_folder: String in selected_folders:
+			if folder_path != other_folder and folder_path.begins_with(other_folder):
+				is_subfolder = true
+				break
+		if !is_subfolder:
+			top_folders.append(folder_path)
+
+	var standalone_item_ids: Array[String] = []
+	for item_id: String in selected_item_ids:
+		var item_folder: String = str(FileLogic.library_items[item_id].get("folder", "/"))
+		var in_deleted_folder: bool = false
+		for folder_path: String in top_folders:
+			if item_folder.begins_with(folder_path):
+				in_deleted_folder = true
+				break
+		if !in_deleted_folder:
+			standalone_item_ids.append(item_id)
+	if !standalone_item_ids.is_empty():
+		FileLogic.remove_from_library(standalone_item_ids)
+	for folder_path: String in top_folders:
+		FileLogic.delete_library_folder(folder_path)
+
+
+func _get_library_recursive_ids(item: TreeItem) -> Array[String]:
+	var item_ids: Array[String] = []
+	var child: TreeItem = item.get_first_child()
+	while child:
+		var metadata: String = str(child.get_metadata(0))
+		if metadata.begins_with("/"):
+			item_ids.append_array(_get_library_recursive_ids(child))
+		else:
+			item_ids.append(metadata)
+		child = child.get_next()
+	return item_ids
+
+
+func _get_library_drag_data(_pos: Vector2) -> Draggable:
+	var selected: TreeItem = library_tree.get_next_selected(null)
+	if selected == null:
+		return null
+
+	var draggable: Draggable = Draggable.new()
+	draggable.is_file = true
+	draggable.is_library = true
+
+	var all_items: Dictionary[String, Dictionary] = FileLogic.get_all_library_items()
+	var expanded_item_ids: Array[String] = []
+	while selected:
+		var metadata: String = str(selected.get_metadata(0))
+		if metadata.begins_with("/"):
+			draggable.folders.append(metadata)
+			for child_id: String in _get_library_recursive_ids(selected):
+				if child_id not in expanded_item_ids:
+					expanded_item_ids.append(child_id)
+		else:
+			if metadata not in draggable.library_item_ids:
+				draggable.library_item_ids.append(metadata)
+			if metadata not in expanded_item_ids:
+				expanded_item_ids.append(metadata)
+		selected = library_tree.get_next_selected(selected)
+	for item_id: String in expanded_item_ids:
+		if !all_items.has(item_id):
+			continue
+		var entry: Dictionary = all_items[item_id]
+		var preview_file: FileData = FileLogic.create_preview_file_for_library_item(entry, true)
+		draggable.library_items.append(entry)
+		draggable.library_preview_files.append(preview_file)
+		draggable.duration += preview_file.duration
+	var frame_offset: int = roundi(DRAG_OFFSET_PIXELS / Timeline.zoom)
+	draggable.mouse_offset = mini(floori(draggable.duration / 2.0), frame_offset)
+	return draggable
+
+
+func _can_drop_library_data(at_position: Vector2, data: Variant) -> bool:
+	if !data is Draggable or !(data as Draggable).is_library:
+		return false
+
+	var item: TreeItem = library_tree.get_item_at_position(at_position)
+	var section: int = library_tree.get_drop_section_at_position(at_position)
+	library_tree.drop_mode_flags = Tree.DROP_MODE_ON_ITEM | Tree.DROP_MODE_INBETWEEN
+	return !(item and section == 0 and !str(item.get_metadata(0)).begins_with("/"))
+
+
+func _drop_library_data(at_position: Vector2, data: Variant) -> void:
+	if !data is Draggable or !(data as Draggable).is_library:
+		return
+
+	var draggable: Draggable = data as Draggable
+	var item: TreeItem = library_tree.get_item_at_position(at_position)
+	var section: int = library_tree.get_drop_section_at_position(at_position)
+	var target_folder: String = "/"
+	if item:
+		var metadata: String = str(item.get_metadata(0))
+		if section == 0 and metadata.begins_with("/"):
+			target_folder = metadata
+		else:
+			var parent_item: TreeItem = item.get_parent()
+			if parent_item:
+				target_folder = str(parent_item.get_metadata(0))
+	FileLogic.move_library_items(draggable.library_item_ids, draggable.folders, target_folder)
+
 
 
 #--- Print logic ---
