@@ -729,10 +729,19 @@ func _apply_search_filter(search_query: String) -> void:
 	var normalized_query: String = search_query.strip_edges().to_lower()
 
 	var root_item: TreeItem = folder_items.get("/")
-	var child_item: TreeItem = root_item.get_first_child()
-	while child_item:
-		_filter_tree_item(child_item, normalized_query, false)
-		child_item = child_item.get_next()
+	if is_instance_valid(root_item):
+		var child_item: TreeItem = root_item.get_first_child()
+		while child_item:
+			_filter_tree_item(child_item, normalized_query, false)
+			child_item = child_item.get_next()
+
+	if !OS.has_feature("lite"):
+		var library_root: TreeItem = library_folder_items.get("/")
+		if is_instance_valid(library_root):
+			var library_child: TreeItem = library_root.get_first_child()
+			while library_child:
+				_filter_library_tree_item(library_child, normalized_query, false)
+				library_child = library_child.get_next()
 
 	if !OS.has_feature("lite"):
 		var library_root: TreeItem = library_folder_items.get("/")

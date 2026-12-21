@@ -1,0 +1,83 @@
+name: Setup Steamworks SDK
+description: Downloads (if not cached) and prepares the Steamworks SDK in core/steamworks_sdk.
+inputs:
+  steamworks-sdk-url:
+    required: true
+
+runs:
+  using: composite
+  steps:
+    - name: Restore Steamworks SDK cache
+      id: cache-steamworks
+      uses: actions/cache@v4
+      with:
+        path: core/steamworks_sdk
+        key: ${{ runner.os }}-steamworks-sdk
+
+    - name: Download and extract Steamworks SDK
+      if: steps.cache-steamworks.outputs.cache-hit != 'true'
+      shell: bash
+      env:
+        STEAMWORKS_SDK_URL: ${{ inputs.steamworks-sdk-url }}
+      run: |
+        set -euo pipefail
+
+        if [ -z "${STEAMWORKS_SDK_URL}" ]; then
+          echo "Error: STEAMWORKS_SDK_URL secret is not set." >&2
+          exit 1
+        fi
+
+        TEMP_DIR="${RUNNER_TEMP}/steamworks_download"
+        ARCHIVE_PATH="${TEMP_DIR}/steamworks_sdk.zip"
+        EXTRACT_DIR="${TEMP_DIR}/extracted"
+        rm -rf "${TEMP_DIR}" core/steamworks_sdk
+        mkdir -p "${EXTRACT_DIR}" core/steamworks_sdk
+
+        if [[ "${STEAMWORKS_SDK_URL}" == *"drive.google.com"* ]]; then
+          PYTHON_BIN="python3"
+          if ! command -v "${PYTHON_BIN}" >/dev/null 2>&1; then
+            PYTHON_BIN="python"
+          fi
+          VENV_DIR="${TEMP_DIR}/gdown_venv"
+          "${PYTHON_BIN}" -m venv "${VENV_DIR}"
+          if [ -f "${VENV_DIR}/Scripts/python.exe" ]; then
+            VENV_PYTHON="${VENV_DIR}/Scripts/python.exe"
+          else
+            VENV_PYTHON="${VENV_DIR}/bin/python"
+          fi
+          "${VENV_PYTHON}" -m pip install --quiet gdown
+          "${VENV_PYTHON}" -m gdown "${STEAMWORKS_SDK_URL}" -O "${ARCHIVE_PATH}"
+        else
+          curl -fSL "${STEAMWORKS_SDK_URL}" -o "${ARCHIVE_PATH}"
+        fi
+
+        if command -v unzip >/dev/null 2>&1; then
+          unzip -q "${ARCHIVE_PATH}" -d "${EXTRACT_DIR}"
+        else
+          PYTHON_BIN="python3"
+          if ! command -v "${PYTHON_BIN}" >/dev/null 2>&1; then
+            PYTHON_BIN="python"
+          fi
+          "${PYTHON_BIN}" -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1]).extractall(sys.argv[2])" "${ARCHIVE_PATH}" "${EXTRACT_DIR}"
+        fi
+
+        SOURCE_ROOT=""
+        if [ -f "${EXTRACT_DIR}/public/steam/steam_api.h" ]; then
+          SOURCE_ROOT="${EXTRACT_DIR}"
+        elif [ -f "${EXTRACT_DIR}/sdk/public/steam/steam_api.h" ]; then
+          SOURCE_ROOT="${EXTRACT_DIR}/sdk"
+        else
+          FOUND_HEADER=$(find "${EXTRACT_DIR}" -maxdepth 4 -path "*/public/steam/steam_api.h" -print -quit || true)
+          if [ -n "${FOUND_HEADER}" ]; then
+            SOURCE_ROOT="$(dirname "$(dirname "$(dirname "${FOUND_HEADER}")")")"
+          fi
+        fi
+
+        if [ -z "${SOURCE_ROOT}" ] || [ ! -f "${SOURCE_ROOT}/public/steam/steam_api.h" ]; then
+          echo "Error: Extracted Steamworks SDK does not contain public/steam/steam_api.h." >&2
+          exit 1
+        fi
+
+        cp -R "${SOURCE_ROOT}/." core/steamworks_sdk/
+        rm -rf "${TEMP_DIR}"
+        echo "Steamworks SDK ready at core/steamworks_sdk"

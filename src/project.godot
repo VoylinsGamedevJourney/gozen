@@ -71,6 +71,10 @@ window/size/mode=2
 window/subwindows/embed_subwindows=false
 window/size/mode.editor=0
 
+[editor_plugins]
+
+enabled=PackedStringArray("res://addons/gozen_module_garden/plugin.cfg")
+
 [extensions]
 
 audio=PackedStringArray("wav", "mp3", "ogg", "flac")

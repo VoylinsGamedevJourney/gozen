@@ -102,7 +102,75 @@ jobs:
           name: linux_gde_${{ matrix.target }}_x86_64
           path: bin/linux_x86_64
           retention-days: 1
+
+  build-gde-steam:
+    name: Build Linux Steam GDE (${{ matrix.target }})
+    runs-on: ubuntu-22.04
+    defaults:
+      run:
+        shell: bash
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux
+            target: template_debug
+            scons_flags: platform=linux arch=x86_64 steam=yes
+          - platform: linux
+            target: template_release
+            scons_flags: platform=linux arch=x86_64 steam=yes
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+
+      - name: Setup Linux dependencies
+        uses: ./.github/actions/setup-linux-deps
+
+      - name: Setup Steamworks SDK
+        uses: ./.github/actions/setup-steamworks
+        with:
+          steamworks-sdk-url: ${{ vars.STEAMWORKS_SDK_URL }}
+
+      - name: Resolve FFmpeg artifact run ID
+        id: resolve-ffmpeg-run
+        env:
+          GH_TOKEN: ${{ secrets.FFMPEG_ARTIFACT_TOKEN }}
+          REQUESTED_RUN_ID: ${{ inputs.ffmpeg_run_id }}
+        run: |
+          if [ -n "$REQUESTED_RUN_ID" ]; then
+            WORKFLOW_RUN_ID="$REQUESTED_RUN_ID"
+          else
+            WORKFLOW_RUN_ID=$(gh api \
+              "repos/${{ env.FFMPEG_REPO }}/actions/artifacts?name=ffmpeg_linux_x86_64&per_page=20" \
+              --jq '[.artifacts[] | select(.expired == false)] | .[0].workflow_run.id // empty')
+          fi
+          if [ -z "$WORKFLOW_RUN_ID" ]; then
+            echo "Error: No non-expired ffmpeg_linux_x86_64 artifact found in ${{ env.FFMPEG_REPO }}." >&2
+            exit 1
+          fi
+          echo "workflow_run_id=$WORKFLOW_RUN_ID" >> "$GITHUB_OUTPUT"
+
+      - name: Download FFmpeg
+        uses: actions/download-artifact@v8
+        with:
+          name: ffmpeg_linux_x86_64
+          repository: ${{ env.FFMPEG_REPO }}
+          run-id: ${{ steps.resolve-ffmpeg-run.outputs.workflow_run_id }}
+          github-token: ${{ secrets.FFMPEG_ARTIFACT_TOKEN }}
+          path: ${{ env.PATH_FFMPEG }}
+
+      - name: Compile Steam GDE
+        working-directory: ./core
+        run: scons -j$(nproc) target=${{ matrix.target }} ${{ matrix.scons_flags }}
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v6
+        with:
+          name: linux_gde_steam_${{ matrix.target }}_x86_64
+          path: bin/linux_x86_64
+          retention-days: 1
 # End GDExtension.
+
 
 # Start full build.
   export-gozen:
@@ -313,3 +381,60 @@ jobs:
           name: GoZen_AppImage_lite
           path: ${{ env.APP_NAME }}_lite.AppImage
 # End lite build.
+
+# Start Steam build.
+  export-gozen-steam:
+    name: Export linux steam
+    needs: build-gde-steam
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup-linux-deps
+      - uses: ./.github/actions/setup-godot
+        with:
+          godot-version: ${{ inputs.godot_version }}
+          os: linux
+
+      - name: Fetch Steam GDE libs (debug)
+        uses: actions/download-artifact@v8
+        with:
+          name: linux_gde_steam_template_debug_x86_64
+          path: ${{ env.PATH_EXPORT }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          merge-multiple: true
+
+      - name: Fetch Steam GDE libs (release)
+        uses: actions/download-artifact@v8
+        with:
+          name: linux_gde_steam_template_release_x86_64
+          path: ${{ env.PATH_EXPORT }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          merge-multiple: true
+
+      - name: Prepare & export
+        working-directory: ./src
+        run: |
+          sed -i 's|^config/version\s*=.*|config/version="${{ inputs.version }}"|' project.godot
+
+          mkdir -p ../${{ env.PATH_EXPORT }}
+          export LD_LIBRARY_PATH=$(readlink -f ../${{ env.PATH_EXPORT }}):$LD_LIBRARY_PATH
+          ls -l ../${{ env.PATH_EXPORT }}
+
+          godot --import project.godot --headless --quit || true
+          godot --headless --export-release "Linux_x86_64_steam" ../${{ env.PATH_EXPORT }}/${{ env.APP_NAME }}.x86_64
+
+      - name: Cleanup & fix RPATH
+        working-directory: ${{ env.PATH_EXPORT }}
+        run: |
+          rm -f *template_debug*
+          chmod +x ${{ env.APP_NAME }}.x86_64
+          patchelf --set-rpath '$ORIGIN' ${{ env.APP_NAME }}.x86_64
+          find . -name "*.so" -exec patchelf --set-rpath '$ORIGIN' {} \;
+          cp ../../LICENSE .
+
+      - name: Upload Steam Linux export
+        uses: actions/upload-artifact@v6
+        with:
+          name: steam_GoZen_Linux
+          path: ${{ env.PATH_EXPORT }}
+# End Steam build.

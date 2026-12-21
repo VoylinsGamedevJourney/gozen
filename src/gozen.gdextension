@@ -19,3 +19,15 @@ windows.release.arm64 = "res://../bin/windows_arm64/libgozen.windows.template_re
 
 macos.debug = "res://../bin/macos_arm64/libgozen.macos.template_debug.arm64.dylib"
 macos.release = "res://../bin/macos_arm64/libgozen.macos.template_release.arm64.dylib"
+
+[dependencies]
+
+linux.steam.x86_64 = {
+	"res://../bin/linux_x86_64/libsteam_api.so": ""
+}
+windows.steam.x86_64 = {
+	"res://../bin/windows_x86_64/steam_api64.dll": ""
+}
+macos.steam = {
+	"res://../bin/macos_arm64/libsteam_api.dylib": "Contents/Frameworks"
+}

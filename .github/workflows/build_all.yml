@@ -50,3 +50,32 @@ jobs:
       godot_version: ${{ inputs.godot_version }}
       ffmpeg_run_id: ${{ inputs.ffmpeg_run_id }}
     secrets: inherit
+
+  package-steam-debug-gde:
+    name: Package Steam Debug GDE
+    needs: [build-linux, build-macos, build-windows]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Linux Steam Debug GDE
+        uses: actions/download-artifact@v8
+        with:
+          name: linux_gde_steam_template_debug_x86_64
+          path: steam_debug_gde/bin/linux_x86_64
+
+      - name: Download Windows Steam Debug GDE
+        uses: actions/download-artifact@v8
+        with:
+          name: windows_gde_steam_template_debug_x86_64
+          path: steam_debug_gde/bin/windows_x86_64
+
+      - name: Download MacOS Steam Debug GDE
+        uses: actions/download-artifact@v8
+        with:
+          name: macos_gde_steam_template_debug_arm64
+          path: steam_debug_gde/bin/macos_arm64
+
+      - name: Upload Steam Debug GDE bundle
+        uses: actions/upload-artifact@v6
+        with:
+          name: GoZen_Steam_Debug_GDE
+          path: steam_debug_gde

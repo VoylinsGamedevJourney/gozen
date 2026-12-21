@@ -284,28 +284,18 @@ if __name__ == "__main__":
         sys.exit(ExitCode.SUCCESS)
 
     if "--default" in sys.argv:
-        # Override input to always return ""
         def input(prompt: object) -> str:
             print(prompt)
             return ""
 
     if "--quick" in sys.argv:
         os.chdir("./core")
-        target_platform = "linux"
-        arch = "x86_64"
-        target = TARGET_DEV
         threads = os.cpu_count()
-
         try:
-            utils.get_host_and_sysroot(target_platform, arch)
+            utils.get_host_and_sysroot("linux", "x86_64")
         except (FileNotFoundError, ValueError) as e:
             print(f"{type(e)}: {e}")
-
-        # Compile GDE GoZen
-        res = utils.run_command(
-                ["scons", f"-j{threads}", f"target=template_{target}", f"platform={target_platform}", f"arch={arch}"],
-                cwd="./",
-                use_msys2=utils.CURR_PLATFORM == "windows")
+        res = utils.run_command(["scons", f"-j{threads}", "target=template_debug", "platform=linux", "arch=x86_64", "steam=yes"], cwd="./")
         sys.exit(0)
     elif len(sys.argv) > 1:
         print("Unknown argument:", sys.argv[1])

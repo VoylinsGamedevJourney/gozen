@@ -1,0 +1,326 @@
+[gd_scene format=3 uid="uid://y6ivy5amrtb4"]
+
+[ext_resource type="Script" uid="uid://durgvwghpe8jh" path="res://addons/gozen_module_garden/workshop_panel.gd" id="1_4vyg5"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_4vyg5"]
+bg_color = Color(0.3515629, 0.35156292, 0.35156274, 1)
+
+[node name="GoZenWorkshopPanel" type="PanelContainer" unique_id=718392014 node_paths=PackedStringArray("steam_status_label", "connect_steam_button", "refresh_modules_button", "open_workshop_button", "module_option_button", "pack_module_button", "browse_package_button", "package_path_line_edit", "security_status_label", "item_id_line_edit", "clear_item_id_button", "title_line_edit", "description_text_edit", "visibility_option_button", "tags_container", "extra_tags_line_edit", "preview_path_line_edit", "browse_preview_button", "change_note_line_edit", "upload_button", "open_item_button", "upload_progress_bar", "log_text_edit")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("1_4vyg5")
+steam_status_label = NodePath("Margin/MainVBox/HeaderHBox/SteamStatusLabel")
+connect_steam_button = NodePath("Margin/MainVBox/HeaderHBox/ConnectSteamButton")
+refresh_modules_button = NodePath("Margin/MainVBox/HeaderHBox/RefreshModulesButton")
+open_workshop_button = NodePath("Margin/MainVBox/HeaderHBox/OpenWorkshopButton")
+module_option_button = NodePath("Margin/MainVBox/Scroll/ColumnsHBox/LeftColumn/ModuleSelectHBox/ModuleOptionButton")
+pack_module_button = NodePath("Margin/MainVBox/Scroll/ColumnsHBox/LeftColumn/ModuleSelectHBox/PackModuleButton")
+browse_package_button = NodePath("Margin/MainVBox/Scroll/ColumnsHBox/LeftColumn/PackageHBox/BrowsePackageButton")
+package_path_line_edit = NodePath("Margin/MainVBox/Scroll/ColumnsHBox/LeftColumn/PackageHBox/PackagePathLineEdit")
+security_status_label = NodePath("Margin/MainVBox/Scroll/ColumnsHBox/LeftColumn/SecurityPanel/SecurityScroll/SecurityRichTextLabel")
+item_id_line_edit = NodePath("Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid/ItemIdHBox/ItemIdLineEdit")
+clear_item_id_button = NodePath("Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid/ItemIdHBox/ClearItemIdButton")
+title_line_edit = NodePath("Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid/TitleLineEdit")
+description_text_edit = NodePath("Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DescriptionTextEdit")
+visibility_option_button = NodePath("Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid/VisibilityOptionButton")
+tags_container = NodePath("Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid/TagsVBox/TagsFlow")
+extra_tags_line_edit = NodePath("Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid/TagsVBox/ExtraTagsLineEdit")
+preview_path_line_edit = NodePath("Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid/PreviewHBox/PreviewPathLineEdit")
+browse_preview_button = NodePath("Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid/PreviewHBox/BrowsePreviewButton")
+change_note_line_edit = NodePath("Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid/ChangeNoteLineEdit")
+upload_button = NodePath("Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/ActionsHBox/UploadButton")
+open_item_button = NodePath("Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/ActionsHBox/OpenItemButton")
+upload_progress_bar = NodePath("Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/UploadProgressBar")
+log_text_edit = NodePath("Margin/MainVBox/Scroll/ColumnsHBox/LeftColumn/LogTextEdit")
+
+[node name="Margin" type="MarginContainer" parent="." unique_id=718392015]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="MainVBox" type="VBoxContainer" parent="Margin" unique_id=718392016]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeaderHBox" type="HBoxContainer" parent="Margin/MainVBox" unique_id=718392017]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="HeaderTitle" type="Label" parent="Margin/MainVBox/HeaderHBox" unique_id=718392018]
+layout_mode = 2
+text = "GoZen Module Garden"
+
+[node name="SteamStatusLabel" type="Label" parent="Margin/MainVBox/HeaderHBox" unique_id=718392019]
+modulate = Color(1, 0.8, 0.4, 1)
+layout_mode = 2
+size_flags_horizontal = 3
+tooltip_text = "The Steam GDE debug builds can be found inside of the releases on Codeberg/GitHub."
+text = "Steam not connected (is Steam running?)"
+horizontal_alignment = 2
+
+[node name="ConnectSteamButton" type="Button" parent="Margin/MainVBox/HeaderHBox" unique_id=718392020]
+layout_mode = 2
+text = "Connect Steam"
+
+[node name="RefreshModulesButton" type="Button" parent="Margin/MainVBox/HeaderHBox" unique_id=718392021]
+layout_mode = 2
+text = "Refresh Modules"
+
+[node name="OpenWorkshopButton" type="Button" parent="Margin/MainVBox/HeaderHBox" unique_id=718392022]
+layout_mode = 2
+text = "Browse Workshop"
+
+[node name="HSeparator" type="HSeparator" parent="Margin/MainVBox" unique_id=718392023]
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="Margin/MainVBox" unique_id=718392024]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="ColumnsHBox" type="HBoxContainer" parent="Margin/MainVBox/Scroll" unique_id=718392025]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 16
+
+[node name="LeftColumn" type="VBoxContainer" parent="Margin/MainVBox/Scroll/ColumnsHBox" unique_id=718392026]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="ModuleSectionLabel" type="Label" parent="Margin/MainVBox/Scroll/ColumnsHBox/LeftColumn" unique_id=718392027]
+layout_mode = 2
+text = "1. Module & Package (.gzmodule)"
+
+[node name="ModuleSelectHBox" type="HBoxContainer" parent="Margin/MainVBox/Scroll/ColumnsHBox/LeftColumn" unique_id=718392028]
+layout_mode = 2
+
+[node name="ModuleLabel" type="Label" parent="Margin/MainVBox/Scroll/ColumnsHBox/LeftColumn/ModuleSelectHBox" unique_id=718392029]
+custom_minimum_size = Vector2(95, 0)
+layout_mode = 2
+text = "Module:"
+
+[node name="ModuleOptionButton" type="OptionButton" parent="Margin/MainVBox/Scroll/ColumnsHBox/LeftColumn/ModuleSelectHBox" unique_id=718392030]
+layout_mode = 2
+size_flags_horizontal = 3
+selected = 0
+item_count = 12
+popup/item_0/text = "core_effects"
+popup/item_0/id = 0
+popup/item_1/text = "core_effects_panel"
+popup/item_1/id = 1
+popup/item_2/text = "core_file_panel"
+popup/item_2/id = 2
+popup/item_3/text = "core_markers_panel"
+popup/item_3/id = 3
+popup/item_4/text = "core_render_options_panel"
+popup/item_4/id = 4
+popup/item_5/text = "core_timeline_panel"
+popup/item_5/id = 5
+popup/item_6/text = "core_view_panel"
+popup/item_6/id = 6
+popup/item_7/text = "extra_effects"
+popup/item_7/id = 7
+popup/item_8/text = "extra_theme_dark"
+popup/item_8/id = 8
+popup/item_9/text = "extra_theme_light"
+popup/item_9/id = 9
+popup/item_10/text = "godot_themes"
+popup/item_10/id = 10
+popup/item_11/text = "transform_advanced"
+popup/item_11/id = 11
+
+[node name="PackModuleButton" type="Button" parent="Margin/MainVBox/Scroll/ColumnsHBox/LeftColumn/ModuleSelectHBox" unique_id=718392031]
+layout_mode = 2
+text = "Pack Module"
+
+[node name="PackageHBox" type="HBoxContainer" parent="Margin/MainVBox/Scroll/ColumnsHBox/LeftColumn" unique_id=718392032]
+layout_mode = 2
+
+[node name="PackageLabel" type="Label" parent="Margin/MainVBox/Scroll/ColumnsHBox/LeftColumn/PackageHBox" unique_id=718392033]
+custom_minimum_size = Vector2(95, 0)
+layout_mode = 2
+text = "Package:"
+
+[node name="PackagePathLineEdit" type="LineEdit" parent="Margin/MainVBox/Scroll/ColumnsHBox/LeftColumn/PackageHBox" unique_id=718392034]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Pack a module above or browse an existing .gzmodule..."
+
+[node name="BrowsePackageButton" type="Button" parent="Margin/MainVBox/Scroll/ColumnsHBox/LeftColumn/PackageHBox" unique_id=718392035]
+layout_mode = 2
+text = "Browse..."
+
+[node name="SecuritySectionLabel" type="Label" parent="Margin/MainVBox/Scroll/ColumnsHBox/LeftColumn" unique_id=718392036]
+layout_mode = 2
+text = "Security Check (PCKChecker)"
+
+[node name="SecurityPanel" type="PanelContainer" parent="Margin/MainVBox/Scroll/ColumnsHBox/LeftColumn" unique_id=718392037]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+size_flags_vertical = 2
+
+[node name="SecurityScroll" type="ScrollContainer" parent="Margin/MainVBox/Scroll/ColumnsHBox/LeftColumn/SecurityPanel" unique_id=718392038]
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_4vyg5")
+
+[node name="SecurityRichTextLabel" type="RichTextLabel" parent="Margin/MainVBox/Scroll/ColumnsHBox/LeftColumn/SecurityPanel/SecurityScroll" unique_id=718392039]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+text = "Pack or select a .gzmodule file to inspect it with PCKChecker."
+
+[node name="LogSectionLabel" type="Label" parent="Margin/MainVBox/Scroll/ColumnsHBox/LeftColumn" unique_id=718392040]
+layout_mode = 2
+text = "Activity Log"
+
+[node name="LogTextEdit" type="TextEdit" parent="Margin/MainVBox/Scroll/ColumnsHBox/LeftColumn" unique_id=718392041]
+custom_minimum_size = Vector2(0, 140)
+layout_mode = 2
+size_flags_vertical = 19
+editable = false
+wrap_mode = 1
+
+[node name="VSeparator" type="VSeparator" parent="Margin/MainVBox/Scroll/ColumnsHBox" unique_id=718392042]
+layout_mode = 2
+
+[node name="RightColumn" type="VBoxContainer" parent="Margin/MainVBox/Scroll/ColumnsHBox" unique_id=718392043]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="UploadSectionLabel" type="Label" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn" unique_id=718392044]
+layout_mode = 2
+text = "2. Steam Workshop Item Details"
+
+[node name="DetailsGrid" type="GridContainer" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn" unique_id=718392045]
+layout_mode = 2
+theme_override_constants/h_separation = 10
+theme_override_constants/v_separation = 8
+columns = 2
+
+[node name="ItemIdLabel" type="Label" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid" unique_id=718392046]
+custom_minimum_size = Vector2(120, 0)
+layout_mode = 2
+text = "Workshop Item ID:"
+
+[node name="ItemIdHBox" type="HBoxContainer" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid" unique_id=718392047]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="ItemIdLineEdit" type="LineEdit" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid/ItemIdHBox" unique_id=718392048]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Leave empty to create a new item"
+
+[node name="ClearItemIdButton" type="Button" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid/ItemIdHBox" unique_id=718392049]
+layout_mode = 2
+text = "New Item"
+
+[node name="TitleLabel" type="Label" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid" unique_id=718392050]
+layout_mode = 2
+text = "Title:"
+
+[node name="TitleLineEdit" type="LineEdit" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid" unique_id=718392051]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Core Effects"
+placeholder_text = "Module title"
+
+[node name="VisibilityLabel" type="Label" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid" unique_id=718392052]
+layout_mode = 2
+text = "Visibility:"
+
+[node name="VisibilityOptionButton" type="OptionButton" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid" unique_id=718392053]
+layout_mode = 2
+size_flags_horizontal = 3
+selected = 2
+item_count = 4
+popup/item_0/text = "Public"
+popup/item_0/id = 0
+popup/item_1/text = "Friends Only"
+popup/item_1/id = 1
+popup/item_2/text = "Private (Hidden)"
+popup/item_2/id = 2
+popup/item_3/text = "Unlisted"
+popup/item_3/id = 3
+
+[node name="TagsLabel" type="Label" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid" unique_id=718392054]
+layout_mode = 2
+size_flags_vertical = 0
+text = "Tags:"
+
+[node name="TagsVBox" type="VBoxContainer" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid" unique_id=718392055]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="TagsFlow" type="HFlowContainer" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid/TagsVBox" unique_id=718392056]
+layout_mode = 2
+tooltip_text = "These tags are set automatically by reading the info of the selected module."
+
+[node name="ExtraTagsLineEdit" type="LineEdit" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid/TagsVBox" unique_id=718392057]
+layout_mode = 2
+placeholder_text = "(optional extra comma-separated tags)"
+
+[node name="PreviewLabel" type="Label" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid" unique_id=718392058]
+layout_mode = 2
+text = "Preview Image:"
+
+[node name="PreviewHBox" type="HBoxContainer" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid" unique_id=718392059]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PreviewPathLineEdit" type="LineEdit" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid/PreviewHBox" unique_id=718392060]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="BrowsePreviewButton" type="Button" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid/PreviewHBox" unique_id=718392061]
+layout_mode = 2
+text = "Browse..."
+
+[node name="ChangeNoteLabel" type="Label" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid" unique_id=718392062]
+layout_mode = 2
+text = "Change Note:"
+
+[node name="ChangeNoteLineEdit" type="LineEdit" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/DetailsGrid" unique_id=718392063]
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "Update to v1.1"
+
+[node name="DescriptionLabel" type="Label" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn" unique_id=718392064]
+layout_mode = 2
+text = "Description:"
+
+[node name="DescriptionTextEdit" type="TextEdit" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn" unique_id=718392065]
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+size_flags_vertical = 3
+text = "Default effects and transitions for GoZen."
+placeholder_text = "Describe what this module does..."
+wrap_mode = 1
+
+[node name="UploadProgressBar" type="ProgressBar" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn" unique_id=718392066]
+layout_mode = 2
+
+[node name="ActionsHBox" type="HBoxContainer" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn" unique_id=718392067]
+layout_mode = 2
+
+[node name="UploadButton" type="Button" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/ActionsHBox" unique_id=718392068]
+layout_mode = 2
+size_flags_horizontal = 3
+disabled = true
+text = "Create & Upload Item"
+
+[node name="OpenItemButton" type="Button" parent="Margin/MainVBox/Scroll/ColumnsHBox/RightColumn/ActionsHBox" unique_id=718392069]
+layout_mode = 2
+disabled = true
+text = "Open Item on Steam"

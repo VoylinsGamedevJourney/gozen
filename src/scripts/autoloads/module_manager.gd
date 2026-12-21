@@ -5,10 +5,14 @@ signal modules_updated
 
 
 const PATH_MODULES_LOCAL: String = "res://modules/"
+const STEAM_APP_ID: int = 4070440
 
 
 var loaded_modules: Dictionary = {}
 var loaded_gozen_modules: Array[GoZenModule] = []
+
+var _steam_workshop: RefCounted = null
+var _steam_initialized: bool = false
 
 var _trusted_scene_sums: Dictionary = {}
 var _declined_update_sums: Dictionary[String, bool] = {}
@@ -37,11 +41,30 @@ func _enter_tree() -> void:
 			_error("'%s' could not be created!" % get_modules_global_path())
 	_load_config()
 	_load_trusted_scenes()
+	_init_steam_workshop()
+	if _steam_initialized:
+		_sync_workshop_modules(true)
+	else:
+		set_process(false)
 	_apply_modules()
+
+
+func _process(_delta: float) -> void:
+	if _steam_initialized and _steam_workshop != null:
+		_steam_workshop.call("run_callbacks")
+
+
+func _exit_tree() -> void:
+	if _steam_initialized and _steam_workshop != null:
+		_steam_workshop.call("shutdown")
+	_steam_initialized = false
+	_steam_workshop = null
 
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		if _steam_initialized:
+			_sync_workshop_modules.call_deferred(false)
 		_check_module_updates.call_deferred()
 
 
@@ -144,13 +167,16 @@ func _apply_modules() -> void:
 			if !module_config.get("enabled", false):
 				continue
 
+			var saved_module_dir: String = str(module_config.get("module_dir", ""))
 			for module: GoZenModule in loaded_gozen_modules:
-				if module.resource_path.get_base_dir().get_file() == filename.get_basename() or module.name.to_lower().replace(" ", "_") == filename.get_basename():
+				var current_module_dir: String = module.resource_path.get_base_dir().get_file()
+				if (!saved_module_dir.is_empty() and current_module_dir == saved_module_dir) or current_module_dir == filename.get_basename() or module.name.to_lower().replace(" ", "_") == filename.get_basename():
 					var module_version: String = module.get_version()
-					if module_config.get("name") == filename or str(module_config.get("version", "")) != module_version or str(module_config.get("description", "")) != module.description:
+					if module_config.get("name") == filename or str(module_config.get("version", "")) != module_version or str(module_config.get("description", "")) != module.description or saved_module_dir != current_module_dir:
 						module_config["name"] = module.name
 						module_config["description"] = module.description
 						module_config["version"] = module_version
+						module_config["module_dir"] = current_module_dir
 						config_changed = true
 					break
 		if config_changed:
@@ -184,7 +210,8 @@ func _activate_accepted_startup_module(filename: String, module_path: String) ->
 	if !_is_uncompressed_pck(module_path):
 		return
 
-	var load_result: Dictionary = _load_and_register_module(module_path, filename.get_basename())
+	var expected_module_dir: String = str((loaded_modules.get(filename, {}) as Dictionary).get("module_dir", filename.get_basename()))
+	var load_result: Dictionary = _load_and_register_module(module_path, expected_module_dir)
 	if !(load_result.get("loaded", false) as bool):
 		return
 
@@ -196,6 +223,7 @@ func _activate_accepted_startup_module(filename: String, module_path: String) ->
 		module_config["name"] = load_result.get("name", filename)
 		module_config["description"] = load_result.get("description", "Custom module")
 		module_config["version"] = load_result.get("version", "1.0")
+		module_config["module_dir"] = load_result.get("module_dir", expected_module_dir)
 		_save_config()
 	modules_updated.emit()
 
@@ -239,7 +267,7 @@ func _open_next_security_popup() -> void:
 	security_popup.call("set_data", module_display_name, issues, is_already_used)
 
 
-func install_module(path: String, from_update: bool = false, bypass_security: bool = false) -> bool:
+func install_module(path: String, from_update: bool = false, bypass_security: bool = false, target_filename_override: String = "", extra_metadata: Dictionary = {}) -> bool:
 	_debug("Installing from", path)
 	var source_path: String = ProjectSettings.globalize_path(path)
 	if !_is_uncompressed_pck(source_path):
@@ -253,9 +281,9 @@ func install_module(path: String, from_update: bool = false, bypass_security: bo
 					source_path.get_file(),
 					security_issues,
 					func() -> void:
-						install_module(path, from_update, true))
+						install_module(path, from_update, true, target_filename_override, extra_metadata))
 			return false
-	var filename: String = source_path.get_file()
+	var filename: String = target_filename_override if !target_filename_override.is_empty() else source_path.get_file()
 	var target_path: String = get_modules_global_path().path_join(filename)
 	var err: int = DirAccess.copy_absolute(source_path, target_path)
 	if err != OK:
@@ -263,21 +291,26 @@ func install_module(path: String, from_update: bool = false, bypass_security: bo
 		return false
 
 	var module_md5: String = FileAccess.get_md5(target_path)
-	var load_result: Dictionary = _load_and_register_module(target_path, filename.get_basename())
+	var expected_dir: String = str((loaded_modules.get(filename, {}) as Dictionary).get("module_dir", filename.get_basename()))
+	var load_result: Dictionary = _load_and_register_module(target_path, expected_dir)
 	if !(load_result.get("loaded", false) as bool):
 		_error("Module '%s' could not be loaded cleanly. Ensure it was packed with imported assets." % filename)
 		if FileAccess.file_exists(target_path):
 			DirAccess.remove_absolute(target_path)
 		return false
 
-	loaded_modules[filename] = {
+	var module_entry: Dictionary = {
 			"enabled": true,
 			"security_accepted": true,
 			"name": load_result.get("name", filename),
 			"description": load_result.get("description", "Custom module"),
 			"version": load_result.get("version", "1.0"),
+			"module_dir": load_result.get("module_dir", expected_dir),
 			"source_path": source_path,
 			"md5": module_md5 }
+	for metadata_key: Variant in extra_metadata.keys():
+		module_entry[metadata_key] = extra_metadata[metadata_key]
+	loaded_modules[filename] = module_entry
 	_save_config()
 	modules_updated.emit()
 	if !from_update:
@@ -290,7 +323,8 @@ func _load_and_register_module(pack_path: String, expected_dir: String) -> Dicti
 			"loaded": false,
 			"name": pack_path.get_file(),
 			"description": "Custom module",
-			"version": "1.0" }
+			"version": "1.0",
+			"module_dir": expected_dir }
 	var existing_dirs: Array[String] = []
 	if DirAccess.dir_exists_absolute(PATH_MODULES_LOCAL):
 		existing_dirs.assign(DirAccess.get_directories_at(PATH_MODULES_LOCAL))
@@ -327,6 +361,7 @@ func _load_and_register_module(pack_path: String, expected_dir: String) -> Dicti
 				result["name"] = gozen_module.name
 				result["description"] = gozen_module.description
 				result["version"] = gozen_module.get_version()
+				result["module_dir"] = module_dir
 				if already_loaded_mod != null:
 					loaded_gozen_modules[already_loaded_idx] = module
 				else:
@@ -353,9 +388,16 @@ func _load_and_register_module(pack_path: String, expected_dir: String) -> Dicti
 
 #--- Delete logic ---
 
-func delete_module(filename: String) -> void:
+func delete_module(filename: String, unsubscribe_workshop: bool = true) -> void:
 	if !loaded_modules.has(filename):
 		return
+
+	var removed_entry: Dictionary = loaded_modules[filename] as Dictionary
+	var removed_module_dir: String = str(removed_entry.get("module_dir", ""))
+	if unsubscribe_workshop and _steam_initialized and str(removed_entry.get("source", "")) == "workshop":
+		var workshop_id: int = removed_entry.get("workshop_id", 0) as int
+		if workshop_id > 0:
+			_steam_workshop.call("unsubscribe_item", workshop_id)
 
 	var target_path: String = get_modules_global_path().path_join(filename)
 	loaded_modules.erase(filename)
@@ -369,7 +411,7 @@ func delete_module(filename: String) -> void:
 		var module: GoZenModule = loaded_gozen_modules[i]
 		var module_dir: String = module.resource_path.get_base_dir().get_file()
 		var module_name: String = module.name.to_lower().replace(" ", "_")
-		if module_dir != base_filename and module_name != base_filename:
+		if (removed_module_dir.is_empty() or module_dir != removed_module_dir) and module_dir != base_filename and module_name != base_filename:
 			continue
 
 		for module_theme: GoZenModuleTheme in module.custom_themes:
@@ -462,15 +504,21 @@ func _check_module_updates() -> void:
 
 func _apply_module_update(filename: String, module_config: Dictionary, source_path: String, new_md5: String) -> void:
 	var base_filename: String = filename.get_basename()
-	var module_tres_path: String = PATH_MODULES_LOCAL.path_join(base_filename).path_join("module.tres")
+	var saved_module_dir: String = str(module_config.get("module_dir", ""))
+	var module_tres_path: String = PATH_MODULES_LOCAL.path_join(saved_module_dir if !saved_module_dir.is_empty() else base_filename).path_join("module.tres")
 	for module: GoZenModule in loaded_gozen_modules:
 		var module_dir: String = module.resource_path.get_base_dir().get_file()
 		var module_name_normalized: String = module.name.to_lower().replace(" ", "_")
-		if module_dir == base_filename or module_name_normalized == base_filename:
+		if (!saved_module_dir.is_empty() and module_dir == saved_module_dir) or module_dir == base_filename or module_name_normalized == base_filename:
 			module_tres_path = module.resource_path
 			break
 	if !ProjectSettings.load_resource_pack(source_path):
 		return
+
+	var preserved_metadata: Dictionary = {}
+	if str(module_config.get("source", "")) == "workshop":
+		preserved_metadata["source"] = "workshop"
+		preserved_metadata["workshop_id"] = module_config.get("workshop_id", 0)
 
 	var loaded_resource: Resource = ResourceLoader.load(module_tres_path, "", ResourceLoader.CACHE_MODE_IGNORE)
 	var updated: bool = false
@@ -478,7 +526,7 @@ func _apply_module_update(filename: String, module_config: Dictionary, source_pa
 		var candidate_module: GoZenModule = loaded_resource as GoZenModule
 		var old_version: String = str(module_config.get("version", "1.0"))
 		var new_version: String = candidate_module.get_version()
-		if _is_version_higher(new_version, old_version) and install_module(source_path, true, true):
+		if _is_version_higher(new_version, old_version) and install_module(source_path, true, true, filename, preserved_metadata):
 			var display_name: String = candidate_module.name if !candidate_module.name.is_empty() else base_filename
 			NotificationManager.info(tr("Updated module '%s' to v%s.") % [display_name, new_version])
 			updated = true
@@ -663,6 +711,149 @@ func trust_scene_pck(scene_path: String, scene_md5: String) -> void:
 		return
 	_trusted_scene_sums[scene_path] = scene_md5
 	_save_trusted_scenes()
+
+
+#--- Steam Workshop ---
+
+func is_steam_workshop_available() -> bool:
+	return _steam_initialized and _steam_workshop != null
+
+
+func open_steam_workshop_overlay(workshop_url: String = URL.STEAM_WORKSHOP) -> bool:
+	if !is_steam_workshop_available():
+		return false
+	return _steam_workshop.call("open_workshop_overlay", workshop_url) as bool
+
+
+func _init_steam_workshop() -> void:
+	if !OS.has_feature("steam") or OS.has_feature("lite") or OS.get_cmdline_args().has("--safe-mode"):
+		return
+	if !ClassDB.class_exists(&"SteamWorkshop"):
+		return
+
+	_steam_workshop = ClassDB.instantiate(&"SteamWorkshop") as RefCounted
+	if _steam_workshop == null:
+		return
+	if !(_steam_workshop.call("initialize", STEAM_APP_ID) as bool):
+		_steam_workshop = null
+		return
+
+	_steam_initialized = true
+	_steam_workshop.connect("item_installed", _on_workshop_item_installed)
+	_steam_workshop.connect("item_downloaded", _on_workshop_item_downloaded)
+	_steam_workshop.connect("item_subscribed", _on_workshop_item_subscribed)
+	_steam_workshop.connect("item_unsubscribed", _on_workshop_item_unsubscribed)
+
+
+func _sync_workshop_modules(startup_mode: bool) -> void:
+	if !is_steam_workshop_available():
+		return
+
+	var subscribed_ids: PackedInt64Array = _steam_workshop.call("get_subscribed_items") as PackedInt64Array
+	var subscribed_lookup: Dictionary[int, bool] = {}
+	for workshop_id: int in subscribed_ids:
+		subscribed_lookup[workshop_id] = true
+
+	var config_changed: bool = false
+	for filename: String in loaded_modules.keys():
+		var entry: Dictionary = loaded_modules[filename] as Dictionary
+		if str(entry.get("source", "")) != "workshop":
+			continue
+		var tracked_id: int = entry.get("workshop_id", 0) as int
+		if !subscribed_lookup.has(tracked_id):
+			delete_module(filename, false)
+			config_changed = true
+
+	for workshop_id: int in subscribed_ids:
+		var item_info: Dictionary = _steam_workshop.call("get_item_info", workshop_id) as Dictionary
+		var needs_update: bool = item_info.get("needs_update", false) as bool
+		var is_installed: bool = item_info.get("installed", false) as bool
+		if needs_update or !is_installed:
+			_steam_workshop.call("download_item", workshop_id, true)
+		if is_installed:
+			var item_folder: String = str(item_info.get("folder", ""))
+			if _stage_or_install_workshop_item(workshop_id, item_folder, startup_mode):
+				config_changed = true
+
+	if config_changed:
+		_save_config()
+		modules_updated.emit()
+
+
+func _stage_or_install_workshop_item(workshop_id: int, item_folder: String, startup_mode: bool) -> bool:
+	var source_pck_path: String = _find_workshop_module_pck(item_folder)
+	if source_pck_path.is_empty() or !_is_uncompressed_pck(source_pck_path):
+		return false
+
+	var workshop_filename: String = "workshop_%d.gzmodule" % workshop_id
+	var target_path: String = get_modules_global_path().path_join(workshop_filename)
+	var source_md5: String = FileAccess.get_md5(source_pck_path)
+	if loaded_modules.has(workshop_filename):
+		var existing_entry: Dictionary = loaded_modules[workshop_filename] as Dictionary
+		if str(existing_entry.get("source_path", "")) != source_pck_path:
+			existing_entry["source_path"] = source_pck_path
+		if str(existing_entry.get("md5", "")) == source_md5 and FileAccess.file_exists(target_path):
+			return false
+
+	if !startup_mode:
+		install_module(source_pck_path, false, false, workshop_filename, { "source": "workshop", "workshop_id": workshop_id })
+		return false
+	if DirAccess.copy_absolute(source_pck_path, target_path) != OK:
+		_error("Failed to copy Workshop module '%s' to '%s'!" % [source_pck_path, target_path])
+		return false
+	loaded_modules[workshop_filename] = {
+			"enabled": true,
+			"security_accepted": false,
+			"name": source_pck_path.get_file().get_basename(),
+			"description": "Steam Workshop module",
+			"version": "1.0",
+			"source": "workshop",
+			"workshop_id": workshop_id,
+			"source_path": source_pck_path,
+			"md5": "" }
+	return true
+
+
+func _find_workshop_module_pck(item_folder: String) -> String:
+	if item_folder.is_empty() or !DirAccess.dir_exists_absolute(item_folder):
+		return ""
+	var dir: DirAccess = DirAccess.open(item_folder)
+	if dir != null:
+		dir.list_dir_begin()
+		var entry_name: String = dir.get_next()
+		while !entry_name.is_empty():
+			if !dir.current_is_dir() and entry_name.to_lower().ends_with(".gzmodule"):
+				dir.list_dir_end()
+				return item_folder.path_join(entry_name)
+			entry_name = dir.get_next()
+		dir.list_dir_end()
+	return ""
+
+
+func _on_workshop_item_subscribed(published_file_id: int) -> void:
+	if is_steam_workshop_available():
+		_steam_workshop.call("download_item", published_file_id, true)
+
+
+func _on_workshop_item_unsubscribed(published_file_id: int) -> void:
+	var workshop_filename: String = "workshop_%d.gzmodule" % published_file_id
+	if loaded_modules.has(workshop_filename):
+		delete_module(workshop_filename, false)
+		modules_updated.emit()
+
+
+func _on_workshop_item_installed(published_file_id: int) -> void:
+	if !is_steam_workshop_available():
+		return
+	var item_info: Dictionary = _steam_workshop.call("get_item_info", published_file_id) as Dictionary
+	if item_info.get("installed", false) as bool:
+		_stage_or_install_workshop_item(published_file_id, str(item_info.get("folder", "")), false)
+
+
+func _on_workshop_item_downloaded(published_file_id: int, result_code: int) -> void:
+	if result_code == 1: # k_EResultOK
+		_on_workshop_item_installed(published_file_id)
+
 
 #--- Print logic ---
 

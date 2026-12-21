@@ -42,3 +42,4 @@ result-*
 **/.nixos-test-history
 /core/dav1d_src
 /core/godot_cpp/gen
+/core/steamworks_sdk
