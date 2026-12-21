@@ -20,7 +20,7 @@ func _ready() -> void:
 	instance = self
 
 	# Printing startup info.
-	_header("GoZen - Video Editor")
+	print_rich(Format.HEADER % ["purple", "GoZen - Video Editor"])
 	_info("GoZen Version", ProjectSettings.get_setting("application/config/version"))
 	_info("OS", "%s - %s" % [OS.get_name(), OS.get_version_alias()])
 	_info("Distribution", OS.get_distribution_name())
@@ -36,7 +36,7 @@ func _ready() -> void:
 				RenderingServer.get_video_adapter_type()])
 	_info("Locale", OS.get_locale())
 	_info("Startup args", OS.get_cmdline_args())
-	_footer()
+	print_rich(Format.FOOTER % "purple")
 
 	if OS.get_name() == "Windows":
 		register_windows_file_icons()
@@ -756,5 +756,3 @@ func register_linux_file_icons() -> void:
 func _info(title: String, ...args: Array) -> void: print_rich(Format.DEBUG % [title, " ".join(args)])
 func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
 func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])
-func _header(title: String) -> void: print_rich(Format.HEADER % ["purple", title])
-func _footer() -> void: print_rich(Format.FOOTER % "purple")

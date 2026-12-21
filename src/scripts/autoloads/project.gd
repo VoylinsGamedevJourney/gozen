@@ -230,6 +230,7 @@ func open(new_project_path: String) -> void:
 		_error("Something went wrong whilst loading project! ", FileAccess.get_open_error())
 
 	set_project_path(new_project_path)
+	_print_project_info()
 	var base_dir: String = new_project_path.get_base_dir()
 	for file: FileData in data.files.values():
 		if file.path.begins_with("./"):
@@ -679,5 +680,23 @@ func _set_render_state(region: Vector2i, use_region: bool) -> void:
 
 #--- Print logic ---
 
+func _print_project_info() -> void:
+	print_rich(Format.HEADER % ["purple", "Project opened"])
+	_info("Name", get_project_name())
+	_info("Path", get_project_path())
+	_info("Resolution", "%dx%d" % [data.resolution.x, data.resolution.y])
+	_info("Framerate", data.framerate)
+	_info("Tracks amount", data.tracks.size())
+	_info("Files amount", data.files.size())
+	_info("Clips amount", data.clips.size())
+	_info("Markers amount", data.markers.size())
+	_info("Playhead position", data.playhead)
+	_info("Timeline end", data.timeline_end)
+	_info("Background color", "#" + data.background_color.to_html())
+	_info("Render region", "%s (%s)" % [data.render_region, "Enabled" if data.use_render_region else "Disabled"])
+	print_rich(Format.FOOTER % "purple")
+
+
+func _info(title: String, ...args: Array) -> void: print_rich(Format.DEBUG % [title, " ".join(args)])
 func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
 func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])
