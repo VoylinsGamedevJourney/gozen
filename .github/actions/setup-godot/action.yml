@@ -3,7 +3,7 @@ description: Downloads and configures Godot
 inputs:
   godot-version:
     required: true
-    description: e.g. 4.6-stable
+    description: e.g. 4.8-stable
   os:
     required: true
     default: linux

@@ -603,8 +603,7 @@ func _get_audio_for_frame(frame_nr: int, active_audio_tracks: Array[Dictionary])
 				# Each active clip on a track owns its export processor history.
 				active_dict["audio_processors"] = {}
 				active_audio_tracks[track] = active_dict
-
-		if !active_dict.is_empty():
+		if active_dict.is_empty():
 			continue
 
 		clip = active_dict.clip

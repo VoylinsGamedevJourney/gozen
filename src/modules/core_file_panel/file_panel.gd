@@ -694,7 +694,8 @@ func _rebuild_tree() -> void:
 
 	var selected_metadata: Variant = null
 	var selected_item: TreeItem = tree.get_selected()
-	selected_metadata = selected_item.get_metadata(0)
+	if selected_item:
+		selected_metadata = selected_item.get_metadata(0)
 	tree.clear()
 	folder_items.clear()
 	file_items.clear()
@@ -1154,7 +1155,8 @@ func _rebuild_library_tree() -> void:
 
 	var selected_metadata: String = ""
 	var selected_item: TreeItem = library_tree.get_selected()
-	selected_metadata = str(selected_item.get_metadata(0))
+	if selected_item:
+		selected_metadata = str(selected_item.get_metadata(0))
 
 	library_tree.clear()
 	library_folder_items.clear()
