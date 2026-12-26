@@ -118,7 +118,7 @@ func _handle_viewport_input(event: InputEvent, from_texture: bool) -> bool:
 		elif mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_RIGHT:
 			_open_context_menu()
 			return true
-		elif !mouse_event.ctrl_pressed and mouse_event.pressed:
+		elif !mouse_event.is_command_or_control_pressed() and mouse_event.pressed:
 			var overlay_mouse_pos: Vector2 = mouse_event.position + position if from_texture else mouse_event.position
 			if mouse_event.button_index == MOUSE_BUTTON_WHEEL_UP:
 				zoom_at(ZOOM_STEP, overlay_mouse_pos)
@@ -144,7 +144,7 @@ func _handle_viewport_input(event: InputEvent, from_texture: bool) -> bool:
 		return true
 	elif event is InputEventPanGesture:
 		var pan_event: InputEventPanGesture = event as InputEventPanGesture
-		if pan_event.ctrl_pressed:
+		if pan_event.is_command_or_control_pressed():
 			var pan_delta: float = pan_event.delta.y if absf(pan_event.delta.y) >= absf(pan_event.delta.x) else pan_event.delta.x
 			var overlay_mouse_pos: Vector2 = pan_event.position + position if from_texture else pan_event.position
 			if !is_zero_approx(pan_delta):

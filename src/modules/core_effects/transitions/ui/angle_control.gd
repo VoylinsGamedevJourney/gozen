@@ -112,7 +112,7 @@ func _on_circle_gui_input(event: InputEvent) -> void:
 
 func _apply_drag_angle(target_angle: float, allow_ctrl_snap: bool = true) -> void:
 	var final_angle: float = target_angle
-	if allow_ctrl_snap and Input.is_key_pressed(KEY_CTRL):
+	if allow_ctrl_snap and Utils.is_command_or_control_key_pressed():
 		final_angle = snappedf(final_angle, 90.0)
 
 	if param.min_value != null and param.max_value != null:

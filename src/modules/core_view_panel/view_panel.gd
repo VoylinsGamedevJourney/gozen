@@ -59,7 +59,7 @@ func _gui_input_mouse_button(event: InputEventMouseButton) -> void:
 		project_view.call("reset_zoom")
 		accept_event()
 		return
-	if event.ctrl_pressed:
+	if event.is_command_or_control_pressed():
 		return
 	if event.button_index == MOUSE_BUTTON_WHEEL_UP:
 		project_view.call("zoom_view", 1.1)
@@ -76,7 +76,7 @@ func _gui_input_magnify_gesture(event: InputEventMagnifyGesture) -> void:
 
 
 func _gui_input_pan_gesture(event: InputEventPanGesture) -> void:
-	if event.ctrl_pressed:
+	if event.is_command_or_control_pressed():
 		var pan_delta: float = event.delta.y if absf(event.delta.y) >= absf(event.delta.x) else event.delta.x
 		if !is_zero_approx(pan_delta):
 			project_view.call("zoom_view", pow(1.1, clampf(-pan_delta, -3.0, 3.0)))

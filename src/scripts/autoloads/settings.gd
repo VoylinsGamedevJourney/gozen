@@ -598,10 +598,13 @@ func _create_clean_key_event(event_key: InputEventKey) -> InputEventKey:
 		clean_event.keycode = event_key.keycode
 	elif event_key.key_label != KEY_NONE:
 		clean_event.key_label = event_key.key_label
-	clean_event.ctrl_pressed = event_key.ctrl_pressed
 	clean_event.alt_pressed = event_key.alt_pressed
 	clean_event.shift_pressed = event_key.shift_pressed
-	clean_event.meta_pressed = event_key.meta_pressed
+	if event_key.command_or_control_autoremap:
+		clean_event.command_or_control_autoremap = true
+	else:
+		clean_event.ctrl_pressed = event_key.ctrl_pressed
+		clean_event.meta_pressed = event_key.meta_pressed
 	return clean_event
 
 

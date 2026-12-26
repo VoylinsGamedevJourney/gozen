@@ -145,7 +145,7 @@ func _gui_mouse_button(event: InputEventMouseButton) -> void:
 			var new_frame: int = clampi(_get_frame_at_x(final_pos.x), 0, maxi(0, clip_duration - 1))
 			if _dragged_frame != -1 and new_frame != _dragged_frame and final_pos.distance_to(_drag_start_pos) > 3.0:
 				var preserve_existing: bool = Input.is_key_pressed(KEY_SHIFT)
-				var is_copy: bool = Input.is_key_pressed(KEY_CTRL)
+				var is_copy: bool = Utils.is_command_or_control_key_pressed()
 				keyframe_moved_effect.emit(_dragged_frame, new_frame, preserve_existing, is_copy)
 			_is_dragging = false
 			_dragged_frame = -1
@@ -164,7 +164,7 @@ func _gui_magnify_gesture(event: InputEventMagnifyGesture) -> void:
 
 
 func _gui_pan_gesture(event: InputEventPanGesture) -> void:
-	if event.ctrl_pressed:
+	if event.is_command_or_control_pressed():
 		var pan_delta: float = event.delta.y if absf(event.delta.y) >= absf(event.delta.x) else event.delta.x
 		if !is_zero_approx(pan_delta):
 			set_zoom(zoom * pow(1.2, clampf(-pan_delta, -3.0, 3.0)), get_global_mouse_position().x)

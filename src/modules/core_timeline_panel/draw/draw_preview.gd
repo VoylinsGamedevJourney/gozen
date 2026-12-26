@@ -76,7 +76,7 @@ func _handle_draggable() -> void:
 
 		if split_all_audio:
 			_split_audio = SPLIT_AUDIO.SHIFT
-		elif Input.is_key_pressed(KEY_CTRL):
+		elif Utils.is_command_or_control_key_pressed():
 			_split_audio = SPLIT_AUDIO.NONE
 		else:
 			_split_audio = SPLIT_AUDIO.CTRL

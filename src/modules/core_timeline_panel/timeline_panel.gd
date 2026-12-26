@@ -220,7 +220,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if !is_visible_in_tree() or !Project.is_loaded or focus is LineEdit or focus is TextEdit:
 		return
 
-	if event is InputEventKey and (event as InputEventKey).keycode == KEY_CTRL:
+	if event is InputEventKey and (event as InputEventKey).keycode in [KEY_CTRL, KEY_META]:
 		if Timeline.current_state == Timeline.State.SPLIT:
 			draw_mode.queue_redraw()
 
@@ -304,7 +304,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 	_last_mouse_button = event.button_index
-	if event.ctrl_pressed and event.shift_pressed and event.pressed:
+	if event.is_command_or_control_pressed() and event.shift_pressed and event.pressed:
 		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_LEFT]:
 			var new_height: float = Settings.get_module_setting("core_timeline_panel", "track_height", TRACK_HEIGHT_LIMIT.x) + 2.0
 			Settings.set_module_setting(
@@ -320,7 +320,7 @@ func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 					clampf(new_height, TRACK_HEIGHT_LIMIT.x, TRACK_HEIGHT_LIMIT.y))
 			return accept_event()
 
-	if not event.ctrl_pressed and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
+	if not event.is_command_or_control_pressed() and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
 		var scroll_factor: float = event.factor if event.factor > 0.0 else 1.0
 		var scroll_direction: float = -1.0 if event.button_index == MOUSE_BUTTON_WHEEL_LEFT else 1.0
 		if scroll_timeline.scroll_horizontal_by_default:
@@ -352,7 +352,7 @@ func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 		if event.is_pressed() and event.button_index == MOUSE_BUTTON_LEFT:
 			var mouse_pos: Vector2 = event.position
 			var frame: int = get_frame_from_mouse(mouse_pos)
-			if event.ctrl_pressed:
+			if event.is_command_or_control_pressed():
 				var was_snap: bool = Timeline.snap_enabled
 				Timeline.snap_enabled = true
 				var snap_delta: int = Timeline.find_snap_offset([frame], maxi(1, int(15.0 / Timeline.zoom)))
@@ -371,7 +371,7 @@ func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 		elif Timeline.current_state == Timeline.State.RESIZING: _commit_current_resize()
 		elif Timeline.current_state == Timeline.State.SPEEDING: _commit_current_resize()
 		elif Timeline.current_state == Timeline.State.SCRUBBING: EditorCore.finish_scrub()
-		elif Timeline.current_state == Timeline.State.BOX_SELECTING: _commit_box_selection(event.ctrl_pressed)
+		elif Timeline.current_state == Timeline.State.BOX_SELECTING: _commit_box_selection(event.is_command_or_control_pressed())
 		_on_ui_cancel()
 		accept_event()
 
@@ -397,7 +397,7 @@ func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 							else grouped_clip.start == main_clip.start)
 					if matches_edge:
 						Timeline.resize_target.linked_clips.append(grouped_clip)
-			Timeline.current_state = Timeline.State.SPEEDING if event.ctrl_pressed else Timeline.State.RESIZING
+			Timeline.current_state = Timeline.State.SPEEDING if event.is_command_or_control_pressed() else Timeline.State.RESIZING
 			draw_clips.queue_redraw()
 		elif _last_mouse_button == MOUSE_BUTTON_LEFT and event.double_click and !pressed_clip:
 			var mod: int = Settings.get_module_setting("core_timeline_panel", "delete_empty_modifier", KEY_NONE)
@@ -562,7 +562,7 @@ func _on_gui_input_magnify_gesture(event: InputEventMagnifyGesture) -> void:
 
 
 func _on_gui_input_pan_gesture(event: InputEventPanGesture) -> void:
-	if !event.ctrl_pressed:
+	if !event.is_command_or_control_pressed():
 		return
 
 	var pan_delta: float = event.delta.y if absf(event.delta.y) >= absf(event.delta.x) else event.delta.x
@@ -899,7 +899,7 @@ func _commit_current_fade() -> void:
 	var old_fade: Vector2i = Timeline.fade_target.original_fade
 	var new_other_fade: Vector2i = (clip.effects.fade_audio if is_visual else clip.effects.fade_visual) if has_both_fades else Vector2i.ZERO
 	var old_other_fade: Vector2i = Timeline.fade_target.original_other_fade
-	var sync_both_fades: bool = has_both_fades and Input.is_key_pressed(KEY_CTRL) and Input.is_key_pressed(KEY_SHIFT)
+	var sync_both_fades: bool = has_both_fades and Utils.is_command_or_control_key_pressed() and Input.is_key_pressed(KEY_SHIFT)
 
 	if new_fade == old_fade and (not has_both_fades or new_other_fade == old_other_fade) and not Timeline.fade_target.has_dragged:
 		var closest_dist: int = Utils.INT_32_MAX
@@ -1098,7 +1098,7 @@ func _handle_fade_motion(mouse_pos: Vector2) -> void:
 	var clip: ClipData = Timeline.fade_target.clip
 	var is_visual: bool = Timeline.fade_target.is_visual
 	var has_both_fades: bool = (clip.type & Type.GROUP_VISUAL) != 0 and (clip.type & Type.GROUP_AUDIO) != 0
-	var sync_both_fades: bool = has_both_fades and Input.is_key_pressed(KEY_CTRL) and Input.is_key_pressed(KEY_SHIFT)
+	var sync_both_fades: bool = has_both_fades and Utils.is_command_or_control_key_pressed() and Input.is_key_pressed(KEY_SHIFT)
 	var mouse_x: float = mouse_pos.x
 	var start_x: float = clip.start * zoom
 	var end_x: float = clip.end * zoom
@@ -1763,7 +1763,7 @@ func _get_drop_split_flags() -> Array[bool]:
 	var split_all_audio: bool = Input.is_key_pressed(KEY_SHIFT)
 	if default_split:
 		split_all_audio = not split_all_audio
-	var split_extra_audio: bool = not split_all_audio and not Input.is_key_pressed(KEY_CTRL)
+	var split_extra_audio: bool = not split_all_audio and not Utils.is_command_or_control_key_pressed()
 	return [split_all_audio, split_extra_audio]
 
 
