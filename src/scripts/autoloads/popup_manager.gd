@@ -65,7 +65,7 @@ var control: Control = Control.new()
 ## If you have a popup in your module which has an extra dialog, append it.
 var exceptions: Array = [
 	FILES_MISSING, RENDER_PROFILE_SAVE_CUSTOM, EDITOR_SETTINGS,
-	 MODULE_MANAGER, AUTO_CUT]
+	MODULE_MANAGER, MODULE_SECURITY, AUTO_CUT]
 
 
 var _open_popups: Dictionary [int, Control] = {}
@@ -142,6 +142,9 @@ func _ready() -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel") and not _open_popups.is_empty():
+		if _open_popups.has(MODULE_SECURITY):
+			get_viewport().set_input_as_handled()
+			return
 		if _open_popups.has(PROGRESS) and _open_popups.size() == 1:
 			return # Can't be added to exceptions as there is no active dialog.
 		close_all()
