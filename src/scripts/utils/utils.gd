@@ -165,6 +165,10 @@ static func set_menu_action_shortcut(popup: PopupMenu, item_id: int, action: Str
 	popup.set_item_accelerator(popup.get_item_index(item_id), (base_key | key_event.get_modifiers_mask()) as Key)
 
 
+static func is_command_or_control_key_pressed() -> bool:
+	return Input.is_key_pressed(KEY_META if OS.get_name() == "macOS" else KEY_CTRL)
+
+
 
 #--- Print logic ---
 

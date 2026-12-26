@@ -91,7 +91,7 @@ func _input_mouse_button(event: InputEventMouseButton) -> void:
 			_input_mouse_button_pressed_left(event, event.position.distance_to(handle_rotation_position))
 		elif event.button_index == MOUSE_BUTTON_MIDDLE:
 			_input_mouse_button_pressed_right(event)
-		elif event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and event.ctrl_pressed:
+		elif event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] and event.is_command_or_control_pressed():
 			_input_mouse_button_pressed_wheel(event)
 	elif drag_mode != DragMode.NONE and event.button_index == MOUSE_BUTTON_LEFT:
 		# Button released.
@@ -156,7 +156,7 @@ func _input_mouse_button_pressed_right(event: InputEventMouseButton) -> void:
 	if is_default_zoom and !is_equal_approx(current_view_zoom as float, 1.0):
 		is_default_zoom = false
 
-	if event.ctrl_pressed or is_default_zoom:
+	if event.is_command_or_control_pressed() or is_default_zoom:
 		var project_mouse: Vector2 = _control_to_project(event.position)
 		var new_pivot: Vector2 = project_mouse - current_position
 		var effect_index: int = clip.effects.video.find(effect)
@@ -201,7 +201,7 @@ func _input_mouse_motion(event: InputEventMouseMotion) -> void:
 		drag_accumulated_rot += angle_delta
 
 		var new_rotation: float = drag_accumulated_rot
-		if event.ctrl_pressed:
+		if event.is_command_or_control_pressed():
 			new_rotation = snappedf(new_rotation, 90.0)
 		elif event.shift_pressed:
 			new_rotation = snappedf(new_rotation, 15.0)
@@ -224,7 +224,7 @@ func _input_mouse_motion(event: InputEventMouseMotion) -> void:
 			if local_offset.length_squared() > 0.0001:
 				var temp_scale: float = unrotated_delta.dot(local_offset) / local_offset.length_squared()
 				var uniform_scale: float = maxf(0.01, temp_scale)
-				if event.ctrl_pressed:
+				if event.is_command_or_control_pressed():
 					uniform_scale = maxf(0.01, snappedf(uniform_scale, 0.1))
 				new_scale = Vector2(uniform_scale, uniform_scale)
 		else:
@@ -232,7 +232,7 @@ func _input_mouse_motion(event: InputEventMouseMotion) -> void:
 				new_scale.x = maxf(0.01, unrotated_delta.x / local_offset.x)
 			if absf(local_offset.y) > 0.0001:
 				new_scale.y = maxf(0.01, unrotated_delta.y / local_offset.y)
-			if event.ctrl_pressed:
+			if event.is_command_or_control_pressed():
 				new_scale.x = maxf(0.01, snappedf(new_scale.x, 0.1))
 				new_scale.y = maxf(0.01, snappedf(new_scale.y, 0.1))
 		_set_keyframe_raw("scale", new_scale)

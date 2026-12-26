@@ -2,7 +2,7 @@ class_name SettingsData
 extends RefCounted
 
 
-const VERSION: int = 1
+const VERSION: int = 2
 
 
 enum AudioWaveformStyle { CENTER, BOTTOM_TO_TOP, TOP_TO_BOTTOM }
@@ -67,4 +67,12 @@ var module_settings: Dictionary = {}
 func check_version() -> void:
 	if version == VERSION:
 		return
-	# Add versioning stuff here in case a new version changes some data drastically.
+	if version < 2:
+		for action: Variant in shortcuts.keys():
+			var events: Array = shortcuts[action] as Array
+			for event: Variant in events:
+				if event is InputEventWithModifiers:
+					var modifier_event: InputEventWithModifiers = event as InputEventWithModifiers
+					if modifier_event.ctrl_pressed and not modifier_event.meta_pressed and not modifier_event.command_or_control_autoremap:
+						modifier_event.command_or_control_autoremap = true
+		version = 2

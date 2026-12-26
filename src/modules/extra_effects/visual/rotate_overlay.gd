@@ -107,7 +107,7 @@ func _input_mouse_motion(event: InputEventMouseMotion, control: Control) -> void
 		var delta: Vector2 = event.position - drag_start_mouse
 		var new_x: float = drag_start.x - delta.y * 0.5
 		var new_y: float = drag_start.y + delta.x * 0.5
-		if event.ctrl_pressed:
+		if event.is_command_or_control_pressed():
 			new_x = snappedf(new_x, 90.0)
 			new_y = snappedf(new_y, 90.0)
 		elif event.shift_pressed:
@@ -124,7 +124,7 @@ func _input_mouse_motion(event: InputEventMouseMotion, control: Control) -> void
 		drag_accumulated_rot -= angle_delta
 
 		var new_z: float = drag_accumulated_rot
-		if event.ctrl_pressed:
+		if event.is_command_or_control_pressed():
 			new_z = snappedf(new_z, 90.0)
 		elif event.shift_pressed:
 			new_z = snappedf(new_z, 15.0)

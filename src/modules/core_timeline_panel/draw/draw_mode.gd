@@ -11,7 +11,7 @@ func _draw_split() -> void:
 	var mouse_pos: Vector2 = get_local_mouse_position()
 	var frame: int = timeline_panel.call("get_frame_from_mouse", mouse_pos)
 
-	if Input.is_key_pressed(KEY_CTRL):
+	if Utils.is_command_or_control_key_pressed():
 		var was_snap: bool = Timeline.snap_enabled
 		Timeline.snap_enabled = true
 		var snap_delta: int = Timeline.find_snap_offset([frame], maxi(1, int(15.0 / Timeline.zoom)))

@@ -536,7 +536,7 @@ func _on_graph_gui_input(event: InputEvent) -> void:
 
 
 func _on_graph_mouse_button(event: InputEventMouseButton) -> void:
-	if event.ctrl_pressed and event.shift_pressed and event.pressed:
+	if event.is_command_or_control_pressed() and event.shift_pressed and event.pressed:
 		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_LEFT]:
 			_zoom_y_axis(1.0 / ZOOM_STEP)
 			graph.accept_event()
@@ -546,7 +546,7 @@ func _on_graph_mouse_button(event: InputEventMouseButton) -> void:
 			graph.accept_event()
 			return
 
-	if not event.ctrl_pressed and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
+	if not event.is_command_or_control_pressed() and event.pressed and event.button_index in [MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
 		var scroll_factor: float = event.factor if event.factor > 0.0 else 1.0
 		var scroll_direction: float = -1.0 if event.button_index == MOUSE_BUTTON_WHEEL_LEFT else 1.0
 		if scroll.scroll_horizontal_by_default:
@@ -741,7 +741,7 @@ func _on_graph_mouse_motion(event: InputEventMouseMotion) -> void:
 		var new_frame: int = roundi(_x_to_frame(event.position.x))
 		if drag_start_frame == 0:
 			new_frame = 0
-		if Input.is_key_pressed(KEY_CTRL):
+		if Utils.is_command_or_control_key_pressed():
 			new_frame = drag_start_frame
 
 		var sorted_frames: Array[int] = _get_sorted_advanced_keyframes()
@@ -1065,7 +1065,7 @@ func _on_graph_magnify_gesture(event: InputEventMagnifyGesture) -> void:
 
 
 func _on_graph_pan_gesture(event: InputEventPanGesture) -> void:
-	if !event.ctrl_pressed:
+	if !event.is_command_or_control_pressed():
 		return
 
 	var pan_delta: float = event.delta.y if absf(event.delta.y) >= absf(event.delta.x) else event.delta.x
