@@ -131,9 +131,14 @@ func _set_recent_projects() -> void:
 				path = file.get_line().strip_edges()
 				continue
 
-			var title: String = path.get_file().trim_suffix(Project.EXTENSION)
+			var project_file_name: String = path.get_file()
+			var project_title: String = project_file_name.trim_suffix(Project.EXTENSION)
+			if project_file_name.to_lower() == "project" + Project.EXTENSION:
+				var parent_folder_name: String = path.get_base_dir().get_file()
+				if not parent_folder_name.is_empty():
+					project_title = parent_folder_name
 			var modified_time: int = FileAccess.get_modified_time(path)
-			_recent_projects_data.append(RecentProjectData.new(path, title, modified_time, original_index))
+			_recent_projects_data.append(RecentProjectData.new(path, project_title, modified_time, original_index))
 			original_index += 1
 			new_paths.append(path)
 		path = file.get_line().strip_edges()
