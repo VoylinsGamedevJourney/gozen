@@ -19,8 +19,10 @@ var thumb_cache: Dictionary[String, Texture2D] = {} ## { cache_key : Texture2D }
 
 var clip_previews_todo: Array[Array] = [] ## [ [FileData, sheet_index] ]
 var clip_preview_cache: Dictionary[String, Texture2D] = {} ## { sheet_path : Texture2D }
+
 var _preview_generating: bool = false
 var _current_preview_job: Array = []
+var _failed_thumbs: Dictionary[String, bool] = {}
 
 
 
@@ -107,6 +109,7 @@ func clear_file_thumbs(clear_index: bool = false) -> void:
 	if clear_index:
 		Threader.mutex.lock()
 		data.clear()
+		_failed_thumbs.clear()
 		Threader.mutex.unlock()
 
 
@@ -160,7 +163,7 @@ func get_thumb(file: FileData) -> Texture2D:
 				_error("Couldn't erase '%s' from data!" % file.path)
 			_save_data()
 
-	# Not thumb has been made yet, return default and put id in waiting line.
+	# No thumb has been made yet, return default and put id in waiting line.
 	var thumb_available: bool = data.has(file.path)
 	var thumb_id: int = data.get(file.path, 0)
 	Threader.mutex.unlock()
@@ -168,7 +171,7 @@ func get_thumb(file: FileData) -> Texture2D:
 	if !thumb_available:
 		if file.id < 0 and file.type == Type.AUDIO:
 			return _get_default_thumb(Library.THUMB_DEFAULT_AUDIO)
-		if FileAccess.file_exists(file.path) and not thumbs_todo.has(file):
+		if not _failed_thumbs.has(file.path) and FileAccess.file_exists(file.path) and not thumbs_todo.has(file):
 			thumbs_todo.append(file)
 		match file.type: # Add the correct placeholder image.
 			Type.AUDIO: return _get_default_thumb(Library.THUMB_DEFAULT_AUDIO)
@@ -213,8 +216,15 @@ func _get_video_thumb(file: FileData) -> Image:
 	var image: Image = null
 	var video: Video = Video.new()
 	if video.open(file.path) == OK:
+		var frame_count: int = video.get_frame_count()
+		var framerate: float = video.get_framerate()
 		image = video.generate_thumbnail_at_frame(0)
-		if image and not image.is_empty():
+		if (not image or image.is_empty()) and frame_count > 1:
+			image = video.generate_thumbnail_at_frame(mini(1, frame_count - 1))
+		if (not image or image.is_empty()) and frame_count > 2:
+			image = video.generate_thumbnail_at_frame(int(frame_count * 0.5))
+
+		if image and not image.is_empty() and frame_count > 1:
 			var is_black: bool = true
 			var sample_img: Image = image.duplicate()
 			sample_img.resize(16, 16, Image.INTERPOLATE_NEAREST)
@@ -223,10 +233,13 @@ func _get_video_thumb(file: FileData) -> Image:
 					if sample_img.get_pixel(x, y).get_luminance() > 0.05:
 						is_black = false
 						break
-				if not is_black:
-					break
 			if is_black:
-				image = video.generate_thumbnail_at_frame(int(video.get_framerate() * 5.0))
+				var fallback_frame: int = clampi(int(framerate * 5.0), 1, frame_count - 1)
+				if framerate <= 0.0 or int(framerate * 5.0) >= frame_count:
+					fallback_frame = maxi(1, int(frame_count * 0.5))
+				var fallback_image: Image = video.generate_thumbnail_at_frame(fallback_frame)
+				if fallback_image and not fallback_image.is_empty():
+					image = fallback_image
 		video.close()
 	return image
 
@@ -251,16 +264,24 @@ func _generate_thumb(file: FileData, try: int = 0) -> void:
 		if image.save_webp(folder_files.path_join(FILE_NAME % file.id), true, 0.6):
 			return _error("Something went wrong saving thumb!")
 
+	if not image or image.is_empty():
 		Threader.mutex.lock()
-		data[file.path] = file.id
-		_save_data()
+		_failed_thumbs[file.path] = true
 		Threader.mutex.unlock()
+		return
+
+	Threader.mutex.lock()
+	_failed_thumbs.erase(file.path)
+	data[file.path] = file.id
+	_save_data()
+	Threader.mutex.unlock()
 
 
 func _on_audio_wave_generated(file: FileData) -> void:
 	if file.type == Type.AUDIO:
 		# Remove the potentially flat/empty cached thumbnail data.
 		Threader.mutex.lock()
+		_failed_thumbs.erase(file.path)
 		if data.has(file.path):
 			thumb_cache.erase(folder_files.path_join(FILE_NAME % data[file.path]))
 			if !data.erase(file.path):
@@ -339,6 +360,7 @@ func _on_clip_preview_sheet_done(file: FileData, sheet_index: int) -> void:
 
 func _on_file_reloaded(file: FileData) -> void:
 	Threader.mutex.lock()
+	_failed_thumbs.erase(file.path)
 	if data.has(file.path):
 		var thumb_path: String = folder_files.path_join(FILE_NAME % data[file.path])
 		thumb_cache.erase(thumb_path)
