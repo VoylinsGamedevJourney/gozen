@@ -104,7 +104,7 @@ func _deserialize_video(data: Dictionary, file_id: int = -1) -> void:
 		if effect_id == "scene_effect_params" and file_id != -1:
 			effect = Effect.new()
 			effect.id = "scene_effect_params"
-			effect.nickname = "Scene Parameters"
+			effect.nickname = tr("Scene Parameters")
 
 			var module_data: GoZenModuleScene = FileLogic.data.get(file_id)
 			if module_data:

@@ -75,6 +75,7 @@ func _ready() -> void:
 	_update_add_file_menu()
 
 	Settings.on_module_setting_changed.connect(_on_module_setting_changed)
+	Settings.on_localization_updated.connect(_on_localization_updated)
 	Project.project_ready.connect(_on_project_ready)
 	Project.framerate_changed.connect(_update_all_tooltips)
 	Thumbnailer.thumb_generated.connect(_on_update_thumb)
@@ -254,7 +255,7 @@ func _tree_item_clicked(_mouse_pos: Vector2, button_index: int, empty: bool = fa
 			popup.add_separator(tr("Text options"))
 			popup.add_item(tr("Duplicate"), PopupAction.DUPLICATE)
 
-		popup.add_separator("Extra")
+		popup.add_separator(tr("Extra"))
 		if !OS.has_feature("lite") and not file.path.begins_with("temp://scene#"):
 			popup.add_item(tr("Add to library"), PopupAction.ADD_TO_LIBRARY)
 		popup.add_item(tr("File Info"), PopupAction.FILE_INFO)
@@ -766,6 +767,14 @@ func _on_module_setting_changed(module_folder: String, setting_id: String, value
 		_apply_search_filter(search_line_edit.text)
 
 
+func _on_localization_updated() -> void:
+	_update_add_file_menu()
+	search_line_edit.placeholder_text = tr("Search library files ...") if _is_library_mode else tr("Search project files ...")
+	_update_all_tooltips()
+	if not OS.has_feature("lite"):
+		_rebuild_library_tree()
+
+
 func _update_add_file_menu() -> void:
 	var file_popup: PopupMenu = file_menu_button.get_popup()
 	file_popup.clear()
@@ -1032,7 +1041,8 @@ func _update_file_tooltip(file: FileData) -> void:
 			var framerate: float = info["framerate"] as float
 			var codec: String = info["codec"] as String
 			if resolution != Vector2i.ZERO:
-				lines.append("%s: %dx%d (%.2f framerate)" % [tr("Resolution"), resolution.x, resolution.y, framerate])
+				lines.append("%s: %dx%d (%s)" % [
+						tr("Resolution"), resolution.x, resolution.y, tr("%.2f framerate") % framerate])
 
 			var details: PackedStringArray = []
 			if !codec.is_empty():
@@ -1085,9 +1095,9 @@ func _set_library_mode(enabled: bool) -> void:
 	tree.visible = !enabled
 	library_tree.visible = enabled
 	file_menu_button.visible = !enabled
-	search_line_edit.placeholder_text = tr("Search library files ...") if enabled else tr("Search project files ...")
 	switch_to_files_button.modulate.a = 0.45 if enabled else 1.0
 	switch_to_library_button.modulate.a = 1.0 if enabled else 0.45
+	_on_localization_updated()
 	_apply_search_filter(search_line_edit.text)
 
 

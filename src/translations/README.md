@@ -5,22 +5,22 @@ For the localization system we use [Gettext PO files](https://www.gnu.org/softwa
 
 ## Language status
 ### Actively maintained languages ✅
-| Language              | Code    | Maintainer(s)                               |
+| Language              | Code    | Maintainer(s) |
 | --------------------- | ------- | ------------------------------------------- |
-| English (Source)      | `en`    | [Voylin](https://github.com/voylin)         |
-| Chinese (Traditional) | `zh_TW` | [aappaapp](https://github.com/Aappaapp)     |
-| Chinese (Simplified)  | `zh_CN` | [XuanTong](https://github.com/XuanTongYao)  |
-| Dutch                 | `nl`    | [Voylin](https://github.com/Voylin)         |
-| Spanish               | `es_ES` | [Dekotale](https://github.com/dekotale)     |
+| Bengali               | `bn_BP` | [twicrow](https://codeberg.org/twicrow) |
+| Chinese (Traditional) | `zh_TW` | [aappaapp](https://github.com/Aappaapp) |
+| Chinese (Simplified)  | `zh_CN` | [XuanTong](https://github.com/XuanTongYao) |
+| Dutch                 | `nl`    | [Voylin](https://codeberg.org/voylin) |
+| English (Source)      | `en`    | [Voylin](https://codeberg.org/voylin) |
 | French                | `fr_FR` | [Slander](https://github.com/Slander), [#Guigui](https://github.com/HastagGuigui) |
-| German                | `de`    | [flipdp](https://github.com/flipdp)         |
-| Japanese              | `ja`    | [Voylin](https://github.com/Voylin)         |
-| Urdu                  | `ur_PK` | [AdilDevStuff](https://github.com/AdilDevStuff) |
+| Japanese              | `ja`    | [Voylin](https://codeberg.org/voylin) |
+| Spanish               | `es_ES` | [Dekotale](https://codeberg.org/dekotale) |
 
 ### Languages needing maintainers ⚠️
-| Language             | Code    |
-| -------------------- | ------- |
-|                      |         |
+| Language | Code |
+| --- | --- |
+| Urdu | `ur_PK` |
+| German | `de` |
 
 This list of languages is from entries which have been made but don't have any active maintainers anymore.
 

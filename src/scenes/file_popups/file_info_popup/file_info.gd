@@ -45,7 +45,6 @@ func load_data(file_id: int) -> void:
 	label_path.text = Format.path_remove_middle(file.path, 50)
 	label_path.tooltip_text = file.path
 
-	var type: String
 	if file.type == Type.VIDEO: label_type.text = tr("Video")
 	elif file.type == Type.TEXT: label_type.text = tr("Text")
 	elif file.type == Type.AUDIO: label_type.text = tr("Audio")
@@ -78,7 +77,7 @@ func load_data(file_id: int) -> void:
 			framerate = video.get_framerate()
 
 			label_resolution.text = "%dx%d" % [resolution.x, resolution.y]
-			label_framerate.text = str(snappedf(framerate, 0.01)) + " fps"
+			label_framerate.text = tr("%.2f fps") % framerate
 			label_duration.text = Format.time_str(file.duration / Project.data.framerate, false)
 
 			label_video_codec.text = video.get_video_codec().to_upper()

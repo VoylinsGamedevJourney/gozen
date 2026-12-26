@@ -14,6 +14,14 @@ static func clean_file_name(file_name: String) -> String:
 	return file_name.to_lower().replace("_", " ").capitalize()
 
 
+## Replaces underscores with spaces and capitalizes only the first character, preserving the rest of the casing.
+static func capitalize_first(text: String) -> String:
+	var cleaned_text: String = text.replace("_", " ").strip_edges()
+	if cleaned_text.is_empty():
+		return ""
+	return cleaned_text[0].to_upper() + cleaned_text.substr(1)
+
+
 static func file_nickname(file_name: String, size: int) -> String:
 	var new_name: String = ""
 	while file_name.length() > size:

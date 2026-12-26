@@ -108,14 +108,14 @@ func save(auto_saved: bool = false) -> void:
 	if DataManager.save_data(get_project_path(), data):
 		unsaved_changes = was_unsaved
 		if auto_saved:
-			NotificationManager.error("Something went wrong whilst auto-saving project! " + str(FileAccess.get_open_error()))
+			NotificationManager.error(tr("Something went wrong whilst auto-saving project!") + str(FileAccess.get_open_error()))
 		else:
-			NotificationManager.error("Something went wrong whilst saving project! " + str(FileAccess.get_open_error()))
+			NotificationManager.error(tr("Something went wrong whilst saving project!") + str(FileAccess.get_open_error()))
 		return
 	elif was_unsaved and auto_saved:
-		NotificationManager.info("Project auto-saved successfully!")
+		NotificationManager.info(tr("Project auto-saved successfully!"))
 	elif !auto_saved:
-		NotificationManager.info("Project saved successfully!")
+		NotificationManager.info(tr("Project saved successfully!"))
 
 
 func save_as() -> void:
@@ -162,8 +162,8 @@ func _archive_task(zip_path: String, archive_data: Dictionary, file_count: int, 
 	var packer: ZIPPacker = ZIPPacker.new()
 	var err: int = packer.open(zip_path)
 	if err != OK:
-		_error(" open zip packer at ", zip_path)
-		loading_overlay.update.call_deferred(0, "Failed to open zip packer!")
+		_error("open zip packer at ", zip_path)
+		loading_overlay.update.call_deferred(0, tr("Failed to open zip packer!"))
 		return
 
 	var current_file: int = 0
@@ -193,7 +193,7 @@ func _archive_task(zip_path: String, archive_data: Dictionary, file_count: int, 
 
 						var file_progress: float = float(bytes_read) / float(maxi(1, file_len))
 						var total_progress: int = int(((float(current_file) + file_progress) / float(maxi(1, file_count))) * 90)
-						loading_overlay.update.call_deferred(total_progress, "Zipping: " + new_name)
+						loading_overlay.update.call_deferred(total_progress, tr("Zipping: %s") % new_name)
 
 					if buffer.size() < chunk_size:
 						break
@@ -201,19 +201,19 @@ func _archive_task(zip_path: String, archive_data: Dictionary, file_count: int, 
 			err = packer.close_file()
 
 		current_file += 1
-		loading_overlay.update.call_deferred(int((float(current_file) / float(maxi(1, file_count))) * 90), "Zipping files ...")
+		loading_overlay.update.call_deferred(int((float(current_file) / float(maxi(1, file_count))) * 90), tr("Zipping files ..."))
 	err = packer.start_file(project_name)
 
 	var project_str: String = var_to_str(archive_data)
 	err = packer.write_file(project_str.to_utf8_buffer())
 	err = packer.close_file()
 	err = packer.close()
-	loading_overlay.update.call_deferred(100, "Archive complete!")
+	loading_overlay.update.call_deferred(100, tr("Archive complete!"))
 
 
 func _on_archive_finished() -> void:
 	await get_tree().create_timer(1.0).timeout
-	NotificationManager.info("Archiving finished")
+	NotificationManager.info(tr("Archiving finished"))
 	PopupManager.close(PopupManager.PROGRESS)
 
 

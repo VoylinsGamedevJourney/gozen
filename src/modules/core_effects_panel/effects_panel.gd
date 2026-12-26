@@ -158,7 +158,7 @@ func _get_drag_data_effect(pos: Vector2, data: DragDataEffect) -> Variant:
 	drag_data.is_visual = data.is_visual
 	drag_data.effect_index = index
 	drag_data.effect = data.effect
-	preview.text = tr("Moving: %s") % data.effect.nickname
+	preview.text = tr("Moving: %s") % tr(data.effect.nickname)
 	set_drag_preview(preview)
 	return drag_data
 
@@ -449,8 +449,8 @@ func _create_effect_ui(effect: Effect, is_visual: bool, is_file_effect: bool = f
 	elif is_file_effect and effect.id == "color":
 		container.title = tr("Color Properties")
 	else:
-		container.title = effect.nickname
-	container.tooltip_text = effect.tooltip
+		container.title = tr(effect.nickname)
+	container.tooltip_text = tr(effect.tooltip) if not effect.tooltip.is_empty() else ""
 	container.theme_type_variation = "EffectContainer"
 
 	var default_transition: int = Settings.get_default_keyframe_type()

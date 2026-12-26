@@ -34,7 +34,15 @@ msgstr ""
 "プレビューのズーム。\n"
 "ダブルクリックで 100% にリセットします。"
 
-#: modules/core_view_panel/view_panel.gd:103
+#: modules/core_view_panel/view_panel.gd:43
+msgid ""
+"Left click: Increases speed;\n"
+"- Shift+Left click: Decreases speed;"
+msgstr ""
+"左クリック：速度を上げる\n"
+"- Shift+左クリック：速度を下げる"
+
+#: modules/core_view_panel/view_panel.gd:105
 msgid "Frame: %s"
 msgstr "フレーム: %s"
 
@@ -208,7 +216,7 @@ msgid "The amount of threads you want to use for exporting your video."
 msgstr "ビデオの書き出しに使用するスレッド数。"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
-#: modules/core_timeline_panel/time_stamps.gd:392
+#: modules/core_timeline_panel/time_stamps.gd:395
 msgid "Render region"
 msgstr "書き出し範囲"
 
@@ -216,31 +224,59 @@ msgstr "書き出し範囲"
 msgid "Start render"
 msgstr "書き出し開始"
 
-#: modules/core_render_options_panel/render_options_panel.gd:219
+#: modules/core_render_options_panel/render_options_panel.gd:118
+msgid "Start:"
+msgstr "開始:"
+
+#: modules/core_render_options_panel/render_options_panel.gd:119
+msgid "End:"
+msgstr "終了:"
+
+#: modules/core_render_options_panel/render_options_panel.gd:221
 msgid "Stereo"
 msgstr "ステレオ"
 
-#: modules/core_render_options_panel/render_options_panel.gd:220
+#: modules/core_render_options_panel/render_options_panel.gd:222
 msgid "Mono"
 msgstr "モノラル"
 
-#: modules/core_render_options_panel/render_options_panel.gd:248
+#: modules/core_render_options_panel/render_options_panel.gd:236
+msgid "Profile '%s' not found, using default."
+msgstr "プロファイル「%s」が見つからないため、デフォルトを使用します。"
+
+#: modules/core_render_options_panel/render_options_panel.gd:250
 msgid "Profile: %s"
 msgstr "プロファイル: %s"
 
-#: modules/core_render_options_panel/render_options_panel.gd:250
+#: modules/core_render_options_panel/render_options_panel.gd:252
 msgid "Custom render profiles"
 msgstr "カスタム書き出しプロファイル"
 
-#: modules/core_render_options_panel/render_options_panel.gd:255
+#: modules/core_render_options_panel/render_options_panel.gd:257
 msgid "Shift click to delete."
 msgstr "Shift+クリックで削除します。"
 
-#: modules/core_render_options_panel/render_options_panel.gd:318
+#: modules/core_render_options_panel/render_options_panel.gd:320
 msgid "Select export path"
 msgstr "出力パスを選択"
 
-#: modules/core_render_options_panel/render_options_panel.gd:607
+#: modules/core_render_options_panel/render_options_panel.gd:456
+msgid "Nothing to render! (Empty timeline)"
+msgstr "書き出すものがありません！（タイムラインが空です）"
+
+#: modules/core_render_options_panel/render_options_panel.gd:469
+msgid "Warning: Low disk space! Less than 500MB available in export location.."
+msgstr "警告：ディスク容量が不足しています！出力先の空き容量が500MB未満です。"
+
+#: modules/core_render_options_panel/render_options_panel.gd:477
+msgid "Render region start frame cannot be after the end frame."
+msgstr "書き出し範囲の開始フレームを終了フレームより後にすることはできません。"
+
+#: modules/core_render_options_panel/render_options_panel.gd:479
+msgid "Nothing to render!"
+msgstr "書き出すものがありません！"
+
+#: modules/core_render_options_panel/render_options_panel.gd:609
 msgid "Draft"
 msgstr "ドラフト"
 
@@ -251,6 +287,13 @@ msgstr "プロファイルのアイコンを選択..."
 #: modules/core_render_options_panel/save_render_profile_popup/save_render_profile_popup.gd:54
 msgid "Image files"
 msgstr "画像ファイル"
+
+#: modules/core_render_options_panel/save_render_profile_popup/save_render_profile_popup.gd:81
+#: modules/core_effects_panel/effects_presets.gd:219
+#: scenes/startup_screen/save_profile_preset/save_profile_preset.gd:35
+#: scenes/auto_cut_popup/auto_cut_popup.gd:377
+msgid "Custom"
+msgstr "カスタム"
 
 #: modules/core_render_options_panel/save_render_profile_popup/save_render_profile_popup.tscn
 msgid "Save custom render profile?"
@@ -284,269 +327,357 @@ msgid "Save render profile"
 msgstr "書き出しプロファイルを保存"
 
 #: modules/core_file_panel/file_panel.tscn
-msgid "Search files ..."
-msgstr "ファイルを検索..."
+msgid "Switch to see project files."
+msgstr "プロジェクトファイルを表示します。"
 
 #: modules/core_file_panel/file_panel.tscn
-#: modules/core_file_panel/file_panel.gd:680 scenes/editor/editor.gd:374
+msgid "Switch to see library files."
+msgstr "ライブラリファイルを表示します。"
+
+#: modules/core_file_panel/file_panel.tscn
+#: modules/core_file_panel/file_panel.gd:1089
+msgid "Search project files ..."
+msgstr "プロジェクトファイルを検索..."
+
+#: modules/core_file_panel/file_panel.tscn
+#: modules/core_file_panel/file_panel.gd:772 scenes/editor/editor.gd:374
 msgid "Add files"
 msgstr "ファイルを追加"
 
 #: modules/core_file_panel/file_panel.tscn
-#: modules/core_file_panel/file_panel.gd:681 scenes/editor/editor.gd:376
+#: modules/core_file_panel/file_panel.gd:773 scenes/editor/editor.gd:376
 msgid "Add folder"
 msgstr "フォルダを追加"
 
 #: modules/core_file_panel/file_panel.tscn
-#: modules/core_file_panel/file_panel.gd:683 scenes/editor/editor.gd:377
+#: modules/core_file_panel/file_panel.gd:775 scenes/editor/editor.gd:377
 msgid "Add text"
 msgstr "テキストを追加"
 
 #: modules/core_file_panel/file_panel.tscn
-#: modules/core_file_panel/file_panel.gd:685 scenes/editor/editor.gd:378
+#: modules/core_file_panel/file_panel.gd:777 scenes/editor/editor.gd:378
 msgid "Add color"
 msgstr "カラーを追加"
 
-#: modules/core_file_panel/file_panel.gd:170
+#: modules/core_file_panel/file_panel.gd:213
+msgid "Add to library (%d)"
+msgstr "ライブラリに追加 (%d)"
+
+#: modules/core_file_panel/file_panel.gd:214
 msgid "Delete (%d)"
 msgstr "削除 (%d)"
 
-#: modules/core_file_panel/file_panel.gd:172
 #: modules/core_file_panel/file_panel.gd:216
+#: modules/core_file_panel/file_panel.gd:262
+#: modules/core_file_panel/file_panel.gd:1360
+#: modules/core_file_panel/file_panel.gd:1386
 msgid "Folder options"
 msgstr "フォルダオプション"
 
-#: modules/core_file_panel/file_panel.gd:173
-#: modules/core_file_panel/file_panel.gd:220
-#: modules/core_file_panel/file_panel.gd:239
+#: modules/core_file_panel/file_panel.gd:217
+#: modules/core_file_panel/file_panel.gd:266
+#: modules/core_file_panel/file_panel.gd:285
+#: modules/core_file_panel/file_panel.gd:1361
+#: modules/core_file_panel/file_panel.gd:1369
+#: modules/core_file_panel/file_panel.gd:1387
 #: scenes/file_popups/create_folder_popup/create_folder.tscn
 msgid "Create folder"
 msgstr "フォルダを作成"
 
-#: modules/core_file_panel/file_panel.gd:175
-#: modules/core_file_panel/file_panel.gd:245
+#: modules/core_file_panel/file_panel.gd:219
+#: modules/core_file_panel/file_panel.gd:292
 msgid "Open settings"
 msgstr "設定を開く"
 
-#: modules/core_file_panel/file_panel.gd:185
+#: modules/core_file_panel/file_panel.gd:229
+#: modules/core_file_panel/file_panel.gd:1381
 msgid "Rename"
 msgstr "名前を変更"
 
-#: modules/core_file_panel/file_panel.gd:188
-#: modules/core_file_panel/file_panel.gd:315
-#: scenes/file_popups/missing_files_popup/missing_files.gd:38
+#: modules/core_file_panel/file_panel.gd:232
+#: modules/core_file_panel/file_panel.gd:370
+#: scenes/file_popups/missing_files_popup/missing_files.gd:39
 msgid "Relink file ..."
 msgstr "ファイルを再リンク..."
 
-#: modules/core_file_panel/file_panel.gd:189
+#: modules/core_file_panel/file_panel.gd:233
 msgid "Reload"
 msgstr "再読み込み"
 
-#: modules/core_file_panel/file_panel.gd:190 scenes/editor/editor.gd:564
+#: modules/core_file_panel/file_panel.gd:234 scenes/editor/editor.gd:564
 msgid "Delete"
 msgstr "削除"
 
-#: modules/core_file_panel/file_panel.gd:195
+#: modules/core_file_panel/file_panel.gd:239
 msgid "Image options"
 msgstr "画像オプション"
 
-#: modules/core_file_panel/file_panel.gd:196
+#: modules/core_file_panel/file_panel.gd:240
 msgid "Save image as ..."
 msgstr "名前を付けて画像を保存..."
 
-#: modules/core_file_panel/file_panel.gd:198
-#: modules/core_timeline_panel/timeline_panel.gd:1235
+#: modules/core_file_panel/file_panel.gd:242
+#: modules/core_timeline_panel/timeline_panel.gd:1250
 msgid "Video options"
 msgstr "ビデオオプション"
 
-#: modules/core_file_panel/file_panel.gd:202
+#: modules/core_file_panel/file_panel.gd:246
 msgid "Create proxy"
 msgstr "プロキシを作成"
 
-#: modules/core_file_panel/file_panel.gd:204
+#: modules/core_file_panel/file_panel.gd:248
 msgid "Re-create proxy"
 msgstr "プロキシを再作成"
 
-#: modules/core_file_panel/file_panel.gd:205
+#: modules/core_file_panel/file_panel.gd:249
 msgid "Remove proxy"
 msgstr "プロキシを削除"
 
-#: modules/core_file_panel/file_panel.gd:207
+#: modules/core_file_panel/file_panel.gd:251
 msgid "Replace audio"
 msgstr "音声を置き換え"
 
-#: modules/core_file_panel/file_panel.gd:208
+#: modules/core_file_panel/file_panel.gd:252
 msgid "Extract audio to file ..."
 msgstr "音声をファイルに抽出..."
 
-#: modules/core_file_panel/file_panel.gd:210
+#: modules/core_file_panel/file_panel.gd:254
 msgid "Text options"
 msgstr "テキストオプション"
 
-#: modules/core_file_panel/file_panel.gd:211
+#: modules/core_file_panel/file_panel.gd:255
 msgid "Duplicate"
 msgstr "複製"
 
-#: modules/core_file_panel/file_panel.gd:213
+#: modules/core_file_panel/file_panel.gd:257
 msgid "Extra"
 msgstr "その他"
 
-#: modules/core_file_panel/file_panel.gd:214
+#: modules/core_file_panel/file_panel.gd:259
+#: modules/core_file_panel/file_panel.gd:288
+msgid "Add to library"
+msgstr "ライブラリに追加"
+
+#: modules/core_file_panel/file_panel.gd:260
 msgid "File Info"
 msgstr "ファイル情報"
 
-#: modules/core_file_panel/file_panel.gd:218
+#: modules/core_file_panel/file_panel.gd:264
 #: scenes/startup_screen/startup_screen.gd:253
 msgid "Open in file manager"
 msgstr "ファイルマネージャーで開く"
 
-#: modules/core_file_panel/file_panel.gd:219
+#: modules/core_file_panel/file_panel.gd:265
 msgid "Copy file path"
 msgstr "ファイルパスをコピー"
 
-#: modules/core_file_panel/file_panel.gd:233 scripts/logic/file_logic.gd:518
-#: scripts/logic/file_logic.gd:529
+#: modules/core_file_panel/file_panel.gd:279 scripts/logic/file_logic.gd:536
+#: scripts/logic/file_logic.gd:547
 msgid "Add files ..."
 msgstr "ファイルを追加..."
 
-#: modules/core_file_panel/file_panel.gd:242
+#: modules/core_file_panel/file_panel.gd:289
+#: modules/core_file_panel/file_panel.gd:1371
 #: scenes/file_popups/rename_folder_popup/rename_folder.tscn
 msgid "Rename folder"
 msgstr "フォルダ名を変更"
 
-#: modules/core_file_panel/file_panel.gd:243
+#: modules/core_file_panel/file_panel.gd:290
+#: modules/core_file_panel/file_panel.gd:1372
 msgid "Delete folder"
 msgstr "フォルダを削除"
 
-#: modules/core_file_panel/file_panel.gd:329
+#: modules/core_file_panel/file_panel.gd:395
 msgid "Save image to file"
 msgstr "画像をファイルに保存"
 
-#: modules/core_file_panel/file_panel.gd:342
+#: modules/core_file_panel/file_panel.gd:408
 msgid "Save video audio to WAV"
 msgstr "ビデオの音声をWAVとして保存"
 
-#: modules/core_file_panel/file_panel.gd:908
-#: scenes/file_popups/file_info_popup/file_info.gd:90
-#: scenes/file_popups/file_info_popup/file_info.gd:106
-#: scenes/file_popups/file_info_popup/file_info.gd:124
-#: scenes/file_popups/file_info_popup/file_info.gd:134
+#: modules/core_file_panel/file_panel.gd:1000
+#: modules/core_file_panel/file_panel.gd:1276
+#: scenes/file_popups/file_info_popup/file_info.gd:89
+#: scenes/file_popups/file_info_popup/file_info.gd:105
+#: scenes/file_popups/file_info_popup/file_info.gd:123
+#: scenes/file_popups/file_info_popup/file_info.gd:133
 #: scenes/startup_screen/startup_screen.gd:227
 msgid "Unknown"
 msgstr "不明"
 
-#: modules/core_file_panel/file_panel.gd:910
+#: modules/core_file_panel/file_panel.gd:1002
+#: modules/core_file_panel/file_panel.gd:1278
 #: scenes/file_popups/file_info_popup/file_info.tscn
-#: scenes/file_popups/file_info_popup/file_info.gd:49
-#: scenes/settings_menu/settings_menu.gd:579
+#: scenes/file_popups/file_info_popup/file_info.gd:48
+#: scenes/settings_menu/settings_menu.gd:584
 msgid "Video"
 msgstr "ビデオ"
 
-#: modules/core_file_panel/file_panel.gd:911
+#: modules/core_file_panel/file_panel.gd:1003
+#: modules/core_file_panel/file_panel.gd:1279
 #: scenes/file_popups/file_info_popup/file_info.tscn
-#: scenes/file_popups/file_info_popup/file_info.gd:51
+#: scenes/file_popups/file_info_popup/file_info.gd:50
 msgid "Audio"
 msgstr "オーディオ"
 
-#: modules/core_file_panel/file_panel.gd:912
-#: scenes/file_popups/file_info_popup/file_info.gd:52
+#: modules/core_file_panel/file_panel.gd:1004
+#: modules/core_file_panel/file_panel.gd:1280
+#: scenes/file_popups/file_info_popup/file_info.gd:51
 msgid "Image"
 msgstr "画像"
 
-#: modules/core_file_panel/file_panel.gd:913
+#: modules/core_file_panel/file_panel.gd:1005
+#: modules/core_file_panel/file_panel.gd:1281
 #: modules/core_effects_panel/effects_panel.tscn
-#: scenes/file_popups/file_info_popup/file_info.gd:50
+#: scenes/file_popups/file_info_popup/file_info.gd:49
 msgid "Text"
 msgstr "テキスト"
 
-#: modules/core_file_panel/file_panel.gd:914
-#: modules/core_file_panel/file_panel.gd:964
-#: modules/core_file_panel/file_panel.gd:966
+#: modules/core_file_panel/file_panel.gd:1006
+#: modules/core_file_panel/file_panel.gd:1057
+#: modules/core_file_panel/file_panel.gd:1059
+#: modules/core_file_panel/file_panel.gd:1282
+#: modules/core_file_panel/file_panel.gd:1300
+#: modules/core_effects_panel/effect_param_ui.gd:215
 #: modules/core_effects_panel/effects_panel.tscn
-#: scenes/file_popups/file_info_popup/file_info.gd:53
+#: scenes/file_popups/file_info_popup/file_info.gd:52
 msgid "Color"
 msgstr "カラー"
 
-#: modules/core_file_panel/file_panel.gd:915
+#: modules/core_file_panel/file_panel.gd:1007
+#: modules/core_file_panel/file_panel.gd:1283
 #: modules/core_effects_panel/effects_panel.tscn
-#: scenes/file_popups/file_info_popup/file_info.gd:54
+#: scenes/file_popups/file_info_popup/file_info.gd:53
 msgid "Scene"
 msgstr "シーン"
 
-#: modules/core_file_panel/file_panel.gd:920
-#: modules/core_file_panel/file_panel.gd:922
+#: modules/core_file_panel/file_panel.gd:1012
+#: modules/core_file_panel/file_panel.gd:1014
+#: modules/core_file_panel/file_panel.gd:1288
+#: modules/core_file_panel/file_panel.gd:1290
 #: scenes/file_popups/file_info_popup/file_info.tscn
 #: scenes/marker_popup/marker_popup.tscn
 msgid "Type"
 msgstr "タイプ"
 
-#: modules/core_file_panel/file_panel.gd:920
+#: modules/core_file_panel/file_panel.gd:1012
+#: modules/core_file_panel/file_panel.gd:1288
 msgid "Missing"
 msgstr "欠落"
 
-#: modules/core_file_panel/file_panel.gd:926
+#: modules/core_file_panel/file_panel.gd:1018
+#: modules/core_file_panel/file_panel.gd:1297
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "Duration"
 msgstr "長さ"
 
-#: modules/core_file_panel/file_panel.gd:926
-#: scenes/settings_menu/settings_menu.gd:304
-#: scenes/settings_menu/settings_menu.gd:312
+#: modules/core_file_panel/file_panel.gd:1018
+#: modules/core_file_panel/file_panel.gd:1297
+#: scenes/settings_menu/settings_menu.gd:308
+#: scenes/settings_menu/settings_menu.gd:316
+#: scenes/auto_cut_popup/auto_cut_popup.gd:44
 msgid "frames"
 msgstr "フレーム"
 
-#: modules/core_file_panel/file_panel.gd:943
+#: modules/core_file_panel/file_panel.gd:1036
 #: scenes/file_popups/file_info_popup/file_info.tscn
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Resolution"
 msgstr "解像度"
 
-#: modules/core_file_panel/file_panel.gd:947
-#: modules/core_file_panel/file_panel.gd:956
+#: modules/core_file_panel/file_panel.gd:1036
+#, fuzzy
+msgid "%.2f framerate"
+msgstr "%.2f fps"
+
+#: modules/core_file_panel/file_panel.gd:1040
+#: modules/core_file_panel/file_panel.gd:1049
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "Codec"
 msgstr "コーデック"
 
-#: modules/core_file_panel/file_panel.gd:948
+#: modules/core_file_panel/file_panel.gd:1041
 msgid "Audio streams"
 msgstr "音声ストリーム"
 
-#: modules/core_file_panel/file_panel.gd:958
+#: modules/core_file_panel/file_panel.gd:1051
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "Bitrate"
 msgstr "ビットレート"
 
-#: modules/core_file_panel/file_panel.gd:970
+#: modules/core_file_panel/file_panel.gd:1063
 msgid "Proxy"
 msgstr "プロキシ"
 
-#: modules/core_file_panel/file_panel.gd:970
-#: modules/core_timeline_panel/time_stamps.gd:390
+#: modules/core_file_panel/file_panel.gd:1063
+#: modules/core_timeline_panel/time_stamps.gd:392
 msgid "Active"
 msgstr "有効"
 
-#: modules/core_file_panel/file_panel.gd:970
+#: modules/core_file_panel/file_panel.gd:1063
 msgid "Generated"
 msgstr "生成済み"
 
-#: modules/core_file_panel/file_panel.gd:973
+#: modules/core_file_panel/file_panel.gd:1066
 msgid "Replaced audio"
 msgstr "置き換え済み音声"
 
-#: modules/core_file_panel/file_panel.gd:979
+#: modules/core_file_panel/file_panel.gd:1072
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "Size"
 msgstr "サイズ"
 
-#: modules/core_file_panel/file_panel.gd:980
+#: modules/core_file_panel/file_panel.gd:1073
+#: modules/core_file_panel/file_panel.gd:1303
 #: scenes/file_popups/file_info_popup/file_info.tscn
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Path"
 msgstr "パス"
 
-#: modules/core_file_panel/file_panel.gd:983
+#: modules/core_file_panel/file_panel.gd:1076
 msgid "(Loading thumbnail...)"
 msgstr "(サムネイルを読み込み中...)"
+
+#: modules/core_file_panel/file_panel.gd:1089
+msgid "Search library files ..."
+msgstr "ライブラリファイルを検索..."
+
+#: modules/core_file_panel/file_panel.gd:1142
+msgid "Added %d item(s) to library."
+msgstr "%d 件のアイテムをライブラリに追加しました。"
+
+#: modules/core_file_panel/file_panel.gd:1144
+msgid "Selected file(s) already exist in the library."
+msgstr "選択したファイルはすでにライブラリに存在します。"
+
+#: modules/core_file_panel/file_panel.gd:1293
+#: modules/core_file_panel/file_panel.gd:1377
+msgid "Part of %s"
+msgstr "%s の一部"
+
+#: modules/core_file_panel/file_panel.gd:1358
+msgid "Remove from library (%d)"
+msgstr "ライブラリから削除 (%d)"
+
+#: modules/core_file_panel/file_panel.gd:1379
+#: modules/core_file_panel/file_panel.gd:1383
+msgid "Add to project"
+msgstr "プロジェクトに追加"
+
+#: modules/core_file_panel/file_panel.gd:1384
+msgid "Remove from library"
+msgstr "ライブラリから削除"
+
+#: modules/core_file_panel/file_panel.gd:1379
+#: modules/core_file_panel/file_panel.gd:1383
+#, fuzzy
+msgid "Add to project"
+msgstr "プロジェクトをスキャン"
+
+#: modules/core_file_panel/file_panel.gd:1384
+#, fuzzy
+msgid "Remove from library"
+msgstr "リストから削除"
 
 #: modules/transform_advanced/transform_advanced_ui.tscn
 msgid "Frame:"
@@ -561,10 +692,14 @@ msgid "Markers copied to clipboard"
 msgstr "マーカーをクリップボードにコピーしました"
 
 #: modules/core_markers_panel/markers_panel.tscn
-#: scenes/settings_menu/settings_menu.gd:222
-#: scenes/settings_menu/settings_menu.gd:464
+#: scenes/settings_menu/settings_menu.gd:226
+#: scenes/settings_menu/settings_menu.gd:468
 msgid "Markers"
 msgstr "マーカー"
+
+#: modules/core_timeline_panel/draw/draw_clips.gd:160
+msgid "speed: %d%%"
+msgstr "速度: %d%%"
 
 #: modules/core_timeline_panel/timeline_panel.gd:448
 #: modules/core_timeline_panel/timeline_panel.gd:472
@@ -572,21 +707,21 @@ msgid "Track options"
 msgstr "トラックオプション"
 
 #: modules/core_timeline_panel/timeline_panel.gd:460
-#: modules/core_timeline_panel/timeline_panel.gd:1321
+#: modules/core_timeline_panel/timeline_panel.gd:1336
 msgid "Create text clip"
 msgstr "テキストのクリップを作成"
 
 #: modules/core_timeline_panel/timeline_panel.gd:461
-#: modules/core_timeline_panel/timeline_panel.gd:1334
+#: modules/core_timeline_panel/timeline_panel.gd:1349
 msgid "Create color clip"
-msgstr "カラークのリップを作成"
+msgstr "カラークリップを作成"
 
 #: modules/core_timeline_panel/timeline_panel.gd:466
 msgid "Remove empty space"
 msgstr "空白部分を削除"
 
 #: modules/core_timeline_panel/timeline_panel.gd:468
-#: modules/core_timeline_panel/timeline_panel.gd:1618
+#: modules/core_timeline_panel/timeline_panel.gd:1633
 msgid "Remove empty space (all tracks)"
 msgstr "空白部分を削除（すべてのトラック）"
 
@@ -615,118 +750,126 @@ msgstr "トラックをミュート"
 msgid "Lock track"
 msgstr "トラックをロック"
 
-#: modules/core_timeline_panel/timeline_panel.gd:950
+#: modules/core_timeline_panel/timeline_panel.gd:965
 msgid "Change fade"
 msgstr "フェードを変更"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1173
+#: modules/core_timeline_panel/timeline_panel.gd:1188
 msgid "Delete clip"
 msgstr "クリップを削除"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1176
+#: modules/core_timeline_panel/timeline_panel.gd:1191
 msgid "Ripple delete clip"
 msgstr "クリップをリップル削除"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1179
+#: modules/core_timeline_panel/timeline_panel.gd:1194
 msgid "Ripple delete clip (all tracks)"
 msgstr "クリップをリップル削除（すべてのトラック）"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1182
+#: modules/core_timeline_panel/timeline_panel.gd:1197
 msgid "Split clip on mouse"
 msgstr "マウス位置でクリップを分割"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1185
+#: modules/core_timeline_panel/timeline_panel.gd:1200
 msgid "Split clip on playhead"
 msgstr "再生ヘッド位置でクリップを分割"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1207
+#: modules/core_timeline_panel/timeline_panel.gd:1222
 msgid "Group clips"
 msgstr "クリップをグループ化"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1210
+#: modules/core_timeline_panel/timeline_panel.gd:1225
 msgid "Ungroup clips"
 msgstr "クリップのグループ化を解除"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1215
+#: modules/core_timeline_panel/timeline_panel.gd:1230
 msgid "Hide clip"
 msgstr "クリップを非表示"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1218
+#: modules/core_timeline_panel/timeline_panel.gd:1233
 msgid "Mute clip"
 msgstr "クリップをミュート"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1222
+#: modules/core_timeline_panel/timeline_panel.gd:1237
 #: scenes/change_speed_popup/change_speed.tscn
 msgid "Change speed"
 msgstr "速度を変更"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1224
+#: modules/core_timeline_panel/timeline_panel.gd:1239
 msgid "Reset speed"
 msgstr "速度をリセット"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1227
+#: modules/core_timeline_panel/timeline_panel.gd:1242
 msgid "Auto-cut silence"
 msgstr "無音を自動カット"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1238
+#: modules/core_timeline_panel/timeline_panel.gd:1253
 msgid "Split audio from visuals"
 msgstr "映像から音声を分離"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1243
+#: modules/core_timeline_panel/timeline_panel.gd:1258
 msgid "Clip replace audio"
 msgstr "クリップの音声を置き換え"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1250
+#: modules/core_timeline_panel/timeline_panel.gd:1265
 msgid "Audio Track %d"
 msgstr "音声トラック %d"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1255
+#: modules/core_timeline_panel/timeline_panel.gd:1270
 msgid "Select Audio Track"
 msgstr "音声トラックを選択"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1257
+#: modules/core_timeline_panel/timeline_panel.gd:1272
 #: modules/core_effects_panel/effects_panel.gd:424
 msgid "Change audio track"
 msgstr "音声トラックを変更"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1707
+#: modules/core_timeline_panel/timeline_panel.gd:1722
 msgid "Mute all"
 msgstr "すべてミュート"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1712
+#: modules/core_timeline_panel/timeline_panel.gd:1727
 msgid "Hide all"
 msgstr "すべて非表示"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1718
+#: modules/core_timeline_panel/timeline_panel.gd:1733
 msgid "Delete all"
 msgstr "すべて削除"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1723
+#: modules/core_timeline_panel/timeline_panel.gd:1738
 msgid "Clips options"
 msgstr "クリップオプション"
 
-#: modules/core_timeline_panel/time_stamps.gd:384
+#: modules/core_timeline_panel/time_stamps.gd:379
+#: modules/core_timeline_panel/time_stamps.gd:385
+#: modules/core_timeline_panel/time_stamps.gd:390
+#: modules/core_timeline_panel/time_stamps.gd:395
+#, fuzzy
+msgid "(Frame: %d)"
+msgstr "(フレーム: %d)"
+
+#: modules/core_timeline_panel/time_stamps.gd:385
 msgid "Render region start"
 msgstr "書き出し範囲の開始"
 
-#: modules/core_timeline_panel/time_stamps.gd:384
-#: modules/core_timeline_panel/time_stamps.gd:388
+#: modules/core_timeline_panel/time_stamps.gd:385
+#: modules/core_timeline_panel/time_stamps.gd:390
 msgid "Drag to adjust"
 msgstr "ドラッグして調整"
 
-#: modules/core_timeline_panel/time_stamps.gd:388
+#: modules/core_timeline_panel/time_stamps.gd:390
 msgid "Render region end"
 msgstr "書き出し範囲の終了"
 
-#: modules/core_timeline_panel/time_stamps.gd:390
+#: modules/core_timeline_panel/time_stamps.gd:392
 msgid "In-active"
 msgstr "無効"
 
-#: modules/core_timeline_panel/time_stamps.gd:391
+#: modules/core_timeline_panel/time_stamps.gd:393
 msgid "Click to deactivate, drag to move"
 msgstr "クリックで無効化、ドラッグで移動"
 
-#: modules/core_timeline_panel/time_stamps.gd:391
+#: modules/core_timeline_panel/time_stamps.gd:393
 msgid "Click to activate, drag to move"
 msgstr "クリックで有効化、ドラッグで移動"
 
@@ -769,6 +912,10 @@ msgstr "前のキーフレーム。"
 msgid "Next keyframe."
 msgstr "次のキーフレーム。"
 
+#: modules/core_effects_panel/effect_param_ui.gd:215
+msgid "Color 1"
+msgstr "カラー　１"
+
 #: modules/core_effects_panel/effect_param_ui.gd:310
 msgid "Keyframe all parameters"
 msgstr "すべてのパラメータにキーフレームを設定"
@@ -777,7 +924,8 @@ msgstr "すべてのパラメータにキーフレームを設定"
 #: modules/core_effects_panel/effects_presets.gd:52
 #: modules/core_effects_panel/effects_presets.gd:69
 #: modules/core_effects_panel/effects_presets.gd:81
-#: scenes/auto_cut_popup/auto_cut_popup.gd:244
+#: scenes/auto_cut_popup/auto_cut_popup.gd:246
+#: scripts/autoloads/settings.gd:236
 msgid "Default"
 msgstr "デフォルト"
 
@@ -791,6 +939,7 @@ msgstr "左"
 
 #: modules/core_effects_panel/effect_param_ui.gd:372
 #: modules/core_effects_panel/effect_param_ui.gd:376
+#: scripts/autoloads/settings.gd:274
 msgid "Center"
 msgstr "中央"
 
@@ -799,10 +948,12 @@ msgid "Right"
 msgstr "右"
 
 #: modules/core_effects_panel/effect_param_ui.gd:375
+#: scripts/autoloads/settings.gd:306
 msgid "Top"
 msgstr "上"
 
 #: modules/core_effects_panel/effect_param_ui.gd:377
+#: scripts/autoloads/settings.gd:306
 msgid "Bottom"
 msgstr "下"
 
@@ -867,7 +1018,7 @@ msgid "Solid color"
 msgstr "単色"
 
 #: modules/core_effects_panel/effect_param_ui.gd:396
-#: scenes/welcome/welcome.gd:218
+#: scenes/welcome/welcome.gd:221
 msgid "Linear"
 msgstr "リニア"
 
@@ -925,8 +1076,8 @@ msgstr "右トランジション"
 msgid "Style"
 msgstr "スタイル"
 
-#: modules/core_effects_panel/effects_transitions_ui.gd:173
-#: scenes/welcome/welcome.gd:219
+#: modules/core_effects_panel/effects_transitions_ui.gd:176
+#: scenes/welcome/welcome.gd:222
 msgid "Smooth"
 msgstr "スムーズ"
 
@@ -1008,19 +1159,14 @@ msgstr "プリセットとして保存..."
 
 #: modules/core_effects_panel/effects_presets.gd:211
 #: scenes/startup_screen/save_profile_preset/save_profile_preset.tscn
-#: scenes/auto_cut_popup/auto_cut_popup.gd:344
+#: scenes/auto_cut_popup/auto_cut_popup.gd:346
 msgid "Save preset"
 msgstr "プリセットを保存"
 
 #: modules/core_effects_panel/effects_presets.gd:212
-#: scenes/auto_cut_popup/auto_cut_popup.gd:345
+#: scenes/auto_cut_popup/auto_cut_popup.gd:347
 msgid "Preset name"
 msgstr "プリセット名"
-
-#: modules/core_effects_panel/effects_presets.gd:219
-#: scenes/startup_screen/save_profile_preset/save_profile_preset.gd:35
-msgid "Custom"
-msgstr "カスタム"
 
 #: modules/core_effects_panel/effects_presets.gd:292
 msgid "Apply text preset"
@@ -1155,7 +1301,7 @@ msgstr ""
 "再リンクされなかったファイルは未リンク状態のまま保持されます。ファイルパネル"
 "でこれらの見つからないファイルを右クリックすれば、いつでも再リンクできます。"
 
-#: scenes/file_popups/missing_files_popup/missing_files.gd:28
+#: scenes/file_popups/missing_files_popup/missing_files.gd:29
 msgid "Re-link file"
 msgstr "ファイルを再リンク"
 
@@ -1216,15 +1362,19 @@ msgstr "プロジェクトをファイルに合わせる"
 msgid "Close popup"
 msgstr "ポップアップを閉じる"
 
-#: scenes/file_popups/file_info_popup/file_info.gd:60
+#: scenes/file_popups/file_info_popup/file_info.gd:59
 msgid "In memory"
 msgstr "メモリ内"
 
-#: scenes/file_popups/file_info_popup/file_info.gd:97
+#: scenes/file_popups/file_info_popup/file_info.gd:80
+msgid "%.2f fps"
+msgstr "%.2f fps"
+
+#: scenes/file_popups/file_info_popup/file_info.gd:96
 msgid "Interlaced"
 msgstr "インターレース"
 
-#: scenes/file_popups/file_info_popup/file_info.gd:97
+#: scenes/file_popups/file_info_popup/file_info.gd:96
 msgid "Progressive"
 msgstr "プログレッシブ"
 
@@ -1314,7 +1464,7 @@ msgstr ""
 "含む ZIP ファイルを作成します。"
 
 #: scenes/editor/editor.gd:290 scenes/startup_screen/startup_screen.tscn
-#: scenes/startup_screen/startup_screen.gd:380 scripts/autoloads/project.gd:289
+#: scenes/startup_screen/startup_screen.gd:380 scripts/autoloads/project.gd:290
 #: scripts/autoloads/command_manager.gd:27
 msgid "Open project"
 msgstr "プロジェクトを開く"
@@ -1389,7 +1539,7 @@ msgstr "環境設定"
 msgid "Editor settings"
 msgstr "エディター設定"
 
-#: scenes/editor/editor.gd:459
+#: scenes/editor/editor.gd:459 scenes/startup_screen/startup_screen.tscn
 msgid "Module manager"
 msgstr "モジュールマネージャー"
 
@@ -1467,8 +1617,8 @@ msgstr "書き出し"
 msgid "Modules"
 msgstr "モジュール"
 
-#: scenes/welcome/welcome.tscn scenes/settings_menu/settings_menu.gd:364
-#: scenes/settings_menu/settings_menu.gd:466
+#: scenes/welcome/welcome.tscn scenes/settings_menu/settings_menu.gd:368
+#: scenes/settings_menu/settings_menu.gd:470
 msgid "Extras"
 msgstr "その他"
 
@@ -1500,7 +1650,7 @@ msgstr ""
 "たビデオエディターを提供することです。画面左側のボタンを使って、このビデオエ"
 "ディターの使い方の紹介を順に確認できます。"
 
-#: scenes/welcome/welcome.tscn scenes/settings_menu/settings_menu.gd:232
+#: scenes/welcome/welcome.tscn scenes/settings_menu/settings_menu.gd:236
 msgid "Language"
 msgstr "言語"
 
@@ -1733,7 +1883,7 @@ msgstr ""
 "るので、それを使って作成できます。クリップには映像と音声の両方が含まれるた"
 "め、ハンドルは2組あります。上側が音声用、下側が映像のフェード用です。"
 
-#: scenes/welcome/welcome.tscn scenes/settings_menu/settings_menu.gd:452
+#: scenes/welcome/welcome.tscn scenes/settings_menu/settings_menu.gd:456
 msgid "Keyframes"
 msgstr "キーフレーム"
 
@@ -1845,16 +1995,8 @@ msgstr ""
 "ルマネージャー」をクリックします。"
 
 #: scenes/welcome/welcome.tscn
-msgid "Coming soon!"
-msgstr "近日公開！"
-
-#: scenes/welcome/welcome.tscn
 msgid "GoZen Modules"
 msgstr "GoZenモジュール"
-
-#: scenes/welcome/welcome.tscn
-msgid "Steam workshop"
-msgstr "Steamワークショップ"
 
 #: scenes/welcome/welcome.tscn
 msgid "Custom Scene files"
@@ -1941,35 +2083,35 @@ msgstr "フレームレート："
 msgid "Full version only!"
 msgstr "フル版のみ！"
 
-#: scenes/welcome/welcome.gd:161
+#: scenes/welcome/welcome.gd:164
 msgid "Keep Audio & Video linked"
 msgstr "音声と映像をリンクしたままにする"
 
-#: scenes/welcome/welcome.gd:163
+#: scenes/welcome/welcome.gd:166
 msgid "Always split Audio to a new track"
 msgstr "音声を常に新しいトラックに分ける"
 
-#: scenes/welcome/welcome.gd:172
+#: scenes/welcome/welcome.gd:175
 msgid "Off"
 msgstr "オフ"
 
-#: scenes/welcome/welcome.gd:174
+#: scenes/welcome/welcome.gd:177
 msgid "Minimal"
 msgstr "最小限"
 
-#: scenes/welcome/welcome.gd:176
+#: scenes/welcome/welcome.gd:179
 msgid "Continuous"
 msgstr "連続"
 
-#: scenes/welcome/welcome.gd:196 scenes/settings_menu/settings_menu.gd:1095
+#: scenes/welcome/welcome.gd:199 scenes/settings_menu/settings_menu.gd:1100
 msgid "Press any key..."
 msgstr "キーを押してください..."
 
-#: scenes/welcome/welcome.gd:246
+#: scenes/welcome/welcome.gd:249
 msgid "Seek Playhead"
 msgstr "再生ヘッドを移動"
 
-#: scenes/welcome/welcome.gd:248
+#: scenes/welcome/welcome.gd:251
 msgid "Clear Selection"
 msgstr "選択を解除"
 
@@ -2009,14 +2151,30 @@ msgstr "説明"
 msgid "Actions"
 msgstr "操作"
 
-#: scenes/modules_popup/modules_popup.gd:84
+#: scenes/modules_popup/modules_popup.gd:33
+msgid "Browse Workshop"
+msgstr "ワークショップを閲覧"
+
+#: scenes/modules_popup/modules_popup.gd:96
+msgid "Unsubscribe & Delete Module"
+msgstr "サブスクライブ解除してモジュールを削除"
+
+#: scenes/modules_popup/modules_popup.gd:96
 msgid "Delete Module"
 msgstr "モジュールを削除"
 
-#: scenes/modules_popup/modules_popup.gd:109
+#: scenes/modules_popup/modules_popup.gd:122
 #: scenes/modules_popup/modules_popup.tscn
 msgid "Install Module"
 msgstr "モジュールをインストール"
+
+#: scenes/modules_popup/modules_popup.gd:124
+msgid "GoZen Module"
+msgstr "GoZen モジュール"
+
+#: scenes/modules_popup/modules_popup.gd:146
+msgid "Failed to install module. Check logs for details."
+msgstr "モジュールのインストールに失敗しました。詳細はログを確認してください。"
 
 #: scenes/modules_popup/modules_popup.tscn
 msgid "Module Manager"
@@ -2173,7 +2331,7 @@ msgid "Editor"
 msgstr "エディター"
 
 #: scenes/settings_menu/settings_menu.gd:130
-#: scenes/settings_menu/settings_menu.gd:468
+#: scenes/settings_menu/settings_menu.gd:472
 msgid "Shortcuts"
 msgstr "ショートカット"
 
@@ -2185,59 +2343,59 @@ msgstr "コアモジュール"
 msgid "User modules"
 msgstr "ユーザーモジュール"
 
-#: scenes/settings_menu/settings_menu.gd:220
+#: scenes/settings_menu/settings_menu.gd:224
 msgid "Marker one"
 msgstr "マーカー 1"
 
-#: scenes/settings_menu/settings_menu.gd:220
+#: scenes/settings_menu/settings_menu.gd:224
 msgid "Marker two"
 msgstr "マーカー 2"
 
-#: scenes/settings_menu/settings_menu.gd:220
+#: scenes/settings_menu/settings_menu.gd:224
 msgid "Marker three"
 msgstr "マーカー 3"
 
-#: scenes/settings_menu/settings_menu.gd:221
+#: scenes/settings_menu/settings_menu.gd:225
 msgid "Marker four"
 msgstr "マーカー 4"
 
-#: scenes/settings_menu/settings_menu.gd:221
+#: scenes/settings_menu/settings_menu.gd:225
 msgid "Marker five"
 msgstr "マーカー 5"
 
-#: scenes/settings_menu/settings_menu.gd:231
+#: scenes/settings_menu/settings_menu.gd:235
 msgid "Display"
 msgstr "表示"
 
-#: scenes/settings_menu/settings_menu.gd:239
+#: scenes/settings_menu/settings_menu.gd:243
 msgid "Display scale"
 msgstr "表示スケール"
 
-#: scenes/settings_menu/settings_menu.gd:250
+#: scenes/settings_menu/settings_menu.gd:254
 msgid "Editor theme"
 msgstr "エディターテーマ"
 
-#: scenes/settings_menu/settings_menu.gd:260
+#: scenes/settings_menu/settings_menu.gd:264
 msgid "Show menu bar"
 msgstr "メニューバーを表示"
 
-#: scenes/settings_menu/settings_menu.gd:265
+#: scenes/settings_menu/settings_menu.gd:269
 msgid "Show safe areas on startup"
 msgstr "起動時にセーフエリアを表示"
 
-#: scenes/settings_menu/settings_menu.gd:270
+#: scenes/settings_menu/settings_menu.gd:274
 msgid "Audio waveforms"
 msgstr "オーディオ波形"
 
-#: scenes/settings_menu/settings_menu.gd:271
+#: scenes/settings_menu/settings_menu.gd:275
 msgid "Waveform style"
 msgstr "波形スタイル"
 
-#: scenes/settings_menu/settings_menu.gd:278
+#: scenes/settings_menu/settings_menu.gd:282
 msgid "Waveform amplifier"
 msgstr "波形増幅"
 
-#: scenes/settings_menu/settings_menu.gd:285
+#: scenes/settings_menu/settings_menu.gd:289
 msgid ""
 "Sometimes the waveforms aren't very clear due to audio levels being too low, "
 "with this setting you can adjust their intensity"
@@ -2245,23 +2403,23 @@ msgstr ""
 "オーディオレベルが低すぎて波形がはっきりしない場合があります。この設定で強度"
 "を調整できます"
 
-#: scenes/settings_menu/settings_menu.gd:286
+#: scenes/settings_menu/settings_menu.gd:290
 msgid "Dialogs"
 msgstr "ダイアログ"
 
-#: scenes/settings_menu/settings_menu.gd:287
+#: scenes/settings_menu/settings_menu.gd:291
 msgid "Panel tabs position"
 msgstr "パネルタブの位置"
 
-#: scenes/settings_menu/settings_menu.gd:297
+#: scenes/settings_menu/settings_menu.gd:301
 msgid "Video Decoding"
 msgstr "ビデオデコード"
 
-#: scenes/settings_menu/settings_menu.gd:298
+#: scenes/settings_menu/settings_menu.gd:302
 msgid "Smart Seek Threshold"
 msgstr "スマートシークしきい値"
 
-#: scenes/settings_menu/settings_menu.gd:305
+#: scenes/settings_menu/settings_menu.gd:309
 msgid ""
 "Defines how many frames the decoder will sequentially read ahead instead of "
 "performing a full seek operation. Higher values prevent lag during short "
@@ -2271,11 +2429,11 @@ msgstr ""
 "ム数を定義します。値が高いと短いジャンプ中のラグを防げますが、CPU使用率が増加"
 "します。"
 
-#: scenes/settings_menu/settings_menu.gd:306
+#: scenes/settings_menu/settings_menu.gd:310
 msgid "Video Cache Size"
 msgstr "ビデオキャッシュサイズ"
 
-#: scenes/settings_menu/settings_menu.gd:313
+#: scenes/settings_menu/settings_menu.gd:317
 msgid ""
 "The maximum number of decoded frames to keep in RAM. Higher values enable "
 "smoother backward seeking and scrubbing but increase memory usage."
@@ -2283,22 +2441,25 @@ msgstr ""
 "RAMに保持するデコード済みフレームの最大数。値が高いと逆再生シークやスクラブが"
 "スムーズになりますが、メモリ使用量が増加します。"
 
-#: scenes/settings_menu/settings_menu.gd:314
+#: scenes/settings_menu/settings_menu.gd:318
 msgid "Fast Scrubbing"
-msgstr ""
+msgstr "高速スクラブ"
 
-#: scenes/settings_menu/settings_menu.gd:319
+#: scenes/settings_menu/settings_menu.gd:323
 msgid ""
 "Show nearest keyframe previews while dragging the playhead, then refine to "
 "the exact frame when pausing or releasing. Disable for exact frames while "
 "dragging."
 msgstr ""
+"再生ヘッドをドラッグしている間は最も近いキーフレームのプレビューを表示し、一"
+"時停止またはボタンを離したときに正確なフレームを描画します。ドラッグ中も常に"
+"正確なフレームを表示するには無効にしてください。"
 
-#: scenes/settings_menu/settings_menu.gd:324
+#: scenes/settings_menu/settings_menu.gd:328
 msgid "Decoder Threads"
 msgstr "デコーダースレッド"
 
-#: scenes/settings_menu/settings_menu.gd:331
+#: scenes/settings_menu/settings_menu.gd:335
 msgid ""
 "Number of threads to use for video decoding. 0 means automatic, putting this "
 "too high makes memory usage too high which can cause your system to crash."
@@ -2306,24 +2467,24 @@ msgstr ""
 "ビデオデコードに使用するスレッド数。0 は自動を意味します。この値を高く設定し"
 "すぎるとメモリ使用量が多くなり、システムがクラッシュする原因になります。"
 
-#: scenes/settings_menu/settings_menu.gd:332
+#: scenes/settings_menu/settings_menu.gd:336
 msgid "Use proxies"
 msgstr "プロキシを使用"
 
-#: scenes/settings_menu/settings_menu.gd:337
+#: scenes/settings_menu/settings_menu.gd:341
 msgid "Automatically generate proxies"
 msgstr "プロキシを自動生成"
 
-#: scenes/settings_menu/settings_menu.gd:342
+#: scenes/settings_menu/settings_menu.gd:346
 msgid ""
 "Automatically generate proxy files for all video's when they are loaded."
 msgstr "すべてのビデオの読み込み時にプロキシファイルを自動的に生成します。"
 
-#: scenes/settings_menu/settings_menu.gd:343
+#: scenes/settings_menu/settings_menu.gd:347
 msgid "Proxies save path"
 msgstr "プロキシ保存パス"
 
-#: scenes/settings_menu/settings_menu.gd:348
+#: scenes/settings_menu/settings_menu.gd:352
 msgid ""
 "Changing this setting should be done with a path which points to an already "
 "existing folder. All previously made proxy clips will need to be generated "
@@ -2333,35 +2494,35 @@ msgstr ""
 "されたプロキシクリップはすべて再生成が必要になり、以前のフォルダから手動で削"
 "除する必要があります。"
 
-#: scenes/settings_menu/settings_menu.gd:352
+#: scenes/settings_menu/settings_menu.gd:356
 msgid "Cache Management"
 msgstr "キャッシュ管理"
 
-#: scenes/settings_menu/settings_menu.gd:353
+#: scenes/settings_menu/settings_menu.gd:357
 msgid "Waveforms"
 msgstr "波形"
 
-#: scenes/settings_menu/settings_menu.gd:355
+#: scenes/settings_menu/settings_menu.gd:359
 msgid "File thumbnails"
 msgstr "ファイルサムネイル"
 
-#: scenes/settings_menu/settings_menu.gd:357
+#: scenes/settings_menu/settings_menu.gd:361
 msgid "Project thumbnails"
 msgstr "プロジェクトサムネイル"
 
-#: scenes/settings_menu/settings_menu.gd:359
+#: scenes/settings_menu/settings_menu.gd:363
 msgid "Proxies"
 msgstr "プロキシ"
 
-#: scenes/settings_menu/settings_menu.gd:365
+#: scenes/settings_menu/settings_menu.gd:369
 msgid "Auto save"
 msgstr "自動保存"
 
-#: scenes/settings_menu/settings_menu.gd:374
+#: scenes/settings_menu/settings_menu.gd:378
 msgid "Auto update modules"
 msgstr "モジュールを自動更新"
 
-#: scenes/settings_menu/settings_menu.gd:379
+#: scenes/settings_menu/settings_menu.gd:383
 msgid ""
 "Automatically check for updates to installed modules when refocusing the "
 "editor."
@@ -2369,142 +2530,142 @@ msgstr ""
 "エディターにフォーカスを戻した際、インストール済みモジュールのアップデートを"
 "自動的に確認します。"
 
-#: scenes/settings_menu/settings_menu.gd:383
-#: scenes/settings_menu/settings_menu.gd:595
-#: scenes/settings_menu/settings_menu.gd:596
+#: scenes/settings_menu/settings_menu.gd:387
+#: scenes/settings_menu/settings_menu.gd:600
+#: scenes/settings_menu/settings_menu.gd:601
 msgid "Appearance"
 msgstr "外観"
 
-#: scenes/settings_menu/settings_menu.gd:385
+#: scenes/settings_menu/settings_menu.gd:389
 msgid "Defaults"
 msgstr "デフォルト"
 
-#: scenes/settings_menu/settings_menu.gd:386
+#: scenes/settings_menu/settings_menu.gd:390
 msgid "Paths"
 msgstr "パス"
 
-#: scenes/settings_menu/settings_menu.gd:387
+#: scenes/settings_menu/settings_menu.gd:391
 msgid "Default project path"
 msgstr "デフォルトのプロジェクトパス"
 
-#: scenes/settings_menu/settings_menu.gd:392
+#: scenes/settings_menu/settings_menu.gd:396
 msgid "The default directory where new projects are created."
 msgstr "新しいプロジェクトが作成されるデフォルトのディレクトリ。"
 
-#: scenes/settings_menu/settings_menu.gd:393
+#: scenes/settings_menu/settings_menu.gd:397
 msgid "Default durations"
 msgstr "デフォルトの長さ"
 
-#: scenes/settings_menu/settings_menu.gd:394
+#: scenes/settings_menu/settings_menu.gd:398
 msgid "Default image duration"
 msgstr "画像のデフォルト表示時間"
 
-#: scenes/settings_menu/settings_menu.gd:401
-#: scenes/settings_menu/settings_menu.gd:409
-#: scenes/settings_menu/settings_menu.gd:417
+#: scenes/settings_menu/settings_menu.gd:405
+#: scenes/settings_menu/settings_menu.gd:413
+#: scenes/settings_menu/settings_menu.gd:421
 msgid "Duration in frames per second."
 msgstr "フレーム数単位の長さ。"
 
-#: scenes/settings_menu/settings_menu.gd:402
+#: scenes/settings_menu/settings_menu.gd:406
 msgid "Default color duration"
 msgstr "カラーのデフォルト表示時間"
 
-#: scenes/settings_menu/settings_menu.gd:410
+#: scenes/settings_menu/settings_menu.gd:414
 msgid "Default text duration"
 msgstr "テキストのデフォルト表示時間"
 
-#: scenes/settings_menu/settings_menu.gd:418
-#: scenes/settings_menu/settings_menu.gd:581
+#: scenes/settings_menu/settings_menu.gd:422
+#: scenes/settings_menu/settings_menu.gd:586
 msgid "Project resolution"
 msgstr "プロジェクト解像度"
 
-#: scenes/settings_menu/settings_menu.gd:423
-#: scenes/settings_menu/settings_menu.gd:586
+#: scenes/settings_menu/settings_menu.gd:427
+#: scenes/settings_menu/settings_menu.gd:591
 msgid "Project frame-rate"
 msgstr "プロジェクトフレームレート"
 
-#: scenes/settings_menu/settings_menu.gd:429
+#: scenes/settings_menu/settings_menu.gd:433
 msgid "Quick create project options"
 msgstr "プロジェクトのクイック作成オプション"
 
-#: scenes/settings_menu/settings_menu.gd:430
+#: scenes/settings_menu/settings_menu.gd:434
 msgid "Horizontal resolution"
 msgstr "横方向の解像度"
 
-#: scenes/settings_menu/settings_menu.gd:435
+#: scenes/settings_menu/settings_menu.gd:439
 msgid "Horizontal framerate"
 msgstr "横方向のフレームレート"
 
-#: scenes/settings_menu/settings_menu.gd:441
+#: scenes/settings_menu/settings_menu.gd:445
 msgid "Vertical resolution"
 msgstr "縦方向の解像度"
 
-#: scenes/settings_menu/settings_menu.gd:446
+#: scenes/settings_menu/settings_menu.gd:450
 msgid "Vertical framerate"
 msgstr "縦方向のフレームレート"
 
-#: scenes/settings_menu/settings_menu.gd:453
+#: scenes/settings_menu/settings_menu.gd:457
 msgid "Default keyframe type"
 msgstr "デフォルトのキーフレームタイプ"
 
-#: scenes/settings_menu/settings_menu.gd:462
+#: scenes/settings_menu/settings_menu.gd:466
 msgid "Performance"
 msgstr "パフォーマンス"
 
-#: scenes/settings_menu/settings_menu.gd:469
+#: scenes/settings_menu/settings_menu.gd:473
 msgid "Cache"
 msgstr "キャッシュ"
 
-#: scenes/settings_menu/settings_menu.gd:580
+#: scenes/settings_menu/settings_menu.gd:585
 msgid "Video settings"
 msgstr "ビデオ設定"
 
-#: scenes/settings_menu/settings_menu.gd:593
+#: scenes/settings_menu/settings_menu.gd:598
 msgid "Project framerate (fps)."
 msgstr "プロジェクトのフレームレート（fps）。"
 
-#: scenes/settings_menu/settings_menu.gd:597
+#: scenes/settings_menu/settings_menu.gd:602
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Background color"
 msgstr "背景色"
 
-#: scenes/settings_menu/settings_menu.gd:602
+#: scenes/settings_menu/settings_menu.gd:607
 msgid "The background color when no clips are displayed."
 msgstr "クリップが表示されていない時の背景色。"
 
-#: scenes/settings_menu/settings_menu.gd:629
+#: scenes/settings_menu/settings_menu.gd:634
 msgid "Reset to default"
 msgstr "デフォルトにリセット"
 
-#: scenes/settings_menu/settings_menu.gd:853
+#: scenes/settings_menu/settings_menu.gd:858
 msgid "Project & Workspace"
 msgstr "プロジェクトとワークスペース"
 
-#: scenes/settings_menu/settings_menu.gd:868
+#: scenes/settings_menu/settings_menu.gd:873
 msgid "Playback & Navigation"
 msgstr "再生とナビゲーション"
 
-#: scenes/settings_menu/settings_menu.gd:881
+#: scenes/settings_menu/settings_menu.gd:886
 msgid "Timeline & View"
 msgstr "タイムラインと表示"
 
-#: scenes/settings_menu/settings_menu.gd:898
+#: scenes/settings_menu/settings_menu.gd:903
 msgid "Clips & Editing"
 msgstr "クリップと編集"
 
-#: scenes/settings_menu/settings_menu.gd:919
+#: scenes/settings_menu/settings_menu.gd:924
 msgid "Files & Effects"
 msgstr "ファイルとエフェクト"
 
-#: scenes/settings_menu/settings_menu.gd:927
+#: scenes/settings_menu/settings_menu.gd:932
 msgid "Debug"
 msgstr "デバッグ"
 
-#: scenes/settings_menu/settings_menu.gd:958
+#: scenes/settings_menu/settings_menu.gd:963
 msgid "Other"
 msgstr "その他"
 
-#: scenes/settings_menu/settings_menu.gd:998
+#: scenes/settings_menu/settings_menu.gd:1003
 msgid ""
 "Left-click to assign shortcut.\n"
 "Right-click to clear.\n"
@@ -2514,72 +2675,72 @@ msgstr ""
 "右クリックでクリアします。\n"
 "Esc キーで入力をキャンセルします。"
 
-#: scenes/settings_menu/settings_menu.gd:1013
+#: scenes/settings_menu/settings_menu.gd:1018
 msgid "Clear"
 msgstr "クリア"
 
-#: scenes/settings_menu/settings_menu.gd:1062
+#: scenes/settings_menu/settings_menu.gd:1067
 msgid "Waveforms cache cleared."
 msgstr "波形キャッシュをクリアしました。"
 
-#: scenes/settings_menu/settings_menu.gd:1068
+#: scenes/settings_menu/settings_menu.gd:1073
 msgid "File thumbnails cache cleared."
 msgstr "ファイルサムネイルのキャッシュをクリアしました。"
 
-#: scenes/settings_menu/settings_menu.gd:1073
+#: scenes/settings_menu/settings_menu.gd:1078
 msgid "Project thumbnails cache cleared."
 msgstr "プロジェクトサムネイルのキャッシュをクリアしました。"
 
-#: scenes/settings_menu/settings_menu.gd:1078
+#: scenes/settings_menu/settings_menu.gd:1083
 msgid "Proxies cleared."
 msgstr "プロキシをクリアしました。"
 
-#: scenes/settings_menu/settings_menu.gd:1225
-#: scenes/settings_menu/settings_menu.gd:1247
+#: scenes/settings_menu/settings_menu.gd:1230
+#: scenes/settings_menu/settings_menu.gd:1252
 msgid "Export settings ..."
 msgstr "設定をエクスポート..."
 
-#: scenes/settings_menu/settings_menu.gd:1226
-#: scenes/settings_menu/settings_menu.gd:1274
+#: scenes/settings_menu/settings_menu.gd:1231
+#: scenes/settings_menu/settings_menu.gd:1279
 msgid "Import settings ..."
 msgstr "設定をインポート..."
 
-#: scenes/settings_menu/settings_menu.gd:1228
-#: scenes/settings_menu/settings_menu.gd:1303
+#: scenes/settings_menu/settings_menu.gd:1233
+#: scenes/settings_menu/settings_menu.gd:1308
 msgid "Reset all settings"
 msgstr "すべての設定をリセット"
 
-#: scenes/settings_menu/settings_menu.gd:1249
-#: scenes/settings_menu/settings_menu.gd:1276
+#: scenes/settings_menu/settings_menu.gd:1254
+#: scenes/settings_menu/settings_menu.gd:1281
 msgid "GoZen settings file"
 msgstr "GoZen 設定ファイル"
 
-#: scenes/settings_menu/settings_menu.gd:1257
+#: scenes/settings_menu/settings_menu.gd:1262
 msgid "Settings exported successfully!"
 msgstr "設定を正常にエクスポートしました！"
 
-#: scenes/settings_menu/settings_menu.gd:1259
+#: scenes/settings_menu/settings_menu.gd:1264
 msgid "Failed to export settings!"
 msgstr "設定のエクスポートに失敗しました！"
 
-#: scenes/settings_menu/settings_menu.gd:1286
+#: scenes/settings_menu/settings_menu.gd:1291
 msgid "Settings imported successfully!"
 msgstr "設定を正常にインポートしました！"
 
-#: scenes/settings_menu/settings_menu.gd:1288
+#: scenes/settings_menu/settings_menu.gd:1293
 msgid "Failed to import settings!"
 msgstr "設定のインポートに失敗しました！"
 
-#: scenes/settings_menu/settings_menu.gd:1304
+#: scenes/settings_menu/settings_menu.gd:1309
 msgid ""
 "Are you sure you want to reset all editor settings to their default values?"
 msgstr "すべてのエディター設定をデフォルト値にリセットしてもよろしいですか？"
 
-#: scenes/settings_menu/settings_menu.gd:1305
+#: scenes/settings_menu/settings_menu.gd:1310
 msgid "Reset"
 msgstr "リセット"
 
-#: scenes/settings_menu/settings_menu.gd:1314
+#: scenes/settings_menu/settings_menu.gd:1319
 msgid "All settings reset to default!"
 msgstr "すべての設定をデフォルトにリセットしました！"
 
@@ -2655,6 +2816,10 @@ msgstr "はじめに"
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Open a previously created project through your file explorer."
 msgstr "ファイルエクスプローラーから以前に作成したプロジェクトを開きます。"
+
+#: scenes/startup_screen/startup_screen.tscn
+msgid "Scan a folder for GoZen projects."
+msgstr "フォルダ内のGoZenプロジェクトをスキャンします。"
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Scan for projects"
@@ -2741,7 +2906,7 @@ msgid "Remove from list"
 msgstr "リストから削除"
 
 #: scenes/startup_screen/startup_screen.gd:319
-#: scenes/auto_cut_popup/auto_cut_popup.gd:268
+#: scenes/auto_cut_popup/auto_cut_popup.gd:270
 msgid "User presets"
 msgstr "ユーザープリセット"
 
@@ -2752,6 +2917,10 @@ msgstr "現在のフォルダにこの名前のプロジェクトがすでに存
 #: scenes/startup_screen/startup_screen.gd:456
 msgid "Select project save path"
 msgstr "プロジェクト保存パスを選択"
+
+#: scenes/startup_screen/startup_screen.gd:462
+msgid "Select"
+msgstr "選択"
 
 #: scenes/startup_screen/startup_screen.gd:554
 msgid "Select folder to scan"
@@ -2825,9 +2994,39 @@ msgstr "リップル削除"
 msgid "Confirm Auto-Cut"
 msgstr "自動カットを確定"
 
-#: scripts/autoloads/module_manager.gd:483
+#: scripts/autoloads/settings.gd:275
+msgid "Bottom to Top"
+msgstr "下から上"
+
+#: scripts/autoloads/settings.gd:276
+msgid "Top to bottom"
+msgstr "上から下"
+
+#: scripts/autoloads/module_manager.gd:224
+#: scripts/autoloads/module_manager.gd:306
+#: scripts/autoloads/module_manager.gd:325
+msgid "Custom module"
+msgstr "カスタムモジュール"
+
+#: scripts/autoloads/module_manager.gd:317
+msgid "Module installed. A restart might be required to apply all extensions."
+msgstr "モジュールをインストールしました。すべての拡張機能を適用するには再起動が必要な場合があります。"
+
+#: scripts/autoloads/module_manager.gd:428
+msgid "Module '%s' deleted. A restart might be required."
+msgstr "モジュール「%s」を削除しました。再起動が必要な場合があります。"
+
+#: scripts/autoloads/module_manager.gd:466
+msgid "Module state changed. A restart might be required."
+msgstr "モジュールの状態が変更されました。再起動が必要な場合があります。"
+
+#: scripts/autoloads/module_manager.gd:531
 msgid "Updated module '%s' to v%s."
 msgstr "モジュール「%s」を v%s に更新しました。"
+
+#: scripts/autoloads/module_manager.gd:808
+msgid "Steam Workshop module"
+msgstr "Steamワークショップモジュール"
 
 #: scripts/autoloads/project.gd:54
 msgid "Initialize new project ..."
@@ -2837,9 +3036,25 @@ msgstr "新規プロジェクトを初期化中..."
 msgid "Setting up playback ..."
 msgstr "再生をセットアップ中..."
 
-#: scripts/autoloads/project.gd:66 scripts/autoloads/project.gd:266
+#: scripts/autoloads/project.gd:66 scripts/autoloads/project.gd:267
 msgid "Finalizing ..."
 msgstr "仕上げ中..."
+
+#: scripts/autoloads/project.gd:111
+msgid "Something went wrong whilst auto-saving project!"
+msgstr "プロジェクトの自動保存中に問題が発生しました！"
+
+#: scripts/autoloads/project.gd:113
+msgid "Something went wrong whilst saving project!"
+msgstr "プロジェクトの保存中に問題が発生しました！"
+
+#: scripts/autoloads/project.gd:116
+msgid "Project auto-saved successfully!"
+msgstr "プロジェクトを自動保存しました！"
+
+#: scripts/autoloads/project.gd:118
+msgid "Project saved successfully!"
+msgstr "プロジェクトを保存しました！"/
 
 #: scripts/autoloads/project.gd:135
 msgid "Archive project as ..."
@@ -2857,15 +3072,35 @@ msgstr "プロジェクトをアーカイブ中"
 msgid "Preparing files ..."
 msgstr "ファイルを準備中..."
 
-#: scripts/autoloads/project.gd:238
+#: scripts/autoloads/project.gd:166
+msgid "Failed to open zip packer!"
+msgstr "ZIPパッカーを開けませんでした！"
+
+#: scripts/autoloads/project.gd:196
+msgid "Zipping: %s"
+msgstr "圧縮中: %s"
+
+#: scripts/autoloads/project.gd:204
+msgid "Zipping files ..."
+msgstr "ファイルを圧縮中..."
+
+#: scripts/autoloads/project.gd:211
+msgid "Archive complete!"
+msgstr "アーカイブが完了しました！"
+
+#: scripts/autoloads/project.gd:216
+msgid "Archiving finished"
+msgstr "アーカイブ完了"
+
+#: scripts/autoloads/project.gd:239
 msgid "Setting up timeline ..."
 msgstr "タイムラインをセットアップ中..."
 
-#: scripts/autoloads/project.gd:243
+#: scripts/autoloads/project.gd:244
 msgid "Loading project files ..."
 msgstr "プロジェクトファイルを読み込み中..."
 
-#: scripts/autoloads/project.gd:290
+#: scripts/autoloads/project.gd:291
 msgid "GoZen project files"
 msgstr "GoZen プロジェクトファイル"
 
@@ -2902,6 +3137,14 @@ msgstr "音声をコンパイル中..."
 #: scripts/autoloads/render_manager.gd:265
 msgid "Sending final frame ..."
 msgstr "最終フレームを送信中..."
+
+#: scripts/autoloads/render_manager.gd:452
+msgid "Render failed!"
+msgstr "書き出しに失敗しました！"
+
+#: scripts/autoloads/render_manager.gd:458
+msgid "Render finished!"
+msgstr "書き出しが完了しました！"
 
 #: scripts/autoloads/command_manager.gd:16
 msgid "Open editor settings"
@@ -3075,6 +3318,11 @@ msgstr "マーカーポップアップを開く"
 msgid "Toggle fullscreen preview"
 msgstr "フルスクリーンプレビューを切り替え"
 
+#: scripts/autoloads/effects_handler.gd:184 scripts/classes/clip_effects.gd:107
+#: scripts/logic/clip_logic.gd:1298
+msgid "Scene Parameters"
+msgstr "シーンパラメータ"
+
 #: scripts/autoloads/notification_manager.gd:150
 msgid "Warning"
 msgstr "警告"
@@ -3083,48 +3331,902 @@ msgstr "警告"
 msgid "Error"
 msgstr "エラー"
 
-#: scripts/logic/file_logic.gd:409
+#: scripts/logic/file_logic.gd:404 scripts/logic/clip_logic.gd:672
+msgid "%s (copy)"
+msgstr "%s (コピー)"
+
+#: scripts/logic/file_logic.gd:427
 msgid "Files dropped"
 msgstr "ファイルがドロップされました"
 
-#: scripts/logic/file_logic.gd:410
+#: scripts/logic/file_logic.gd:428
 msgid "Scanning files ..."
 msgstr "ファイルをスキャン中..."
 
-#: scripts/logic/file_logic.gd:466
+#: scripts/logic/file_logic.gd:453
+msgid "File with path '%s' has already been added to the project!"
+msgstr "パス「%s」のファイルはすでにプロジェクトに追加されています！"
+
+#: scripts/logic/file_logic.gd:484
 msgid "Processing file: "
 msgstr "ファイルを処理中: "
 
-#: scripts/logic/file_logic.gd:469
+#: scripts/logic/file_logic.gd:487
 msgid "Files loading ..."
 msgstr "ファイルを読み込み中..."
 
-#: scripts/logic/file_logic.gd:544
+#: scripts/logic/file_logic.gd:562 scripts/logic/file_logic.gd:2103
 msgid "File missing or moved: "
 msgstr "ファイルが見つからないか移動されました: "
 
-#: scripts/logic/file_logic.gd:1575
+#: scripts/logic/file_logic.gd:599
+msgid "Module scene not found: "
+msgstr "モジュールシーンが見つかりません: "
+
+#: scripts/logic/file_logic.gd:1622
 msgid "Scanning folder: "
 msgstr "フォルダをスキャン中: "
 
-#: scripts/logic/clip_logic.gd:1167
+#: scripts/logic/file_logic.gd:2109
+msgid "File '%s' is already in the project."
+msgstr "ファイル「%s」はすでにプロジェクトに存在します。"
+
+#: scripts/logic/file_logic.gd:2114
+msgid "Add library file to project"
+msgstr "ライブラリファイルをプロジェクトに追加"
+
+#: scripts/logic/clip_logic.gd:1172
 msgid "Cannot unlink audio: the current track is locked."
 msgstr "音声のリンクを解除できません：現在のトラックがロックされています。"
 
-#: scripts/logic/clip_logic.gd:1174
+#: scripts/logic/clip_logic.gd:1179
 msgid "This video clip has no audio to unlink."
 msgstr "このビデオクリップにはリンクを解除する音声がありません。"
 
-#: scripts/logic/clip_logic.gd:1181
+#: scripts/logic/clip_logic.gd:1186
 msgid "No space available underneath: the track below is locked."
 msgstr "下に空きスペースがありません：下のトラックがロックされています。"
 
-#: scripts/logic/clip_logic.gd:1185
+#: scripts/logic/clip_logic.gd:1190
 msgid "No space available on the track underneath to unlink audio!"
 msgstr "音声のリンクを解除するための空きスペースが下のトラックにありません！"
 
-#~ msgid "open_project"
-#~ msgstr "プロジェクトを開く"
+#: modules/core_effects/audio/stereo_to_mono.tres
+msgid "Stereo to mono"
+msgstr "ステレオからモノラル"
 
-#~ msgid "Help"
-#~ msgstr "ヘルプ"
+#: modules/core_effects/audio/pitch.tres
+msgid "Pitch shift"
+msgstr "ピッチシフト"
+
+#: modules/core_effects/audio/pitch.tres
+msgid "Pitch scale"
+msgstr "ピッチ倍率"
+
+#: modules/core_effects/audio/channel_swap.tres
+msgid "Channel swap"
+msgstr "チャンネル入れ替え"
+
+#: modules/core_effects/audio/pan.tres
+msgid "Stereo balance / pan"
+msgstr "ステレオバランス / パン"
+
+#: modules/core_effects/audio/pan.tres
+msgid "Pan"
+msgstr "パン"
+
+#: modules/core_effects/audio/normalize.tres
+msgid "Normalize"
+msgstr "ノーマライズ"
+
+#: modules/core_effects/audio/normalize.tres
+msgid "Target dB"
+msgstr "目標 dB"
+
+#: modules/core_effects/audio/volume.tres
+msgid "Volume"
+msgstr "音量"
+
+#: modules/core_effects/audio/volume.tres
+msgid "Volume db"
+msgstr "音量 (dB)"
+
+#: modules/core_effects/transitions/slide.tres
+msgid "Slide"
+msgstr "スライド"
+
+#: modules/core_effects/transitions/slide.tres
+#: modules/core_effects/transitions/wipe.tres
+msgid "Direction"
+msgstr "方向"
+
+#: modules/core_effects/transitions/fade.tres
+#: modules/core_effects/transitions/zoom_in.tres
+msgid "Fade"
+msgstr "フェード"
+
+#: modules/core_effects/transitions/zoom_in.tres
+msgid "Zoom in"
+msgstr "ズームイン"
+
+#: modules/core_effects/transitions/dissolve.tres
+msgid "Dissolve"
+msgstr "ディゾルブ"
+
+#: modules/core_effects/transitions/wipe.tres
+msgid "Wipe"
+msgstr "ワイプ"
+
+#: modules/core_effects/visual/crop.tres
+msgid "Crop"
+msgstr "クロップ"
+
+#: modules/core_effects/visual/mask.tres
+msgid "Polygon Mask"
+msgstr "ポリゴンマスク"
+
+#: modules/core_effects/visual/mask.tres
+msgid ""
+"Draw a polygon mask directly onto the video. Left click on the video preview "
+"to add and drag points. Right click on points to remove them."
+msgstr ""
+"ビデオ上に直接ポリゴンマスクを描画します。ビデオプレビューを左クリックしてポ"
+"イントを追加・ドラッグし、ポイントを右クリックして削除します。"
+
+#: modules/core_effects/visual/mask.tres
+msgid "Points"
+msgstr "ポイント"
+
+#: modules/core_effects/visual/mask.tres
+msgid "Invert Mask"
+msgstr "マスクを反転"
+
+#: modules/core_effects/visual/mask.tres
+msgid "Feather / Softness"
+msgstr "ぼかし / 柔らかさ"
+
+#: modules/core_effects/visual/transform.tres
+msgid "Transform"
+msgstr "トランスフォーム"
+
+#: modules/core_effects/visual/transform.tres
+#: modules/transform_advanced/transform_advanced.tres
+msgid "Position"
+msgstr "位置"
+
+#: modules/core_effects/visual/transform.tres
+#: modules/transform_advanced/transform_advanced.tres
+msgid "Scale"
+msgstr "スケール"
+
+#: modules/core_effects/visual/transform.tres
+msgid "Rotation"
+msgstr "回転"
+
+#: modules/core_effects/visual/transform.tres
+#: modules/transform_advanced/transform_advanced.tres
+msgid "Pivot"
+msgstr "ピボット"
+
+#: modules/core_effects/visual/transform.tres
+#: modules/transform_advanced/transform_advanced.tres
+msgid "Alpha"
+msgstr "不透明度"
+
+#: modules/core_effects/visual/flip.tres
+msgid "Flip"
+msgstr "反転"
+
+#: modules/core_effects/visual/flip.tres modules/extra_effects/visual/wave.tres
+#: modules/extra_effects/visual/shake.tres
+msgid "Horizontal"
+msgstr "水平"
+
+#: modules/core_effects/visual/flip.tres modules/extra_effects/visual/wave.tres
+#: modules/extra_effects/visual/shake.tres
+msgid "Vertical"
+msgstr "垂直"
+
+#: modules/core_effects/visual/color_correction.tres
+msgid "Color Correction"
+msgstr "色調補正"
+
+#: modules/core_effects/visual/color_correction.tres
+#: modules/core_effects/visual/white_balance.tres
+#: modules/core_effects/visual/bloom.tres
+msgid "Tint"
+msgstr "色合い"
+
+#: modules/core_effects/visual/color_correction.tres
+msgid "Brightness"
+msgstr "明るさ"
+
+#: modules/core_effects/visual/color_correction.tres
+msgid "Contrast"
+msgstr "コントラスト"
+
+#: modules/core_effects/visual/color_correction.tres
+msgid "Saturation"
+msgstr "彩度"
+
+#: modules/core_effects/visual/color_correction.tres
+msgid "Tint amount"
+msgstr "色合いの強さ"
+
+#: modules/core_effects/visual/color_correction.tres
+msgid "Red value"
+msgstr "赤の値"
+
+#: modules/core_effects/visual/color_correction.tres
+msgid "Green value"
+msgstr "緑の値"
+
+#: modules/core_effects/visual/color_correction.tres
+msgid "Blue value"
+msgstr "青の値"
+
+#: modules/core_effects/visual/drop_shadow.tres
+msgid "Drop Shadow"
+msgstr "ドロップシャドウ"
+
+#: modules/core_effects/visual/drop_shadow.tres
+msgid "Offset"
+msgstr "オフセット"
+
+#: modules/core_effects/visual/drop_shadow.tres
+msgid "Fade / Softness"
+msgstr "フェード / ぼかし"
+
+#: modules/core_effects/visual/drop_shadow.tres
+msgid "Radius of the shadow."
+msgstr "影の半径。"
+
+#: modules/core_effects/visual/drop_shadow.tres
+msgid "Shadow Color"
+msgstr "影の色"
+
+#: modules/core_effects/visual/white_balance.tres
+msgid "White Balance"
+msgstr "ホワイトバランス"
+
+#: modules/core_effects/visual/white_balance.tres
+msgid "Temperature"
+msgstr "色温度"
+
+#: modules/core_effects/visual/guassion_blur.tres
+msgid "Gaussian Blur"
+msgstr "ガウスぼかし"
+
+#: modules/core_effects/visual/guassion_blur.tres
+msgid "Sigma"
+msgstr "シグマ"
+
+#: modules/core_effects/visual/sharpen.tres
+msgid "Sharpen"
+msgstr "シャープ"
+
+#: modules/core_effects/visual/sharpen.tres
+#: modules/core_effects/visual/soften.tres
+#: modules/core_effects/visual/soft_edges.tres
+#: modules/extra_effects/visual/noise.tres
+msgid "Amount"
+msgstr "強さ"
+
+#: modules/core_effects/visual/soften.tres
+msgid "Soften"
+msgstr "ソフト"
+
+#: modules/core_effects/visual/vignette.tres
+msgid "Vignette"
+msgstr "ビネット"
+
+#: modules/core_effects/visual/vignette.tres
+#: modules/core_effects/visual/bloom.tres
+#: modules/extra_effects/visual/rounded_corners.tres
+msgid "Radius"
+msgstr "半径"
+
+#: modules/core_effects/visual/vignette.tres
+#: modules/core_effects/visual/color_isolation.tres
+msgid "Softness"
+msgstr "柔らかさ"
+
+#: modules/core_effects/visual/blend_mode.tres
+msgid "Blend Mode"
+msgstr "ブレンドモード"
+
+#: modules/core_effects/visual/glow.tres
+msgid "Glow"
+msgstr "グロー"
+
+#: modules/core_effects/visual/glow.tres
+msgid "Radius of the glow."
+msgstr "グローの半径。"
+
+#: modules/core_effects/visual/glow.tres modules/core_effects/visual/bloom.tres
+#: modules/extra_effects/visual/glitch.tres
+msgid "Intensity"
+msgstr "強度"
+
+#: modules/core_effects/visual/outline.tres
+msgid "Outline"
+msgstr "アウトライン"
+
+#: modules/core_effects/visual/outline.tres
+msgid "Outline color."
+msgstr "アウトラインの色。"
+
+#: modules/core_effects/visual/outline.tres
+msgid "Thickness"
+msgstr "太さ"
+
+#: modules/core_effects/visual/outline.tres
+msgid "Roundness"
+msgstr "丸み"
+
+#: modules/core_effects/visual/soft_edges.tres
+msgid "Soft edges (feathering)"
+msgstr "エッジをぼかす（フェザリング）"
+
+#: modules/core_effects/visual/soft_edges.tres
+msgid "Feather the edges."
+msgstr "輪郭をぼかします。"
+
+#: modules/core_effects/visual/bloom.tres
+msgid "Bloom"
+msgstr "ブルーム"
+
+#: modules/core_effects/visual/bloom.tres
+#: modules/core_effects/visual/color_isolation.tres
+msgid "Threshold"
+msgstr "しきい値"
+
+#: modules/core_effects/visual/bloom.tres
+#: modules/extra_effects/visual/chroma_key.tres
+msgid "Smoothness"
+msgstr "滑らかさ"
+
+#: modules/core_effects/visual/color_isolation.tres
+msgid "Color Isolation"
+msgstr "特定色の抽出"
+
+#: modules/core_effects/visual/color_isolation.tres
+msgid "Keep only the selected color visible and turn the rest grayscale"
+msgstr "選択した色のみを残し、それ以外をグレースケールにします"
+
+#: modules/core_file_panel/module.tres
+msgid "File Panel"
+msgstr "ファイルパネル"
+
+#: modules/core_file_panel/module.tres
+msgid "Show text files"
+msgstr "テキストファイルを表示"
+
+#: modules/core_file_panel/module.tres
+msgid "Show color files"
+msgstr "カラーファイルを表示"
+
+#: modules/transform_advanced/transform_advanced.tres
+msgid "Transform (advanced)"
+msgstr "トランスフォーム（詳細）"
+
+#: modules/transform_advanced/transform_advanced.tres
+msgid "Advanced transform with better keyframing."
+msgstr "より高度なキーフレーム操作が可能なトランスフォーム。"
+
+#: modules/transform_advanced/transform_advanced.tres
+msgid "Rotation X"
+msgstr "X軸回転"
+
+#: modules/transform_advanced/transform_advanced.tres
+msgid "Rotation Y"
+msgstr "Y軸回転"
+
+#: modules/transform_advanced/transform_advanced.tres
+msgid "Rotation Z"
+msgstr "Z軸回転"
+
+#: modules/transform_advanced/transform_advanced.tres
+#: modules/extra_effects/visual/rotate.tres
+msgid "FOV"
+msgstr "視野角 (FOV)"
+
+#: modules/core_markers_panel/module.tres
+msgid "Markers Panel"
+msgstr "マーカーパネル"
+
+#: modules/core_markers_panel/module.tres
+msgid "Prefix"
+msgstr "接頭辞"
+
+#: modules/core_markers_panel/module.tres
+msgid "The prefix you want markers to have in the markers panel."
+msgstr "マーカーパネルでマーカーに付ける接頭辞。"
+
+#: modules/core_markers_panel/module.tres
+msgid "Suffix"
+msgstr "接尾辞"
+
+#: modules/core_markers_panel/module.tres
+msgid "The suffix you want markers to have in the markers panel."
+msgstr "マーカーパネルでマーカーに付ける接尾辞。"
+
+#: modules/extra_effects/audio/retro_filter.tres
+msgid "Retro filter"
+msgstr "レトロフィルター"
+
+#: modules/extra_effects/audio/retro_filter.tres
+msgid "Bit depth"
+msgstr "ビット深度"
+
+#: modules/extra_effects/visual/chroma_key.tres
+msgid "Chroma Key"
+msgstr "クロマキー"
+
+#: modules/extra_effects/visual/chroma_key.tres
+msgid "Chroma key"
+msgstr "キーカラー"
+
+#: modules/extra_effects/visual/chroma_key.tres
+msgid "Similarity"
+msgstr "類似度"
+
+#: modules/extra_effects/visual/rounded_corners.tres
+msgid "Rounded Corners"
+msgstr "角丸"
+
+#: modules/extra_effects/visual/rounded_corners.tres
+msgid "This effect is best applied before using transform effects."
+msgstr "このエフェクトはトランスフォームエフェクトの前に適用するのが最適です。"
+
+#: modules/extra_effects/visual/rounded_corners.tres
+msgid "Corner radius"
+msgstr "角の半径"
+
+#: modules/extra_effects/visual/360.tres
+msgid "360 Video Controller"
+msgstr "360度ビデオコントローラー"
+
+#: modules/extra_effects/visual/360.tres
+msgid "Yaw"
+msgstr "ヨー"
+
+#: modules/extra_effects/visual/360.tres
+msgid "Pitch"
+msgstr "ピッチ"
+
+#: modules/extra_effects/visual/360.tres
+msgid "Roll"
+msgstr "ロール"
+
+#: modules/extra_effects/visual/360.tres
+msgid "Field of View"
+msgstr "視野角"
+
+#: modules/extra_effects/visual/noise.tres
+msgid "Noise / Grain"
+msgstr "ノイズ / グレイン"
+
+#: modules/extra_effects/visual/noise.tres
+msgid "Seed (Animate for movement)"
+msgstr "シード（アニメーションで動きを追加）"
+
+#: modules/extra_effects/visual/rotate.tres
+msgid "Rotate"
+msgstr "3D回転"
+
+#: modules/extra_effects/visual/rotate.tres
+msgid "Rotate clip in X, Y, and Z."
+msgstr "クリップをX、Y、Z軸で回転させます。"
+
+#: modules/extra_effects/visual/rotate.tres
+msgid "X"
+msgstr "X"
+
+#: modules/extra_effects/visual/rotate.tres
+msgid "X rotation."
+msgstr "X軸の回転。"
+
+#: modules/extra_effects/visual/rotate.tres
+msgid "Y"
+msgstr "Y"
+
+#: modules/extra_effects/visual/rotate.tres
+msgid "Y rotation."
+msgstr "Y軸の回転。"
+
+#: modules/extra_effects/visual/rotate.tres
+msgid "Z"
+msgstr "Z"
+
+#: modules/extra_effects/visual/rotate.tres
+msgid "Z rotation."
+msgstr "Z軸の回転。"
+
+#: modules/extra_effects/visual/rotate.tres
+msgid "Field of view (depth)."
+msgstr "視野角（奥行き）。"
+
+#: modules/extra_effects/visual/scroll.tres
+msgid "Scroll"
+msgstr "スクロール"
+
+#: modules/extra_effects/visual/scroll.tres
+msgid "Initial position"
+msgstr "初期位置"
+
+#: modules/extra_effects/visual/scroll.tres
+msgid "Scroll speed"
+msgstr "スクロール速度"
+
+#: modules/extra_effects/visual/shear.tres
+msgid "Shear"
+msgstr "シアー（傾き）"
+
+#: modules/extra_effects/visual/shear.tres
+msgid "Factor"
+msgstr "係数"
+
+#: modules/extra_effects/visual/wave.tres
+msgid "Wave"
+msgstr "ウェーブ"
+
+#: modules/extra_effects/visual/wave.tres
+#: modules/extra_effects/visual/shake.tres
+msgid "Amplitude"
+msgstr "振幅"
+
+#: modules/extra_effects/visual/wave.tres
+#: modules/extra_effects/visual/glitch.tres
+msgid "Frequency"
+msgstr "周波数"
+
+#: modules/extra_effects/visual/shake.tres
+msgid "Shake"
+msgstr "シェイク（揺れ）"
+
+#: modules/extra_effects/visual/glitch.tres
+msgid "Glitch"
+msgstr "グリッチ"
+
+#: modules/extra_effects/visual/glitch.tres
+msgid "Max Height"
+msgstr "最大高さ"
+
+#: modules/extra_effects/visual/glitch.tres
+msgid "Maximum height of the glitch \"blocks\"."
+msgstr "グリッチ「ブロック」の最大高さ。"
+
+#: modules/extra_effects/visual/glitch.tres
+msgid "Color Shift"
+msgstr "色ずれ"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Timeline Panel"
+msgstr "タイムラインパネル"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Default track amount"
+msgstr "デフォルトのトラック数"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Track height"
+msgstr "トラックの高さ"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Pause after dragging"
+msgstr "ドラッグ後に一時停止"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Show mode bar"
+msgstr "モードバーを表示"
+
+#: modules/core_timeline_panel/module.tres
+msgid ""
+"The mode bar is the bar on the left of the timeline with buttons for "
+"changing the current timeline mode."
+msgstr ""
+"モードバーは、現在のタイムラインモードを切り替えるボタンが並んだタイムライン"
+"左側のバーです。"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Empty space click action"
+msgstr "空白部分をクリックしたときの動作"
+
+#: modules/core_timeline_panel/module.tres
+msgid "What happens when you click on empty space in the timeline."
+msgstr "タイムライン上の空白部分をクリックしたときの動作を設定します。"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Seek"
+msgstr "シーク"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Delete empty space modifier"
+msgstr "空白部分削除の修飾キー"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Modifier key to double-click and delete empty space."
+msgstr "ダブルクリックで空白部分を削除する際に押す修飾キー。"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Ctrl"
+msgstr "Ctrl"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Shift"
+msgstr "Shift"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Default video drag behavior"
+msgstr "ビデオをドラッグしたときのデフォルト動作"
+
+#: modules/core_timeline_panel/module.tres
+msgid ""
+"When dragging in a video, should audio and visuals be combined, or split."
+msgstr ""
+"ビデオをドラッグしたとき、音声と映像を結合するか分割するかを選択します。"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Always split audio to new track"
+msgstr "音声を常に新しいトラックに分ける"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Keep audio & video linked"
+msgstr "音声と映像をリンクしたままにする"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Scroll horizontally by default"
+msgstr "デフォルトで水平方向にスクロール"
+
+#: modules/core_timeline_panel/module.tres
+msgid ""
+"When enabled, the vertical mouse wheel scrolls the timeline horizontally and "
+"holding Shift scrolls vertically. Disable this if you prefer vertical "
+"scrolling by default."
+msgstr ""
+"有効にすると、マウスの縦ホイールでタイムラインを水平方向にスクロールし、"
+"Shiftキーを押しながらで垂直方向にスクロールします。デフォルトで垂直スクロール"
+"にしたい場合は無効にしてください。"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Default preserve pitch"
+msgstr "デフォルトでピッチを維持"
+
+#: modules/core_timeline_panel/module.tres
+msgid ""
+"When changing a clip's speed, choose whether audio pitch should be preserved "
+"by default."
+msgstr ""
+"クリップの速度を変更するとき、デフォルトで音声のピッチを維持するかどうかを選択"
+"します。"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Clip previews"
+msgstr "クリッププレビュー"
+
+#: modules/core_timeline_panel/module.tres
+msgid ""
+"Setting for previews of videos and images on clips inside of the timeline."
+msgstr ""
+"タイムライン内のクリップに表示するビデオ・画像プレビューの設定です。"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Allow preview overlapping"
+msgstr "プレビューの重なりを許可"
+
+#: modules/core_timeline_panel/module.tres
+msgid ""
+"Choose whether audio waveforms overlap clip previews, split below them, or "
+"switch automatically based on track height."
+msgstr ""
+"オーディオ波形をクリッププレビューに重ねるか、下に分割するか、トラックの高さ"
+"に応じて自動で切り替えるかを選択します。"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Auto"
+msgstr "自動"
+
+#: modules/core_timeline_panel/module.tres
+msgid "False"
+msgstr "オフ"
+
+#: modules/core_timeline_panel/module.tres
+msgid "True"
+msgstr "オン"
+
+#: modules/core_effects_panel/module.tres
+msgid "Effects Panel"
+msgstr "エフェクトパネル"
+
+#: modules/core_effects_panel/module.tres
+msgid "Enable number shortcuts"
+msgstr "数字キーのショートカットを有効にする"
+
+#: modules/core_effects_panel/module.tres
+msgid "Enable folding/unfolding panels using the number keys 1 to 5."
+msgstr "数字キー 1〜5 を使ってパネルの折りたたみ・展開を行えるようにします。"
+
+#: shaders/colors/color_effect.tres
+msgid "Shape"
+msgstr "形状"
+
+#: shaders/colors/color_effect.tres
+msgid "Choose between a solid color or a gradient shape."
+msgstr "単色またはグラデーションの形状を選択します。"
+
+#: shaders/colors/color_effect.tres
+msgid "Color 2"
+msgstr "カラー 2"
+
+#: shaders/colors/color_effect.tres
+msgid "Position 1"
+msgstr "位置 1"
+
+#: shaders/colors/color_effect.tres
+msgid "Position 2"
+msgstr "位置 2"
+
+#: scripts/classes/text_effect.tres
+msgid "Text data"
+msgstr "テキスト内容"
+
+#: scripts/classes/text_effect.tres
+msgid "Font"
+msgstr "フォント"
+
+#: scripts/classes/text_effect.tres
+msgid "Text h align"
+msgstr "テキストの水平揃え"
+
+#: scripts/classes/text_effect.tres
+msgid "Text v align"
+msgstr "テキストの垂直揃え"
+
+#: scripts/classes/text_effect.tres
+msgid "Font size"
+msgstr "フォントサイズ"
+
+#: scripts/classes/text_effect.tres
+msgid "Font color"
+msgstr "フォントの色"
+
+#: scripts/classes/text_effect.tres
+msgid "Font weight"
+msgstr "フォントの太さ"
+
+#: scripts/classes/text_effect.tres
+msgid "Font italic"
+msgstr "斜体"
+
+#: project.godot
+msgid "Timeline zoom in"
+msgstr "タイムラインをズームイン"
+
+#: project.godot
+msgid "Timeline zoom out"
+msgstr "タイムラインをズームアウト"
+
+#: project.godot
+msgid "Split clips at mouse"
+msgstr "マウス位置でクリップを分割"
+
+#: project.godot
+msgid "Delete clips"
+msgstr "クリップを削除"
+
+#: project.godot
+msgid "Ripple delete clips"
+msgstr "クリップをリップル削除"
+
+#: project.godot
+msgid "Ripple delete clips all tracks"
+msgstr "クリップをリップル削除（すべてのトラック）"
+
+#: project.godot
+msgid "Scroll left"
+msgstr "左へスクロール"
+
+#: project.godot
+msgid "Scroll right"
+msgstr "右へスクロール"
+
+#: project.godot
+msgid "Scroll up"
+msgstr "上へスクロール"
+
+#: project.godot
+msgid "Scroll down"
+msgstr "下へスクロール"
+
+#: project.godot
+msgid "Breakpoint"
+msgstr "ブレークポイント"
+
+#: project.godot
+msgid "Timeline play pause"
+msgstr "タイムラインの再生/一時停止"
+
+#: project.godot
+msgid "Open command bar"
+msgstr "コマンドバーを開く"
+
+#: project.godot
+msgid "Help"
+msgstr "ヘルプ"
+
+#: project.godot
+msgid "Delete file"
+msgstr "ファイルを削除"
+
+#: project.godot
+msgid "Render region in"
+msgstr "書き出し範囲の開始を設定"
+
+#: project.godot
+msgid "Render region out"
+msgstr "書き出し範囲の終了を設定"
+
+#: project.godot
+msgid "Remove empty space all tracks"
+msgstr "空白部分を削除（すべてのトラック）"
+
+#: project.godot
+msgid "Timeline mode select"
+msgstr "タイムライン選択モード"
+
+#: project.godot
+msgid "Timeline mode split"
+msgstr "タイムライン分割モード"
+
+#: project.godot
+msgid "Prev frame"
+msgstr "前のフレーム"
+
+#: project.godot
+msgid "Trim to clip start"
+msgstr "クリップの先頭までトリミング"
+
+#: project.godot
+msgid "Trim to clip end"
+msgstr "クリップの末尾までトリミング"
+
+#: project.godot
+msgid "Timeline zoom full"
+msgstr "タイムライン全体を表示"
+
+#: project.godot
+msgid "Slip clip left"
+msgstr "クリップを左へスリップ"
+
+#: project.godot
+msgid "Slip clip right"
+msgstr "クリップを右へスリップ"
+
+#: project.godot
+msgid "Go to first frame"
+msgstr "最初のフレームへ移動"
+
+#: project.godot
+msgid "Go to last frame"
+msgstr "最後のフレームへ移動"
+
+#: project.godot
+msgid "Ripple trim to clip start"
+msgstr "クリップの先頭までリップルトリミング"
+
+#: project.godot
+msgid "Ripple trim to clip end"
+msgstr "クリップの末尾までリップルトリミング"
+
+#: project.godot
+msgid "Toggle fullscreen"
+msgstr "フルスクリーンを切り替え"
+
+#: project.godot
+msgid "Speed up playback"
+msgstr "再生速度を上げる"
+
+#: project.godot
+msgid "Speed down playback"
+msgstr "再生速度を下げる"

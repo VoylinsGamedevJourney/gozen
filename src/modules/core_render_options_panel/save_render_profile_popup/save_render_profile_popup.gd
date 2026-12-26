@@ -78,7 +78,7 @@ func _on_reset_icon_button_pressed() -> void:
 func _on_save_render_profile_button_pressed() -> void:
 	var profile_name: String = name_line_edit.text.strip_edges()
 	if profile_name.is_empty():
-		profile_name = "Custom"
+		profile_name = tr("Custom")
 
 	var pending_callback: Callable = callback
 	var selected_icon_path: String = _icon_path

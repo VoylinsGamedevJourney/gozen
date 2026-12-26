@@ -25,6 +25,10 @@ var listening_button: Button = null
 var _editor_settings: bool = false
 var _active_dialog: Window = null
 
+var _section_creators: Dictionary[String, Callable] = {}
+var _sections: Dictionary[String, bool] = {}
+var _refresh_icon: Texture2D = load(Library.ICON_REFRESH) as Texture2D
+
 
 
 func _ready() -> void:
@@ -32,10 +36,10 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _active_dialog != null:
+	if _active_dialog:
 		return
 
-	if listening_active and listening_button != null:
+	if listening_active and listening_button:
 		get_viewport().set_input_as_handled()
 		if event.is_action_pressed("ui_cancel"):
 			_stop_listening()
@@ -64,10 +68,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if _active_dialog != null:
-		return
-
-	if event is InputEventMouseButton:
+	if !_active_dialog and event is InputEventMouseButton:
 		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
 		if mouse_event.pressed and mouse_event.button_index == MouseButton.MOUSE_BUTTON_LEFT:
 			_on_close_button_pressed()
@@ -76,11 +77,10 @@ func _gui_input(event: InputEvent) -> void:
 func _rebuild_ui() -> void:
 	_stop_listening()
 
-	var active_section_index: int = 0
-	for i: int in side_bar_vbox.get_child_count():
-		var button: Button = side_bar_vbox.get_child(i) as Button
-		if button and button.button_pressed:
-			active_section_index = i
+	var active_section_name: String = ""
+	for child: Node in side_bar_vbox.get_children():
+		if child is Button and (child as Button).button_pressed:
+			active_section_name = child.get_meta("section_name", "")
 			break
 
 	for child: Node in side_bar_vbox.get_children():
@@ -92,17 +92,17 @@ func _rebuild_ui() -> void:
 
 	sections.clear()
 	module_sections.clear()
+	_section_creators.clear()
+	_sections.clear()
 	side_bar_button_group = ButtonGroup.new()
 	search_line_edit.placeholder_text = tr("Search settings ...")
 	close_button.text = tr("Close settings")
 
 	set_mode(Mode.EDITOR_SETTINGS if _editor_settings else Mode.PROJECT_SETTINGS)
-
-	if active_section_index >= 0 and active_section_index < side_bar_vbox.get_child_count():
-		var button: Button = side_bar_vbox.get_child(active_section_index) as Button
-		if button:
-			button.button_pressed = true
-			_show_section(button.get_meta("section_name") as String)
+	if sections.has(active_section_name):
+		open_section(active_section_name)
+	elif not sections.is_empty():
+		open_section(sections.keys()[0] as String)
 
 
 func _on_close_button_pressed() -> void:
@@ -136,28 +136,44 @@ func set_mode(mode: Mode) -> void:
 			_add_side_bar_header(tr("User modules"))
 			continue
 
-		var section_grid: GridContainer = _create_section(section_name)
-		if section_name == shortcuts_section_name:
-			section_grid.columns = 1
-		for node: Node in menu_options[section_name]:
-			if !node.get_parent():
-				section_grid.add_child(node)
+		_create_section(section_name, section_name == shortcuts_section_name)
+		_section_creators[section_name] = menu_options[section_name] as Callable
+	if not sections.is_empty():
+		_check_if_build(sections.keys()[0] as String)
+
+
+func _check_if_build(section_name: String) -> void:
+	if _sections.get(section_name, false) or !sections.has(section_name) or !_section_creators.has(section_name):
+		return
+
+	var create_callable: Callable = _section_creators[section_name]
+	var section_grid: GridContainer = sections[section_name]
+	var section_nodes: Array = create_callable.call() as Array
+	_sections[section_name] = true
+	for node: Variant in section_nodes:
+		if node is Node and !(node as Node).get_parent():
+			section_grid.add_child(node as Node)
 
 
 func open_section(section_name: String) -> void:
-	if sections.has(section_name):
+	var target_section_name: String = section_name
+	if not sections.has(target_section_name) and sections.has(tr(section_name)):
+		target_section_name = tr(section_name)
+
+	if sections.has(target_section_name):
 		for child: Node in side_bar_vbox.get_children():
-			if child is Button and str(child.get_meta("section_name", "")) == section_name:
+			if child is Button and str(child.get_meta("section_name", "")) == target_section_name:
 				var section_button: Button = child as Button
 				section_button.button_pressed = true
 				var side_bar_scroll: ScrollContainer = side_bar_vbox.get_parent() as ScrollContainer
 				if side_bar_scroll:
 					side_bar_scroll.ensure_control_visible.call_deferred(section_button)
 				break
-		_show_section(section_name)
+		_show_section(target_section_name)
 
 
 func _show_section(section_name: String) -> void:
+	_check_if_build(section_name)
 	for section: String in sections.keys():
 		sections[section].visible = section == section_name
 	_on_search_line_edit_text_changed(search_line_edit.text)
@@ -166,7 +182,6 @@ func _show_section(section_name: String) -> void:
 func _add_side_bar_option(section_name: String) -> void:
 	var button: Button = Button.new()
 	button.text = section_name
-
 	button.set_meta("section_name", section_name)
 	button.toggle_mode = true
 	button.button_group = side_bar_button_group
@@ -193,196 +208,159 @@ func _add_side_bar_header(title: String) -> void:
 	label.text = title
 	label.theme_type_variation = "title_label"
 	side_bar_vbox.add_child(label)
-
-	var separator: HSeparator = HSeparator.new()
-	side_bar_vbox.add_child(separator)
+	side_bar_vbox.add_child(HSeparator.new())
 
 
-func _create_section(section_name: String) -> GridContainer:
+func _create_section(section_name: String, is_shortcuts: bool = false) -> GridContainer:
 	var grid: GridContainer = GridContainer.new()
-	grid.columns = 2
+	grid.columns = 1 if is_shortcuts else 2
 	grid.set_anchors_preset(PRESET_FULL_RECT)
+	grid.visible = settings_vbox.get_child_count() == 0
 
 	settings_vbox.add_child(grid)
 	sections[section_name] = grid
-	grid.visible = settings_vbox.get_child_count() == 1
-
 	_add_side_bar_option(section_name)
 	return grid
 
 
-func get_settings_menu_options() -> Dictionary: ## { String: Array }
+func get_settings_menu_options() -> Dictionary: ## { String: Callable }
 	var default_settings: SettingsData = SettingsData.new()
+	var section_creators: Dictionary = {
+			tr("Appearance"): _build_appearance_options.bind(default_settings),
+			tr("Defaults"): _build_defaults_options.bind(default_settings),
+			tr("Performance"): _build_performance_options.bind(default_settings),
+			tr("Markers"): _build_marker_options,
+			tr("Extras"): _build_extras_options.bind(default_settings),
+			tr("Shortcuts"): _create_shortcut_nodes,
+			tr("Cache"): _build_cache_options}
+	var has_core_modules: bool = false
+	var has_user_modules: bool = false
+	var core_module_builders: Dictionary = {}
+	var user_module_builders: Dictionary = {}
+	for module: GoZenModule in ModuleManager.loaded_gozen_modules:
+		if module.settings.is_empty():
+			continue
 
-	# Creating the marker nodes.
-	var marker_nodes: Array = []
-	var marker_texts: PackedStringArray = [
-		tr("Marker one"), tr("Marker two"), tr("Marker three"),
-		tr("Marker four"), tr("Marker five")]
-	marker_nodes.append(create_header(tr("Markers")))
-	marker_nodes.append(Control.new())
+		var folder_name: String = module.resource_path.get_base_dir().get_file()
+		var is_user_module: bool = false
+		for filename: String in ModuleManager.loaded_modules.keys():
+			var base_filename: String = filename.get_basename()
+			if folder_name == base_filename or module.name.to_lower().replace(" ", "_") == base_filename:
+				is_user_module = true
+				break
 
-	for i: int in marker_texts.size():
-		marker_nodes.append(create_label(marker_texts[i]))
-		marker_nodes.append(create_marker_setting(i))
+		var section_name: String = module.name if module.name != "" else folder_name
+		if not is_user_module:
+			if section_name.begins_with("Core "):
+				section_name = section_name.trim_prefix("Core ")
+			elif section_name.ends_with(" Core"):
+				section_name = section_name.trim_suffix(" Core")
+			else:
+				section_name = section_name.replace("Core", "").strip_edges()
 
-	var shortcut_nodes: Array = _create_shortcut_nodes()
+		var translated_section_name: String = tr(section_name)
+		var section_creator: Callable = _build_module_section_options.bind(module, folder_name, translated_section_name)
+		if is_user_module:
+			user_module_builders[translated_section_name] = section_creator
+			has_user_modules = true
+		else:
+			core_module_builders[translated_section_name] = section_creator
+			has_core_modules = true
+		module_sections.append(translated_section_name)
+	if has_core_modules:
+		section_creators["core_modules_header"] = Callable()
+		for mod_name: String in core_module_builders:
+			section_creators[mod_name] = core_module_builders[mod_name]
+
+	if has_user_modules:
+		section_creators["user_modules_header"] = Callable()
+		for mod_name: String in user_module_builders:
+			section_creators[mod_name] = user_module_builders[mod_name]
+	return section_creators
+
+
+func get_project_settings_menu_options() -> Dictionary: ## { String: Callable }
+	return {
+			tr("Video"): _build_project_video_options,
+			tr("Appearance"): _build_project_appearance_options}
+
+
+func _build_appearance_options(default_settings: SettingsData) -> Array:
+	var languages: Dictionary = Settings.get_languages()
+	var language_values: Array = languages.values()
+	var waveform_styles: Dictionary[String, SettingsData.AudioWaveformStyle] = Settings.get_audio_waveform_styles()
+	var waveform_style_values: Array = waveform_styles.values()
+	var panel_tabs_positions: Dictionary[String, int] = Settings.get_panel_tabs_positions()
+	var panel_tabs_position_values: Array = panel_tabs_positions.values()
 	var appearance_options: Array = [
-		create_header(tr("Display")), Control.new(),
-		create_label(tr("Language")),
-		create_option_button(
-				Settings.get_languages(),
-				Settings.get_languages().values().find(Settings.get_language()),
-				Settings.get_languages().values().find("en"),
-				Settings.set_language,
-				TYPE_STRING),
-		create_label(tr("Display scale")),
-		create_spinbox(
-				Settings.get_display_scale_int(),
-				100,
-				50, 300, 5, false, false,
-				Settings.set_display_scale_int,
-				"%"),
-	]
+			create_header(tr("Display")), Control.new(),
+			create_label(tr("Language")),
+			create_option_button(
+					languages,
+					language_values.find(Settings.get_language()),
+					language_values.find("en"),
+					Settings.set_language,
+					TYPE_STRING),
+			create_label(tr("Display scale")),
+			create_spinbox(
+					Settings.get_display_scale_int(),
+					100,
+					50, 300, 5, false, false,
+					Settings.set_display_scale_int,
+					"%")]
 
 	if not OS.has_feature("lite"):
+		var themes: Dictionary[String, String] = Settings.get_themes()
+		var theme_values: Array = themes.values()
 		appearance_options.append_array([
-			create_label(tr("Editor theme")),
-			create_option_button(
-					Settings.get_themes(),
-					Settings.get_themes().values().find(Settings.get_custom_theme_path()),
-					Settings.get_themes().values().find(Library.THEME_DEFAULT),
-					Settings.set_theme_path,
-					TYPE_STRING)
-		])
+				create_label(tr("Editor theme")),
+				create_option_button(
+						themes,
+						theme_values.find(Settings.get_custom_theme_path()),
+						theme_values.find(Library.THEME_DEFAULT),
+						Settings.set_theme_path,
+						TYPE_STRING)])
 
 	appearance_options.append_array([
-		create_label(tr("Show menu bar")),
-		create_check_button(
-				Settings.get_show_menu_bar(),
-				default_settings.show_menu_bar,
-				Settings.set_show_menu_bar),
-		create_label(tr("Show safe areas on startup")),
-		create_check_button(
-				Settings.get_show_safe_areas_on_startup(),
-				default_settings.show_safe_areas_on_startup,
-				Settings.set_show_safe_areas_on_startup),
-		create_header(tr("Audio waveforms")), Control.new(),
-		create_label(tr("Waveform style")),
-		create_option_button(
-				Settings.get_audio_waveform_styles(),
-				Settings.get_audio_waveform_styles().values().find(Settings.get_audio_waveform_style()),
-				Settings.get_audio_waveform_styles().values().find(default_settings.audio_waveform_style),
-				Settings.set_audio_waveform_style,
-				TYPE_INT),
-		create_label(tr("Waveform amplifier")),
-		create_spinbox(
-				Settings.get_audio_waveform_amp(),
-				default_settings.audio_waveform_amp,
-				0.5, 6, 0.5, false, false,
-				Settings.set_audio_waveform_amp,
-				"",
-				tr("Sometimes the waveforms aren't very clear due to audio levels being too low, with this setting you can adjust their intensity")),
-		create_header(tr("Dialogs")), Control.new(),
-		create_label(tr("Panel tabs position")),
-		create_option_button(
-				Settings.get_panel_tabs_positions(),
-				Settings.get_panel_tabs_positions().values().find(Settings.get_panel_tabs_position()),
-				Settings.get_panel_tabs_positions().values().find(default_settings.panel_tabs_position),
-				Settings.set_panel_tabs_position,
-				TYPE_INT),
-	])
-
-	var performance_options: Array = [
-		create_header(tr("Video Decoding")), Control.new(),
-		create_label(tr("Smart Seek Threshold")),
-		create_spinbox(
-				Settings.get_video_smart_seek_threshold(),
-				default_settings.video_smart_seek_threshold,
-				4, 500, 1, false, true,
-				Settings.set_video_smart_seek_threshold,
-				tr("frames"),
-				tr("Defines how many frames the decoder will sequentially read ahead instead of performing a full seek operation. Higher values prevent lag during short jumps but use more CPU.")),
-		create_label(tr("Video Cache Size")),
-		create_spinbox(
-				Settings.get_video_cache_size(),
-				default_settings.video_cache_size,
-				4, 1000, 1, false, true,
-				Settings.set_video_cache_size,
-				tr("frames"),
-				tr("The maximum number of decoded frames to keep in RAM. Higher values enable smoother backward seeking and scrubbing but increase memory usage.")),
-		create_label(tr("Fast Scrubbing")),
-		create_check_button(
-				Settings.get_fast_scrubbing(),
-				default_settings.fast_scrubbing,
-				Settings.set_fast_scrubbing,
-				tr("Show nearest keyframe previews while dragging the playhead, then refine to the exact frame when pausing or releasing. Disable for exact frames while dragging.")),
-	]
-
-	if not OS.has_feature("lite"):
-		performance_options.append_array([
-			create_label(tr("Decoder Threads")),
+			create_label(tr("Show menu bar")),
+			create_check_button(
+					Settings.get_show_menu_bar(),
+					default_settings.show_menu_bar,
+					Settings.set_show_menu_bar),
+			create_label(tr("Show safe areas on startup")),
+			create_check_button(
+					Settings.get_show_safe_areas_on_startup(),
+					default_settings.show_safe_areas_on_startup,
+					Settings.set_show_safe_areas_on_startup),
+			create_header(tr("Audio waveforms")), Control.new(),
+			create_label(tr("Waveform style")),
+			create_option_button(
+					waveform_styles,
+					waveform_style_values.find(Settings.get_audio_waveform_style()),
+					waveform_style_values.find(default_settings.audio_waveform_style),
+					Settings.set_audio_waveform_style,
+					TYPE_INT),
+			create_label(tr("Waveform amplifier")),
 			create_spinbox(
-					Settings.get_video_decoder_threads(),
-					default_settings.video_decoder_threads,
-					0, OS.get_processor_count() - 1, 1, false, true,
-					Settings.set_video_decoder_threads,
+					Settings.get_audio_waveform_amp(),
+					default_settings.audio_waveform_amp,
+					0.5, 6, 0.5, false, false,
+					Settings.set_audio_waveform_amp,
 					"",
-					tr("Number of threads to use for video decoding. 0 means automatic, putting this too high makes memory usage too high which can cause your system to crash.")),
-			create_label(tr("Use proxies")),
-			create_check_button(
-				Settings.get_use_proxies(),
-				default_settings.use_proxies,
-				Settings.set_use_proxies),
-			create_label(tr("Automatically generate proxies")),
-			create_check_button(
-				Settings.get_auto_generate_proxies(),
-				default_settings.auto_generate_proxies,
-				Settings.set_auto_generate_proxies,
-				tr("Automatically generate proxy files for all video's when they are loaded.")),
-			create_label(tr("Proxies save path")),
-			create_line_edit(
-				Settings.get_proxies_path(),
-				default_settings.proxies_path,
-				Settings.set_proxies_path,
-				tr("Changing this setting should be done with a path which points to an already existing folder. All previously made proxy clips will need to be generated again and deleted manually from the previous folder."))
-		])
+					tr("Sometimes the waveforms aren't very clear due to audio levels being too low, with this setting you can adjust their intensity")),
+			create_header(tr("Dialogs")), Control.new(),
+			create_label(tr("Panel tabs position")),
+			create_option_button(
+					panel_tabs_positions,
+					panel_tabs_position_values.find(Settings.get_panel_tabs_position()),
+					panel_tabs_position_values.find(default_settings.panel_tabs_position),
+					Settings.set_panel_tabs_position,
+					TYPE_INT)])
+	return appearance_options
 
-	var cache: Array = [
-		create_header(tr("Cache Management")), Control.new(),
-		create_label(tr("Waveforms")),
-		create_cache_clear_row(FileLogic.wave_folder, _clear_waveforms),
-		create_label(tr("File thumbnails")),
-		create_cache_clear_row(Thumbnailer.folder_files, _clear_file_thumbnails),
-		create_label(tr("Project thumbnails")),
-		create_cache_clear_row(Thumbnailer.folder_projects, _clear_project_thumbnails),
-		create_label(tr("Proxies")),
-		create_cache_clear_row(Settings.get_proxies_path(), _clear_proxies)
-	]
 
-	var extras_options: Array = [
-		create_header(tr("Extras")), Control.new(),
-		create_label(tr("Auto save")),
-		create_check_button(
-				Settings.get_auto_save(),
-				default_settings.auto_save,
-				Settings.set_auto_save),
-	]
-
-	if not OS.has_feature("lite"):
-		extras_options.append_array([
-			create_label(tr("Auto update modules")),
-			create_check_button(
-					Settings.get_auto_update_modules(),
-					default_settings.auto_update_modules,
-					Settings.set_auto_update_modules,
-					tr("Automatically check for updates to installed modules when refocusing the editor.")),
-		])
-
-	var options: Dictionary = {
-		tr("Appearance"): appearance_options,
-
-		tr("Defaults"): [
+func _build_defaults_options(default_settings: SettingsData) -> Array:
+	return [
 			create_header(tr("Paths")), Control.new(),
 			create_label(tr("Default project path")),
 			create_line_edit(
@@ -456,127 +434,174 @@ func get_settings_menu_options() -> Dictionary: ## { String: Array }
 					Settings.get_default_keyframe_type(),
 					default_settings.default_keyframe_type,
 					Settings.set_default_keyframe_type,
-					TYPE_INT),
-		],
+					TYPE_INT)]
 
-		tr("Performance"): performance_options,
 
-		tr("Markers"): marker_nodes,
+func _build_performance_options(default_settings: SettingsData) -> Array:
+	var performance_options: Array = [
+		create_header(tr("Video Decoding")), Control.new(),
+		create_label(tr("Smart Seek Threshold")),
+		create_spinbox(
+				Settings.get_video_smart_seek_threshold(),
+				default_settings.video_smart_seek_threshold,
+				4, 500, 1, false, true,
+				Settings.set_video_smart_seek_threshold,
+				tr("frames"),
+				tr("Defines how many frames the decoder will sequentially read ahead instead of performing a full seek operation. Higher values prevent lag during short jumps but use more CPU.")),
+		create_label(tr("Video Cache Size")),
+		create_spinbox(
+				Settings.get_video_cache_size(),
+				default_settings.video_cache_size,
+				4, 1000, 1, false, true,
+				Settings.set_video_cache_size,
+				tr("frames"),
+				tr("The maximum number of decoded frames to keep in RAM. Higher values enable smoother backward seeking and scrubbing but increase memory usage.")),
+		create_label(tr("Fast Scrubbing")),
+		create_check_button(
+				Settings.get_fast_scrubbing(),
+				default_settings.fast_scrubbing,
+				Settings.set_fast_scrubbing,
+				tr("Show nearest keyframe previews while dragging the playhead, then refine to the exact frame when pausing or releasing. Disable for exact frames while dragging."))]
 
-		tr("Extras"): extras_options,
+	if not OS.has_feature("lite"):
+		performance_options.append_array([
+				create_label(tr("Decoder Threads")),
+				create_spinbox(
+						Settings.get_video_decoder_threads(),
+						default_settings.video_decoder_threads,
+						0, OS.get_processor_count() - 1, 1, false, true,
+						Settings.set_video_decoder_threads,
+						"",
+						tr("Number of threads to use for video decoding. 0 means automatic, putting this too high makes memory usage too high which can cause your system to crash.")),
+				create_label(tr("Use proxies")),
+				create_check_button(
+					Settings.get_use_proxies(),
+					default_settings.use_proxies,
+					Settings.set_use_proxies),
+				create_label(tr("Automatically generate proxies")),
+				create_check_button(
+					Settings.get_auto_generate_proxies(),
+					default_settings.auto_generate_proxies,
+					Settings.set_auto_generate_proxies,
+					tr("Automatically generate proxy files for all video's when they are loaded.")),
+				create_label(tr("Proxies save path")),
+				create_line_edit(
+					Settings.get_proxies_path(),
+					default_settings.proxies_path,
+					Settings.set_proxies_path,
+					tr("Changing this setting should be done with a path which points to an already existing folder. All previously made proxy clips will need to be generated again and deleted manually from the previous folder."))])
+	return performance_options
 
-		tr("Shortcuts"): shortcut_nodes,
-		tr("Cache"): cache,
-	}
 
-	var has_core_modules: bool = false
-	var has_user_modules: bool = false
-	var core_modules: Dictionary = {}
-	var user_modules: Dictionary = {}
+func _build_marker_options() -> Array:
+	var marker_nodes: Array = []
+	var marker_texts: PackedStringArray = [
+		tr("Marker one"), tr("Marker two"), tr("Marker three"), tr("Marker four"), tr("Marker five")]
+	marker_nodes.append(create_header(tr("Markers")))
+	marker_nodes.append(Control.new())
+	for i: int in marker_texts.size():
+		marker_nodes.append(create_label(marker_texts[i]))
+		marker_nodes.append(create_marker_setting(i))
+	return marker_nodes
 
-	for module: GoZenModule in ModuleManager.loaded_gozen_modules:
-		if module.settings.is_empty():
-			continue
 
-		var folder_name: String = module.resource_path.get_base_dir().get_file()
-		var display_name: String = module.name if module.name != "" else folder_name
+func _build_extras_options(default_settings: SettingsData) -> Array:
+	var extras_options: Array = [
+			create_header(tr("Extras")), Control.new(),
+			create_label(tr("Auto save")),
+			create_check_button(
+					Settings.get_auto_save(),
+					default_settings.auto_save,
+					Settings.set_auto_save)]
 
-		var is_user_module: bool = false
-		var module_name_normalized: String = module.name.to_lower().replace(" ", "_")
-		for filename: String in ModuleManager.loaded_modules.keys():
-			var base_filename: String = filename.get_basename()
-			if folder_name == base_filename or module_name_normalized == base_filename:
-				is_user_module = true
-				break
+	if not OS.has_feature("lite"):
+		extras_options.append_array([
+			create_label(tr("Auto update modules")),
+			create_check_button(
+					Settings.get_auto_update_modules(),
+					default_settings.auto_update_modules,
+					Settings.set_auto_update_modules,
+					tr("Automatically check for updates to installed modules when refocusing the editor.")),
+		])
+	return extras_options
 
-		if not is_user_module:
-			if display_name.begins_with("Core "):
-				display_name = display_name.trim_prefix("Core ")
-			elif display_name.ends_with(" Core"):
-				display_name = display_name.trim_suffix(" Core")
-			else:
-				display_name = display_name.replace("Core", "").strip_edges()
 
-		var current_module_nodes: Array = []
-		current_module_nodes.append(create_header(display_name))
-		current_module_nodes.append(Control.new()) # Spacer.
+func _build_cache_options() -> Array:
+	return [
+			create_header(tr("Cache Management")), Control.new(),
+			create_label(tr("Waveforms")),
+			create_cache_clear_row(FileLogic.wave_folder, _clear_waveforms),
+			create_label(tr("File thumbnails")),
+			create_cache_clear_row(Thumbnailer.folder_files, _clear_file_thumbnails),
+			create_label(tr("Project thumbnails")),
+			create_cache_clear_row(Thumbnailer.folder_projects, _clear_project_thumbnails),
+			create_label(tr("Proxies")),
+			create_cache_clear_row(Settings.get_proxies_path(), _clear_proxies)]
 
-		for setting: GoZenModuleSetting in module.settings:
-			current_module_nodes.append(create_label(setting.name))
 
-			var current_value: Variant = Settings.get_module_setting(folder_name, setting.id, setting.default_value)
-			var set_func: Callable = func(val: Variant, m_folder: String, s_id: String) -> void:
-					Settings.set_module_setting(m_folder, s_id, val)
-			set_func = set_func.bind(folder_name, setting.id)
+func _build_module_section_options(module: GoZenModule, folder_name: String, translated_display_name: String) -> Array:
+	var current_module_nodes: Array = []
+	current_module_nodes.append(create_header(translated_display_name))
+	current_module_nodes.append(Control.new()) # Spacer.
+	for setting: GoZenModuleSetting in module.settings:
+		current_module_nodes.append(create_label(tr(setting.name)))
 
-			var control_node: Control
-			if not setting.options.is_empty():
-				var values: Array = setting.options.values()
-				var current_idx: int = values.find(current_value)
-				var default_idx: int = values.find(setting.default_value)
-				if current_idx == -1:
-					current_idx = 0
+		var description: String = tr(setting.description) if not setting.description.is_empty() else ""
+		var current_value: Variant = Settings.get_module_setting(folder_name, setting.id, setting.default_value)
+		var set_func: Callable = func(val: Variant, m_folder: String, s_id: String) -> void:
+				Settings.set_module_setting(m_folder, s_id, val)
+		set_func = set_func.bind(folder_name, setting.id)
 
-				if default_idx == -1:
-					default_idx = 0
-				control_node = create_option_button(
-						setting.options, current_idx, default_idx, set_func,
-						typeof(setting.default_value), setting.description)
-			else:
-				var type: int = typeof(setting.default_value)
-				if type == TYPE_BOOL:
-					control_node = create_check_button(
-							current_value as bool,
-							setting.default_value as bool,
-							set_func,
-							setting.description)
-				elif type == TYPE_INT:
-					control_node = create_spinbox(
-							current_value as int, setting.default_value as int,
-							setting.min_value, setting.max_value, setting.step,
-							setting.allow_lesser, setting.allow_greater, set_func,
-							"", setting.description)
-				elif type == TYPE_FLOAT:
-					control_node = create_spinbox(
-							current_value as float,
-							setting.default_value as float,
-							setting.min_value, setting.max_value, setting.step,
-							setting.allow_lesser, setting.allow_greater, set_func,
-							"", setting.description)
-				elif type == TYPE_COLOR:
-					control_node = create_color_picker(
-							current_value as Color,
-							setting.default_value as Color,
-							set_func, setting.description)
-				elif type == TYPE_STRING:
-					control_node = create_line_edit(
-							current_value as String, setting.default_value as String,
-							set_func, setting.description)
-				else: control_node = Control.new() # Fallback.
-			current_module_nodes.append(control_node)
-		if is_user_module:
-			user_modules[display_name] = current_module_nodes
-			has_user_modules = true
+		var control_node: Control
+		if not setting.options.is_empty():
+			var values: Array = setting.options.values()
+			var current_idx: int = values.find(current_value)
+			var default_idx: int = values.find(setting.default_value)
+			if current_idx == -1:
+				current_idx = 0
+			if default_idx == -1:
+				default_idx = 0
+			control_node = create_option_button(
+					setting.options, current_idx, default_idx, set_func,
+					typeof(setting.default_value), description)
 		else:
-			core_modules[display_name] = current_module_nodes
-			has_core_modules = true
-		module_sections.append(display_name)
+			var type: int = typeof(setting.default_value)
+			if type == TYPE_BOOL:
+				control_node = create_check_button(
+						current_value as bool,
+						setting.default_value as bool,
+						set_func,
+						description)
+			elif type == TYPE_INT:
+				control_node = create_spinbox(
+						current_value as int, setting.default_value as int,
+						setting.min_value, setting.max_value, setting.step,
+						setting.allow_lesser, setting.allow_greater, set_func,
+						"", description)
+			elif type == TYPE_FLOAT:
+				control_node = create_spinbox(
+						current_value as float,
+						setting.default_value as float,
+						setting.min_value, setting.max_value, setting.step,
+						setting.allow_lesser, setting.allow_greater, set_func,
+						"", description)
+			elif type == TYPE_COLOR:
+				control_node = create_color_picker(
+						current_value as Color,
+						setting.default_value as Color,
+						set_func, description)
+			elif type == TYPE_STRING:
+				control_node = create_line_edit(
+						current_value as String, setting.default_value as String,
+						set_func, description)
+			else:
+				control_node = Control.new() # Fallback.
+		current_module_nodes.append(control_node)
+	return current_module_nodes
 
-	if has_core_modules:
-		options["core_modules_header"] = []
-		for mod_name: String in core_modules:
-			options[mod_name] = core_modules[mod_name]
 
-	if has_user_modules:
-		options["user_modules_header"] = []
-		for mod_name: String in user_modules:
-			options[mod_name] = user_modules[mod_name]
-	return options
-
-
-func get_project_settings_menu_options() -> Dictionary[String, Array]:
-	return {
-		tr("Video"): [
+func _build_project_video_options() -> Array:
+	return [
 			create_header(tr("Video settings")), Control.new(),
 			create_label(tr("Project resolution")),
 			create_resolution_hbox(
@@ -590,19 +615,21 @@ func get_project_settings_menu_options() -> Dictionary[String, Array]:
 					1, 1000, 1, false, true,
 					Project.set_framerate,
 					"",
-					tr("Project framerate (fps).")),
-		],
-		tr("Appearance"): [
+					tr("Project framerate (fps)."))]
+
+
+func _build_project_appearance_options() -> Array:
+	return [
 			create_header(tr("Appearance")), Control.new(),
 			create_label(tr("Background color")),
 			create_color_picker(
 					Project.data.background_color,
 					Color.BLACK,
 					Project.set_background_color,
-					tr("The background color when no clips are displayed.")),
-		],
-	}
+					tr("The background color when no clips are displayed."))]
 
+
+#--- Elements ---
 
 func create_header(title: String) -> Control:
 	var header: Label = Label.new()
@@ -625,7 +652,7 @@ func wrap_with_reset_button(control: Control, current_value: Variant, reset_valu
 	var hbox: HBoxContainer = HBoxContainer.new()
 	var reset_button: TextureButton = TextureButton.new()
 	reset_button.name = "ResetButton"
-	reset_button.texture_normal = load(Library.ICON_REFRESH)
+	reset_button.texture_normal = _refresh_icon
 	reset_button.tooltip_text = tr("Reset to default")
 	reset_button.ignore_texture_size = true
 	reset_button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
@@ -646,10 +673,9 @@ func create_option_button(options: Dictionary, current_value: int, reset_value: 
 		if option == "":
 			option_button.add_separator()
 		else:
-			option_button.add_item(option)
+			option_button.add_item(tr(option))
 			option_button.set_item_metadata(i, options[option])
 		i += 1
-
 	option_button.selected = current_value
 	option_button.tooltip_text = tooltip
 	option_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -693,7 +719,6 @@ func create_line_edit(current_value: String, reset_value: String, callable: Call
 	var update_value:Callable = (func(value: String) -> void:
 			reset_btn.visible = not _is_same_value(value, reset_value)
 			callable.call(value))
-
 	line_edit.text_submitted.connect(update_value)
 	line_edit.focus_exited.connect(func() -> void: update_value.call(line_edit.text))
 	reset_btn.pressed.connect(func() -> void:
@@ -715,14 +740,12 @@ func create_check_button(current_value: bool, reset_value: bool, callable: Calla
 	var update_value: Callable = (func(value: bool) -> void:
 			reset_btn.visible = not _is_same_value(value, reset_value)
 			callable.call(value))
-
 	check_button.toggled.connect(update_value)
 	reset_btn.pressed.connect(func() -> void:
 			if check_button.button_pressed != reset_value:
 				check_button.button_pressed = reset_value
 			else:
 				update_value.call(reset_value))
-
 	hbox.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	return hbox
 
@@ -764,7 +787,6 @@ func create_color_picker(current_value: Color, reset_value: Color, callable: Cal
 	color_picker.tooltip_text = tooltip
 	color_picker.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	color_picker.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-
 	var hbox: HBoxContainer = wrap_with_reset_button(color_picker, current_value, reset_value)
 	var reset_btn: TextureButton = hbox.get_node("ResetButton")
 	var update_value: Callable = (func(value: Color) -> void:
@@ -829,10 +851,9 @@ func create_marker_setting(index: int) -> HBoxContainer:
 
 	# Marker text.
 	var line_edit: Control = create_line_edit(
-		Settings.get_marker_name(index),
-		default_settings.marker_names[index],
-		name_function
-	)
+			Settings.get_marker_name(index),
+			default_settings.marker_names[index],
+			name_function)
 
 	# Marker color.
 	var color_picker: Control = create_color_picker(
@@ -848,8 +869,7 @@ func create_marker_setting(index: int) -> HBoxContainer:
 
 
 func _get_shortcut_groups() -> Array[Dictionary]:
-	return [
-		{
+	return [{
 			"title": tr("Project & Workspace"),
 			"actions": [
 				"open_project",
@@ -861,10 +881,8 @@ func _get_shortcut_groups() -> Array[Dictionary]:
 				"switch_workspace",
 				"open_command_bar",
 				"toggle_fullscreen",
-				"help",
-			],
-		},
-		{
+				"help"],
+		},{
 			"title": tr("Playback & Navigation"),
 			"actions": [
 				"timeline_play_pause",
@@ -874,10 +892,8 @@ func _get_shortcut_groups() -> Array[Dictionary]:
 				"go_to_last_frame",
 				"speed_up_playback",
 				"speed_down_playback",
-				"focus_on_playhead",
-			],
-		},
-		{
+				"focus_on_playhead"],
+		},{
 			"title": tr("Timeline & View"),
 			"actions": [
 				"timeline_mode_select",
@@ -891,10 +907,8 @@ func _get_shortcut_groups() -> Array[Dictionary]:
 				"scroll_down",
 				"open_marker_popup",
 				"render_region_in",
-				"render_region_out",
-			],
-		},
-		{
+				"render_region_out"],
+		},{
 			"title": tr("Clips & Editing"),
 			"actions": [
 				"split_clips_at_playhead",
@@ -912,22 +926,13 @@ func _get_shortcut_groups() -> Array[Dictionary]:
 				"slip_clip_left",
 				"slip_clip_right",
 				"remove_empty_space",
-				"remove_empty_space_all_tracks",
-			],
-		},
-		{
+				"remove_empty_space_all_tracks"],
+		},{
 			"title": tr("Files & Effects"),
-			"actions": [
-				"delete_file",
-				"rename_file",
-				"add_effect",
-			],
-		},
-		{
+			"actions": ["delete_file", "rename_file", "add_effect"],
+		},{
 			"title": tr("Debug"),
-			"actions": [
-				"breakpoint",
-			],
+			"actions": ["breakpoint"],
 		},
 	]
 
@@ -935,7 +940,6 @@ func _get_shortcut_groups() -> Array[Dictionary]:
 func _create_shortcut_nodes() -> Array:
 	var shortcut_nodes: Array = []
 	var assigned_actions: Dictionary[String, bool] = {}
-
 	for group_data: Dictionary in _get_shortcut_groups():
 		var group_actions: Array[String] = []
 		for raw_action: Variant in (group_data["actions"] as Array):
@@ -946,17 +950,14 @@ func _create_shortcut_nodes() -> Array:
 
 		if not group_actions.is_empty():
 			shortcut_nodes.append(_create_shortcut_group_container(group_data["title"] as String, group_actions))
-
 	var uncategorized_actions: Array[String] = []
 	for action_variant: Variant in Settings.data.shortcuts.keys():
 		var action_name: String = str(action_variant)
 		if not assigned_actions.has(action_name):
 			uncategorized_actions.append(action_name)
 	uncategorized_actions.sort()
-
 	if not uncategorized_actions.is_empty():
 		shortcut_nodes.append(_create_shortcut_group_container(tr("Other"), uncategorized_actions))
-
 	return shortcut_nodes
 
 
@@ -974,7 +975,7 @@ func _create_shortcut_group_container(group_title: String, actions: Array[String
 	group_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	for action: String in actions:
-		group_grid.add_child(create_label(tr(action.capitalize())))
+		group_grid.add_child(create_label(tr(Format.capitalize_first(action))))
 		group_grid.add_child(create_shortcut_buttons(action))
 
 	margin_container.add_child(group_grid)
@@ -986,7 +987,6 @@ func create_shortcut_buttons(action: String) -> HBoxContainer:
 	var events: Array[InputEvent] = Settings.get_events_for_action(action)
 	var hbox: HBoxContainer = HBoxContainer.new()
 	hbox.size_flags_horizontal = SIZE_EXPAND_FILL
-
 	for i: int in 2:
 		var button: Button = Button.new()
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
@@ -1027,7 +1027,6 @@ func _get_directory_size(path: String) -> int:
 	if DirAccess.dir_exists_absolute(path):
 		var directory: DirAccess = DirAccess.open(path)
 		directory.list_dir_begin()
-
 		var file_name: String = directory.get_next()
 		while file_name != "":
 			if file_name not in [".", ".."]:
@@ -1044,7 +1043,6 @@ func _delete_dir_contents(path: String) -> void:
 	if DirAccess.dir_exists_absolute(path):
 		var directory: DirAccess = DirAccess.open(path)
 		directory.list_dir_begin()
-
 		var file_name: String = directory.get_next()
 		while file_name != "":
 			if file_name not in [".", ".."]:
@@ -1123,9 +1121,13 @@ func _stop_listening() -> void:
 
 func _on_search_line_edit_text_changed(new_text: String) -> void:
 	var search: String = new_text.strip_edges().to_lower()
+	if not search.is_empty():
+		for section_name: String in sections.keys():
+			_check_if_build(section_name)
+
 	var active_section: String = ""
 	var pressed_button: BaseButton = side_bar_button_group.get_pressed_button()
-	if pressed_button != null and pressed_button.has_meta("section_name"):
+	if pressed_button and pressed_button.has_meta("section_name"):
 		active_section = pressed_button.get_meta("section_name") as String
 
 	for section: String in sections:
@@ -1148,20 +1150,18 @@ func _filter_shortcut_groups(grid: GridContainer, search: String) -> bool:
 		if not (child is FoldableContainer):
 			continue
 
-		var foldable_container: FoldableContainer = child as FoldableContainer
-		var margin_container: MarginContainer = foldable_container.get_child(0) as MarginContainer
-		var group_grid: GridContainer = margin_container.get_child(0) as GridContainer
-		var group_title_matches: bool = not search.is_empty() and foldable_container.title.to_lower().contains(search)
 		var has_visible_item: bool = false
-
-		var group_children: Array[Node] = group_grid.get_children()
+		var foldable_container: FoldableContainer = child as FoldableContainer
+		var group_children: Array[Node] = foldable_container.get_child(0).get_child(0).get_children()
 		var index: int = 0
 		while index < group_children.size():
 			var label: Label = group_children[index] as Label
 			var shortcut_control: Control = group_children[index + 1] as Control if index + 1 < group_children.size() else null
-			var match_found: bool = search.is_empty() or group_title_matches or label.text.to_lower().contains(search)
+			var match_found: bool = search.is_empty() or label.text.to_lower().contains(search)
+			if !match_found:
+				match_found = not search.is_empty() and foldable_container.title.to_lower().contains(search)
 			label.visible = match_found
-			if shortcut_control != null:
+			if shortcut_control:
 				shortcut_control.visible = match_found
 			if match_found:
 				has_visible_item = true
@@ -1186,10 +1186,10 @@ func _filter_standard_grid(grid: GridContainer, search: String) -> bool:
 	while index < children.size():
 		var node: Control = children[index] as Control
 		if node is Label and node.theme_type_variation == "title_label":
-			if current_header != null:
+			if current_header:
 				var show_previous_header: bool = search.is_empty() or current_header_has_visible
 				current_header.visible = show_previous_header
-				if current_header_spacer != null:
+				if current_header_spacer:
 					current_header_spacer.visible = show_previous_header
 			current_header = node as Label
 			current_header_spacer = children[index + 1] as Control if index + 1 < children.size() else null
@@ -1198,10 +1198,10 @@ func _filter_standard_grid(grid: GridContainer, search: String) -> bool:
 		elif node is Label:
 			var label: Label = node as Label
 			var setting_control: Control = children[index + 1] as Control if index + 1 < children.size() else null
-			var header_matches: bool = current_header != null and not search.is_empty() and current_header.text.to_lower().contains(search)
+			var header_matches: bool = current_header and not search.is_empty() and current_header.text.to_lower().contains(search)
 			var match_found: bool = search.is_empty() or header_matches or label.text.to_lower().contains(search)
 			label.visible = match_found
-			if setting_control != null:
+			if setting_control:
 				setting_control.visible = match_found
 			if match_found:
 				current_header_has_visible = true
@@ -1210,10 +1210,10 @@ func _filter_standard_grid(grid: GridContainer, search: String) -> bool:
 		else:
 			index += 1
 
-	if current_header != null:
+	if current_header:
 		var show_last_header: bool = search.is_empty() or current_header_has_visible
 		current_header.visible = show_last_header
-		if current_header_spacer != null:
+		if current_header_spacer:
 			current_header_spacer.visible = show_last_header
 	return any_match
 
@@ -1240,7 +1240,7 @@ func _on_extra_menu_id_pressed(action_id: int) -> void:
 
 
 func _open_export_settings_dialog() -> void:
-	if _active_dialog != null:
+	if _active_dialog:
 		return
 
 	var dialog: FileDialog = PopupManager.create_file_dialog(
@@ -1267,7 +1267,7 @@ func _open_export_settings_dialog() -> void:
 
 
 func _open_import_settings_dialog() -> void:
-	if _active_dialog != null:
+	if _active_dialog:
 		return
 
 	var dialog: FileDialog = PopupManager.create_file_dialog(
@@ -1296,7 +1296,7 @@ func _open_import_settings_dialog() -> void:
 
 
 func _open_reset_settings_dialog() -> void:
-	if _active_dialog != null:
+	if _active_dialog:
 		return
 
 	var dialog: ConfirmationDialog = ConfirmationDialog.new()

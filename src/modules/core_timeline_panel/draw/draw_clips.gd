@@ -157,7 +157,7 @@ func _draw() -> void:
 			var text: String = FileLogic.get_data(clip.file).nickname
 
 			if not is_equal_approx(speed, 1.0):
-				var speed_text: String = "speed: %d%%" % int(speed * 100)
+				var speed_text: String = tr("speed: %d%%") % int(speed * 100)
 				draw_string(
 						get_theme_default_font(),
 						Vector2(text_pos_x, box_pos.y + Timeline.track_height - 4),

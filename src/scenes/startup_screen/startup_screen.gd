@@ -459,7 +459,7 @@ func _on_project_path_button_pressed() -> void:
 	var default_dir: String = Settings.get_default_project_path()
 	dialog.current_dir = default_dir if not default_dir.is_empty() else Project.get_picker_path(OS.SYSTEM_DIR_MOVIES)
 	dialog.file_selected.connect(_set_project_path)
-	dialog.ok_button_text = "Select"
+	dialog.ok_button_text = tr("Select")
 
 	add_child(dialog)
 	dialog.popup_centered()

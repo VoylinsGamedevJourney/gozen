@@ -669,7 +669,7 @@ func duplicate_clips(clips_to_duplicate: Array[ClipData], duplicate_files: bool 
 						if original_file.text_effect:
 							new_file.text_effect = original_file.text_effect.deep_copy()
 						new_file.id = get_new_id(existing_file_keys)
-						new_file.nickname = original_file.nickname + " (copy)"
+						new_file.nickname = tr("%s (copy)") % original_file.nickname
 						existing_file_keys.append(new_file.id)
 						duplicated_file_ids[clip.file] = new_file.id
 						new_clip.file = new_file.id
@@ -1295,7 +1295,7 @@ func _create_default_effects(file_type: int, file_id: int = -1, file_data: FileD
 				scene_module_data = FileLogic.get_module_scene_from_path(file_data.path)
 			var scene_effect: Effect = Effect.new()
 			scene_effect.id = "scene_effect_params"
-			scene_effect.nickname = "Scene Parameters"
+			scene_effect.nickname = tr("Scene Parameters")
 			if scene_module_data:
 				scene_effect.custom_ui = scene_module_data.custom_ui.duplicate(false)
 				for param: EffectParam in scene_module_data.params:

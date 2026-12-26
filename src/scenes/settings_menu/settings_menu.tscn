@@ -69,6 +69,7 @@ horizontal_scroll_mode = 3
 vertical_scroll_mode = 3
 
 [node name="SideBarVBox" type="VBoxContainer" parent="Control/SettingsPanel/Margin/HBox/VBoxContainer/ScrollContainer" unique_id=386574672]
+auto_translate_mode = 2
 custom_minimum_size = Vector2(200, 0)
 layout_mode = 2
 size_flags_vertical = 3
@@ -116,6 +117,7 @@ size_flags_vertical = 3
 layout_mode = 2
 
 [node name="SettingsVBox" type="VBoxContainer" parent="Control/SettingsPanel/Margin/HBox/VBox/Scroll/SettingsOptionsPanel/Margin" unique_id=98796412]
+auto_translate_mode = 2
 layout_mode = 2
 
 [connection signal="text_changed" from="Control/SettingsPanel/Margin/HBox/VBoxContainer/SearchLineEdit" to="." method="_on_search_line_edit_text_changed"]

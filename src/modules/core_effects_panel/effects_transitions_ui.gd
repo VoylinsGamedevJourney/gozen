@@ -135,7 +135,7 @@ func _create_transition_style_ui(parent: Control, is_left: bool, transition: Eff
 	var reset_button: TextureButton = EffectParamUI.create_reset_button()
 	var option_button: OptionButton = OptionButton.new()
 
-	label.text = "Style"
+	label.text = tr("Style")
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	option_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
@@ -148,9 +148,12 @@ func _create_transition_style_ui(parent: Control, is_left: bool, transition: Eff
 	var current_style_id: String = transition.id if transition else default_style_id
 
 	for transition_name: String in EffectsHandler.transitions:
-		option_button.add_item(transition_name)
+		option_button.add_item(tr(transition_name))
+		var item_index: int = option_button.item_count - 1
+		option_button.set_item_metadata(item_index, EffectsHandler.transitions[transition_name])
 		if current_style_id == EffectsHandler.transitions[transition_name]:
-			option_button.selected = option_button.item_count - 1
+			option_button.selected = item_index
+
 	option_button.item_selected.connect(_on_transition_style_item_selected.bind(option_button, is_left))
 
 	reset_button.visible = current_style_id != default_style_id
@@ -200,8 +203,8 @@ func _create_transition_param_ui(transition: Effect, param: EffectParam, is_left
 				break
 
 	var param_settings: Control = _param_ui.create_param_control(param, update_call, effect_ui)
-	param_title.text = param.nickname
-	param_title.tooltip_text = param.tooltip
+	param_title.text = tr(param.nickname)
+	param_title.tooltip_text = tr(param.tooltip) if not param.tooltip.is_empty() else ""
 	param_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 
 	var param_reset_button: TextureButton = EffectParamUI.create_reset_button()
@@ -268,5 +271,5 @@ func _on_fade_value_changed(value: float, is_visual: bool, is_left: bool, spinbo
 
 
 func _on_transition_style_item_selected(index: int, option_button: OptionButton, is_left: bool) -> void:
-	var transition_id: String = EffectsHandler.transitions[option_button.get_item_text(index)]
+	var transition_id: String = str(option_button.get_item_metadata(index))
 	EffectsHandler.set_transition(active_clip, is_left, transition_id)

@@ -221,7 +221,7 @@ func _activate_accepted_startup_module(filename: String, module_path: String) ->
 		module_config["security_accepted"] = true
 		module_config["md5"] = FileAccess.get_md5(module_path)
 		module_config["name"] = load_result.get("name", filename)
-		module_config["description"] = load_result.get("description", "Custom module")
+		module_config["description"] = load_result.get("description", tr("Custom module"))
 		module_config["version"] = load_result.get("version", "1.0")
 		module_config["module_dir"] = load_result.get("module_dir", expected_module_dir)
 		_save_config()
@@ -303,7 +303,7 @@ func install_module(path: String, from_update: bool = false, bypass_security: bo
 			"enabled": true,
 			"security_accepted": true,
 			"name": load_result.get("name", filename),
-			"description": load_result.get("description", "Custom module"),
+			"description": load_result.get("description", tr("Custom module")),
 			"version": load_result.get("version", "1.0"),
 			"module_dir": load_result.get("module_dir", expected_dir),
 			"source_path": source_path,
@@ -314,7 +314,7 @@ func install_module(path: String, from_update: bool = false, bypass_security: bo
 	_save_config()
 	modules_updated.emit()
 	if !from_update:
-		NotificationManager.info("Module installed. A restart might be required to apply all extensions.")
+		NotificationManager.info(tr("Module installed. A restart might be required to apply all extensions."))
 	return true
 
 
@@ -322,7 +322,7 @@ func _load_and_register_module(pack_path: String, expected_dir: String) -> Dicti
 	var result: Dictionary = {
 			"loaded": false,
 			"name": pack_path.get_file(),
-			"description": "Custom module",
+			"description": tr("Custom module"),
 			"version": "1.0",
 			"module_dir": expected_dir }
 	var existing_dirs: Array[String] = []
@@ -425,7 +425,7 @@ func delete_module(filename: String, unsubscribe_workshop: bool = true) -> void:
 			if module_transition and module_transition.transition:
 				_delete_transition(module_transition)
 		loaded_gozen_modules.remove_at(i)
-		NotificationManager.info("Module '%s' deleted. A restart might be required." % module_name)
+		NotificationManager.info(tr("Module '%s' deleted. A restart might be required.") % module_name)
 		break
 
 
@@ -463,7 +463,7 @@ func set_module_enabled(filename: String, enabled: bool) -> void:
 		var dict: Dictionary = loaded_modules[filename]
 		dict["enabled"] = enabled
 		_save_config()
-		NotificationManager.info("Module state changed. A restart might be required.")
+		NotificationManager.info(tr("Module state changed. A restart might be required."))
 
 
 #--- Auto-module updating ---
@@ -805,7 +805,7 @@ func _stage_or_install_workshop_item(workshop_id: int, item_folder: String, star
 			"enabled": true,
 			"security_accepted": false,
 			"name": source_pck_path.get_file().get_basename(),
-			"description": "Steam Workshop module",
+			"description": tr("Steam Workshop module"),
 			"version": "1.0",
 			"source": "workshop",
 			"workshop_id": workshop_id,

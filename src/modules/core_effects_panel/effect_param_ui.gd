@@ -28,8 +28,8 @@ func create_effect_param_hbox(param: EffectParam, effect: Effect, is_visual: boo
 	var update_call: Callable = _effect_param_update_call.bind(effect, is_visual, param_id)
 	var param_settings: Control = create_param_control(param, update_call, effect_ui)
 
-	param_title.text = param.nickname.replace("param_", "").capitalize()
-	param_title.tooltip_text = param.tooltip
+	param_title.text = tr(Format.capitalize_first(param.nickname.trim_prefix("param_")))
+	param_title.tooltip_text = tr(param.tooltip) if not param.tooltip.is_empty() else ""
 	param_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	param_title.clip_text = true
 	param_settings.name = "PARAM_" + param_id
@@ -134,7 +134,7 @@ func create_keyframe_track_row(effect: Effect, is_visual: bool, relative_frame_n
 		if not param.keyframeable:
 			continue
 		var item_index: int = param_option.item_count
-		var label_text: String = param.nickname.replace("param_", "").capitalize()
+		var label_text: String = tr(Format.capitalize_first(param.nickname.trim_prefix("param_")))
 		param_option.add_item(label_text, item_index)
 		param_option.set_item_metadata(item_index, param.id)
 		if param.id == saved_param_id:
@@ -212,7 +212,7 @@ func update_ui_values_for_container(effect: Effect, content_vbox: VBoxContainer,
 			if param_id == "color_1":
 				var color_title_label: Label = param_hbox.get_child(0).get_child(0) as Label
 				if color_title_label:
-					color_title_label.text = TranslationServer.translate("Color 1") if is_gradient_color else TranslationServer.translate("Color")
+					color_title_label.text = tr("Color 1") if is_gradient_color else tr("Color")
 			elif param_id in ["color_2", "pos_1", "pos_2"]:
 				param_hbox.visible = is_gradient_color
 
@@ -351,7 +351,7 @@ func _create_string_control(param: EffectParam, update_call: Callable, effect_ui
 
 	if effect_ui and effect_ui.is_multiline:
 		var text_edit: TextEdit = TextEdit.new()
-		text_edit.placeholder_text = "Text ..."
+		text_edit.placeholder_text = tr("Text ...")
 		text_edit.text_changed.connect(func() -> void: update_call.call(text_edit.text))
 		text_edit.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		text_edit.custom_minimum_size.y = 80

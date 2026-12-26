@@ -225,9 +225,17 @@ msgstr "পরের চ্যাপ্টার মার্কারে যা
 msgid ""
 "Preview zoom.\n"
 "Double click to reset to 100%."
-msgstr "প্রিভিউ জুম।\n১০০%-এ রিসেট করতে ডাবল ক্লিক করুন।"
+msgstr ""
+"প্রিভিউ জুম।\n"
+"১০০%-এ রিসেট করতে ডাবল ক্লিক করুন।"
 
-#: modules/core_view_panel/view_panel.gd:103
+#: modules/core_view_panel/view_panel.gd:43
+msgid ""
+"Left click: Increases speed;\n"
+"- Shift+Left click: Decreases speed;"
+msgstr ""
+
+#: modules/core_view_panel/view_panel.gd:105
 msgid "Frame: %s"
 msgstr "ফ্রেম: %s"
 
@@ -295,7 +303,12 @@ msgid ""
 "Default is set to 18 Used for adjusting bitrate which\n"
 "has an impact on quality and size. Value 0 gives the best,\n"
 "51 worst quality, 18 not really noticable."
-msgstr "CRF (Constant Rate Factor) সমন্বয় করে; সর্বনিম্ন মানের সেটিং ৫০ এবং সর্বোচ্চ মানের সেটিং ১৫।\nডিফল্ট ১৮। এটি বিটরেট সমন্বয়ে ব্যবহৃত হয়,\nযা মান ও সাইজে প্রভাব ফেলে। ০ সবচেয়ে ভালো,\n৫১ সবচেয়ে খারাপ মান দেয়, ১৮-তে পার্থক্য তেমন বোঝা যায় না।"
+msgstr ""
+"CRF (Constant Rate Factor) সমন্বয় করে; সর্বনিম্ন মানের সেটিং ৫০ এবং সর্বোচ্চ "
+"মানের সেটিং ১৫।\n"
+"ডিফল্ট ১৮। এটি বিটরেট সমন্বয়ে ব্যবহৃত হয়,\n"
+"যা মান ও সাইজে প্রভাব ফেলে। ০ সবচেয়ে ভালো,\n"
+"৫১ সবচেয়ে খারাপ মান দেয়, ১৮-তে পার্থক্য তেমন বোঝা যায় না।"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid "Quality"
@@ -307,13 +320,18 @@ msgid ""
 "highest quality setting is 15. Default is set to 18 Used for adjusting "
 "bitrate which has an impact on quality and size. Value 0 gives the best, 51 "
 "worst quality, 18 not really noticable."
-msgstr "CRF (Constant Rate Factor) সমন্বয় করে; সর্বনিম্ন মানের সেটিং ৫০ এবং সর্বোচ্চ মানের সেটিং ১৫। ডিফল্ট ১৮। এটি বিটরেট সমন্বয়ে ব্যবহৃত হয়, যা মান ও সাইজে প্রভাব ফেলে। ০ সবচেয়ে ভালো, ৫১ সবচেয়ে খারাপ মান দেয়, ১৮-তে পার্থক্য তেমন বোঝা যায় না।"
+msgstr ""
+"CRF (Constant Rate Factor) সমন্বয় করে; সর্বনিম্ন মানের সেটিং ৫০ এবং সর্বোচ্চ "
+"মানের সেটিং ১৫। ডিফল্ট ১৮। এটি বিটরেট সমন্বয়ে ব্যবহৃত হয়, যা মান ও সাইজে প্রভাব "
+"ফেলে। ০ সবচেয়ে ভালো, ৫১ সবচেয়ে খারাপ মান দেয়, ১৮-তে পার্থক্য তেমন বোঝা যায় না।"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid ""
 "Adjusts the speed for encoding H264. Setting the speed too high might have a "
 "negative impact on the final video quality."
-msgstr "H264 এনকোডিংয়ের গতি সমন্বয় করে। গতি খুব বেশি রাখলে চূড়ান্ত ভিডিওর মানে নেতিবাচক প্রভাব পড়তে পারে।"
+msgstr ""
+"H264 এনকোডিংয়ের গতি সমন্বয় করে। গতি খুব বেশি রাখলে চূড়ান্ত ভিডিওর মানে নেতিবাচক "
+"প্রভাব পড়তে পারে।"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid "Speed"
@@ -333,7 +351,10 @@ msgid ""
 "lower value. But how higher the value is, the less precise it will get for "
 "seeking and scrubbing through the video playback. Put to a low value if you "
 "intend to use the rendered video for editing."
-msgstr "Group Of Pictures। কম মানের তুলনায় বেশি মান কম্প্রেশনের জন্য ভালো। তবে মান যত বেশি হবে, ভিডিও প্লেব্যাকে সিকিং ও স্ক্রাবিং তত কম নিখুঁত হবে। রেন্ডার করা ভিডিওটি এডিটিংয়ে ব্যবহার করতে চাইলে কম মান রাখুন।"
+msgstr ""
+"Group Of Pictures। কম মানের তুলনায় বেশি মান কম্প্রেশনের জন্য ভালো। তবে মান যত "
+"বেশি হবে, ভিডিও প্লেব্যাকে সিকিং ও স্ক্রাবিং তত কম নিখুঁত হবে। রেন্ডার করা ভিডিওটি "
+"এডিটিংয়ে ব্যবহার করতে চাইলে কম মান রাখুন।"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid ""
@@ -341,7 +362,11 @@ msgid ""
 "quality by referencing both past and future frames. Higher values reduce "
 "file size but increase encoding time and player decoding requirements. "
 "Values between 2 and 4 are generally recommended."
-msgstr "B-ফ্রেম (Bi-directional predictive frames) আগের ও পরের ফ্রেম রেফারেন্স করে কম্প্রেশন ও ভিজ্যুয়াল মান উন্নত করে। বেশি মান ফাইলের সাইজ কমায়, তবে এনকোডিং সময় ও প্লেয়ারের ডিকোডিং চাহিদা বাড়ায়। সাধারণত ২ থেকে ৪-এর মধ্যে মান রাখার পরামর্শ দেওয়া হয়।"
+msgstr ""
+"B-ফ্রেম (Bi-directional predictive frames) আগের ও পরের ফ্রেম রেফারেন্স করে "
+"কম্প্রেশন ও ভিজ্যুয়াল মান উন্নত করে। বেশি মান ফাইলের সাইজ কমায়, তবে এনকোডিং সময় ও "
+"প্লেয়ারের ডিকোডিং চাহিদা বাড়ায়। সাধারণত ২ থেকে ৪-এর মধ্যে মান রাখার পরামর্শ "
+"দেওয়া হয়।"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid "B frames"
@@ -363,7 +388,9 @@ msgstr "অডিও চ্যানেল"
 msgid ""
 "Target audio bit-rate in kbps. Higher values improve audio quality at the "
 "cost of a larger file size."
-msgstr "kbps-এ কাঙ্ক্ষিত অডিও বিট-রেট। বেশি মান অডিওর মান বাড়ায়, তবে ফাইলের সাইজও বড় হয়।"
+msgstr ""
+"kbps-এ কাঙ্ক্ষিত অডিও বিট-রেট। বেশি মান অডিওর মান বাড়ায়, তবে ফাইলের সাইজও বড় "
+"হয়।"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid "Audio bit-rate"
@@ -382,7 +409,7 @@ msgid "The amount of threads you want to use for exporting your video."
 msgstr "ভিডিও এক্সপোর্ট করতে যতগুলো থ্রেড ব্যবহার করতে চান।"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
-#: modules/core_timeline_panel/time_stamps.gd:392
+#: modules/core_timeline_panel/time_stamps.gd:395
 msgid "Render region"
 msgstr "রেন্ডার অঞ্চল"
 
@@ -390,31 +417,60 @@ msgstr "রেন্ডার অঞ্চল"
 msgid "Start render"
 msgstr "রেন্ডার শুরু করুন"
 
-#: modules/core_render_options_panel/render_options_panel.gd:219
+#: modules/core_render_options_panel/render_options_panel.gd:118
+msgid "Start:"
+msgstr ""
+
+#: modules/core_render_options_panel/render_options_panel.gd:119
+msgid "End:"
+msgstr ""
+
+#: modules/core_render_options_panel/render_options_panel.gd:221
 msgid "Stereo"
 msgstr "স্টেরিও"
 
-#: modules/core_render_options_panel/render_options_panel.gd:220
+#: modules/core_render_options_panel/render_options_panel.gd:222
 msgid "Mono"
 msgstr "মনো"
 
-#: modules/core_render_options_panel/render_options_panel.gd:248
+#: modules/core_render_options_panel/render_options_panel.gd:236
+msgid "Profile '%s' not found, using default."
+msgstr ""
+
+#: modules/core_render_options_panel/render_options_panel.gd:250
 msgid "Profile: %s"
 msgstr "প্রোফাইল: %s"
 
-#: modules/core_render_options_panel/render_options_panel.gd:250
+#: modules/core_render_options_panel/render_options_panel.gd:252
 msgid "Custom render profiles"
 msgstr "কাস্টম রেন্ডার প্রোফাইল"
 
-#: modules/core_render_options_panel/render_options_panel.gd:255
+#: modules/core_render_options_panel/render_options_panel.gd:257
 msgid "Shift click to delete."
 msgstr "মুছতে Shift চেপে ক্লিক করুন।"
 
-#: modules/core_render_options_panel/render_options_panel.gd:318
+#: modules/core_render_options_panel/render_options_panel.gd:320
 msgid "Select export path"
 msgstr "এক্সপোর্ট পাথ বেছে নিন"
 
-#: modules/core_render_options_panel/render_options_panel.gd:607
+#: modules/core_render_options_panel/render_options_panel.gd:456
+msgid "Nothing to render! (Empty timeline)"
+msgstr ""
+
+#: modules/core_render_options_panel/render_options_panel.gd:469
+msgid "Warning: Low disk space! Less than 500MB available in export location.."
+msgstr ""
+
+#: modules/core_render_options_panel/render_options_panel.gd:477
+msgid "Render region start frame cannot be after the end frame."
+msgstr ""
+
+#: modules/core_render_options_panel/render_options_panel.gd:479
+#, fuzzy
+msgid "Nothing to render!"
+msgstr "রেন্ডার শুরু করুন"
+
+#: modules/core_render_options_panel/render_options_panel.gd:609
 msgid "Draft"
 msgstr "ড্রাফট"
 
@@ -425,6 +481,13 @@ msgstr "প্রোফাইল আইকন বেছে নিন ..."
 #: modules/core_render_options_panel/save_render_profile_popup/save_render_profile_popup.gd:54
 msgid "Image files"
 msgstr "ইমেজ ফাইল"
+
+#: modules/core_render_options_panel/save_render_profile_popup/save_render_profile_popup.gd:81
+#: modules/core_effects_panel/effects_presets.gd:219
+#: scenes/startup_screen/save_profile_preset/save_profile_preset.gd:35
+#: scenes/auto_cut_popup/auto_cut_popup.gd:377
+msgid "Custom"
+msgstr "কাস্টম"
 
 #: modules/core_render_options_panel/save_render_profile_popup/save_render_profile_popup.tscn
 msgid "Save custom render profile?"
@@ -458,269 +521,353 @@ msgid "Save render profile"
 msgstr "রেন্ডার প্রোফাইল সেভ করুন"
 
 #: modules/core_file_panel/file_panel.tscn
-msgid "Search files ..."
+#, fuzzy
+msgid "Switch to see project files."
+msgstr "GoZen প্রজেক্ট ফাইল"
+
+#: modules/core_file_panel/file_panel.tscn
+msgid "Switch to see library files."
+msgstr ""
+
+#: modules/core_file_panel/file_panel.tscn
+#: modules/core_file_panel/file_panel.gd:1089
+#, fuzzy
+msgid "Search project files ..."
 msgstr "ফাইল খুঁজুন ..."
 
 #: modules/core_file_panel/file_panel.tscn
-#: modules/core_file_panel/file_panel.gd:680 scenes/editor/editor.gd:374
+#: modules/core_file_panel/file_panel.gd:772 scenes/editor/editor.gd:374
 msgid "Add files"
 msgstr "ফাইল যোগ করুন"
 
 #: modules/core_file_panel/file_panel.tscn
-#: modules/core_file_panel/file_panel.gd:681 scenes/editor/editor.gd:376
+#: modules/core_file_panel/file_panel.gd:773 scenes/editor/editor.gd:376
 msgid "Add folder"
 msgstr "ফোল্ডার যোগ করুন"
 
 #: modules/core_file_panel/file_panel.tscn
-#: modules/core_file_panel/file_panel.gd:683 scenes/editor/editor.gd:377
+#: modules/core_file_panel/file_panel.gd:775 scenes/editor/editor.gd:377
 msgid "Add text"
 msgstr "টেক্সট যোগ করুন"
 
 #: modules/core_file_panel/file_panel.tscn
-#: modules/core_file_panel/file_panel.gd:685 scenes/editor/editor.gd:378
+#: modules/core_file_panel/file_panel.gd:777 scenes/editor/editor.gd:378
 msgid "Add color"
 msgstr "রঙ যোগ করুন"
 
-#: modules/core_file_panel/file_panel.gd:170
+#: modules/core_file_panel/file_panel.gd:213
+msgid "Add to library (%d)"
+msgstr ""
+
+#: modules/core_file_panel/file_panel.gd:214
 msgid "Delete (%d)"
 msgstr "মুছুন (%d)"
 
-#: modules/core_file_panel/file_panel.gd:172
 #: modules/core_file_panel/file_panel.gd:216
+#: modules/core_file_panel/file_panel.gd:262
+#: modules/core_file_panel/file_panel.gd:1360
+#: modules/core_file_panel/file_panel.gd:1386
 msgid "Folder options"
 msgstr "ফোল্ডার অপশন"
 
-#: modules/core_file_panel/file_panel.gd:173
-#: modules/core_file_panel/file_panel.gd:220
-#: modules/core_file_panel/file_panel.gd:239
+#: modules/core_file_panel/file_panel.gd:217
+#: modules/core_file_panel/file_panel.gd:266
+#: modules/core_file_panel/file_panel.gd:285
+#: modules/core_file_panel/file_panel.gd:1361
+#: modules/core_file_panel/file_panel.gd:1369
+#: modules/core_file_panel/file_panel.gd:1387
 #: scenes/file_popups/create_folder_popup/create_folder.tscn
 msgid "Create folder"
 msgstr "ফোল্ডার তৈরি করুন"
 
-#: modules/core_file_panel/file_panel.gd:175
-#: modules/core_file_panel/file_panel.gd:245
+#: modules/core_file_panel/file_panel.gd:219
+#: modules/core_file_panel/file_panel.gd:292
 msgid "Open settings"
 msgstr "সেটিংস খুলুন"
 
-#: modules/core_file_panel/file_panel.gd:185
+#: modules/core_file_panel/file_panel.gd:229
+#: modules/core_file_panel/file_panel.gd:1381
 msgid "Rename"
 msgstr "নাম পরিবর্তন"
 
-#: modules/core_file_panel/file_panel.gd:188
-#: modules/core_file_panel/file_panel.gd:315
-#: scenes/file_popups/missing_files_popup/missing_files.gd:38
+#: modules/core_file_panel/file_panel.gd:232
+#: modules/core_file_panel/file_panel.gd:370
+#: scenes/file_popups/missing_files_popup/missing_files.gd:39
 msgid "Relink file ..."
 msgstr "ফাইল পুনরায় লিংক করুন ..."
 
-#: modules/core_file_panel/file_panel.gd:189
+#: modules/core_file_panel/file_panel.gd:233
 msgid "Reload"
 msgstr "রিলোড"
 
-#: modules/core_file_panel/file_panel.gd:190 scenes/editor/editor.gd:564
+#: modules/core_file_panel/file_panel.gd:234 scenes/editor/editor.gd:564
 msgid "Delete"
 msgstr "মুছুন"
 
-#: modules/core_file_panel/file_panel.gd:195
+#: modules/core_file_panel/file_panel.gd:239
 msgid "Image options"
 msgstr "ইমেজ অপশন"
 
-#: modules/core_file_panel/file_panel.gd:196
+#: modules/core_file_panel/file_panel.gd:240
 msgid "Save image as ..."
 msgstr "ইমেজ সেভ করুন ..."
 
-#: modules/core_file_panel/file_panel.gd:198
-#: modules/core_timeline_panel/timeline_panel.gd:1235
+#: modules/core_file_panel/file_panel.gd:242
+#: modules/core_timeline_panel/timeline_panel.gd:1250
 msgid "Video options"
 msgstr "ভিডিও অপশন"
 
-#: modules/core_file_panel/file_panel.gd:202
+#: modules/core_file_panel/file_panel.gd:246
 msgid "Create proxy"
 msgstr "প্রক্সি তৈরি করুন"
 
-#: modules/core_file_panel/file_panel.gd:204
+#: modules/core_file_panel/file_panel.gd:248
 msgid "Re-create proxy"
 msgstr "প্রক্সি আবার তৈরি করুন"
 
-#: modules/core_file_panel/file_panel.gd:205
+#: modules/core_file_panel/file_panel.gd:249
 msgid "Remove proxy"
 msgstr "প্রক্সি বাদ দিন"
 
-#: modules/core_file_panel/file_panel.gd:207
+#: modules/core_file_panel/file_panel.gd:251
 msgid "Replace audio"
 msgstr "অডিও প্রতিস্থাপন করুন"
 
-#: modules/core_file_panel/file_panel.gd:208
+#: modules/core_file_panel/file_panel.gd:252
 msgid "Extract audio to file ..."
 msgstr "অডিও ফাইলে এক্সট্র্যাক্ট করুন ..."
 
-#: modules/core_file_panel/file_panel.gd:210
+#: modules/core_file_panel/file_panel.gd:254
 msgid "Text options"
 msgstr "টেক্সট অপশন"
 
-#: modules/core_file_panel/file_panel.gd:211
+#: modules/core_file_panel/file_panel.gd:255
 msgid "Duplicate"
 msgstr "ডুপ্লিকেট করুন"
 
-#: modules/core_file_panel/file_panel.gd:213
+#: modules/core_file_panel/file_panel.gd:257
 msgid "Extra"
 msgstr "অতিরিক্ত"
 
-#: modules/core_file_panel/file_panel.gd:214
+#: modules/core_file_panel/file_panel.gd:259
+#: modules/core_file_panel/file_panel.gd:288
+#, fuzzy
+msgid "Add to library"
+msgstr "ট্র্যাক যোগ করুন"
+
+#: modules/core_file_panel/file_panel.gd:260
 msgid "File Info"
 msgstr "ফাইলের তথ্য"
 
-#: modules/core_file_panel/file_panel.gd:218
+#: modules/core_file_panel/file_panel.gd:264
 #: scenes/startup_screen/startup_screen.gd:253
 msgid "Open in file manager"
 msgstr "ফাইল ম্যানেজারে খুলুন"
 
-#: modules/core_file_panel/file_panel.gd:219
+#: modules/core_file_panel/file_panel.gd:265
 msgid "Copy file path"
 msgstr "ফাইল পাথ কপি করুন"
 
-#: modules/core_file_panel/file_panel.gd:233 scripts/logic/file_logic.gd:518
-#: scripts/logic/file_logic.gd:529
+#: modules/core_file_panel/file_panel.gd:279 scripts/logic/file_logic.gd:536
+#: scripts/logic/file_logic.gd:547
 msgid "Add files ..."
 msgstr "ফাইল যোগ করুন ..."
 
-#: modules/core_file_panel/file_panel.gd:242
+#: modules/core_file_panel/file_panel.gd:289
+#: modules/core_file_panel/file_panel.gd:1371
 #: scenes/file_popups/rename_folder_popup/rename_folder.tscn
 msgid "Rename folder"
 msgstr "ফোল্ডারের নাম পরিবর্তন"
 
-#: modules/core_file_panel/file_panel.gd:243
+#: modules/core_file_panel/file_panel.gd:290
+#: modules/core_file_panel/file_panel.gd:1372
 msgid "Delete folder"
 msgstr "ফোল্ডার মুছুন"
 
-#: modules/core_file_panel/file_panel.gd:329
+#: modules/core_file_panel/file_panel.gd:395
 msgid "Save image to file"
 msgstr "ইমেজ ফাইলে সেভ করুন"
 
-#: modules/core_file_panel/file_panel.gd:342
+#: modules/core_file_panel/file_panel.gd:408
 msgid "Save video audio to WAV"
 msgstr "ভিডিওর অডিও WAV-এ সেভ করুন"
 
-#: modules/core_file_panel/file_panel.gd:908
-#: scenes/file_popups/file_info_popup/file_info.gd:90
-#: scenes/file_popups/file_info_popup/file_info.gd:106
-#: scenes/file_popups/file_info_popup/file_info.gd:124
-#: scenes/file_popups/file_info_popup/file_info.gd:134
+#: modules/core_file_panel/file_panel.gd:1000
+#: modules/core_file_panel/file_panel.gd:1276
+#: scenes/file_popups/file_info_popup/file_info.gd:89
+#: scenes/file_popups/file_info_popup/file_info.gd:105
+#: scenes/file_popups/file_info_popup/file_info.gd:123
+#: scenes/file_popups/file_info_popup/file_info.gd:133
 #: scenes/startup_screen/startup_screen.gd:227
 msgid "Unknown"
 msgstr "অজানা"
 
-#: modules/core_file_panel/file_panel.gd:910
+#: modules/core_file_panel/file_panel.gd:1002
+#: modules/core_file_panel/file_panel.gd:1278
 #: scenes/file_popups/file_info_popup/file_info.tscn
-#: scenes/file_popups/file_info_popup/file_info.gd:49
-#: scenes/settings_menu/settings_menu.gd:579
+#: scenes/file_popups/file_info_popup/file_info.gd:48
+#: scenes/settings_menu/settings_menu.gd:584
 msgid "Video"
 msgstr "ভিডিও"
 
-#: modules/core_file_panel/file_panel.gd:911
+#: modules/core_file_panel/file_panel.gd:1003
+#: modules/core_file_panel/file_panel.gd:1279
 #: scenes/file_popups/file_info_popup/file_info.tscn
-#: scenes/file_popups/file_info_popup/file_info.gd:51
+#: scenes/file_popups/file_info_popup/file_info.gd:50
 msgid "Audio"
 msgstr "অডিও"
 
-#: modules/core_file_panel/file_panel.gd:912
-#: scenes/file_popups/file_info_popup/file_info.gd:52
+#: modules/core_file_panel/file_panel.gd:1004
+#: modules/core_file_panel/file_panel.gd:1280
+#: scenes/file_popups/file_info_popup/file_info.gd:51
 msgid "Image"
 msgstr "ইমেজ"
 
-#: modules/core_file_panel/file_panel.gd:913
+#: modules/core_file_panel/file_panel.gd:1005
+#: modules/core_file_panel/file_panel.gd:1281
 #: modules/core_effects_panel/effects_panel.tscn
-#: scenes/file_popups/file_info_popup/file_info.gd:50
+#: scenes/file_popups/file_info_popup/file_info.gd:49
 msgid "Text"
 msgstr "টেক্সট"
 
-#: modules/core_file_panel/file_panel.gd:914
-#: modules/core_file_panel/file_panel.gd:964
-#: modules/core_file_panel/file_panel.gd:966
+#: modules/core_file_panel/file_panel.gd:1006
+#: modules/core_file_panel/file_panel.gd:1057
+#: modules/core_file_panel/file_panel.gd:1059
+#: modules/core_file_panel/file_panel.gd:1282
+#: modules/core_file_panel/file_panel.gd:1300
+#: modules/core_effects_panel/effect_param_ui.gd:215
 #: modules/core_effects_panel/effects_panel.tscn
-#: scenes/file_popups/file_info_popup/file_info.gd:53
+#: scenes/file_popups/file_info_popup/file_info.gd:52
 msgid "Color"
 msgstr "রঙ"
 
-#: modules/core_file_panel/file_panel.gd:915
+#: modules/core_file_panel/file_panel.gd:1007
+#: modules/core_file_panel/file_panel.gd:1283
 #: modules/core_effects_panel/effects_panel.tscn
-#: scenes/file_popups/file_info_popup/file_info.gd:54
+#: scenes/file_popups/file_info_popup/file_info.gd:53
 msgid "Scene"
 msgstr "সিন"
 
-#: modules/core_file_panel/file_panel.gd:920
-#: modules/core_file_panel/file_panel.gd:922
+#: modules/core_file_panel/file_panel.gd:1012
+#: modules/core_file_panel/file_panel.gd:1014
+#: modules/core_file_panel/file_panel.gd:1288
+#: modules/core_file_panel/file_panel.gd:1290
 #: scenes/file_popups/file_info_popup/file_info.tscn
 #: scenes/marker_popup/marker_popup.tscn
 msgid "Type"
 msgstr "ধরন"
 
-#: modules/core_file_panel/file_panel.gd:920
+#: modules/core_file_panel/file_panel.gd:1012
+#: modules/core_file_panel/file_panel.gd:1288
 msgid "Missing"
 msgstr "অনুপস্থিত"
 
-#: modules/core_file_panel/file_panel.gd:926
+#: modules/core_file_panel/file_panel.gd:1018
+#: modules/core_file_panel/file_panel.gd:1297
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "Duration"
 msgstr "সময়কাল"
 
-#: modules/core_file_panel/file_panel.gd:926
-#: scenes/settings_menu/settings_menu.gd:304
-#: scenes/settings_menu/settings_menu.gd:312
+#: modules/core_file_panel/file_panel.gd:1018
+#: modules/core_file_panel/file_panel.gd:1297
+#: scenes/settings_menu/settings_menu.gd:308
+#: scenes/settings_menu/settings_menu.gd:316
+#: scenes/auto_cut_popup/auto_cut_popup.gd:44
 msgid "frames"
 msgstr "ফ্রেম"
 
-#: modules/core_file_panel/file_panel.gd:943
+#: modules/core_file_panel/file_panel.gd:1036
 #: scenes/file_popups/file_info_popup/file_info.tscn
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Resolution"
 msgstr "রেজোলিউশন"
 
-#: modules/core_file_panel/file_panel.gd:947
-#: modules/core_file_panel/file_panel.gd:956
+#: modules/core_file_panel/file_panel.gd:1036
+#, fuzzy
+msgid "%.2f framerate"
+msgstr "ফ্রেমরেট"
+
+#: modules/core_file_panel/file_panel.gd:1040
+#: modules/core_file_panel/file_panel.gd:1049
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "Codec"
 msgstr "কোডেক"
 
-#: modules/core_file_panel/file_panel.gd:948
+#: modules/core_file_panel/file_panel.gd:1041
 msgid "Audio streams"
 msgstr "অডিও স্ট্রিম"
 
-#: modules/core_file_panel/file_panel.gd:958
+#: modules/core_file_panel/file_panel.gd:1051
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "Bitrate"
 msgstr "বিটরেট"
 
-#: modules/core_file_panel/file_panel.gd:970
+#: modules/core_file_panel/file_panel.gd:1063
 msgid "Proxy"
 msgstr "প্রক্সি"
 
-#: modules/core_file_panel/file_panel.gd:970
-#: modules/core_timeline_panel/time_stamps.gd:390
+#: modules/core_file_panel/file_panel.gd:1063
+#: modules/core_timeline_panel/time_stamps.gd:392
 msgid "Active"
 msgstr "সক্রিয়"
 
-#: modules/core_file_panel/file_panel.gd:970
+#: modules/core_file_panel/file_panel.gd:1063
 msgid "Generated"
 msgstr "তৈরি হয়েছে"
 
-#: modules/core_file_panel/file_panel.gd:973
+#: modules/core_file_panel/file_panel.gd:1066
 msgid "Replaced audio"
 msgstr "প্রতিস্থাপিত অডিও"
 
-#: modules/core_file_panel/file_panel.gd:979
+#: modules/core_file_panel/file_panel.gd:1072
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "Size"
 msgstr "সাইজ"
 
-#: modules/core_file_panel/file_panel.gd:980
+#: modules/core_file_panel/file_panel.gd:1073
+#: modules/core_file_panel/file_panel.gd:1303
 #: scenes/file_popups/file_info_popup/file_info.tscn
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Path"
 msgstr "পাথ"
 
-#: modules/core_file_panel/file_panel.gd:983
+#: modules/core_file_panel/file_panel.gd:1076
 msgid "(Loading thumbnail...)"
 msgstr "(থাম্বনেইল লোড হচ্ছে...)"
+
+#: modules/core_file_panel/file_panel.gd:1089
+#, fuzzy
+msgid "Search library files ..."
+msgstr "ফাইল খুঁজুন ..."
+
+#: modules/core_file_panel/file_panel.gd:1142
+msgid "Added %d item(s) to library."
+msgstr ""
+
+#: modules/core_file_panel/file_panel.gd:1144
+msgid "Selected file(s) already exist in the library."
+msgstr ""
+
+#: modules/core_file_panel/file_panel.gd:1293
+#: modules/core_file_panel/file_panel.gd:1377
+msgid "Part of %s"
+msgstr ""
+
+#: modules/core_file_panel/file_panel.gd:1358
+#, fuzzy
+msgid "Remove from library (%d)"
+msgstr "তালিকা থেকে বাদ দিন"
+
+#: modules/core_file_panel/file_panel.gd:1379
+#: modules/core_file_panel/file_panel.gd:1383
+#, fuzzy
+msgid "Add to project"
+msgstr "প্রজেক্ট স্ক্যান করুন"
+
+#: modules/core_file_panel/file_panel.gd:1384
+#, fuzzy
+msgid "Remove from library"
+msgstr "তালিকা থেকে বাদ দিন"
 
 #: modules/transform_advanced/transform_advanced_ui.tscn
 msgid "Frame:"
@@ -735,10 +882,14 @@ msgid "Markers copied to clipboard"
 msgstr "মার্কারগুলো ক্লিপবোর্ডে কপি হয়েছে"
 
 #: modules/core_markers_panel/markers_panel.tscn
-#: scenes/settings_menu/settings_menu.gd:222
-#: scenes/settings_menu/settings_menu.gd:464
+#: scenes/settings_menu/settings_menu.gd:226
+#: scenes/settings_menu/settings_menu.gd:468
 msgid "Markers"
 msgstr "মার্কার"
+
+#: modules/core_timeline_panel/draw/draw_clips.gd:160
+msgid "speed: %d%%"
+msgstr ""
 
 #: modules/core_timeline_panel/timeline_panel.gd:448
 #: modules/core_timeline_panel/timeline_panel.gd:472
@@ -746,12 +897,12 @@ msgid "Track options"
 msgstr "ট্র্যাক অপশন"
 
 #: modules/core_timeline_panel/timeline_panel.gd:460
-#: modules/core_timeline_panel/timeline_panel.gd:1321
+#: modules/core_timeline_panel/timeline_panel.gd:1336
 msgid "Create text clip"
 msgstr "টেক্সট ক্লিপ তৈরি করুন"
 
 #: modules/core_timeline_panel/timeline_panel.gd:461
-#: modules/core_timeline_panel/timeline_panel.gd:1334
+#: modules/core_timeline_panel/timeline_panel.gd:1349
 msgid "Create color clip"
 msgstr "রঙের ক্লিপ তৈরি করুন"
 
@@ -760,7 +911,7 @@ msgid "Remove empty space"
 msgstr "ফাঁকা জায়গা বাদ দিন"
 
 #: modules/core_timeline_panel/timeline_panel.gd:468
-#: modules/core_timeline_panel/timeline_panel.gd:1618
+#: modules/core_timeline_panel/timeline_panel.gd:1633
 msgid "Remove empty space (all tracks)"
 msgstr "ফাঁকা জায়গা বাদ দিন (সব ট্র্যাক)"
 
@@ -789,118 +940,126 @@ msgstr "ট্র্যাক মিউট করুন"
 msgid "Lock track"
 msgstr "ট্র্যাক লক করুন"
 
-#: modules/core_timeline_panel/timeline_panel.gd:950
+#: modules/core_timeline_panel/timeline_panel.gd:965
 msgid "Change fade"
 msgstr "ফেড পরিবর্তন করুন"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1173
+#: modules/core_timeline_panel/timeline_panel.gd:1188
 msgid "Delete clip"
 msgstr "ক্লিপ মুছুন"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1176
+#: modules/core_timeline_panel/timeline_panel.gd:1191
 msgid "Ripple delete clip"
 msgstr "ক্লিপ রিপল ডিলিট করুন"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1179
+#: modules/core_timeline_panel/timeline_panel.gd:1194
 msgid "Ripple delete clip (all tracks)"
 msgstr "ক্লিপ রিপল ডিলিট করুন (সব ট্র্যাক)"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1182
+#: modules/core_timeline_panel/timeline_panel.gd:1197
 msgid "Split clip on mouse"
 msgstr "মাউসের অবস্থানে ক্লিপ ভাগ করুন"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1185
+#: modules/core_timeline_panel/timeline_panel.gd:1200
 msgid "Split clip on playhead"
 msgstr "প্লেহেডে ক্লিপ ভাগ করুন"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1207
+#: modules/core_timeline_panel/timeline_panel.gd:1222
 msgid "Group clips"
 msgstr "ক্লিপ গ্রুপ করুন"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1210
+#: modules/core_timeline_panel/timeline_panel.gd:1225
 msgid "Ungroup clips"
 msgstr "ক্লিপ আনগ্রুপ করুন"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1215
+#: modules/core_timeline_panel/timeline_panel.gd:1230
 msgid "Hide clip"
 msgstr "ক্লিপ লুকান"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1218
+#: modules/core_timeline_panel/timeline_panel.gd:1233
 msgid "Mute clip"
 msgstr "ক্লিপ মিউট করুন"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1222
+#: modules/core_timeline_panel/timeline_panel.gd:1237
 #: scenes/change_speed_popup/change_speed.tscn
 msgid "Change speed"
 msgstr "গতি পরিবর্তন করুন"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1224
+#: modules/core_timeline_panel/timeline_panel.gd:1239
 msgid "Reset speed"
 msgstr "গতি রিসেট করুন"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1227
+#: modules/core_timeline_panel/timeline_panel.gd:1242
 msgid "Auto-cut silence"
 msgstr "নীরব অংশ স্বয়ংক্রিয়ভাবে কাটুন"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1238
+#: modules/core_timeline_panel/timeline_panel.gd:1253
 msgid "Split audio from visuals"
 msgstr "ভিজ্যুয়াল থেকে অডিও আলাদা করুন"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1243
+#: modules/core_timeline_panel/timeline_panel.gd:1258
 msgid "Clip replace audio"
 msgstr "ক্লিপের অডিও প্রতিস্থাপন করুন"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1250
+#: modules/core_timeline_panel/timeline_panel.gd:1265
 msgid "Audio Track %d"
 msgstr "অডিও ট্র্যাক %d"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1255
+#: modules/core_timeline_panel/timeline_panel.gd:1270
 msgid "Select Audio Track"
 msgstr "অডিও ট্র্যাক বেছে নিন"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1257
+#: modules/core_timeline_panel/timeline_panel.gd:1272
 #: modules/core_effects_panel/effects_panel.gd:424
 msgid "Change audio track"
 msgstr "অডিও ট্র্যাক পরিবর্তন করুন"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1707
+#: modules/core_timeline_panel/timeline_panel.gd:1722
 msgid "Mute all"
 msgstr "সব মিউট করুন"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1712
+#: modules/core_timeline_panel/timeline_panel.gd:1727
 msgid "Hide all"
 msgstr "সব লুকান"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1718
+#: modules/core_timeline_panel/timeline_panel.gd:1733
 msgid "Delete all"
 msgstr "সব মুছুন"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1723
+#: modules/core_timeline_panel/timeline_panel.gd:1738
 msgid "Clips options"
 msgstr "ক্লিপ অপশন"
 
-#: modules/core_timeline_panel/time_stamps.gd:384
+#: modules/core_timeline_panel/time_stamps.gd:379
+#: modules/core_timeline_panel/time_stamps.gd:385
+#: modules/core_timeline_panel/time_stamps.gd:390
+#: modules/core_timeline_panel/time_stamps.gd:395
+#, fuzzy
+msgid "(Frame: %d)"
+msgstr "%s (ফ্রেম: %d)"
+
+#: modules/core_timeline_panel/time_stamps.gd:385
 msgid "Render region start"
 msgstr "রেন্ডার অঞ্চলের শুরু"
 
-#: modules/core_timeline_panel/time_stamps.gd:384
-#: modules/core_timeline_panel/time_stamps.gd:388
+#: modules/core_timeline_panel/time_stamps.gd:385
+#: modules/core_timeline_panel/time_stamps.gd:390
 msgid "Drag to adjust"
 msgstr "সমন্বয় করতে টানুন"
 
-#: modules/core_timeline_panel/time_stamps.gd:388
+#: modules/core_timeline_panel/time_stamps.gd:390
 msgid "Render region end"
 msgstr "রেন্ডার অঞ্চলের শেষ"
 
-#: modules/core_timeline_panel/time_stamps.gd:390
+#: modules/core_timeline_panel/time_stamps.gd:392
 msgid "In-active"
 msgstr "নিষ্ক্রিয়"
 
-#: modules/core_timeline_panel/time_stamps.gd:391
+#: modules/core_timeline_panel/time_stamps.gd:393
 msgid "Click to deactivate, drag to move"
 msgstr "নিষ্ক্রিয় করতে ক্লিক করুন, সরাতে টানুন"
 
-#: modules/core_timeline_panel/time_stamps.gd:391
+#: modules/core_timeline_panel/time_stamps.gd:393
 msgid "Click to activate, drag to move"
 msgstr "সক্রিয় করতে ক্লিক করুন, সরাতে টানুন"
 
@@ -942,6 +1101,11 @@ msgstr "আগের কীফ্রেম।"
 msgid "Next keyframe."
 msgstr "পরের কীফ্রেম।"
 
+#: modules/core_effects_panel/effect_param_ui.gd:215
+#, fuzzy
+msgid "Color 1"
+msgstr "রঙ"
+
 #: modules/core_effects_panel/effect_param_ui.gd:310
 msgid "Keyframe all parameters"
 msgstr "সব প্যারামিটারে কীফ্রেম দিন"
@@ -950,7 +1114,8 @@ msgstr "সব প্যারামিটারে কীফ্রেম দি
 #: modules/core_effects_panel/effects_presets.gd:52
 #: modules/core_effects_panel/effects_presets.gd:69
 #: modules/core_effects_panel/effects_presets.gd:81
-#: scenes/auto_cut_popup/auto_cut_popup.gd:244
+#: scenes/auto_cut_popup/auto_cut_popup.gd:246
+#: scripts/autoloads/settings.gd:236
 msgid "Default"
 msgstr "ডিফল্ট"
 
@@ -964,6 +1129,7 @@ msgstr "বাম"
 
 #: modules/core_effects_panel/effect_param_ui.gd:372
 #: modules/core_effects_panel/effect_param_ui.gd:376
+#: scripts/autoloads/settings.gd:274
 msgid "Center"
 msgstr "মাঝখান"
 
@@ -972,10 +1138,12 @@ msgid "Right"
 msgstr "ডান"
 
 #: modules/core_effects_panel/effect_param_ui.gd:375
+#: scripts/autoloads/settings.gd:306
 msgid "Top"
 msgstr "উপর"
 
 #: modules/core_effects_panel/effect_param_ui.gd:377
+#: scripts/autoloads/settings.gd:306
 msgid "Bottom"
 msgstr "নিচ"
 
@@ -1040,7 +1208,7 @@ msgid "Solid color"
 msgstr "একরঙা"
 
 #: modules/core_effects_panel/effect_param_ui.gd:396
-#: scenes/welcome/welcome.gd:218
+#: scenes/welcome/welcome.gd:221
 msgid "Linear"
 msgstr "লিনিয়ার"
 
@@ -1098,8 +1266,8 @@ msgstr "ডান ট্রানজিশন"
 msgid "Style"
 msgstr "স্টাইল"
 
-#: modules/core_effects_panel/effects_transitions_ui.gd:173
-#: scenes/welcome/welcome.gd:219
+#: modules/core_effects_panel/effects_transitions_ui.gd:176
+#: scenes/welcome/welcome.gd:222
 msgid "Smooth"
 msgstr "মসৃণ"
 
@@ -1181,19 +1349,14 @@ msgstr "প্রিসেট হিসেবে সেভ করুন..."
 
 #: modules/core_effects_panel/effects_presets.gd:211
 #: scenes/startup_screen/save_profile_preset/save_profile_preset.tscn
-#: scenes/auto_cut_popup/auto_cut_popup.gd:344
+#: scenes/auto_cut_popup/auto_cut_popup.gd:346
 msgid "Save preset"
 msgstr "প্রিসেট সেভ করুন"
 
 #: modules/core_effects_panel/effects_presets.gd:212
-#: scenes/auto_cut_popup/auto_cut_popup.gd:345
+#: scenes/auto_cut_popup/auto_cut_popup.gd:347
 msgid "Preset name"
 msgstr "প্রিসেটের নাম"
-
-#: modules/core_effects_panel/effects_presets.gd:219
-#: scenes/startup_screen/save_profile_preset/save_profile_preset.gd:35
-msgid "Custom"
-msgstr "কাস্টম"
 
 #: modules/core_effects_panel/effects_presets.gd:292
 msgid "Apply text preset"
@@ -1305,7 +1468,9 @@ msgstr "ফাইল ওভাররাইট করবেন?"
 #: scenes/file_popups/overwrite_file/overwrite_file.tscn
 msgid ""
 "A file already exists at the chosen export path. Do you want to overwrite it?"
-msgstr "বেছে নেওয়া এক্সপোর্ট পাথে আগে থেকেই একটি ফাইল আছে। আপনি কি এটি ওভাররাইট করতে চান?"
+msgstr ""
+"বেছে নেওয়া এক্সপোর্ট পাথে আগে থেকেই একটি ফাইল আছে। আপনি কি এটি ওভাররাইট করতে "
+"চান?"
 
 #: scenes/file_popups/overwrite_file/overwrite_file.tscn
 msgid "Overwrite file"
@@ -1324,9 +1489,11 @@ msgstr "নিচের ফাইল(গুলো) অনুপস্থিত �
 msgid ""
 "Files which did not get re-linked will be kept as missing. You can always "
 "right-click those missing files in the file panel to relink."
-msgstr "যেসব ফাইল পুনরায় লিংক করা হয়নি, সেগুলো অনুপস্থিত হিসেবেই থাকবে। ফাইল প্যানেলে অনুপস্থিত ফাইলে রাইট-ক্লিক করে যেকোনো সময় আবার লিংক করতে পারবেন।"
+msgstr ""
+"যেসব ফাইল পুনরায় লিংক করা হয়নি, সেগুলো অনুপস্থিত হিসেবেই থাকবে। ফাইল প্যানেলে "
+"অনুপস্থিত ফাইলে রাইট-ক্লিক করে যেকোনো সময় আবার লিংক করতে পারবেন।"
 
-#: scenes/file_popups/missing_files_popup/missing_files.gd:28
+#: scenes/file_popups/missing_files_popup/missing_files.gd:29
 msgid "Re-link file"
 msgstr "ফাইল পুনরায় লিংক করুন"
 
@@ -1387,15 +1554,19 @@ msgstr "ফাইলের সাথে প্রজেক্ট মেলান
 msgid "Close popup"
 msgstr "পপআপ বন্ধ করুন"
 
-#: scenes/file_popups/file_info_popup/file_info.gd:60
+#: scenes/file_popups/file_info_popup/file_info.gd:59
 msgid "In memory"
 msgstr "মেমোরিতে"
 
-#: scenes/file_popups/file_info_popup/file_info.gd:97
+#: scenes/file_popups/file_info_popup/file_info.gd:80
+msgid "%.2f fps"
+msgstr ""
+
+#: scenes/file_popups/file_info_popup/file_info.gd:96
 msgid "Interlaced"
 msgstr "ইন্টারলেসড"
 
-#: scenes/file_popups/file_info_popup/file_info.gd:97
+#: scenes/file_popups/file_info_popup/file_info.gd:96
 msgid "Progressive"
 msgstr "প্রোগ্রেসিভ"
 
@@ -1411,7 +1582,9 @@ msgstr "নিচের ফাইলগুলো বাইরে থেকে �
 msgid ""
 "Some clips on the timeline exceed the new file lengths. Do you want to "
 "automatically shorten these clips to fit?"
-msgstr "টাইমলাইনের কিছু ক্লিপ ফাইলের নতুন দৈর্ঘ্য ছাড়িয়ে গেছে। ক্লিপগুলো মানানসই করতে কি স্বয়ংক্রিয়ভাবে ছোট করতে চান?"
+msgstr ""
+"টাইমলাইনের কিছু ক্লিপ ফাইলের নতুন দৈর্ঘ্য ছাড়িয়ে গেছে। ক্লিপগুলো মানানসই করতে কি "
+"স্বয়ংক্রিয়ভাবে ছোট করতে চান?"
 
 #: scenes/file_popups/files_shortened_popup/files_shortened.tscn
 msgid "Shorten clips"
@@ -1476,10 +1649,11 @@ msgstr "প্রজেক্ট প্যাক করুন ..."
 msgid ""
 "Create a zip file with the *.gozen project file and all files used in the "
 "project."
-msgstr "*.gozen প্রজেক্ট ফাইল ও প্রজেক্টে ব্যবহৃত সব ফাইল নিয়ে একটি zip ফাইল তৈরি করুন।"
+msgstr ""
+"*.gozen প্রজেক্ট ফাইল ও প্রজেক্টে ব্যবহৃত সব ফাইল নিয়ে একটি zip ফাইল তৈরি করুন।"
 
 #: scenes/editor/editor.gd:290 scenes/startup_screen/startup_screen.tscn
-#: scenes/startup_screen/startup_screen.gd:380 scripts/autoloads/project.gd:289
+#: scenes/startup_screen/startup_screen.gd:380 scripts/autoloads/project.gd:290
 #: scripts/autoloads/command_manager.gd:27
 msgid "Open project"
 msgstr "প্রজেক্ট খুলুন"
@@ -1554,7 +1728,7 @@ msgstr "পছন্দ"
 msgid "Editor settings"
 msgstr "এডিটর সেটিংস"
 
-#: scenes/editor/editor.gd:459
+#: scenes/editor/editor.gd:459 scenes/startup_screen/startup_screen.tscn
 msgid "Module manager"
 msgstr "মডিউল ম্যানেজার"
 
@@ -1632,8 +1806,8 @@ msgstr "রেন্ডারিং"
 msgid "Modules"
 msgstr "মডিউল"
 
-#: scenes/welcome/welcome.tscn scenes/settings_menu/settings_menu.gd:364
-#: scenes/settings_menu/settings_menu.gd:466
+#: scenes/welcome/welcome.tscn scenes/settings_menu/settings_menu.gd:368
+#: scenes/settings_menu/settings_menu.gd:470
 msgid "Extras"
 msgstr "অতিরিক্ত"
 
@@ -1647,7 +1821,10 @@ msgid ""
 "minimalist, modern, open-source, customizable, and modular video editor for "
 "beginners and semi-professionals designed to make editing simple, fast, and "
 "stress-free."
-msgstr "GoZen ব্যবহার করার এবং এই ভিডিও এডিটরটি পরখ করে দেখার জন্য ধন্যবাদ। GoZen একটি মিনিমালিস্ট, আধুনিক, ওপেন-সোর্স, কাস্টমাইজযোগ্য ও মডুলার ভিডিও এডিটর, যা নতুন ও সেমি-প্রফেশনালদের জন্য এডিটিংকে সহজ, দ্রুত ও ঝামেলাহীন করতে তৈরি।"
+msgstr ""
+"GoZen ব্যবহার করার এবং এই ভিডিও এডিটরটি পরখ করে দেখার জন্য ধন্যবাদ। GoZen একটি "
+"মিনিমালিস্ট, আধুনিক, ওপেন-সোর্স, কাস্টমাইজযোগ্য ও মডুলার ভিডিও এডিটর, যা নতুন ও "
+"সেমি-প্রফেশনালদের জন্য এডিটিংকে সহজ, দ্রুত ও ঝামেলাহীন করতে তৈরি।"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
@@ -1655,9 +1832,13 @@ msgid ""
 "provide a strong basic video editor with everything you need and nothing you "
 "don't. Use the buttons on the left of the screen to navigate the "
 "introduction to using this video editor."
-msgstr "GoZen বড় ভিডিও এডিটরগুলোর সাথে প্রতিযোগিতা করতে চায় না। আমাদের লক্ষ্য একটি শক্তিশালী সাধারণ ভিডিও এডিটর দেওয়া, যাতে দরকারি সবকিছু থাকবে আর অদরকারি কিছু থাকবে না। এই এডিটর ব্যবহারের পরিচিতি দেখতে স্ক্রিনের বাম পাশের বোতামগুলো ব্যবহার করুন।"
+msgstr ""
+"GoZen বড় ভিডিও এডিটরগুলোর সাথে প্রতিযোগিতা করতে চায় না। আমাদের লক্ষ্য একটি "
+"শক্তিশালী সাধারণ ভিডিও এডিটর দেওয়া, যাতে দরকারি সবকিছু থাকবে আর অদরকারি কিছু "
+"থাকবে না। এই এডিটর ব্যবহারের পরিচিতি দেখতে স্ক্রিনের বাম পাশের বোতামগুলো ব্যবহার "
+"করুন।"
 
-#: scenes/welcome/welcome.tscn scenes/settings_menu/settings_menu.gd:232
+#: scenes/welcome/welcome.tscn scenes/settings_menu/settings_menu.gd:236
 msgid "Language"
 msgstr "ভাষা"
 
@@ -1687,7 +1868,10 @@ msgid ""
 "Right clicking the file panel in an empty space or folder will also give the "
 "option to add files. Besides that, on top of the file panel there's a button "
 "which you can press to add files."
-msgstr "ফাইল ম্যানেজার থেকে টেনে এডিটরে এনে ফাইল যোগ করতে পারবেন। ফাইল প্যানেলের ফাঁকা জায়গায় বা ফোল্ডারে রাইট-ক্লিক করলেও ফাইল যোগ করার অপশন পাবেন। এছাড়া ফাইল প্যানেলের উপরে ফাইল যোগ করার একটি বোতাম আছে।"
+msgstr ""
+"ফাইল ম্যানেজার থেকে টেনে এডিটরে এনে ফাইল যোগ করতে পারবেন। ফাইল প্যানেলের ফাঁকা "
+"জায়গায় বা ফোল্ডারে রাইট-ক্লিক করলেও ফাইল যোগ করার অপশন পাবেন। এছাড়া ফাইল "
+"প্যানেলের উপরে ফাইল যোগ করার একটি বোতাম আছে।"
 
 #: scenes/welcome/welcome.tscn
 msgid "The timeline"
@@ -1699,14 +1883,19 @@ msgid ""
 "audio and visual clips can be put on the same tracks. This keeps the "
 "timeline more compact and gives your more freedom to place your clips "
 "wherever you want."
-msgstr "GoZen-এর টাইমলাইন অন্যান্য ভিডিও এডিটর থেকে বেশ আলাদা, কারণ এখানে অডিও ও ভিজ্যুয়াল ক্লিপ একই ট্র্যাকে রাখা যায়। এতে টাইমলাইন গোছানো থাকে এবং যেখানে ইচ্ছা ক্লিপ রাখার বেশি স্বাধীনতা পাওয়া যায়।"
+msgstr ""
+"GoZen-এর টাইমলাইন অন্যান্য ভিডিও এডিটর থেকে বেশ আলাদা, কারণ এখানে অডিও ও "
+"ভিজ্যুয়াল ক্লিপ একই ট্র্যাকে রাখা যায়। এতে টাইমলাইন গোছানো থাকে এবং যেখানে ইচ্ছা "
+"ক্লিপ রাখার বেশি স্বাধীনতা পাওয়া যায়।"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
 "Some people do prefer to have their videos split into 2 clips, separating "
 "the visuals from the audio. This is possible by holding CTRL/SHIFT when "
 "dragging in video files to the timeline."
-msgstr "অনেকে ভিডিওকে ২টি ক্লিপে ভাগ করে রাখতে পছন্দ করেন, যেখানে ভিজ্যুয়াল ও অডিও আলাদা থাকে। টাইমলাইনে ভিডিও ফাইল টেনে আনার সময় CTRL/SHIFT ধরে রাখলে এটি করা যায়।"
+msgstr ""
+"অনেকে ভিডিওকে ২টি ক্লিপে ভাগ করে রাখতে পছন্দ করেন, যেখানে ভিজ্যুয়াল ও অডিও আলাদা "
+"থাকে। টাইমলাইনে ভিডিও ফাইল টেনে আনার সময় CTRL/SHIFT ধরে রাখলে এটি করা যায়।"
 
 #: scenes/welcome/welcome.tscn
 msgid "Audio Clip Example"
@@ -1746,7 +1935,10 @@ msgid ""
 "between tracks can be done by holding SHIFT. Zooming in on the timeline can "
 "be done by holding CTRL and making the tracks bigger/smaller can be done "
 "with CTRL+SHIFT. "
-msgstr "স্ক্রল হুইল দিয়ে টাইমলাইনে চলাচল করা যায়, আর SHIFT ধরে স্ক্রল করলে ট্র্যাকগুলোর মধ্যে যাওয়া যায়। CTRL ধরে টাইমলাইনে জুম করা যায় এবং CTRL+SHIFT দিয়ে ট্র্যাক বড়/ছোট করা যায়। "
+msgstr ""
+"স্ক্রল হুইল দিয়ে টাইমলাইনে চলাচল করা যায়, আর SHIFT ধরে স্ক্রল করলে ট্র্যাকগুলোর মধ্যে "
+"যাওয়া যায়। CTRL ধরে টাইমলাইনে জুম করা যায় এবং CTRL+SHIFT দিয়ে ট্র্যাক বড়/ছোট "
+"করা যায়। "
 
 #: scenes/welcome/welcome.tscn
 msgid "Editing in GoZen"
@@ -1759,7 +1951,10 @@ msgid ""
 "more comfortable and the default position of those  shortcuts make it "
 "possible to keep your left hand on your keyboard and right hand on your "
 "mouse. Ergonomics are important."
-msgstr "মিনিমাল UI ও ফিচারের কারণে এডিটিং প্রক্রিয়া বেশ সহজ। এডিটিং আরামদায়ক করতে কিছু শর্টকাট জেনে রাখা ভালো। এই শর্টকাটগুলোর ডিফল্ট অবস্থান এমন যে বাম হাত কিবোর্ডে আর ডান হাত মাউসে রাখা যায়। আরামদায়ক ভঙ্গি গুরুত্বপূর্ণ।"
+msgstr ""
+"মিনিমাল UI ও ফিচারের কারণে এডিটিং প্রক্রিয়া বেশ সহজ। এডিটিং আরামদায়ক করতে কিছু "
+"শর্টকাট জেনে রাখা ভালো। এই শর্টকাটগুলোর ডিফল্ট অবস্থান এমন যে বাম হাত কিবোর্ডে আর "
+"ডান হাত মাউসে রাখা যায়। আরামদায়ক ভঙ্গি গুরুত্বপূর্ণ।"
 
 #: scenes/welcome/welcome.tscn
 msgid "Timeline mode shortcuts"
@@ -1770,7 +1965,10 @@ msgid ""
 "GoZen has 2 timeline modes. The default mode is for selecting/moving/... "
 "clips, the other mode cut clips where you clip. These modes can be toggled "
 "with shortcuts and is a fast way to edit your videos."
-msgstr "GoZen-এ ২টি টাইমলাইন মোড আছে। ডিফল্ট মোডটি ক্লিপ নির্বাচন/সরানো/... করার জন্য, অন্য মোডে যেখানে ক্লিক করবেন সেখানে ক্লিপ কাটা যায়। শর্টকাট দিয়ে মোড বদলানো যায়, যা দ্রুত ভিডিও এডিট করার একটি উপায়।"
+msgstr ""
+"GoZen-এ ২টি টাইমলাইন মোড আছে। ডিফল্ট মোডটি ক্লিপ নির্বাচন/সরানো/... করার জন্য, "
+"অন্য মোডে যেখানে ক্লিক করবেন সেখানে ক্লিপ কাটা যায়। শর্টকাট দিয়ে মোড বদলানো যায়, "
+"যা দ্রুত ভিডিও এডিট করার একটি উপায়।"
 
 #: scenes/welcome/welcome.tscn
 msgid "Select mode:"
@@ -1788,7 +1986,9 @@ msgstr "টাইমলাইন শর্টকাট"
 msgid ""
 "Everybody has their own editing style and shortcuts, feel free to adjust the "
 "shortcuts here. You can always change these later on in the settings menu."
-msgstr "প্রত্যেকের এডিটিং স্টাইল ও শর্টকাট আলাদা, তাই এখানে নিজের মতো শর্টকাট ঠিক করে নিন। পরে সেটিংস মেনু থেকেও এগুলো বদলাতে পারবেন।"
+msgstr ""
+"প্রত্যেকের এডিটিং স্টাইল ও শর্টকাট আলাদা, তাই এখানে নিজের মতো শর্টকাট ঠিক করে "
+"নিন। পরে সেটিংস মেনু থেকেও এগুলো বদলাতে পারবেন।"
 
 #: scenes/welcome/welcome.tscn
 msgid "Cut at playhead:"
@@ -1850,7 +2050,11 @@ msgid ""
 "clip's effects visible in the effects panel and from there you can click the "
 "button to add effects, or use the shortcut CTRL+A to show the popup for "
 "adding effects."
-msgstr "GoZen-এ ইফেক্ট ও ট্রানজিশন প্রায় একই রকম, এবং দুটোর সেটিংসই ইফেক্ট প্যানেল থেকে পাওয়া যায়। টেক্সট ও রঙের ক্লিপের সেটিংসের ক্ষেত্রেও তাই। টাইমলাইনে কোনো ক্লিপ নির্বাচন করলে তার ইফেক্টগুলো ইফেক্ট প্যানেলে দেখা যাবে। সেখান থেকে বোতামে ক্লিক করে বা CTRL+A শর্টকাটে ইফেক্ট যোগ করার পপআপ খুলতে পারবেন।"
+msgstr ""
+"GoZen-এ ইফেক্ট ও ট্রানজিশন প্রায় একই রকম, এবং দুটোর সেটিংসই ইফেক্ট প্যানেল থেকে "
+"পাওয়া যায়। টেক্সট ও রঙের ক্লিপের সেটিংসের ক্ষেত্রেও তাই। টাইমলাইনে কোনো ক্লিপ "
+"নির্বাচন করলে তার ইফেক্টগুলো ইফেক্ট প্যানেলে দেখা যাবে। সেখান থেকে বোতামে ক্লিক "
+"করে বা CTRL+A শর্টকাটে ইফেক্ট যোগ করার পপআপ খুলতে পারবেন।"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
@@ -1858,9 +2062,12 @@ msgid ""
 "make the fading handles appear. Because clips can both contain visuals and "
 "audio, we have 2 sets of handles: Top ones are for audio and the bottom ones "
 "are for visual fades."
-msgstr "ক্লিপের কোণার উপর মাউস রাখলে ফেড হ্যান্ডেল দেখা যাবে, সেগুলো দিয়ে ট্রানজিশন তৈরি করা যায়। ক্লিপে ভিজ্যুয়াল ও অডিও দুটোই থাকতে পারে বলে ২ সেট হ্যান্ডেল আছে: উপরেরগুলো অডিওর এবং নিচেরগুলো ভিজ্যুয়াল ফেডের জন্য।"
+msgstr ""
+"ক্লিপের কোণার উপর মাউস রাখলে ফেড হ্যান্ডেল দেখা যাবে, সেগুলো দিয়ে ট্রানজিশন তৈরি "
+"করা যায়। ক্লিপে ভিজ্যুয়াল ও অডিও দুটোই থাকতে পারে বলে ২ সেট হ্যান্ডেল আছে: "
+"উপরেরগুলো অডিওর এবং নিচেরগুলো ভিজ্যুয়াল ফেডের জন্য।"
 
-#: scenes/welcome/welcome.tscn scenes/settings_menu/settings_menu.gd:452
+#: scenes/welcome/welcome.tscn scenes/settings_menu/settings_menu.gd:456
 msgid "Keyframes"
 msgstr "কীফ্রেম"
 
@@ -1870,7 +2077,10 @@ msgid ""
 "has a keyframe it will automatically start recording changes which are made "
 "on time stamps where no keyframe has been made yet. Holding shift changes "
 "the keyframe type from Linear to Smooth."
-msgstr "প্রপার্টির পাশের ডায়মন্ড চেপে কীফ্রেম দেওয়া যায়। কোনো প্রপার্টিতে একবার কীফ্রেম দিলে, যেসব টাইম স্ট্যাম্পে এখনো কীফ্রেম নেই সেখানে করা পরিবর্তন স্বয়ংক্রিয়ভাবে রেকর্ড হতে থাকবে। Shift ধরে রাখলে কীফ্রেমের ধরন লিনিয়ার থেকে মসৃণ হয়।"
+msgstr ""
+"প্রপার্টির পাশের ডায়মন্ড চেপে কীফ্রেম দেওয়া যায়। কোনো প্রপার্টিতে একবার কীফ্রেম "
+"দিলে, যেসব টাইম স্ট্যাম্পে এখনো কীফ্রেম নেই সেখানে করা পরিবর্তন স্বয়ংক্রিয়ভাবে "
+"রেকর্ড হতে থাকবে। Shift ধরে রাখলে কীফ্রেমের ধরন লিনিয়ার থেকে মসৃণ হয়।"
 
 #: scenes/welcome/welcome.tscn
 msgid "Default keyframe type:"
@@ -1886,7 +2096,10 @@ msgid ""
 "drag and drop into the editor. As for text and colors, those are also files "
 "but have to be created inside of the editor by pressing the file icon in the "
 "top right corner of the file panel."
-msgstr "আমাদের আছে ভিডিও, সিন, অডিও ও ইমেজ ফাইল। এগুলো টেনে এনে এডিটরে ছাড়া যায়। টেক্সট ও রঙও ফাইল, তবে সেগুলো ফাইল প্যানেলের উপরের ডান কোণার ফাইল আইকন চেপে এডিটরের ভেতরেই তৈরি করতে হয়।"
+msgstr ""
+"আমাদের আছে ভিডিও, সিন, অডিও ও ইমেজ ফাইল। এগুলো টেনে এনে এডিটরে ছাড়া যায়। "
+"টেক্সট ও রঙও ফাইল, তবে সেগুলো ফাইল প্যানেলের উপরের ডান কোণার ফাইল আইকন চেপে "
+"এডিটরের ভেতরেই তৈরি করতে হয়।"
 
 #: scenes/welcome/welcome.tscn
 msgid "Rendering your videos"
@@ -1897,7 +2110,9 @@ msgid ""
 "Probably the most important part besides being able to edit videos is "
 "rendering them. There are pre-made render profiles to choose from, but you "
 "can of course make your own as well."
-msgstr "ভিডিও এডিট করতে পারার পাশাপাশি সম্ভবত সবচেয়ে গুরুত্বপূর্ণ হলো তা রেন্ডার করা। বেছে নেওয়ার জন্য তৈরি রেন্ডার প্রোফাইল আছে, তবে নিজের প্রোফাইলও বানাতে পারেন।"
+msgstr ""
+"ভিডিও এডিট করতে পারার পাশাপাশি সম্ভবত সবচেয়ে গুরুত্বপূর্ণ হলো তা রেন্ডার করা। বেছে "
+"নেওয়ার জন্য তৈরি রেন্ডার প্রোফাইল আছে, তবে নিজের প্রোফাইলও বানাতে পারেন।"
 
 #: scenes/welcome/welcome.tscn
 msgid "Default render profile:"
@@ -1907,7 +2122,9 @@ msgstr "ডিফল্ট রেন্ডার প্রোফাইল:"
 msgid ""
 "Want to just render out a region? Use the region shortcuts to easily define "
 "which part of your project which you want to export."
-msgstr "শুধু একটি অঞ্চল রেন্ডার করতে চান? প্রজেক্টের কোন অংশ এক্সপোর্ট করবেন তা সহজে ঠিক করতে রিজিয়ন শর্টকাট ব্যবহার করুন।"
+msgstr ""
+"শুধু একটি অঞ্চল রেন্ডার করতে চান? প্রজেক্টের কোন অংশ এক্সপোর্ট করবেন তা সহজে ঠিক "
+"করতে রিজিয়ন শর্টকাট ব্যবহার করুন।"
 
 #: scenes/welcome/welcome.tscn
 msgid "Region in:"
@@ -1928,7 +2145,11 @@ msgid ""
 "way you want, but if you aren't certain what these values do, it's best to "
 "stick with the default render profiles to avoid long rendering times and/or "
 "giant file sizes."
-msgstr "কোন রেন্ডার সেটিংস বেছে নিচ্ছেন তার উপর রেন্ডারিং গতি অনেক ভিন্ন হতে পারে। পছন্দমতো ভিডিও এক্সপোর্টের জন্য আমরা রেন্ডার সেটিংস উন্মুক্ত রেখেছি। তবে এসব মান কী করে তা নিশ্চিত না হলে ডিফল্ট রেন্ডার প্রোফাইল ব্যবহার করাই ভালো, এতে দীর্ঘ রেন্ডার সময় ও বিশাল ফাইল সাইজ এড়ানো যাবে।"
+msgstr ""
+"কোন রেন্ডার সেটিংস বেছে নিচ্ছেন তার উপর রেন্ডারিং গতি অনেক ভিন্ন হতে পারে। "
+"পছন্দমতো ভিডিও এক্সপোর্টের জন্য আমরা রেন্ডার সেটিংস উন্মুক্ত রেখেছি। তবে এসব মান কী "
+"করে তা নিশ্চিত না হলে ডিফল্ট রেন্ডার প্রোফাইল ব্যবহার করাই ভালো, এতে দীর্ঘ রেন্ডার "
+"সময় ও বিশাল ফাইল সাইজ এড়ানো যাবে।"
 
 #: scenes/welcome/welcome.tscn
 msgid "Modularity in GoZen"
@@ -1940,25 +2161,21 @@ msgid ""
 "functionality to the editor, or maybe you want some nice shiny effects, or "
 "there's a specific transition you want for your project? You can do that "
 "with modules."
-msgstr "মডিউল দিয়ে এডিটরের ক্ষমতা বাড়ানো যায়। বাড়তি ফিচারের জন্য অতিরিক্ত প্যানেল, সুন্দর ঝকঝকে ইফেক্ট, কিংবা প্রজেক্টের জন্য বিশেষ কোনো ট্রানজিশন চান? মডিউল দিয়ে তা করতে পারবেন।"
+msgstr ""
+"মডিউল দিয়ে এডিটরের ক্ষমতা বাড়ানো যায়। বাড়তি ফিচারের জন্য অতিরিক্ত প্যানেল, সুন্দর "
+"ঝকঝকে ইফেক্ট, কিংবা প্রজেক্টের জন্য বিশেষ কোনো ট্রানজিশন চান? মডিউল দিয়ে তা করতে "
+"পারবেন।"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
 "To add modules you can click \"Preferences\" in the menu bar and click on "
 "\"Module manager\"."
-msgstr "মডিউল যোগ করতে মেনু বারে \"পছন্দ\"-এ ক্লিক করে \"মডিউল ম্যানেজার\"-এ ক্লিক করুন।"
-
-#: scenes/welcome/welcome.tscn
-msgid "Coming soon!"
-msgstr "শীঘ্রই আসছে!"
+msgstr ""
+"মডিউল যোগ করতে মেনু বারে \"পছন্দ\"-এ ক্লিক করে \"মডিউল ম্যানেজার\"-এ ক্লিক করুন।"
 
 #: scenes/welcome/welcome.tscn
 msgid "GoZen Modules"
 msgstr "GoZen মডিউল"
-
-#: scenes/welcome/welcome.tscn
-msgid "Steam workshop"
-msgstr "Steam ওয়ার্কশপ"
 
 #: scenes/welcome/welcome.tscn
 msgid "Custom Scene files"
@@ -1970,7 +2187,11 @@ msgid ""
 "while GoZen Scenes (*.gzscene) are Godot scenes which can be used directly "
 "in the timeline as visual clips/files. For creating these files, a bit of "
 "development is needed inside a custom Godot project."
-msgstr "মডিউল (*.gzmodule) এডিটরে পরিবর্তন আনে ও নতুন ফিচার যোগ করে। আর GoZen সিন (*.gzscene) হলো Godot সিন, যা টাইমলাইনে সরাসরি ভিজ্যুয়াল ক্লিপ/ফাইল হিসেবে ব্যবহার করা যায়। এসব ফাইল তৈরি করতে একটি কাস্টম Godot প্রজেক্টে কিছুটা ডেভেলপমেন্টের কাজ করতে হয়।"
+msgstr ""
+"মডিউল (*.gzmodule) এডিটরে পরিবর্তন আনে ও নতুন ফিচার যোগ করে। আর GoZen সিন "
+"(*.gzscene) হলো Godot সিন, যা টাইমলাইনে সরাসরি ভিজ্যুয়াল ক্লিপ/ফাইল হিসেবে "
+"ব্যবহার করা যায়। এসব ফাইল তৈরি করতে একটি কাস্টম Godot প্রজেক্টে কিছুটা "
+"ডেভেলপমেন্টের কাজ করতে হয়।"
 
 #: scenes/welcome/welcome.tscn
 msgid "Scene/module template"
@@ -1989,13 +2210,21 @@ msgid ""
 "\n"
 "To quickly switch between workspaces you can use CTRL+Enter, this will move "
 "you to the next workspace."
-msgstr "GoZen-এর ওয়ার্কস্পেস হলো উপরের ডান কোণার বিভিন্ন ট্যাব। ডিফল্ট দুটি হলো \"সম্পাদনা\" ও \"রেন্ডার\"। আরও ওয়ার্কস্পেস তৈরি করতে পারেন, আর মেনু বারের \"ভিউ\" ট্যাব থেকে প্রতিটি ট্যাবে কোন প্যানেল দেখা যাবে তা বেছে নিতে ও নতুন ওয়ার্কস্পেস বানাতে পারেন।\n\nদ্রুত ওয়ার্কস্পেস বদলাতে CTRL+Enter চাপুন, এতে পরের ওয়ার্কস্পেসে চলে যাবেন।"
+msgstr ""
+"GoZen-এর ওয়ার্কস্পেস হলো উপরের ডান কোণার বিভিন্ন ট্যাব। ডিফল্ট দুটি হলো "
+"\"সম্পাদনা\" ও \"রেন্ডার\"। আরও ওয়ার্কস্পেস তৈরি করতে পারেন, আর মেনু বারের "
+"\"ভিউ\" ট্যাব থেকে প্রতিটি ট্যাবে কোন প্যানেল দেখা যাবে তা বেছে নিতে ও নতুন "
+"ওয়ার্কস্পেস বানাতে পারেন।\n"
+"\n"
+"দ্রুত ওয়ার্কস্পেস বদলাতে CTRL+Enter চাপুন, এতে পরের ওয়ার্কস্পেসে চলে যাবেন।"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
 "Here are a few common settings you might want to adjust before you get "
 "started. You can always change these later in Preferences -> Editor Settings."
-msgstr "শুরু করার আগে নিচের কয়েকটি সাধারণ সেটিং ঠিক করে নিতে পারেন। পরে যেকোনো সময় পছন্দ -> এডিটর সেটিংস থেকে বদলাতে পারবেন।"
+msgstr ""
+"শুরু করার আগে নিচের কয়েকটি সাধারণ সেটিং ঠিক করে নিতে পারেন। পরে যেকোনো সময় "
+"পছন্দ -> এডিটর সেটিংস থেকে বদলাতে পারবেন।"
 
 #: scenes/welcome/welcome.tscn
 msgid "Auto save:"
@@ -2015,7 +2244,10 @@ msgid ""
 "following settings. Quick creation of projects can be done by pressing "
 "outside of the start screen or by clicking the 2 icons next to the \"Create "
 "project\" button on the start screen."
-msgstr "GoZen-এ দ্রুত নতুন প্রজেক্ট তৈরি করা যায়, সেসব প্রজেক্টে নিচের সেটিংস ব্যবহৃত হবে। স্টার্ট স্ক্রিনের বাইরে ক্লিক করে, অথবা স্টার্ট স্ক্রিনের \"প্রজেক্ট তৈরি করুন\" বোতামের পাশের ২টি আইকনে ক্লিক করে দ্রুত প্রজেক্ট তৈরি করা যায়।"
+msgstr ""
+"GoZen-এ দ্রুত নতুন প্রজেক্ট তৈরি করা যায়, সেসব প্রজেক্টে নিচের সেটিংস ব্যবহৃত হবে। "
+"স্টার্ট স্ক্রিনের বাইরে ক্লিক করে, অথবা স্টার্ট স্ক্রিনের \"প্রজেক্ট তৈরি করুন\" বোতামের "
+"পাশের ২টি আইকনে ক্লিক করে দ্রুত প্রজেক্ট তৈরি করা যায়।"
 
 #: scenes/welcome/welcome.tscn
 msgid "Resolution:"
@@ -2029,35 +2261,35 @@ msgstr "ফ্রেমরেট:"
 msgid "Full version only!"
 msgstr "শুধু পূর্ণ সংস্করণে!"
 
-#: scenes/welcome/welcome.gd:161
+#: scenes/welcome/welcome.gd:164
 msgid "Keep Audio & Video linked"
 msgstr "অডিও ও ভিডিও লিংক করে রাখুন"
 
-#: scenes/welcome/welcome.gd:163
+#: scenes/welcome/welcome.gd:166
 msgid "Always split Audio to a new track"
 msgstr "সবসময় অডিও নতুন ট্র্যাকে আলাদা করুন"
 
-#: scenes/welcome/welcome.gd:172
+#: scenes/welcome/welcome.gd:175
 msgid "Off"
 msgstr "বন্ধ"
 
-#: scenes/welcome/welcome.gd:174
+#: scenes/welcome/welcome.gd:177
 msgid "Minimal"
 msgstr "মিনিমাল"
 
-#: scenes/welcome/welcome.gd:176
+#: scenes/welcome/welcome.gd:179
 msgid "Continuous"
 msgstr "ধারাবাহিক"
 
-#: scenes/welcome/welcome.gd:196 scenes/settings_menu/settings_menu.gd:1095
+#: scenes/welcome/welcome.gd:199 scenes/settings_menu/settings_menu.gd:1100
 msgid "Press any key..."
 msgstr "যেকোনো কী চাপুন..."
 
-#: scenes/welcome/welcome.gd:246
+#: scenes/welcome/welcome.gd:249
 msgid "Seek Playhead"
 msgstr "প্লেহেড সরান"
 
-#: scenes/welcome/welcome.gd:248
+#: scenes/welcome/welcome.gd:251
 msgid "Clear Selection"
 msgstr "সিলেকশন বাতিল করুন"
 
@@ -2097,14 +2329,33 @@ msgstr "বিবরণ"
 msgid "Actions"
 msgstr "অ্যাকশন"
 
-#: scenes/modules_popup/modules_popup.gd:84
+#: scenes/modules_popup/modules_popup.gd:33
+#, fuzzy
+msgid "Browse Workshop"
+msgstr "Steam ওয়ার্কশপ"
+
+#: scenes/modules_popup/modules_popup.gd:96
+#, fuzzy
+msgid "Unsubscribe & Delete Module"
+msgstr "মডিউল মুছুন"
+
+#: scenes/modules_popup/modules_popup.gd:96
 msgid "Delete Module"
 msgstr "মডিউল মুছুন"
 
-#: scenes/modules_popup/modules_popup.gd:109
+#: scenes/modules_popup/modules_popup.gd:122
 #: scenes/modules_popup/modules_popup.tscn
 msgid "Install Module"
 msgstr "মডিউল ইনস্টল করুন"
+
+#: scenes/modules_popup/modules_popup.gd:124
+#, fuzzy
+msgid "GoZen Module"
+msgstr "GoZen মডিউল"
+
+#: scenes/modules_popup/modules_popup.gd:146
+msgid "Failed to install module. Check logs for details."
+msgstr ""
 
 #: scenes/modules_popup/modules_popup.tscn
 msgid "Module Manager"
@@ -2147,7 +2398,9 @@ msgstr "বিদ্যমান ক্লিপগুলো আপডেট ক
 msgid ""
 "This file is currently used by '%d' clip(s).\n"
 "Do you want to apply the audio replacement to all existing clips?"
-msgstr "এই ফাইলটি বর্তমানে '%d'টি ক্লিপে ব্যবহৃত হচ্ছে।\nআপনি কি সব বিদ্যমান ক্লিপে অডিও প্রতিস্থাপন প্রয়োগ করতে চান?"
+msgstr ""
+"এই ফাইলটি বর্তমানে '%d'টি ক্লিপে ব্যবহৃত হচ্ছে।\n"
+"আপনি কি সব বিদ্যমান ক্লিপে অডিও প্রতিস্থাপন প্রয়োগ করতে চান?"
 
 #: scenes/replace_audio_popup/update_audio_files_popup/update_audio_files_popup.tscn
 msgid "Apply to file only"
@@ -2183,7 +2436,9 @@ msgstr "মডিউল নিরাপত্তা যাচাই"
 msgid ""
 "I agree that I have checked the following warnings of the module and that "
 "GoZen is not responsible for damages and issues which this module can cause."
-msgstr "আমি মডিউলটির নিচের সতর্কবার্তাগুলো যাচাই করেছি এবং সম্মত যে এই মডিউলের কারণে কোনো ক্ষতি বা সমস্যা হলে GoZen দায়ী নয়।"
+msgstr ""
+"আমি মডিউলটির নিচের সতর্কবার্তাগুলো যাচাই করেছি এবং সম্মত যে এই মডিউলের কারণে "
+"কোনো ক্ষতি বা সমস্যা হলে GoZen দায়ী নয়।"
 
 #: scenes/change_speed_popup/change_speed.tscn
 msgid "Speed:"
@@ -2257,7 +2512,7 @@ msgid "Editor"
 msgstr "এডিটর"
 
 #: scenes/settings_menu/settings_menu.gd:130
-#: scenes/settings_menu/settings_menu.gd:468
+#: scenes/settings_menu/settings_menu.gd:472
 msgid "Shortcuts"
 msgstr "শর্টকাট"
 
@@ -2269,384 +2524,399 @@ msgstr "কোর মডিউল"
 msgid "User modules"
 msgstr "ইউজার মডিউল"
 
-#: scenes/settings_menu/settings_menu.gd:220
+#: scenes/settings_menu/settings_menu.gd:224
 msgid "Marker one"
 msgstr "মার্কার এক"
 
-#: scenes/settings_menu/settings_menu.gd:220
+#: scenes/settings_menu/settings_menu.gd:224
 msgid "Marker two"
 msgstr "মার্কার দুই"
 
-#: scenes/settings_menu/settings_menu.gd:220
+#: scenes/settings_menu/settings_menu.gd:224
 msgid "Marker three"
 msgstr "মার্কার তিন"
 
-#: scenes/settings_menu/settings_menu.gd:221
+#: scenes/settings_menu/settings_menu.gd:225
 msgid "Marker four"
 msgstr "মার্কার চার"
 
-#: scenes/settings_menu/settings_menu.gd:221
+#: scenes/settings_menu/settings_menu.gd:225
 msgid "Marker five"
 msgstr "মার্কার পাঁচ"
 
-#: scenes/settings_menu/settings_menu.gd:231
+#: scenes/settings_menu/settings_menu.gd:235
 msgid "Display"
 msgstr "ডিসপ্লে"
 
-#: scenes/settings_menu/settings_menu.gd:239
+#: scenes/settings_menu/settings_menu.gd:243
 msgid "Display scale"
 msgstr "ডিসপ্লে স্কেল"
 
-#: scenes/settings_menu/settings_menu.gd:250
+#: scenes/settings_menu/settings_menu.gd:254
 msgid "Editor theme"
 msgstr "এডিটর থিম"
 
-#: scenes/settings_menu/settings_menu.gd:260
+#: scenes/settings_menu/settings_menu.gd:264
 msgid "Show menu bar"
 msgstr "মেনু বার দেখান"
 
-#: scenes/settings_menu/settings_menu.gd:265
+#: scenes/settings_menu/settings_menu.gd:269
 msgid "Show safe areas on startup"
 msgstr "চালুর সময় সেফ এরিয়া দেখান"
 
-#: scenes/settings_menu/settings_menu.gd:270
+#: scenes/settings_menu/settings_menu.gd:274
 msgid "Audio waveforms"
 msgstr "অডিও ওয়েভফর্ম"
 
-#: scenes/settings_menu/settings_menu.gd:271
+#: scenes/settings_menu/settings_menu.gd:275
 msgid "Waveform style"
 msgstr "ওয়েভফর্মের স্টাইল"
 
-#: scenes/settings_menu/settings_menu.gd:278
+#: scenes/settings_menu/settings_menu.gd:282
 msgid "Waveform amplifier"
 msgstr "ওয়েভফর্ম অ্যামপ্লিফায়ার"
 
-#: scenes/settings_menu/settings_menu.gd:285
+#: scenes/settings_menu/settings_menu.gd:289
 msgid ""
 "Sometimes the waveforms aren't very clear due to audio levels being too low, "
 "with this setting you can adjust their intensity"
-msgstr "অডিও লেভেল খুব কম হলে কখনো কখনো ওয়েভফর্ম স্পষ্ট দেখা যায় না, এই সেটিং দিয়ে এর তীব্রতা সমন্বয় করতে পারবেন"
+msgstr ""
+"অডিও লেভেল খুব কম হলে কখনো কখনো ওয়েভফর্ম স্পষ্ট দেখা যায় না, এই সেটিং দিয়ে এর "
+"তীব্রতা সমন্বয় করতে পারবেন"
 
-#: scenes/settings_menu/settings_menu.gd:286
+#: scenes/settings_menu/settings_menu.gd:290
 msgid "Dialogs"
 msgstr "ডায়ালগ"
 
-#: scenes/settings_menu/settings_menu.gd:287
+#: scenes/settings_menu/settings_menu.gd:291
 msgid "Panel tabs position"
 msgstr "প্যানেল ট্যাবের অবস্থান"
 
-#: scenes/settings_menu/settings_menu.gd:297
+#: scenes/settings_menu/settings_menu.gd:301
 msgid "Video Decoding"
 msgstr "ভিডিও ডিকোডিং"
 
-#: scenes/settings_menu/settings_menu.gd:298
+#: scenes/settings_menu/settings_menu.gd:302
 msgid "Smart Seek Threshold"
 msgstr "স্মার্ট সিক থ্রেশহোল্ড"
 
-#: scenes/settings_menu/settings_menu.gd:305
+#: scenes/settings_menu/settings_menu.gd:309
 msgid ""
 "Defines how many frames the decoder will sequentially read ahead instead of "
 "performing a full seek operation. Higher values prevent lag during short "
 "jumps but use more CPU."
-msgstr "পুরো সিক করার বদলে ডিকোডার কতগুলো ফ্রেম পরপর আগাম পড়বে তা নির্ধারণ করে। বেশি মান ছোট জাম্পে ল্যাগ কমায়, তবে CPU বেশি ব্যবহার করে।"
+msgstr ""
+"পুরো সিক করার বদলে ডিকোডার কতগুলো ফ্রেম পরপর আগাম পড়বে তা নির্ধারণ করে। বেশি মান "
+"ছোট জাম্পে ল্যাগ কমায়, তবে CPU বেশি ব্যবহার করে।"
 
-#: scenes/settings_menu/settings_menu.gd:306
+#: scenes/settings_menu/settings_menu.gd:310
 msgid "Video Cache Size"
 msgstr "ভিডিও ক্যাশ সাইজ"
 
-#: scenes/settings_menu/settings_menu.gd:313
+#: scenes/settings_menu/settings_menu.gd:317
 msgid ""
 "The maximum number of decoded frames to keep in RAM. Higher values enable "
 "smoother backward seeking and scrubbing but increase memory usage."
-msgstr "RAM-এ সর্বোচ্চ যতগুলো ডিকোড করা ফ্রেম রাখা হবে। বেশি মান পেছনের দিকে সিকিং ও স্ক্রাবিং মসৃণ করে, তবে মেমোরি ব্যবহার বাড়ায়।"
+msgstr ""
+"RAM-এ সর্বোচ্চ যতগুলো ডিকোড করা ফ্রেম রাখা হবে। বেশি মান পেছনের দিকে সিকিং ও "
+"স্ক্রাবিং মসৃণ করে, তবে মেমোরি ব্যবহার বাড়ায়।"
 
-#: scenes/settings_menu/settings_menu.gd:314
+#: scenes/settings_menu/settings_menu.gd:318
 msgid "Fast Scrubbing"
 msgstr "দ্রুত স্ক্রাবিং"
 
-#: scenes/settings_menu/settings_menu.gd:319
+#: scenes/settings_menu/settings_menu.gd:323
 msgid ""
 "Show nearest keyframe previews while dragging the playhead, then refine to "
 "the exact frame when pausing or releasing. Disable for exact frames while "
 "dragging."
-msgstr "প্লেহেড টানার সময় নিকটতম কীফ্রেমের প্রিভিউ দেখায়, তারপর থামলে বা ছেড়ে দিলে সঠিক ফ্রেম দেখায়। টানার সময় সঠিক ফ্রেম দেখতে এটি বন্ধ করুন।"
+msgstr ""
+"প্লেহেড টানার সময় নিকটতম কীফ্রেমের প্রিভিউ দেখায়, তারপর থামলে বা ছেড়ে দিলে সঠিক "
+"ফ্রেম দেখায়। টানার সময় সঠিক ফ্রেম দেখতে এটি বন্ধ করুন।"
 
-#: scenes/settings_menu/settings_menu.gd:324
+#: scenes/settings_menu/settings_menu.gd:328
 msgid "Decoder Threads"
 msgstr "ডিকোডার থ্রেড"
 
-#: scenes/settings_menu/settings_menu.gd:331
+#: scenes/settings_menu/settings_menu.gd:335
 msgid ""
 "Number of threads to use for video decoding. 0 means automatic, putting this "
 "too high makes memory usage too high which can cause your system to crash."
-msgstr "ভিডিও ডিকোডিংয়ে ব্যবহৃত থ্রেডের সংখ্যা। ০ মানে স্বয়ংক্রিয়। খুব বেশি রাখলে মেমোরি ব্যবহার অতিরিক্ত বেড়ে সিস্টেম ক্র্যাশ করতে পারে।"
+msgstr ""
+"ভিডিও ডিকোডিংয়ে ব্যবহৃত থ্রেডের সংখ্যা। ০ মানে স্বয়ংক্রিয়। খুব বেশি রাখলে মেমোরি "
+"ব্যবহার অতিরিক্ত বেড়ে সিস্টেম ক্র্যাশ করতে পারে।"
 
-#: scenes/settings_menu/settings_menu.gd:332
+#: scenes/settings_menu/settings_menu.gd:336
 msgid "Use proxies"
 msgstr "প্রক্সি ব্যবহার করুন"
 
-#: scenes/settings_menu/settings_menu.gd:337
+#: scenes/settings_menu/settings_menu.gd:341
 msgid "Automatically generate proxies"
 msgstr "স্বয়ংক্রিয়ভাবে প্রক্সি তৈরি করুন"
 
-#: scenes/settings_menu/settings_menu.gd:342
+#: scenes/settings_menu/settings_menu.gd:346
 msgid ""
 "Automatically generate proxy files for all video's when they are loaded."
 msgstr "ভিডিও লোড হলে সব ভিডিওর জন্য স্বয়ংক্রিয়ভাবে প্রক্সি ফাইল তৈরি করুন।"
 
-#: scenes/settings_menu/settings_menu.gd:343
+#: scenes/settings_menu/settings_menu.gd:347
 msgid "Proxies save path"
 msgstr "প্রক্সি সেভ করার পাথ"
 
-#: scenes/settings_menu/settings_menu.gd:348
+#: scenes/settings_menu/settings_menu.gd:352
 msgid ""
 "Changing this setting should be done with a path which points to an already "
 "existing folder. All previously made proxy clips will need to be generated "
 "again and deleted manually from the previous folder."
-msgstr "এই সেটিং বদলাতে হলে আগে থেকে বিদ্যমান কোনো ফোল্ডারের পাথ দিন। আগের সব প্রক্সি ক্লিপ আবার তৈরি করতে হবে এবং আগের ফোল্ডার থেকে হাতে মুছতে হবে।"
+msgstr ""
+"এই সেটিং বদলাতে হলে আগে থেকে বিদ্যমান কোনো ফোল্ডারের পাথ দিন। আগের সব প্রক্সি "
+"ক্লিপ আবার তৈরি করতে হবে এবং আগের ফোল্ডার থেকে হাতে মুছতে হবে।"
 
-#: scenes/settings_menu/settings_menu.gd:352
+#: scenes/settings_menu/settings_menu.gd:356
 msgid "Cache Management"
 msgstr "ক্যাশ ব্যবস্থাপনা"
 
-#: scenes/settings_menu/settings_menu.gd:353
+#: scenes/settings_menu/settings_menu.gd:357
 msgid "Waveforms"
 msgstr "ওয়েভফর্ম"
 
-#: scenes/settings_menu/settings_menu.gd:355
+#: scenes/settings_menu/settings_menu.gd:359
 msgid "File thumbnails"
 msgstr "ফাইল থাম্বনেইল"
 
-#: scenes/settings_menu/settings_menu.gd:357
+#: scenes/settings_menu/settings_menu.gd:361
 msgid "Project thumbnails"
 msgstr "প্রজেক্ট থাম্বনেইল"
 
-#: scenes/settings_menu/settings_menu.gd:359
+#: scenes/settings_menu/settings_menu.gd:363
 msgid "Proxies"
 msgstr "প্রক্সি"
 
-#: scenes/settings_menu/settings_menu.gd:365
+#: scenes/settings_menu/settings_menu.gd:369
 msgid "Auto save"
 msgstr "অটো সেভ"
 
-#: scenes/settings_menu/settings_menu.gd:374
+#: scenes/settings_menu/settings_menu.gd:378
 msgid "Auto update modules"
 msgstr "মডিউল অটো আপডেট"
 
-#: scenes/settings_menu/settings_menu.gd:379
+#: scenes/settings_menu/settings_menu.gd:383
 msgid ""
 "Automatically check for updates to installed modules when refocusing the "
 "editor."
 msgstr "এডিটরে ফিরে এলে ইনস্টল করা মডিউলের আপডেট স্বয়ংক্রিয়ভাবে যাচাই করুন।"
 
-#: scenes/settings_menu/settings_menu.gd:383
-#: scenes/settings_menu/settings_menu.gd:595
-#: scenes/settings_menu/settings_menu.gd:596
+#: scenes/settings_menu/settings_menu.gd:387
+#: scenes/settings_menu/settings_menu.gd:600
+#: scenes/settings_menu/settings_menu.gd:601
 msgid "Appearance"
 msgstr "চেহারা"
 
-#: scenes/settings_menu/settings_menu.gd:385
+#: scenes/settings_menu/settings_menu.gd:389
 msgid "Defaults"
 msgstr "ডিফল্টসমূহ"
 
-#: scenes/settings_menu/settings_menu.gd:386
+#: scenes/settings_menu/settings_menu.gd:390
 msgid "Paths"
 msgstr "পাথ"
 
-#: scenes/settings_menu/settings_menu.gd:387
+#: scenes/settings_menu/settings_menu.gd:391
 msgid "Default project path"
 msgstr "ডিফল্ট প্রজেক্ট পাথ"
 
-#: scenes/settings_menu/settings_menu.gd:392
+#: scenes/settings_menu/settings_menu.gd:396
 msgid "The default directory where new projects are created."
 msgstr "যে ডিফল্ট ডিরেক্টরিতে নতুন প্রজেক্ট তৈরি হবে।"
 
-#: scenes/settings_menu/settings_menu.gd:393
+#: scenes/settings_menu/settings_menu.gd:397
 msgid "Default durations"
 msgstr "ডিফল্ট সময়কাল"
 
-#: scenes/settings_menu/settings_menu.gd:394
+#: scenes/settings_menu/settings_menu.gd:398
 msgid "Default image duration"
 msgstr "ডিফল্ট ইমেজের সময়কাল"
 
-#: scenes/settings_menu/settings_menu.gd:401
-#: scenes/settings_menu/settings_menu.gd:409
-#: scenes/settings_menu/settings_menu.gd:417
+#: scenes/settings_menu/settings_menu.gd:405
+#: scenes/settings_menu/settings_menu.gd:413
+#: scenes/settings_menu/settings_menu.gd:421
 msgid "Duration in frames per second."
 msgstr "ফ্রেম হিসেবে সময়কাল।"
 
-#: scenes/settings_menu/settings_menu.gd:402
+#: scenes/settings_menu/settings_menu.gd:406
 msgid "Default color duration"
 msgstr "ডিফল্ট রঙের সময়কাল"
 
-#: scenes/settings_menu/settings_menu.gd:410
+#: scenes/settings_menu/settings_menu.gd:414
 msgid "Default text duration"
 msgstr "ডিফল্ট টেক্সটের সময়কাল"
 
-#: scenes/settings_menu/settings_menu.gd:418
-#: scenes/settings_menu/settings_menu.gd:581
+#: scenes/settings_menu/settings_menu.gd:422
+#: scenes/settings_menu/settings_menu.gd:586
 msgid "Project resolution"
 msgstr "প্রজেক্ট রেজোলিউশন"
 
-#: scenes/settings_menu/settings_menu.gd:423
-#: scenes/settings_menu/settings_menu.gd:586
+#: scenes/settings_menu/settings_menu.gd:427
+#: scenes/settings_menu/settings_menu.gd:591
 msgid "Project frame-rate"
 msgstr "প্রজেক্ট ফ্রেম-রেট"
 
-#: scenes/settings_menu/settings_menu.gd:429
+#: scenes/settings_menu/settings_menu.gd:433
 msgid "Quick create project options"
 msgstr "দ্রুত প্রজেক্ট তৈরির অপশন"
 
-#: scenes/settings_menu/settings_menu.gd:430
+#: scenes/settings_menu/settings_menu.gd:434
 msgid "Horizontal resolution"
 msgstr "অনুভূমিক রেজোলিউশন"
 
-#: scenes/settings_menu/settings_menu.gd:435
+#: scenes/settings_menu/settings_menu.gd:439
 msgid "Horizontal framerate"
 msgstr "অনুভূমিক ফ্রেমরেট"
 
-#: scenes/settings_menu/settings_menu.gd:441
+#: scenes/settings_menu/settings_menu.gd:445
 msgid "Vertical resolution"
 msgstr "উল্লম্ব রেজোলিউশন"
 
-#: scenes/settings_menu/settings_menu.gd:446
+#: scenes/settings_menu/settings_menu.gd:450
 msgid "Vertical framerate"
 msgstr "উল্লম্ব ফ্রেমরেট"
 
-#: scenes/settings_menu/settings_menu.gd:453
+#: scenes/settings_menu/settings_menu.gd:457
 msgid "Default keyframe type"
 msgstr "ডিফল্ট কীফ্রেমের ধরন"
 
-#: scenes/settings_menu/settings_menu.gd:462
+#: scenes/settings_menu/settings_menu.gd:466
 msgid "Performance"
 msgstr "পারফরম্যান্স"
 
-#: scenes/settings_menu/settings_menu.gd:469
+#: scenes/settings_menu/settings_menu.gd:473
 msgid "Cache"
 msgstr "ক্যাশ"
 
-#: scenes/settings_menu/settings_menu.gd:580
+#: scenes/settings_menu/settings_menu.gd:585
 msgid "Video settings"
 msgstr "ভিডিও সেটিংস"
 
-#: scenes/settings_menu/settings_menu.gd:593
+#: scenes/settings_menu/settings_menu.gd:598
 msgid "Project framerate (fps)."
 msgstr "প্রজেক্ট ফ্রেমরেট (fps)।"
 
-#: scenes/settings_menu/settings_menu.gd:597
+#: scenes/settings_menu/settings_menu.gd:602
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Background color"
 msgstr "ব্যাকগ্রাউন্ডের রঙ"
 
-#: scenes/settings_menu/settings_menu.gd:602
+#: scenes/settings_menu/settings_menu.gd:607
 msgid "The background color when no clips are displayed."
 msgstr "কোনো ক্লিপ না দেখালে ব্যাকগ্রাউন্ডের রঙ।"
 
-#: scenes/settings_menu/settings_menu.gd:629
+#: scenes/settings_menu/settings_menu.gd:634
 msgid "Reset to default"
 msgstr "ডিফল্টে রিসেট করুন"
 
-#: scenes/settings_menu/settings_menu.gd:853
+#: scenes/settings_menu/settings_menu.gd:858
 msgid "Project & Workspace"
 msgstr "প্রজেক্ট ও ওয়ার্কস্পেস"
 
-#: scenes/settings_menu/settings_menu.gd:868
+#: scenes/settings_menu/settings_menu.gd:873
 msgid "Playback & Navigation"
 msgstr "প্লেব্যাক ও নেভিগেশন"
 
-#: scenes/settings_menu/settings_menu.gd:881
+#: scenes/settings_menu/settings_menu.gd:886
 msgid "Timeline & View"
 msgstr "টাইমলাইন ও ভিউ"
 
-#: scenes/settings_menu/settings_menu.gd:898
+#: scenes/settings_menu/settings_menu.gd:903
 msgid "Clips & Editing"
 msgstr "ক্লিপ ও এডিটিং"
 
-#: scenes/settings_menu/settings_menu.gd:919
+#: scenes/settings_menu/settings_menu.gd:924
 msgid "Files & Effects"
 msgstr "ফাইল ও ইফেক্ট"
 
-#: scenes/settings_menu/settings_menu.gd:927
+#: scenes/settings_menu/settings_menu.gd:932
 msgid "Debug"
 msgstr "ডিবাগ"
 
-#: scenes/settings_menu/settings_menu.gd:958
+#: scenes/settings_menu/settings_menu.gd:963
 msgid "Other"
 msgstr "অন্যান্য"
 
-#: scenes/settings_menu/settings_menu.gd:998
+#: scenes/settings_menu/settings_menu.gd:1003
 msgid ""
 "Left-click to assign shortcut.\n"
 "Right-click to clear.\n"
 "Esc to cancel the input."
-msgstr "শর্টকাট নির্ধারণ করতে বাম-ক্লিক করুন।\nমুছতে রাইট-ক্লিক করুন।\nইনপুট বাতিল করতে Esc চাপুন।"
+msgstr ""
+"শর্টকাট নির্ধারণ করতে বাম-ক্লিক করুন।\n"
+"মুছতে রাইট-ক্লিক করুন।\n"
+"ইনপুট বাতিল করতে Esc চাপুন।"
 
-#: scenes/settings_menu/settings_menu.gd:1013
+#: scenes/settings_menu/settings_menu.gd:1018
 msgid "Clear"
 msgstr "মুছুন"
 
-#: scenes/settings_menu/settings_menu.gd:1062
+#: scenes/settings_menu/settings_menu.gd:1067
 msgid "Waveforms cache cleared."
 msgstr "ওয়েভফর্ম ক্যাশ মুছে ফেলা হয়েছে।"
 
-#: scenes/settings_menu/settings_menu.gd:1068
+#: scenes/settings_menu/settings_menu.gd:1073
 msgid "File thumbnails cache cleared."
 msgstr "ফাইল থাম্বনেইল ক্যাশ মুছে ফেলা হয়েছে।"
 
-#: scenes/settings_menu/settings_menu.gd:1073
+#: scenes/settings_menu/settings_menu.gd:1078
 msgid "Project thumbnails cache cleared."
 msgstr "প্রজেক্ট থাম্বনেইল ক্যাশ মুছে ফেলা হয়েছে।"
 
-#: scenes/settings_menu/settings_menu.gd:1078
+#: scenes/settings_menu/settings_menu.gd:1083
 msgid "Proxies cleared."
 msgstr "প্রক্সি মুছে ফেলা হয়েছে।"
 
-#: scenes/settings_menu/settings_menu.gd:1225
-#: scenes/settings_menu/settings_menu.gd:1247
+#: scenes/settings_menu/settings_menu.gd:1230
+#: scenes/settings_menu/settings_menu.gd:1252
 msgid "Export settings ..."
 msgstr "সেটিংস এক্সপোর্ট করুন ..."
 
-#: scenes/settings_menu/settings_menu.gd:1226
-#: scenes/settings_menu/settings_menu.gd:1274
+#: scenes/settings_menu/settings_menu.gd:1231
+#: scenes/settings_menu/settings_menu.gd:1279
 msgid "Import settings ..."
 msgstr "সেটিংস ইমপোর্ট করুন ..."
 
-#: scenes/settings_menu/settings_menu.gd:1228
-#: scenes/settings_menu/settings_menu.gd:1303
+#: scenes/settings_menu/settings_menu.gd:1233
+#: scenes/settings_menu/settings_menu.gd:1308
 msgid "Reset all settings"
 msgstr "সব সেটিংস রিসেট করুন"
 
-#: scenes/settings_menu/settings_menu.gd:1249
-#: scenes/settings_menu/settings_menu.gd:1276
+#: scenes/settings_menu/settings_menu.gd:1254
+#: scenes/settings_menu/settings_menu.gd:1281
 msgid "GoZen settings file"
 msgstr "GoZen সেটিংস ফাইল"
 
-#: scenes/settings_menu/settings_menu.gd:1257
+#: scenes/settings_menu/settings_menu.gd:1262
 msgid "Settings exported successfully!"
 msgstr "সেটিংস সফলভাবে এক্সপোর্ট হয়েছে!"
 
-#: scenes/settings_menu/settings_menu.gd:1259
+#: scenes/settings_menu/settings_menu.gd:1264
 msgid "Failed to export settings!"
 msgstr "সেটিংস এক্সপোর্ট করা যায়নি!"
 
-#: scenes/settings_menu/settings_menu.gd:1286
+#: scenes/settings_menu/settings_menu.gd:1291
 msgid "Settings imported successfully!"
 msgstr "সেটিংস সফলভাবে ইমপোর্ট হয়েছে!"
 
-#: scenes/settings_menu/settings_menu.gd:1288
+#: scenes/settings_menu/settings_menu.gd:1293
 msgid "Failed to import settings!"
 msgstr "সেটিংস ইমপোর্ট করা যায়নি!"
 
-#: scenes/settings_menu/settings_menu.gd:1304
+#: scenes/settings_menu/settings_menu.gd:1309
 msgid ""
 "Are you sure you want to reset all editor settings to their default values?"
 msgstr "আপনি কি সব এডিটর সেটিংস ডিফল্ট মানে রিসেট করতে চান?"
 
-#: scenes/settings_menu/settings_menu.gd:1305
+#: scenes/settings_menu/settings_menu.gd:1310
 msgid "Reset"
 msgstr "রিসেট"
 
-#: scenes/settings_menu/settings_menu.gd:1314
+#: scenes/settings_menu/settings_menu.gd:1319
 msgid "All settings reset to default!"
 msgstr "সব সেটিংস ডিফল্টে রিসেট হয়েছে!"
 
@@ -2721,6 +2991,11 @@ msgstr "শুরু করা যাক"
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Open a previously created project through your file explorer."
 msgstr "ফাইল এক্সপ্লোরার থেকে আগে তৈরি করা কোনো প্রজেক্ট খুলুন।"
+
+#: scenes/startup_screen/startup_screen.tscn
+#, fuzzy
+msgid "Scan a folder for GoZen projects."
+msgstr "প্রজেক্ট স্ক্যান করুন"
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Scan for projects"
@@ -2803,7 +3078,7 @@ msgid "Remove from list"
 msgstr "তালিকা থেকে বাদ দিন"
 
 #: scenes/startup_screen/startup_screen.gd:319
-#: scenes/auto_cut_popup/auto_cut_popup.gd:268
+#: scenes/auto_cut_popup/auto_cut_popup.gd:270
 msgid "User presets"
 msgstr "ইউজার প্রিসেট"
 
@@ -2814,6 +3089,11 @@ msgstr "বর্তমান ফোল্ডারে এই নামে আ�
 #: scenes/startup_screen/startup_screen.gd:456
 msgid "Select project save path"
 msgstr "প্রজেক্ট সেভ করার পাথ বেছে নিন"
+
+#: scenes/startup_screen/startup_screen.gd:462
+#, fuzzy
+msgid "Select"
+msgstr "সিলেক্ট মোড"
 
 #: scenes/startup_screen/startup_screen.gd:554
 msgid "Select folder to scan"
@@ -2887,9 +3167,41 @@ msgstr "রিপল ডিলিট"
 msgid "Confirm Auto-Cut"
 msgstr "অটো-কাট নিশ্চিত করুন"
 
-#: scripts/autoloads/module_manager.gd:483
+#: scripts/autoloads/settings.gd:275
+#, fuzzy
+msgid "Bottom to Top"
+msgstr "নিচ"
+
+#: scripts/autoloads/settings.gd:276
+msgid "Top to bottom"
+msgstr ""
+
+#: scripts/autoloads/module_manager.gd:224
+#: scripts/autoloads/module_manager.gd:306
+#: scripts/autoloads/module_manager.gd:325
+#, fuzzy
+msgid "Custom module"
+msgstr "কাট মোড:"
+
+#: scripts/autoloads/module_manager.gd:317
+msgid "Module installed. A restart might be required to apply all extensions."
+msgstr ""
+
+#: scripts/autoloads/module_manager.gd:428
+msgid "Module '%s' deleted. A restart might be required."
+msgstr ""
+
+#: scripts/autoloads/module_manager.gd:466
+msgid "Module state changed. A restart might be required."
+msgstr ""
+
+#: scripts/autoloads/module_manager.gd:531
 msgid "Updated module '%s' to v%s."
 msgstr "'%s' মডিউল v%s-এ আপডেট হয়েছে।"
+
+#: scripts/autoloads/module_manager.gd:808
+msgid "Steam Workshop module"
+msgstr ""
 
 #: scripts/autoloads/project.gd:54
 msgid "Initialize new project ..."
@@ -2899,9 +3211,27 @@ msgstr "নতুন প্রজেক্ট চালু হচ্ছে ..."
 msgid "Setting up playback ..."
 msgstr "প্লেব্যাক প্রস্তুত করা হচ্ছে ..."
 
-#: scripts/autoloads/project.gd:66 scripts/autoloads/project.gd:266
+#: scripts/autoloads/project.gd:66 scripts/autoloads/project.gd:267
 msgid "Finalizing ..."
 msgstr "চূড়ান্ত করা হচ্ছে ..."
+
+#: scripts/autoloads/project.gd:111
+msgid "Something went wrong whilst auto-saving project!"
+msgstr ""
+
+#: scripts/autoloads/project.gd:113
+msgid "Something went wrong whilst saving project!"
+msgstr ""
+
+#: scripts/autoloads/project.gd:116
+#, fuzzy
+msgid "Project auto-saved successfully!"
+msgstr "সেটিংস সফলভাবে এক্সপোর্ট হয়েছে!"
+
+#: scripts/autoloads/project.gd:118
+#, fuzzy
+msgid "Project saved successfully!"
+msgstr "সেটিংস সফলভাবে এক্সপোর্ট হয়েছে!"
 
 #: scripts/autoloads/project.gd:135
 msgid "Archive project as ..."
@@ -2919,15 +3249,39 @@ msgstr "প্রজেক্ট আর্কাইভ করা হচ্ছে
 msgid "Preparing files ..."
 msgstr "ফাইল প্রস্তুত করা হচ্ছে ..."
 
-#: scripts/autoloads/project.gd:238
+#: scripts/autoloads/project.gd:166
+msgid "Failed to open zip packer!"
+msgstr ""
+
+#: scripts/autoloads/project.gd:196
+#, fuzzy
+msgid "Zipping: %s"
+msgstr "সরানো হচ্ছে: %s"
+
+#: scripts/autoloads/project.gd:204
+#, fuzzy
+msgid "Zipping files ..."
+msgstr "ফাইল প্রস্তুত করা হচ্ছে ..."
+
+#: scripts/autoloads/project.gd:211
+#, fuzzy
+msgid "Archive complete!"
+msgstr "প্রজেক্ট আর্কাইভ করুন"
+
+#: scripts/autoloads/project.gd:216
+#, fuzzy
+msgid "Archiving finished"
+msgstr "প্রজেক্ট আর্কাইভ করা হচ্ছে"
+
+#: scripts/autoloads/project.gd:239
 msgid "Setting up timeline ..."
 msgstr "টাইমলাইন প্রস্তুত করা হচ্ছে ..."
 
-#: scripts/autoloads/project.gd:243
+#: scripts/autoloads/project.gd:244
 msgid "Loading project files ..."
 msgstr "প্রজেক্ট ফাইল লোড হচ্ছে ..."
 
-#: scripts/autoloads/project.gd:290
+#: scripts/autoloads/project.gd:291
 msgid "GoZen project files"
 msgstr "GoZen প্রজেক্ট ফাইল"
 
@@ -2964,6 +3318,16 @@ msgstr "অডিও কম্পাইল করা হচ্ছে ..."
 #: scripts/autoloads/render_manager.gd:265
 msgid "Sending final frame ..."
 msgstr "শেষ ফ্রেম পাঠানো হচ্ছে ..."
+
+#: scripts/autoloads/render_manager.gd:452
+#, fuzzy
+msgid "Render failed!"
+msgstr "রেন্ডার প্রোফাইল"
+
+#: scripts/autoloads/render_manager.gd:458
+#, fuzzy
+msgid "Render finished!"
+msgstr "রেন্ডার সম্পন্ন"
 
 #: scripts/autoloads/command_manager.gd:16
 msgid "Open editor settings"
@@ -3137,6 +3501,12 @@ msgstr "মার্কার পপআপ খুলুন"
 msgid "Toggle fullscreen preview"
 msgstr "ফুলস্ক্রিন প্রিভিউ টগল করুন"
 
+#: scripts/autoloads/effects_handler.gd:184 scripts/classes/clip_effects.gd:107
+#: scripts/logic/clip_logic.gd:1298
+#, fuzzy
+msgid "Scene Parameters"
+msgstr "সব প্যারামিটারে কীফ্রেম দিন"
+
 #: scripts/autoloads/notification_manager.gd:150
 msgid "Warning"
 msgstr "সতর্কতা"
@@ -3145,42 +3515,985 @@ msgstr "সতর্কতা"
 msgid "Error"
 msgstr "ত্রুটি"
 
-#: scripts/logic/file_logic.gd:409
+#: scripts/logic/file_logic.gd:404 scripts/logic/clip_logic.gd:672
+msgid "%s (copy)"
+msgstr ""
+
+#: scripts/logic/file_logic.gd:427
 msgid "Files dropped"
 msgstr "ফাইল ড্রপ করা হয়েছে"
 
-#: scripts/logic/file_logic.gd:410
+#: scripts/logic/file_logic.gd:428
 msgid "Scanning files ..."
 msgstr "ফাইল স্ক্যান করা হচ্ছে ..."
 
-#: scripts/logic/file_logic.gd:466
+#: scripts/logic/file_logic.gd:453
+msgid "File with path '%s' has already been added to the project!"
+msgstr ""
+
+#: scripts/logic/file_logic.gd:484
 msgid "Processing file: "
 msgstr "ফাইল প্রসেস করা হচ্ছে: "
 
-#: scripts/logic/file_logic.gd:469
+#: scripts/logic/file_logic.gd:487
 msgid "Files loading ..."
 msgstr "ফাইল লোড হচ্ছে ..."
 
-#: scripts/logic/file_logic.gd:544
+#: scripts/logic/file_logic.gd:562 scripts/logic/file_logic.gd:2103
 msgid "File missing or moved: "
 msgstr "ফাইল অনুপস্থিত বা সরানো হয়েছে: "
 
-#: scripts/logic/file_logic.gd:1575
+#: scripts/logic/file_logic.gd:599
+msgid "Module scene not found: "
+msgstr ""
+
+#: scripts/logic/file_logic.gd:1622
 msgid "Scanning folder: "
 msgstr "ফোল্ডার স্ক্যান করা হচ্ছে: "
 
-#: scripts/logic/clip_logic.gd:1167
+#: scripts/logic/file_logic.gd:2109
+msgid "File '%s' is already in the project."
+msgstr ""
+
+#: scripts/logic/file_logic.gd:2114
+msgid "Add library file to project"
+msgstr ""
+
+#: scripts/logic/clip_logic.gd:1172
 msgid "Cannot unlink audio: the current track is locked."
 msgstr "অডিও আনলিংক করা যাচ্ছে না: বর্তমান ট্র্যাকটি লক করা।"
 
-#: scripts/logic/clip_logic.gd:1174
+#: scripts/logic/clip_logic.gd:1179
 msgid "This video clip has no audio to unlink."
 msgstr "এই ভিডিও ক্লিপে আনলিংক করার মতো কোনো অডিও নেই।"
 
-#: scripts/logic/clip_logic.gd:1181
+#: scripts/logic/clip_logic.gd:1186
 msgid "No space available underneath: the track below is locked."
 msgstr "নিচে কোনো জায়গা নেই: নিচের ট্র্যাকটি লক করা।"
 
-#: scripts/logic/clip_logic.gd:1185
+#: scripts/logic/clip_logic.gd:1190
 msgid "No space available on the track underneath to unlink audio!"
 msgstr "অডিও আনলিংক করার জন্য নিচের ট্র্যাকে কোনো জায়গা নেই!"
+
+#: modules/core_effects/audio/stereo_to_mono.tres
+#, fuzzy
+msgid "Stereo to mono"
+msgstr "স্টেরিও"
+
+#: modules/core_effects/audio/pitch.tres
+msgid "Pitch shift"
+msgstr ""
+
+#: modules/core_effects/audio/pitch.tres
+#, fuzzy
+msgid "Pitch scale"
+msgstr "GUI স্কেল"
+
+#: modules/core_effects/audio/channel_swap.tres
+#, fuzzy
+msgid "Channel swap"
+msgstr "গতি পরিবর্তন করুন"
+
+#: modules/core_effects/audio/pan.tres
+msgid "Stereo balance / pan"
+msgstr ""
+
+#: modules/core_effects/audio/pan.tres
+#, fuzzy
+msgid "Pan"
+msgstr "প্যানেল"
+
+#: modules/core_effects/audio/normalize.tres
+msgid "Normalize"
+msgstr ""
+
+#: modules/core_effects/audio/normalize.tres
+msgid "Target dB"
+msgstr ""
+
+#: modules/core_effects/audio/volume.tres
+msgid "Volume"
+msgstr ""
+
+#: modules/core_effects/audio/volume.tres
+msgid "Volume db"
+msgstr ""
+
+#: modules/core_effects/transitions/slide.tres
+msgid "Slide"
+msgstr ""
+
+#: modules/core_effects/transitions/slide.tres
+#: modules/core_effects/transitions/wipe.tres
+#, fuzzy
+msgid "Direction"
+msgstr "সময়কাল"
+
+#: modules/core_effects/transitions/fade.tres
+#: modules/core_effects/transitions/zoom_in.tres
+msgid "Fade"
+msgstr ""
+
+#: modules/core_effects/transitions/zoom_in.tres
+msgid "Zoom in"
+msgstr ""
+
+#: modules/core_effects/transitions/dissolve.tres
+msgid "Dissolve"
+msgstr ""
+
+#: modules/core_effects/transitions/wipe.tres
+msgid "Wipe"
+msgstr ""
+
+#: modules/core_effects/visual/crop.tres
+msgid "Crop"
+msgstr ""
+
+#: modules/core_effects/visual/mask.tres
+msgid "Polygon Mask"
+msgstr ""
+
+#: modules/core_effects/visual/mask.tres
+msgid ""
+"Draw a polygon mask directly onto the video. Left click on the video preview "
+"to add and drag points. Right click on points to remove them."
+msgstr ""
+
+#: modules/core_effects/visual/mask.tres
+msgid "Points"
+msgstr ""
+
+#: modules/core_effects/visual/mask.tres
+msgid "Invert Mask"
+msgstr ""
+
+#: modules/core_effects/visual/mask.tres
+msgid "Feather / Softness"
+msgstr ""
+
+#: modules/core_effects/visual/transform.tres
+#, fuzzy
+msgid "Transform"
+msgstr "ট্রানজিশন"
+
+#: modules/core_effects/visual/transform.tres
+#: modules/transform_advanced/transform_advanced.tres
+#, fuzzy
+msgid "Position"
+msgstr "ট্রানজিশন"
+
+#: modules/core_effects/visual/transform.tres
+#: modules/transform_advanced/transform_advanced.tres
+#, fuzzy
+msgid "Scale"
+msgstr "GUI স্কেল"
+
+#: modules/core_effects/visual/transform.tres
+#, fuzzy
+msgid "Rotation"
+msgstr "রেজোলিউশন"
+
+#: modules/core_effects/visual/transform.tres
+#: modules/transform_advanced/transform_advanced.tres
+msgid "Pivot"
+msgstr ""
+
+#: modules/core_effects/visual/transform.tres
+#: modules/transform_advanced/transform_advanced.tres
+msgid "Alpha"
+msgstr ""
+
+#: modules/core_effects/visual/flip.tres
+msgid "Flip"
+msgstr ""
+
+#: modules/core_effects/visual/flip.tres modules/extra_effects/visual/wave.tres
+#: modules/extra_effects/visual/shake.tres
+#, fuzzy
+msgid "Horizontal"
+msgstr "অনুভূমিক ফ্রেমরেট"
+
+#: modules/core_effects/visual/flip.tres modules/extra_effects/visual/wave.tres
+#: modules/extra_effects/visual/shake.tres
+#, fuzzy
+msgid "Vertical"
+msgstr "উল্লম্ব ফ্রেমরেট"
+
+#: modules/core_effects/visual/color_correction.tres
+#, fuzzy
+msgid "Color Correction"
+msgstr "সিলেকশন বাতিল করুন"
+
+#: modules/core_effects/visual/color_correction.tres
+#: modules/core_effects/visual/white_balance.tres
+#: modules/core_effects/visual/bloom.tres
+msgid "Tint"
+msgstr ""
+
+#: modules/core_effects/visual/color_correction.tres
+msgid "Brightness"
+msgstr ""
+
+#: modules/core_effects/visual/color_correction.tres
+msgid "Contrast"
+msgstr ""
+
+#: modules/core_effects/visual/color_correction.tres
+#, fuzzy
+msgid "Saturation"
+msgstr "সময়কাল"
+
+#: modules/core_effects/visual/color_correction.tres
+#, fuzzy
+msgid "Tint amount"
+msgstr "ট্র্যাকের সংখ্যা"
+
+#: modules/core_effects/visual/color_correction.tres
+#, fuzzy
+msgid "Red value"
+msgstr "মান:"
+
+#: modules/core_effects/visual/color_correction.tres
+#, fuzzy
+msgid "Green value"
+msgstr "মান:"
+
+#: modules/core_effects/visual/color_correction.tres
+#, fuzzy
+msgid "Blue value"
+msgstr "মান:"
+
+#: modules/core_effects/visual/drop_shadow.tres
+msgid "Drop Shadow"
+msgstr ""
+
+#: modules/core_effects/visual/drop_shadow.tres
+msgid "Offset"
+msgstr ""
+
+#: modules/core_effects/visual/drop_shadow.tres
+msgid "Fade / Softness"
+msgstr ""
+
+#: modules/core_effects/visual/drop_shadow.tres
+msgid "Radius of the shadow."
+msgstr ""
+
+#: modules/core_effects/visual/drop_shadow.tres
+#, fuzzy
+msgid "Shadow Color"
+msgstr "একরঙা"
+
+#: modules/core_effects/visual/white_balance.tres
+msgid "White Balance"
+msgstr ""
+
+#: modules/core_effects/visual/white_balance.tres
+#, fuzzy
+msgid "Temperature"
+msgstr "তৈরি হয়েছে"
+
+#: modules/core_effects/visual/guassion_blur.tres
+msgid "Gaussian Blur"
+msgstr ""
+
+#: modules/core_effects/visual/guassion_blur.tres
+msgid "Sigma"
+msgstr ""
+
+#: modules/core_effects/visual/sharpen.tres
+msgid "Sharpen"
+msgstr ""
+
+#: modules/core_effects/visual/sharpen.tres
+#: modules/core_effects/visual/soften.tres
+#: modules/core_effects/visual/soft_edges.tres
+#: modules/extra_effects/visual/noise.tres
+msgid "Amount"
+msgstr ""
+
+#: modules/core_effects/visual/soften.tres
+msgid "Soften"
+msgstr ""
+
+#: modules/core_effects/visual/vignette.tres
+msgid "Vignette"
+msgstr ""
+
+#: modules/core_effects/visual/vignette.tres
+#: modules/core_effects/visual/bloom.tres
+#: modules/extra_effects/visual/rounded_corners.tres
+#, fuzzy
+msgid "Radius"
+msgstr "রেডিয়াল"
+
+#: modules/core_effects/visual/vignette.tres
+#: modules/core_effects/visual/color_isolation.tres
+msgid "Softness"
+msgstr ""
+
+#: modules/core_effects/visual/blend_mode.tres
+#, fuzzy
+msgid "Blend Mode"
+msgstr "GoZen মডিউল"
+
+#: modules/core_effects/visual/glow.tres
+msgid "Glow"
+msgstr ""
+
+#: modules/core_effects/visual/glow.tres
+msgid "Radius of the glow."
+msgstr ""
+
+#: modules/core_effects/visual/glow.tres modules/core_effects/visual/bloom.tres
+#: modules/extra_effects/visual/glitch.tres
+msgid "Intensity"
+msgstr ""
+
+#: modules/core_effects/visual/outline.tres
+msgid "Outline"
+msgstr ""
+
+#: modules/core_effects/visual/outline.tres
+#, fuzzy
+msgid "Outline color."
+msgstr "একরঙা"
+
+#: modules/core_effects/visual/outline.tres
+msgid "Thickness"
+msgstr ""
+
+#: modules/core_effects/visual/outline.tres
+msgid "Roundness"
+msgstr ""
+
+#: modules/core_effects/visual/soft_edges.tres
+msgid "Soft edges (feathering)"
+msgstr ""
+
+#: modules/core_effects/visual/soft_edges.tres
+msgid "Feather the edges."
+msgstr ""
+
+#: modules/core_effects/visual/bloom.tres
+msgid "Bloom"
+msgstr ""
+
+#: modules/core_effects/visual/bloom.tres
+#: modules/core_effects/visual/color_isolation.tres
+#, fuzzy
+msgid "Threshold"
+msgstr "থ্রেড"
+
+#: modules/core_effects/visual/bloom.tres
+#: modules/extra_effects/visual/chroma_key.tres
+#, fuzzy
+msgid "Smoothness"
+msgstr "মসৃণ"
+
+#: modules/core_effects/visual/color_isolation.tres
+#, fuzzy
+msgid "Color Isolation"
+msgstr "সিলেকশন বাতিল করুন"
+
+#: modules/core_effects/visual/color_isolation.tres
+msgid "Keep only the selected color visible and turn the rest grayscale"
+msgstr ""
+
+#: modules/core_file_panel/module.tres
+#, fuzzy
+msgid "File Panel"
+msgstr "ফাইলের তথ্য"
+
+#: modules/core_file_panel/module.tres
+#, fuzzy
+msgid "Show text files"
+msgstr "টেক্সট ফাইল যোগ করুন"
+
+#: modules/core_file_panel/module.tres
+#, fuzzy
+msgid "Show color files"
+msgstr "রঙের ফাইল যোগ করুন"
+
+#: modules/transform_advanced/transform_advanced.tres
+msgid "Transform (advanced)"
+msgstr ""
+
+#: modules/transform_advanced/transform_advanced.tres
+msgid "Advanced transform with better keyframing."
+msgstr ""
+
+#: modules/transform_advanced/transform_advanced.tres
+#, fuzzy
+msgid "Rotation X"
+msgstr "রেজোলিউশন"
+
+#: modules/transform_advanced/transform_advanced.tres
+#, fuzzy
+msgid "Rotation Y"
+msgstr "রেজোলিউশন"
+
+#: modules/transform_advanced/transform_advanced.tres
+#, fuzzy
+msgid "Rotation Z"
+msgstr "রেজোলিউশন"
+
+#: modules/transform_advanced/transform_advanced.tres
+#: modules/extra_effects/visual/rotate.tres
+msgid "FOV"
+msgstr ""
+
+#: modules/core_markers_panel/module.tres
+#, fuzzy
+msgid "Markers Panel"
+msgstr "মার্কার এক"
+
+#: modules/core_markers_panel/module.tres
+msgid "Prefix"
+msgstr ""
+
+#: modules/core_markers_panel/module.tres
+msgid "The prefix you want markers to have in the markers panel."
+msgstr ""
+
+#: modules/core_markers_panel/module.tres
+msgid "Suffix"
+msgstr ""
+
+#: modules/core_markers_panel/module.tres
+msgid "The suffix you want markers to have in the markers panel."
+msgstr ""
+
+#: modules/extra_effects/audio/retro_filter.tres
+#, fuzzy
+msgid "Retro filter"
+msgstr "ফাইলের নাম পরিবর্তন"
+
+#: modules/extra_effects/audio/retro_filter.tres
+msgid "Bit depth"
+msgstr ""
+
+#: modules/extra_effects/visual/chroma_key.tres
+msgid "Chroma Key"
+msgstr ""
+
+#: modules/extra_effects/visual/chroma_key.tres
+msgid "Chroma key"
+msgstr ""
+
+#: modules/extra_effects/visual/chroma_key.tres
+msgid "Similarity"
+msgstr ""
+
+#: modules/extra_effects/visual/rounded_corners.tres
+msgid "Rounded Corners"
+msgstr ""
+
+#: modules/extra_effects/visual/rounded_corners.tres
+msgid "This effect is best applied before using transform effects."
+msgstr ""
+
+#: modules/extra_effects/visual/rounded_corners.tres
+msgid "Corner radius"
+msgstr ""
+
+#: modules/extra_effects/visual/360.tres
+msgid "360 Video Controller"
+msgstr ""
+
+#: modules/extra_effects/visual/360.tres
+msgid "Yaw"
+msgstr ""
+
+#: modules/extra_effects/visual/360.tres
+msgid "Pitch"
+msgstr ""
+
+#: modules/extra_effects/visual/360.tres
+msgid "Roll"
+msgstr ""
+
+#: modules/extra_effects/visual/360.tres
+#, fuzzy
+msgid "Field of View"
+msgstr "টাইমলাইন ও ভিউ"
+
+#: modules/extra_effects/visual/noise.tres
+msgid "Noise / Grain"
+msgstr ""
+
+#: modules/extra_effects/visual/noise.tres
+msgid "Seed (Animate for movement)"
+msgstr ""
+
+#: modules/extra_effects/visual/rotate.tres
+msgid "Rotate"
+msgstr ""
+
+#: modules/extra_effects/visual/rotate.tres
+msgid "Rotate clip in X, Y, and Z."
+msgstr ""
+
+#: modules/extra_effects/visual/rotate.tres
+msgid "X"
+msgstr ""
+
+#: modules/extra_effects/visual/rotate.tres
+#, fuzzy
+msgid "X rotation."
+msgstr "সময়কাল"
+
+#: modules/extra_effects/visual/rotate.tres
+msgid "Y"
+msgstr ""
+
+#: modules/extra_effects/visual/rotate.tres
+#, fuzzy
+msgid "Y rotation."
+msgstr "সময়কাল"
+
+#: modules/extra_effects/visual/rotate.tres
+msgid "Z"
+msgstr ""
+
+#: modules/extra_effects/visual/rotate.tres
+#, fuzzy
+msgid "Z rotation."
+msgstr "সময়কাল"
+
+#: modules/extra_effects/visual/rotate.tres
+msgid "Field of view (depth)."
+msgstr ""
+
+#: modules/extra_effects/visual/scroll.tres
+msgid "Scroll"
+msgstr ""
+
+#: modules/extra_effects/visual/scroll.tres
+#, fuzzy
+msgid "Initial position"
+msgstr "প্যানেল ট্যাবের অবস্থান"
+
+#: modules/extra_effects/visual/scroll.tres
+#, fuzzy
+msgid "Scroll speed"
+msgstr "বামে সরান"
+
+#: modules/extra_effects/visual/shear.tres
+msgid "Shear"
+msgstr ""
+
+#: modules/extra_effects/visual/shear.tres
+msgid "Factor"
+msgstr ""
+
+#: modules/extra_effects/visual/wave.tres
+#, fuzzy
+msgid "Wave"
+msgstr "ওয়েভফর্ম"
+
+#: modules/extra_effects/visual/wave.tres
+#: modules/extra_effects/visual/shake.tres
+#, fuzzy
+msgid "Amplitude"
+msgstr "স্প্লিট মোড"
+
+#: modules/extra_effects/visual/wave.tres
+#: modules/extra_effects/visual/glitch.tres
+msgid "Frequency"
+msgstr ""
+
+#: modules/extra_effects/visual/shake.tres
+msgid "Shake"
+msgstr ""
+
+#: modules/extra_effects/visual/glitch.tres
+msgid "Glitch"
+msgstr ""
+
+#: modules/extra_effects/visual/glitch.tres
+#, fuzzy
+msgid "Max Height"
+msgstr "ডানে সরান"
+
+#: modules/extra_effects/visual/glitch.tres
+msgid "Maximum height of the glitch \"blocks\"."
+msgstr ""
+
+#: modules/extra_effects/visual/glitch.tres
+#, fuzzy
+msgid "Color Shift"
+msgstr "রঙ"
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Timeline Panel"
+msgstr "টাইমলাইন ও ভিউ"
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Default track amount"
+msgstr "ট্র্যাকের সংখ্যা"
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Track height"
+msgstr "এক্সট্রা লাইট"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Pause after dragging"
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Show mode bar"
+msgstr "মেনু বার দেখান"
+
+#: modules/core_timeline_panel/module.tres
+msgid ""
+"The mode bar is the bar on the left of the timeline with buttons for "
+"changing the current timeline mode."
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Empty space click action"
+msgstr "ফাঁকা জায়গায় ক্লিক করলে যা হবে:"
+
+#: modules/core_timeline_panel/module.tres
+msgid "What happens when you click on empty space in the timeline."
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+msgid "Seek"
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Delete empty space modifier"
+msgstr "ফাঁকা জায়গা বাদ দিন"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Modifier key to double-click and delete empty space."
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+msgid "Ctrl"
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+msgid "Shift"
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Default video drag behavior"
+msgstr "ভিডিও টেনে আনার ডিফল্ট আচরণ:"
+
+#: modules/core_timeline_panel/module.tres
+msgid ""
+"When dragging in a video, should audio and visuals be combined, or split."
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Always split audio to new track"
+msgstr "সবসময় অডিও নতুন ট্র্যাকে আলাদা করুন"
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Keep audio & video linked"
+msgstr "অডিও ও ভিডিও লিংক করে রাখুন"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Scroll horizontally by default"
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+msgid ""
+"When enabled, the vertical mouse wheel scrolls the timeline horizontally and "
+"holding Shift scrolls vertically. Disable this if you prefer vertical "
+"scrolling by default."
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Default preserve pitch"
+msgstr "ডিফল্ট প্রজেক্ট পাথ"
+
+#: modules/core_timeline_panel/module.tres
+msgid ""
+"When changing a clip's speed, choose whether audio pitch should be preserved "
+"by default."
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Clip previews"
+msgstr "ক্লিপ অপশন"
+
+#: modules/core_timeline_panel/module.tres
+msgid ""
+"Setting for previews of videos and images on clips inside of the timeline."
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+msgid "Allow preview overlapping"
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+msgid ""
+"Choose whether audio waveforms overlap clip previews, split below them, or "
+"switch automatically based on track height."
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Auto"
+msgstr "অটো সেভ"
+
+#: modules/core_timeline_panel/module.tres
+msgid "False"
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+msgid "True"
+msgstr ""
+
+#: modules/core_effects_panel/module.tres
+#, fuzzy
+msgid "Effects Panel"
+msgstr "ইফেক্ট"
+
+#: modules/core_effects_panel/module.tres
+#, fuzzy
+msgid "Enable number shortcuts"
+msgstr "টাইমলাইন মোডের শর্টকাট"
+
+#: modules/core_effects_panel/module.tres
+msgid "Enable folding/unfolding panels using the number keys 1 to 5."
+msgstr ""
+
+#: shaders/colors/color_effect.tres
+msgid "Shape"
+msgstr ""
+
+#: shaders/colors/color_effect.tres
+msgid "Choose between a solid color or a gradient shape."
+msgstr ""
+
+#: shaders/colors/color_effect.tres
+#, fuzzy
+msgid "Color 2"
+msgstr "রঙ"
+
+#: shaders/colors/color_effect.tres
+msgid "Position 1"
+msgstr ""
+
+#: shaders/colors/color_effect.tres
+msgid "Position 2"
+msgstr ""
+
+#: scripts/classes/text_effect.tres
+#, fuzzy
+msgid "Text data"
+msgstr "টেক্সট"
+
+#: scripts/classes/text_effect.tres
+msgid "Font"
+msgstr ""
+
+#: scripts/classes/text_effect.tres
+#, fuzzy
+msgid "Text h align"
+msgstr "স্বয়ংক্রিয় অ্যালাইন"
+
+#: scripts/classes/text_effect.tres
+#, fuzzy
+msgid "Text v align"
+msgstr "স্বয়ংক্রিয় অ্যালাইন"
+
+#: scripts/classes/text_effect.tres
+#, fuzzy
+msgid "Font size"
+msgstr "সাইজ"
+
+#: scripts/classes/text_effect.tres
+#, fuzzy
+msgid "Font color"
+msgstr "রঙ"
+
+#: scripts/classes/text_effect.tres
+#, fuzzy
+msgid "Font weight"
+msgstr "সাইজ"
+
+#: scripts/classes/text_effect.tres
+#, fuzzy
+msgid "Font italic"
+msgstr "সাইজ"
+
+#: project.godot
+#, fuzzy
+msgid "Timeline zoom in"
+msgstr "টাইমলাইন ও ভিউ"
+
+#: project.godot
+#, fuzzy
+msgid "Timeline zoom out"
+msgstr "টাইমলাইন শর্টকাট"
+
+#: project.godot
+#, fuzzy
+msgid "Split clips at mouse"
+msgstr "মাউসের অবস্থানে ক্লিপ ভাগ করুন"
+
+#: project.godot
+#, fuzzy
+msgid "Delete clips"
+msgstr "ক্লিপ মুছুন"
+
+#: project.godot
+#, fuzzy
+msgid "Ripple delete clips"
+msgstr "ক্লিপ রিপল ডিলিট করুন"
+
+#: project.godot
+#, fuzzy
+msgid "Ripple delete clips all tracks"
+msgstr "ক্লিপ রিপল ডিলিট করুন (সব ট্র্যাক)"
+
+#: project.godot
+#, fuzzy
+msgid "Scroll left"
+msgstr "বামে সরান"
+
+#: project.godot
+#, fuzzy
+msgid "Scroll right"
+msgstr "ডানে সরান"
+
+#: project.godot
+#, fuzzy
+msgid "Scroll up"
+msgstr "বামে সরান"
+
+#: project.godot
+#, fuzzy
+msgid "Scroll down"
+msgstr "বামে সরান"
+
+#: project.godot
+msgid "Breakpoint"
+msgstr ""
+
+#: project.godot
+#, fuzzy
+msgid "Timeline play pause"
+msgstr "টাইমলাইন ও ভিউ"
+
+#: project.godot
+#, fuzzy
+msgid "Open command bar"
+msgstr "কমান্ড বার"
+
+#: project.godot
+msgid "Help"
+msgstr ""
+
+#: project.godot
+#, fuzzy
+msgid "Delete file"
+msgstr "সব মুছুন"
+
+#: project.godot
+#, fuzzy
+msgid "Render region in"
+msgstr "রেন্ডার অঞ্চলের শেষ"
+
+#: project.godot
+#, fuzzy
+msgid "Render region out"
+msgstr "রেন্ডার অঞ্চল"
+
+#: project.godot
+#, fuzzy
+msgid "Remove empty space all tracks"
+msgstr "ফাঁকা জায়গা বাদ দিন (সব ট্র্যাক)"
+
+#: project.godot
+#, fuzzy
+msgid "Timeline mode select"
+msgstr "টাইমলাইন মোডের শর্টকাট"
+
+#: project.godot
+#, fuzzy
+msgid "Timeline mode split"
+msgstr "টাইমলাইন মোডের শর্টকাট"
+
+#: project.godot
+#, fuzzy
+msgid "Prev frame"
+msgstr "আগের ফ্রেম"
+
+#: project.godot
+#, fuzzy
+msgid "Trim to clip start"
+msgstr "ক্লিপ শুরু পর্যন্ত ট্রিম করুন"
+
+#: project.godot
+#, fuzzy
+msgid "Trim to clip end"
+msgstr "ক্লিপ শেষ পর্যন্ত ট্রিম করুন"
+
+#: project.godot
+#, fuzzy
+msgid "Timeline zoom full"
+msgstr "টাইমলাইন শর্টকাট"
+
+#: project.godot
+#, fuzzy
+msgid "Slip clip left"
+msgstr "ক্লিপ বামে স্লিপ করুন"
+
+#: project.godot
+#, fuzzy
+msgid "Slip clip right"
+msgstr "ক্লিপ ডানে স্লিপ করুন"
+
+#: project.godot
+#, fuzzy
+msgid "Go to first frame"
+msgstr "ফ্রেমে যান"
+
+#: project.godot
+#, fuzzy
+msgid "Go to last frame"
+msgstr "ফ্রেমে যান"
+
+#: project.godot
+#, fuzzy
+msgid "Ripple trim to clip start"
+msgstr "ক্লিপ শুরু পর্যন্ত রিপল ট্রিম করুন"
+
+#: project.godot
+#, fuzzy
+msgid "Ripple trim to clip end"
+msgstr "ক্লিপ শেষ পর্যন্ত রিপল ট্রিম করুন"
+
+#: project.godot
+#, fuzzy
+msgid "Toggle fullscreen"
+msgstr "ফুলস্ক্রিন প্রিভিউ টগল করুন"
+
+#: project.godot
+#, fuzzy
+msgid "Speed up playback"
+msgstr "প্রজেক্ট প্লেব্যাক শুরু করুন।"
+
+#: project.godot
+#, fuzzy
+msgid "Speed down playback"
+msgstr "প্রজেক্ট প্লেব্যাক শুরু করুন।"

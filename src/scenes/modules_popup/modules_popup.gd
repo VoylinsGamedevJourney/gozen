@@ -121,7 +121,7 @@ func _on_install_pressed() -> void:
 	var dialog: FileDialog = PopupManager.create_file_dialog(
 			tr("Install Module"),
 			FileDialog.FILE_MODE_OPEN_FILE,
-			["*.gzmodule; GoZen Module"])
+			["*.gzmodule; %s" % tr("GoZen Module")])
 	var folder_downloads: String = OS.get_system_dir(OS.SYSTEM_DIR_DOWNLOADS)
 	var folder_documents: String = OS.get_system_dir(OS.SYSTEM_DIR_DOCUMENTS)
 	if DirAccess.dir_exists_absolute(folder_downloads):
@@ -143,7 +143,7 @@ func _on_file_selected(path: String) -> void:
 	if ModuleManager.install_module(path):
 		_populate_tree()
 	elif not PopupManager._open_popups.has(PopupManager.MODULE_SECURITY):
-		NotificationManager.error("Failed to install module. Check logs for details.")
+		NotificationManager.error(tr("Failed to install module. Check logs for details."))
 
 
 func _clear_active_file_dialog() -> void:

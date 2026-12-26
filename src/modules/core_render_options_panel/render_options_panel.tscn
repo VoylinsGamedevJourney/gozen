@@ -344,14 +344,12 @@ visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 allow_greater = true
-prefix = "Start:"
 
 [node name="RegionEndSpinBox" type="SpinBox" parent="Margin/Panel/Margin/ScrollContainer/VBox/RenderRegionHBox" unique_id=2610521]
 visible = false
 layout_mode = 2
 size_flags_horizontal = 3
 allow_greater = true
-prefix = "End:"
 
 [node name="HBox" type="HBoxContainer" parent="Margin/Panel/Margin/ScrollContainer/VBox" unique_id=465246335]
 layout_mode = 2

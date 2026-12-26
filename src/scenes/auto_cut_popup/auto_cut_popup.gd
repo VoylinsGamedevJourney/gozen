@@ -41,6 +41,8 @@ func _ready() -> void:
 	_apply_preset_at_index(0)
 	preset_option_button.grab_focus()
 
+	padding_spinbox.suffix = tr("frames")
+
 
 func _on_wave_zoom_requested(new_duration: float) -> void:
 	wave_preview.set("preview_duration", new_duration)
@@ -372,7 +374,7 @@ func _on_preset_save_button_pressed() -> void:
 func _save_custom_preset(preset_name: String) -> void:
 	var clean_name: String = preset_name.strip_edges()
 	if clean_name.is_empty():
-		clean_name = "Custom"
+		clean_name = tr("Custom")
 
 	var user_presets_path: String = get_user_presets_path()
 	if not DirAccess.dir_exists_absolute(user_presets_path):

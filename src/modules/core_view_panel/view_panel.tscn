@@ -191,9 +191,6 @@ auto_translate_mode = 2
 modulate = Color(1, 1, 1, 0.78431374)
 custom_minimum_size = Vector2(30, 0)
 layout_mode = 2
-tooltip_text = "This button loops between the available project playback speed modifiers.
-- Left click: Increases speed;
-- Shift+Left click: Decreases speed;"
 text = "x1"
 flat = true
 
@@ -210,9 +207,9 @@ min_value = 10.0
 max_value = 1000.0
 value = 100.0
 alignment = 2
-suffix = "%"
 custom_arrow_step = 10.0
 select_all_on_focus = true
+suffix = "%"
 
 [node name="PrefetchingInProgress" type="ColorRect" parent="Margin" unique_id=546247977]
 visible = false

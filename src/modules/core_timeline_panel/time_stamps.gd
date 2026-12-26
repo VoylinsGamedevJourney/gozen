@@ -376,20 +376,23 @@ func _update_tooltip() -> void:
 
 	var frame_nr: int = maxi(0, floori(mouse_x / Timeline.zoom))
 	var time_str: String = Format.time_str_from_frame(frame_nr, Project.data.framerate, false)
-	var full_tooltip: String = "%s\n(Frame: %d)" % [time_str, frame_nr]
+	var full_tooltip: String = "%s\n%s" % [time_str, tr("(Frame: %d)") % frame_nr]
 
 	if _region_drag_mode == RenderRegion.IN or _region_hover == RenderRegion.IN:
 		var in_frame: int = Project.data.render_region.x
 		var in_time: String = Format.time_str_from_frame(in_frame, Project.data.framerate, false)
-		full_tooltip = tr("Render region start") + ": %s (Frame: %d)\n" % [in_time, in_frame] + tr("Drag to adjust")
+		full_tooltip = "%s: %s %s\n%s" % [
+				tr("Render region start"), in_time, tr("(Frame: %d)") % in_frame, tr("Drag to adjust")]
 	elif _region_drag_mode == RenderRegion.OUT or _region_hover == RenderRegion.OUT:
 		var out_frame: int = Project.data.render_region.y
 		var out_time: String = Format.time_str_from_frame(out_frame, Project.data.framerate, false)
-		full_tooltip = tr("Render region end") + ": %s (Frame: %d)\n" % [out_time, out_frame] + tr("Drag to adjust")
+		full_tooltip = "%s: %s %s\n%s" % [
+				tr("Render region end"), out_time, tr("(Frame: %d)") % out_frame, tr("Drag to adjust")]
 	elif _region_drag_mode == RenderRegion.BAR or _region_hover == RenderRegion.BAR:
 		var status: String = tr("Active") if Project.data.use_render_region else tr("In-active")
 		var action: String = tr("Click to deactivate, drag to move") if Project.data.use_render_region else tr("Click to activate, drag to move")
-		full_tooltip = "%s\n(Frame: %d)\n%s (%s) - %s" % [time_str, frame_nr, tr("Render region"), status, action]
+		full_tooltip = "%s\n%s\n%s (%s) - %s" % [
+				time_str, tr("(Frame: %d)") % frame_nr, tr("Render region"), status, action]
 
 	if tooltip_text != full_tooltip:
 		tooltip_text = full_tooltip

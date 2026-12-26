@@ -449,13 +449,13 @@ func start_encoder(start_frame: int = 0, end_frame: int = -1) -> void:
 	if encoding_error != Status.SETUP:
 		update_encoder_status.emit(encoding_error)
 		await RenderingServer.frame_post_draw
-		NotificationManager.error("Render failed!")
+		NotificationManager.error(tr("Render failed!"))
 		return stop_encoder()
 
 	encoding_time = Time.get_ticks_msec() - start_time
 	update_encoder_status.emit(Status.FINISHED)
 	await RenderingServer.frame_post_draw
-	NotificationManager.info("Render finished!")
+	NotificationManager.info(tr("Render finished!"))
 	stop_encoder()
 
 

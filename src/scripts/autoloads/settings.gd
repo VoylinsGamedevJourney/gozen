@@ -23,6 +23,7 @@ var available_system_fonts: PackedStringArray = []
 var custom_themes: Dictionary = {} ## { Name: Path }
 
 
+
 func _ready() -> void:
 	if !FileAccess.file_exists(get_settings_path()):
 		data.is_first_time = true
@@ -233,7 +234,7 @@ func get_theme_accent_color() -> Color:
 
 func get_themes() -> Dictionary[String, String]:
 	var themes: Dictionary[String, String] = {
-		"Default": Library.THEME_DEFAULT,
+		tr("Default"): Library.THEME_DEFAULT,
 		"": "" } # Separator
 
 	for custom_theme_name: String in custom_themes:
@@ -271,9 +272,9 @@ func get_audio_waveform_style() -> int:
 
 func get_audio_waveform_styles() -> Dictionary[String, SettingsData.AudioWaveformStyle]:
 	return {
-		"Center": SettingsData.AudioWaveformStyle.CENTER,
-		"Bottom to Top": SettingsData.AudioWaveformStyle.BOTTOM_TO_TOP,
-		"Top to bottom": SettingsData.AudioWaveformStyle.TOP_TO_BOTTOM}
+		tr("Center"): SettingsData.AudioWaveformStyle.CENTER,
+		tr("Bottom to Top"): SettingsData.AudioWaveformStyle.BOTTOM_TO_TOP,
+		tr("Top to bottom"): SettingsData.AudioWaveformStyle.TOP_TO_BOTTOM}
 
 
 func set_audio_waveform_amp(value: float) -> void:
@@ -303,7 +304,7 @@ func get_panel_tabs_position() -> int:
 
 
 func get_panel_tabs_positions() -> Dictionary[String, int]:
-	return { "Top": TabContainer.POSITION_TOP, "Bottom": TabContainer.POSITION_BOTTOM }
+	return { tr("Top"): TabContainer.POSITION_TOP, tr("Bottom"): TabContainer.POSITION_BOTTOM }
 
 
 #--- Defaults set/get ---

@@ -115,25 +115,25 @@ func _rebuild_param_options() -> bool:
 		var value: Variant = param.default_value
 		if typeof(value) == TYPE_VECTOR2 or typeof(value) == TYPE_VECTOR2I:
 			if param.is_linkable and param.is_linked:
-				param_option.add_item(param.nickname, index)
+				param_option.add_item(tr(param.nickname), index)
 				param_option.set_item_metadata(index, {"id": param.id, "component": "xy"})
 				if param.id == previous_param_id:
 					target_selection = index
 				index += 1
 			else:
-				param_option.add_item(param.nickname + " X", index)
+				param_option.add_item(tr(param.nickname) + " X", index)
 				param_option.set_item_metadata(index, {"id": param.id, "component": "x"})
 				if param.id == previous_param_id and previous_component in ["x", "xy"]:
 					target_selection = index
 				index += 1
 
-				param_option.add_item(param.nickname + " Y", index)
+				param_option.add_item(tr(param.nickname) + " Y", index)
 				param_option.set_item_metadata(index, {"id": param.id, "component": "y"})
 				if param.id == previous_param_id and previous_component == "y":
 					target_selection = index
 				index += 1
 		else:
-			param_option.add_item(param.nickname, index)
+			param_option.add_item(tr(param.nickname), index)
 			param_option.set_item_metadata(index, {"id": param.id, "component": ""})
 			if param.id == previous_param_id:
 				target_selection = index

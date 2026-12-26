@@ -31,6 +31,7 @@ func _ready() -> void:
 	EditorCore.done_prefetching_before_play.connect(_hide_prefetch_waiting_screen)
 
 	Project.framerate_changed.connect(_on_frame_changed)
+	Settings.on_localization_updated.connect(_on_localization_updated)
 
 	zoom_spinbox.value_changed.connect(_on_zoom_spinbox_value_changed)
 	zoom_spinbox.get_line_edit().gui_input.connect(_on_zoom_spinbox_line_edit_gui_input)
@@ -39,6 +40,7 @@ func _ready() -> void:
 
 	prefetch_waiting_screen.visible = false
 	_on_play_changed(EditorCore.is_playing)
+	_on_localization_updated() # To set the text in current language.
 
 
 func _gui_input(event: InputEvent) -> void:
@@ -199,3 +201,8 @@ func _show_prefetch_waiting_screen() -> void:
 
 func _hide_prefetch_waiting_screen() -> void:
 	prefetch_waiting_screen.visible = false
+
+
+func _on_localization_updated() -> void:
+	button_playback_speed.tooltip_text = tr("Left click: Increases speed;\n- Shift+Left click: Decreases speed;")
+	_on_frame_changed()

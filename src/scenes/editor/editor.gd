@@ -48,6 +48,7 @@ func _ready() -> void:
 	InputManager.on_switch_workspace.connect(switch_workspace_quick)
 	WorkspaceManager.workspace_added.connect(_on_workspace_added)
 	Settings.on_show_menu_bar_changed.connect(func(value: bool) -> void: menu_bar.visible = value)
+	Settings.on_localization_updated.connect(_rebuild_menu_bar)
 
 	# Populate workspaces + buttons.
 	for workspace_name: String in WorkspaceManager.available_workspaces:
@@ -293,16 +294,16 @@ func _create_project_popup_menu() -> void:
 	var recent_submenu: PopupMenu = PopupMenu.new()
 	recent_submenu.name = "RecentProjectsSubMenu"
 	menu.add_child(recent_submenu)
-	menu.add_submenu_node_item("Recent projects", recent_submenu, 5)
+	menu.add_submenu_node_item(tr("Recent projects"), recent_submenu, 5)
 	menu.set_item_icon(menu.get_item_index(5), load(Library.ICON_OPEN) as Icon)
 
 	menu.add_separator()
-	menu.add_icon_item(load(Library.ICON_HORIZONTAL) as Icon, "Project manager", 6)
-	menu.add_icon_item(load(Library.ICON_WELCOME) as Icon, "Welcome screen", 9)
+	menu.add_icon_item(load(Library.ICON_HORIZONTAL) as Icon, tr("Project manager"), 6)
+	menu.add_icon_item(load(Library.ICON_WELCOME) as Icon, tr("Welcome screen"), 9)
 	menu.add_separator()
-	menu.add_icon_item(load(Library.ICON_PROJECT_SETTINGS) as Icon, "Project settings", 7)
+	menu.add_icon_item(load(Library.ICON_PROJECT_SETTINGS) as Icon, tr("Project settings"), 7)
 	Utils.set_menu_action_shortcut(menu, 7, "open_project_settings")
-	menu.add_icon_item(load(Library.ICON_CLOSE) as Icon, "Quit", 8)
+	menu.add_icon_item(load(Library.ICON_CLOSE) as Icon, tr("Quit"), 8)
 
 	menu.id_pressed.connect(_on_project_popup_menu_id_pressed)
 	menu.about_to_popup.connect(_on_project_menu_about_to_popup.bind(recent_submenu))
@@ -516,6 +517,23 @@ func _on_create_new_workspace_confirmed(workspace_name: String) -> void:
 	workspace_name = workspace_name.strip_edges().capitalize()
 	if not workspace_name.is_empty() and not WorkspaceManager.available_workspaces.has(workspace_name):
 		WorkspaceManager.create_workspace(workspace_name)
+
+
+func _rebuild_menu_bar() -> void:
+	for child: Node in menu_bar.get_children():
+		if child is PopupMenu:
+			var popup_menu: PopupMenu = child as PopupMenu
+			if popup_menu.system_menu_id != NativeMenu.INVALID_MENU_ID:
+				popup_menu.system_menu_id = NativeMenu.INVALID_MENU_ID
+		menu_bar.remove_child(child)
+		child.free()
+
+	_create_project_popup_menu()
+	_create_edit_popup_menu()
+	if not OS.has_feature("lite"):
+		_create_view_popup_menu()
+	_create_preferences_popup_menu()
+	_create_info_popup_menu()
 
 
 #--- Workspace functions ---

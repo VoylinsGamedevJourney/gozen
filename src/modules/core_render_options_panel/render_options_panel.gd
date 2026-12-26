@@ -52,6 +52,7 @@ var _is_loading_profile: bool = false
 func _ready() -> void:
 	Project.project_ready.connect(_on_project_ready)
 	Project.render_region_updated.connect(_on_render_region_updated)
+	Settings.on_localization_updated.connect(_on_localization_updated)
 
 	video_quality_hslider.value_changed.connect(func(value: float) -> void:
 			video_quality_spin_box.set_value_no_signal(absf(value))
@@ -115,6 +116,8 @@ func _ready() -> void:
 
 	region_start_spinbox.visible = Project.data.use_render_region
 	region_end_spinbox.visible = Project.data.use_render_region
+	region_start_spinbox.prefix = tr("Start:")
+	region_end_spinbox.prefix = tr("End:")
 	_on_project_ready()
 
 
@@ -231,7 +234,7 @@ func apply_profile_by_name(profile_name: String) -> void:
 		option_button_render_profiles.select(found_index)
 		_on_render_profile_option_button_item_selected(found_index)
 	else:
-		RenderManager.show_error("RenderOptionsPanel: Profile '%s' not found, using default." % profile_name)
+		RenderManager.show_error("RenderOptionsPanel: %s" % (tr("Profile '%s' not found, using default.") % profile_name))
 
 
 func _delete_custom_profile(index: int) -> void:
@@ -451,7 +454,7 @@ func _update_audio_bitrate_ui() -> void:
 
 func _on_start_render_button_pressed(draft: bool = false) -> void:
 	if Project.data.timeline_end <= 0:
-		return RenderManager.show_error("RenderOptionsPanel: Nothing to render! (Empty timeline)")
+		return RenderManager.show_error("RenderOptionsPanel: %s" % tr("Nothing to render! (Empty timeline)"))
 
 	var video_only: bool = not audio_toggle.button_pressed
 	var audio_only: bool = not video_toggle.button_pressed
@@ -464,7 +467,7 @@ func _on_start_render_button_pressed(draft: bool = false) -> void:
 
 	var dir: DirAccess = DirAccess.open(export_path.get_base_dir())
 	if dir and dir.get_space_left() < 500 * 1024 * 1024:
-		return RenderManager.show_error("Warning: Low disk space! Less than 500MB available in export location..")
+		return RenderManager.show_error(tr("Warning: Low disk space! Less than 500MB available in export location.."))
 
 	var start_frame: int = 0
 	var end_frame: int = Project.data.timeline_end
@@ -472,9 +475,9 @@ func _on_start_render_button_pressed(draft: bool = false) -> void:
 		start_frame = int(region_start_spinbox.value)
 		end_frame = int(region_end_spinbox.value)
 		if start_frame > end_frame:
-			return RenderManager.show_error("Render region start frame cannot be after the end frame.")
+			return RenderManager.show_error(tr("Render region start frame cannot be after the end frame."))
 		elif start_frame == end_frame:
-			return RenderManager.show_error("RenderOptionsPanel: Nothing to render!")
+			return RenderManager.show_error("RenderOptionsPanel: %s" % tr("Nothing to render!"))
 
 
 	var is_quick_render: bool = OS.get_cmdline_args().has("--render-quick")
@@ -610,6 +613,31 @@ func _on_extra_render_button_pressed() -> void:
 	popup.id_pressed.connect(func(_id: int) -> void:
 			await _on_start_render_button_pressed(true))
 	PopupManager.show_menu(popup)
+
+
+#--- Extra's ---
+
+func _on_localization_updated() -> void:
+	var selected_channels_id: int = audio_channels_option_button.get_selected_id()
+	audio_channels_option_button.clear()
+	audio_channels_option_button.add_item(tr("Stereo"), 2)
+	audio_channels_option_button.add_item(tr("Mono"), 1)
+	var channel_index: int = audio_channels_option_button.get_item_index(selected_channels_id)
+	if channel_index != -1:
+		audio_channels_option_button.select(channel_index)
+
+	region_start_spinbox.prefix = tr("Start:")
+	region_end_spinbox.prefix = tr("End:")
+	for item_index: int in option_button_render_profiles.item_count:
+		if option_button_render_profiles.is_item_separator(item_index):
+			option_button_render_profiles.set_item_text(item_index, tr("Custom render profiles"))
+			continue
+		var profile_name: String = option_button_render_profiles.get_item_text(item_index)
+		var tooltip: String = tr("Profile: %s") % profile_name
+		var item_path: String = str(option_button_render_profiles.get_item_metadata(item_index))
+		if item_index > custom_profile_id_start and not item_path.is_empty():
+			tooltip += "\n\n" + tr("Shift click to delete.")
+		option_button_render_profiles.set_item_tooltip(item_index, tooltip)
 
 
 #--- Print logic ---

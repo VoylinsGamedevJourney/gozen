@@ -401,7 +401,7 @@ func duplicate_text(file: FileData) -> FileData:
 	if file.text_effect:
 		new_file.text_effect = file.text_effect.deep_copy()
 	new_file.id = get_new_id()
-	new_file.nickname = file.nickname + " (copy)"
+	new_file.nickname = tr("%s (copy)") % file.nickname
 
 	UndoManager.create_action("Duplicate Text File")
 	UndoManager.add_do(_restore.bind(new_file))
@@ -450,7 +450,7 @@ func dropped(dropped_file_paths: Array[String]) -> void:
 					if not FolderLogic.folders.has(current_path) and not missing_folders.has(current_path):
 						missing_folders[current_path] = true
 		else:
-			NotificationManager.info("File with path '%s' has already been added to the project!" % path)
+			NotificationManager.info(tr("File with path '%s' has already been added to the project!") % path)
 
 	if paths_to_process.is_empty():
 		files_dropping = false
