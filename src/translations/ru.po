@@ -203,8 +203,8 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 "
-"&& (n%100<10 || n%100>=20) ? 1 : 2);\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
 "X-Generator: Poedit 3.10\n"
 
 #: modules/core_effects/visual/ui/mask_clear_button.gd:10
@@ -235,9 +235,15 @@ msgstr ""
 "Масштаб предпросмотра.\n"
 "Двойной щелчок — сброс до 100%."
 
-#: modules/core_view_panel/view_panel.gd:103
+#: modules/core_view_panel/view_panel.gd:105
 msgid "Frame: %s"
 msgstr "Кадр: %s"
+
+#: modules/core_view_panel/view_panel.gd:207
+msgid ""
+"Left click: Increases speed;\n"
+"- Shift+Left click: Decreases speed;"
+msgstr ""
 
 #: modules/core_view_panel/project_view_texture.gd:300
 #: modules/core_view_panel/project_view_texture.gd:329
@@ -298,14 +304,14 @@ msgstr "Видеокодек"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid ""
-"Adjusts the CRF (Constant Rate Factor), lowest quality setting is 50, and highest "
-"quality setting is 15.\n"
+"Adjusts the CRF (Constant Rate Factor), lowest quality setting is 50, and "
+"highest quality setting is 15.\n"
 "Default is set to 18 Used for adjusting bitrate which\n"
 "has an impact on quality and size. Value 0 gives the best,\n"
 "51 worst quality, 18 not really noticable."
 msgstr ""
-"Настраивает CRF (Constant Rate Factor): минимальное качество — 50, максимальное — "
-"15.\n"
+"Настраивает CRF (Constant Rate Factor): минимальное качество — 50, "
+"максимальное — 15.\n"
 "По умолчанию 18. Используется для регулировки битрейта,\n"
 "который влияет на качество и размер файла. Значение 0 даёт лучшее качество\n"
 "51 — худшее, при 18 разница почти незаметна."
@@ -316,15 +322,15 @@ msgstr "Качество"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid ""
-"Adjusts the CRF (Constant Rate Factor), lowest quality setting is 50, and highest "
-"quality setting is 15. Default is set to 18 Used for adjusting bitrate which has "
-"an impact on quality and size. Value 0 gives the best, 51 worst quality, 18 not "
-"really noticable."
+"Adjusts the CRF (Constant Rate Factor), lowest quality setting is 50, and "
+"highest quality setting is 15. Default is set to 18 Used for adjusting "
+"bitrate which has an impact on quality and size. Value 0 gives the best, 51 "
+"worst quality, 18 not really noticable."
 msgstr ""
-"Настраивает CRF (Constant Rate Factor): минимальное качество — 50, максимальное — "
-"15. По умолчанию 18. Используется для регулировки битрейта, который влияет на "
-"качество и размер файла. Значение 0 даёт лучшее качество, 51 — худшее, при 18 "
-"разница почти незаметна."
+"Настраивает CRF (Constant Rate Factor): минимальное качество — 50, "
+"максимальное — 15. По умолчанию 18. Используется для регулировки битрейта, "
+"который влияет на качество и размер файла. Значение 0 даёт лучшее качество, "
+"51 — худшее, при 18 разница почти незаметна."
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid ""
@@ -348,22 +354,22 @@ msgstr "Размер GOP"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid ""
-"Group Of Pictures. Higher value is better for compression compared to a lower "
-"value. But how higher the value is, the less precise it will get for seeking and "
-"scrubbing through the video playback. Put to a low value if you intend to use the "
-"rendered video for editing."
+"Group Of Pictures. Higher value is better for compression compared to a "
+"lower value. But how higher the value is, the less precise it will get for "
+"seeking and scrubbing through the video playback. Put to a low value if you "
+"intend to use the rendered video for editing."
 msgstr ""
-"Group Of Pictures (группа кадров). Большее значение улучшает сжатие по сравнению "
-"с меньшим. Но чем больше значение, тем менее точной будет перемотка при "
-"воспроизведении видео. Задайте небольшое значение, если планируете использовать "
-"готовое видео для монтажа."
+"Group Of Pictures (группа кадров). Большее значение улучшает сжатие по "
+"сравнению с меньшим. Но чем больше значение, тем менее точной будет "
+"перемотка при воспроизведении видео. Задайте небольшое значение, если "
+"планируете использовать готовое видео для монтажа."
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid ""
 "B-frames (Bi-directional predictive frames) improve compression and visual "
-"quality by referencing both past and future frames. Higher values reduce file "
-"size but increase encoding time and player decoding requirements. Values between "
-"2 and 4 are generally recommended."
+"quality by referencing both past and future frames. Higher values reduce "
+"file size but increase encoding time and player decoding requirements. "
+"Values between 2 and 4 are generally recommended."
 msgstr ""
 "B-кадры (двунаправленные предсказанные кадры) улучшают сжатие и визуальное "
 "качество, ссылаясь как на прошлые, так и на будущие кадры. Большие значения "
@@ -388,11 +394,11 @@ msgstr "Аудиоканалы"
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid ""
-"Target audio bit-rate in kbps. Higher values improve audio quality at the cost of "
-"a larger file size."
+"Target audio bit-rate in kbps. Higher values improve audio quality at the "
+"cost of a larger file size."
 msgstr ""
-"Целевой битрейт аудио в кбит/с. Большие значения улучшают качество аудио ценой "
-"большего размера файла."
+"Целевой битрейт аудио в кбит/с. Большие значения улучшают качество аудио "
+"ценой большего размера файла."
 
 #: modules/core_render_options_panel/render_options_panel.tscn
 msgid "Audio bit-rate"
@@ -411,7 +417,7 @@ msgid "The amount of threads you want to use for exporting your video."
 msgstr "Количество потоков для экспорта видео."
 
 #: modules/core_render_options_panel/render_options_panel.tscn
-#: modules/core_timeline_panel/time_stamps.gd:392
+#: modules/core_timeline_panel/time_stamps.gd:395
 msgid "Render region"
 msgstr "Область рендеринга"
 
@@ -419,31 +425,67 @@ msgstr "Область рендеринга"
 msgid "Start render"
 msgstr "Начать рендеринг"
 
-#: modules/core_render_options_panel/render_options_panel.gd:219
+#: modules/core_render_options_panel/render_options_panel.gd:119
+#: modules/core_render_options_panel/render_options_panel.gd:629
+msgid "Start:"
+msgstr ""
+
+#: modules/core_render_options_panel/render_options_panel.gd:120
+#: modules/core_render_options_panel/render_options_panel.gd:630
+msgid "End:"
+msgstr ""
+
+#: modules/core_render_options_panel/render_options_panel.gd:222
+#: modules/core_render_options_panel/render_options_panel.gd:623
 msgid "Stereo"
 msgstr "Стерео"
 
-#: modules/core_render_options_panel/render_options_panel.gd:220
+#: modules/core_render_options_panel/render_options_panel.gd:223
+#: modules/core_render_options_panel/render_options_panel.gd:624
 msgid "Mono"
 msgstr "Моно"
 
-#: modules/core_render_options_panel/render_options_panel.gd:248
+#: modules/core_render_options_panel/render_options_panel.gd:237
+msgid "Profile '%s' not found, using default."
+msgstr ""
+
+#: modules/core_render_options_panel/render_options_panel.gd:251
+#: modules/core_render_options_panel/render_options_panel.gd:636
 msgid "Profile: %s"
 msgstr "Профиль: %s"
 
-#: modules/core_render_options_panel/render_options_panel.gd:250
+#: modules/core_render_options_panel/render_options_panel.gd:253
+#: modules/core_render_options_panel/render_options_panel.gd:633
 msgid "Custom render profiles"
 msgstr "Пользовательские профили рендеринга"
 
-#: modules/core_render_options_panel/render_options_panel.gd:255
+#: modules/core_render_options_panel/render_options_panel.gd:258
+#: modules/core_render_options_panel/render_options_panel.gd:639
 msgid "Shift click to delete."
 msgstr "Щелчок с Shift — удалить."
 
-#: modules/core_render_options_panel/render_options_panel.gd:318
+#: modules/core_render_options_panel/render_options_panel.gd:321
 msgid "Select export path"
 msgstr "Выберите путь экспорта"
 
-#: modules/core_render_options_panel/render_options_panel.gd:607
+#: modules/core_render_options_panel/render_options_panel.gd:457
+msgid "Nothing to render! (Empty timeline)"
+msgstr ""
+
+#: modules/core_render_options_panel/render_options_panel.gd:470
+msgid "Warning: Low disk space! Less than 500MB available in export location.."
+msgstr ""
+
+#: modules/core_render_options_panel/render_options_panel.gd:478
+msgid "Render region start frame cannot be after the end frame."
+msgstr ""
+
+#: modules/core_render_options_panel/render_options_panel.gd:480
+#, fuzzy
+msgid "Nothing to render!"
+msgstr "Начать рендеринг"
+
+#: modules/core_render_options_panel/render_options_panel.gd:610
 msgid "Draft"
 msgstr "Черновик"
 
@@ -454,6 +496,13 @@ msgstr "Выберите значок профиля ..."
 #: modules/core_render_options_panel/save_render_profile_popup/save_render_profile_popup.gd:54
 msgid "Image files"
 msgstr "Файлы изображений"
+
+#: modules/core_render_options_panel/save_render_profile_popup/save_render_profile_popup.gd:81
+#: modules/core_effects_panel/effects_presets.gd:219
+#: scenes/startup_screen/save_profile_preset/save_profile_preset.gd:35
+#: scenes/auto_cut_popup/auto_cut_popup.gd:377
+msgid "Custom"
+msgstr "Пользовательский"
 
 #: modules/core_render_options_panel/save_render_profile_popup/save_render_profile_popup.tscn
 msgid "Save custom render profile?"
@@ -477,7 +526,8 @@ msgstr "Название:"
 #: scenes/replace_audio_popup/replace_audio_popup.tscn
 #: scenes/replace_audio_popup/update_audio_files_popup/update_audio_files_popup.tscn
 #: scenes/module_security_popup/module_security_popup.tscn
-#: scenes/marker_popup/marker_popup.tscn scenes/auto_cut_popup/auto_cut_popup.tscn
+#: scenes/marker_popup/marker_popup.tscn
+#: scenes/auto_cut_popup/auto_cut_popup.tscn
 msgid "Cancel"
 msgstr "Отмена"
 
@@ -486,269 +536,353 @@ msgid "Save render profile"
 msgstr "Сохранить профиль рендеринга"
 
 #: modules/core_file_panel/file_panel.tscn
-msgid "Search files ..."
+#, fuzzy
+msgid "Switch to see project files."
+msgstr "Файлы проекта GoZen"
+
+#: modules/core_file_panel/file_panel.tscn
+msgid "Switch to see library files."
+msgstr ""
+
+#: modules/core_file_panel/file_panel.tscn
+#: modules/core_file_panel/file_panel.gd:772
+#, fuzzy
+msgid "Search project files ..."
 msgstr "Поиск файлов ..."
 
-#: modules/core_file_panel/file_panel.tscn modules/core_file_panel/file_panel.gd:680
-#: scenes/editor/editor.gd:374
+#: modules/core_file_panel/file_panel.tscn
+#: modules/core_file_panel/file_panel.gd:781 scenes/editor/editor.gd:375
 msgid "Add files"
 msgstr "Добавить файлы"
 
-#: modules/core_file_panel/file_panel.tscn modules/core_file_panel/file_panel.gd:681
-#: scenes/editor/editor.gd:376
+#: modules/core_file_panel/file_panel.tscn
+#: modules/core_file_panel/file_panel.gd:782 scenes/editor/editor.gd:377
 msgid "Add folder"
 msgstr "Добавить папку"
 
-#: modules/core_file_panel/file_panel.tscn modules/core_file_panel/file_panel.gd:683
-#: scenes/editor/editor.gd:377
+#: modules/core_file_panel/file_panel.tscn
+#: modules/core_file_panel/file_panel.gd:784 scenes/editor/editor.gd:378
 msgid "Add text"
 msgstr "Добавить текст"
 
-#: modules/core_file_panel/file_panel.tscn modules/core_file_panel/file_panel.gd:685
-#: scenes/editor/editor.gd:378
+#: modules/core_file_panel/file_panel.tscn
+#: modules/core_file_panel/file_panel.gd:786 scenes/editor/editor.gd:379
 msgid "Add color"
 msgstr "Добавить цвет"
 
-#: modules/core_file_panel/file_panel.gd:170
+#: modules/core_file_panel/file_panel.gd:214
+msgid "Add to library (%d)"
+msgstr ""
+
+#: modules/core_file_panel/file_panel.gd:215
 msgid "Delete (%d)"
 msgstr "Удалить (%d)"
 
-#: modules/core_file_panel/file_panel.gd:172
-#: modules/core_file_panel/file_panel.gd:216
+#: modules/core_file_panel/file_panel.gd:217
+#: modules/core_file_panel/file_panel.gd:263
+#: modules/core_file_panel/file_panel.gd:1369
+#: modules/core_file_panel/file_panel.gd:1395
 msgid "Folder options"
 msgstr "Параметры папки"
 
-#: modules/core_file_panel/file_panel.gd:173
-#: modules/core_file_panel/file_panel.gd:220
-#: modules/core_file_panel/file_panel.gd:239
+#: modules/core_file_panel/file_panel.gd:218
+#: modules/core_file_panel/file_panel.gd:267
+#: modules/core_file_panel/file_panel.gd:286
+#: modules/core_file_panel/file_panel.gd:1370
+#: modules/core_file_panel/file_panel.gd:1378
+#: modules/core_file_panel/file_panel.gd:1396
 #: scenes/file_popups/create_folder_popup/create_folder.tscn
 msgid "Create folder"
 msgstr "Создать папку"
 
-#: modules/core_file_panel/file_panel.gd:175
-#: modules/core_file_panel/file_panel.gd:245
+#: modules/core_file_panel/file_panel.gd:220
+#: modules/core_file_panel/file_panel.gd:293
 msgid "Open settings"
 msgstr "Открыть настройки"
 
-#: modules/core_file_panel/file_panel.gd:185
+#: modules/core_file_panel/file_panel.gd:230
+#: modules/core_file_panel/file_panel.gd:1390
 msgid "Rename"
 msgstr "Переименовать"
 
-#: modules/core_file_panel/file_panel.gd:188
-#: modules/core_file_panel/file_panel.gd:315
-#: scenes/file_popups/missing_files_popup/missing_files.gd:38
+#: modules/core_file_panel/file_panel.gd:233
+#: modules/core_file_panel/file_panel.gd:371
+#: scenes/file_popups/missing_files_popup/missing_files.gd:39
 msgid "Relink file ..."
 msgstr "Переподключить файл ..."
 
-#: modules/core_file_panel/file_panel.gd:189
+#: modules/core_file_panel/file_panel.gd:234
 msgid "Reload"
 msgstr "Перезагрузить"
 
-#: modules/core_file_panel/file_panel.gd:190 scenes/editor/editor.gd:564
+#: modules/core_file_panel/file_panel.gd:235 scenes/editor/editor.gd:582
 msgid "Delete"
 msgstr "Удалить"
 
-#: modules/core_file_panel/file_panel.gd:195
+#: modules/core_file_panel/file_panel.gd:240
 msgid "Image options"
 msgstr "Параметры изображения"
 
-#: modules/core_file_panel/file_panel.gd:196
+#: modules/core_file_panel/file_panel.gd:241
 msgid "Save image as ..."
 msgstr "Сохранить изображение как ..."
 
-#: modules/core_file_panel/file_panel.gd:198
-#: modules/core_timeline_panel/timeline_panel.gd:1235
+#: modules/core_file_panel/file_panel.gd:243
+#: modules/core_timeline_panel/timeline_panel.gd:1250
 msgid "Video options"
 msgstr "Параметры видео"
 
-#: modules/core_file_panel/file_panel.gd:202
+#: modules/core_file_panel/file_panel.gd:247
 msgid "Create proxy"
 msgstr "Создать прокси"
 
-#: modules/core_file_panel/file_panel.gd:204
+#: modules/core_file_panel/file_panel.gd:249
 msgid "Re-create proxy"
 msgstr "Пересоздать прокси"
 
-#: modules/core_file_panel/file_panel.gd:205
+#: modules/core_file_panel/file_panel.gd:250
 msgid "Remove proxy"
 msgstr "Удалить прокси"
 
-#: modules/core_file_panel/file_panel.gd:207
+#: modules/core_file_panel/file_panel.gd:252
 msgid "Replace audio"
 msgstr "Заменить аудио"
 
-#: modules/core_file_panel/file_panel.gd:208
+#: modules/core_file_panel/file_panel.gd:253
 msgid "Extract audio to file ..."
 msgstr "Извлечь аудио в файл ..."
 
-#: modules/core_file_panel/file_panel.gd:210
+#: modules/core_file_panel/file_panel.gd:255
 msgid "Text options"
 msgstr "Параметры текста"
 
-#: modules/core_file_panel/file_panel.gd:211
+#: modules/core_file_panel/file_panel.gd:256
 msgid "Duplicate"
 msgstr "Дублировать"
 
-#: modules/core_file_panel/file_panel.gd:213
+#: modules/core_file_panel/file_panel.gd:258
 msgid "Extra"
 msgstr "Дополнительно"
 
-#: modules/core_file_panel/file_panel.gd:214
+#: modules/core_file_panel/file_panel.gd:260
+#: modules/core_file_panel/file_panel.gd:289
+#, fuzzy
+msgid "Add to library"
+msgstr "Добавить дорожку"
+
+#: modules/core_file_panel/file_panel.gd:261
 msgid "File Info"
 msgstr "Информация о файле"
 
-#: modules/core_file_panel/file_panel.gd:218
-#: scenes/startup_screen/startup_screen.gd:253
+#: modules/core_file_panel/file_panel.gd:265
+#: scenes/startup_screen/startup_screen.gd:258
 msgid "Open in file manager"
 msgstr "Открыть в файловом менеджере"
 
-#: modules/core_file_panel/file_panel.gd:219
+#: modules/core_file_panel/file_panel.gd:266
 msgid "Copy file path"
 msgstr "Копировать путь к файлу"
 
-#: modules/core_file_panel/file_panel.gd:233 scripts/logic/file_logic.gd:518
-#: scripts/logic/file_logic.gd:529
+#: modules/core_file_panel/file_panel.gd:280 scripts/logic/file_logic.gd:536
+#: scripts/logic/file_logic.gd:547
 msgid "Add files ..."
 msgstr "Добавить файлы ..."
 
-#: modules/core_file_panel/file_panel.gd:242
+#: modules/core_file_panel/file_panel.gd:290
+#: modules/core_file_panel/file_panel.gd:1380
 #: scenes/file_popups/rename_folder_popup/rename_folder.tscn
 msgid "Rename folder"
 msgstr "Переименовать папку"
 
-#: modules/core_file_panel/file_panel.gd:243
+#: modules/core_file_panel/file_panel.gd:291
+#: modules/core_file_panel/file_panel.gd:1381
 msgid "Delete folder"
 msgstr "Удалить папку"
 
-#: modules/core_file_panel/file_panel.gd:329
+#: modules/core_file_panel/file_panel.gd:396
 msgid "Save image to file"
 msgstr "Сохранить изображение в файл"
 
-#: modules/core_file_panel/file_panel.gd:342
+#: modules/core_file_panel/file_panel.gd:409
 msgid "Save video audio to WAV"
 msgstr "Сохранить аудио видео в WAV"
 
-#: modules/core_file_panel/file_panel.gd:908
-#: scenes/file_popups/file_info_popup/file_info.gd:90
-#: scenes/file_popups/file_info_popup/file_info.gd:106
-#: scenes/file_popups/file_info_popup/file_info.gd:124
-#: scenes/file_popups/file_info_popup/file_info.gd:134
-#: scenes/startup_screen/startup_screen.gd:227
+#: modules/core_file_panel/file_panel.gd:772
+#, fuzzy
+msgid "Search library files ..."
+msgstr "Поиск файлов ..."
+
+#: modules/core_file_panel/file_panel.gd:1009
+#: modules/core_file_panel/file_panel.gd:1285
+#: scenes/file_popups/file_info_popup/file_info.gd:89
+#: scenes/file_popups/file_info_popup/file_info.gd:105
+#: scenes/file_popups/file_info_popup/file_info.gd:123
+#: scenes/file_popups/file_info_popup/file_info.gd:133
+#: scenes/startup_screen/startup_screen.gd:232
 msgid "Unknown"
 msgstr "Неизвестно"
 
-#: modules/core_file_panel/file_panel.gd:910
+#: modules/core_file_panel/file_panel.gd:1011
+#: modules/core_file_panel/file_panel.gd:1287
 #: scenes/file_popups/file_info_popup/file_info.tscn
-#: scenes/file_popups/file_info_popup/file_info.gd:49
-#: scenes/settings_menu/settings_menu.gd:579
+#: scenes/file_popups/file_info_popup/file_info.gd:48
+#: scenes/settings_menu/settings_menu.gd:284
 msgid "Video"
 msgstr "Видео"
 
-#: modules/core_file_panel/file_panel.gd:911
+#: modules/core_file_panel/file_panel.gd:1012
+#: modules/core_file_panel/file_panel.gd:1288
 #: scenes/file_popups/file_info_popup/file_info.tscn
-#: scenes/file_popups/file_info_popup/file_info.gd:51
+#: scenes/file_popups/file_info_popup/file_info.gd:50
 msgid "Audio"
 msgstr "Аудио"
 
-#: modules/core_file_panel/file_panel.gd:912
-#: scenes/file_popups/file_info_popup/file_info.gd:52
+#: modules/core_file_panel/file_panel.gd:1013
+#: modules/core_file_panel/file_panel.gd:1289
+#: scenes/file_popups/file_info_popup/file_info.gd:51
 msgid "Image"
 msgstr "Изображение"
 
-#: modules/core_file_panel/file_panel.gd:913
+#: modules/core_file_panel/file_panel.gd:1014
+#: modules/core_file_panel/file_panel.gd:1290
 #: modules/core_effects_panel/effects_panel.tscn
-#: scenes/file_popups/file_info_popup/file_info.gd:50
+#: scenes/file_popups/file_info_popup/file_info.gd:49
 msgid "Text"
 msgstr "Текст"
 
-#: modules/core_file_panel/file_panel.gd:914
-#: modules/core_file_panel/file_panel.gd:964
-#: modules/core_file_panel/file_panel.gd:966
+#: modules/core_file_panel/file_panel.gd:1015
+#: modules/core_file_panel/file_panel.gd:1066
+#: modules/core_file_panel/file_panel.gd:1068
+#: modules/core_file_panel/file_panel.gd:1291
+#: modules/core_file_panel/file_panel.gd:1309
+#: modules/core_effects_panel/effect_param_ui.gd:215
 #: modules/core_effects_panel/effects_panel.tscn
-#: scenes/file_popups/file_info_popup/file_info.gd:53
+#: scenes/file_popups/file_info_popup/file_info.gd:52
 msgid "Color"
 msgstr "Цвет"
 
-#: modules/core_file_panel/file_panel.gd:915
+#: modules/core_file_panel/file_panel.gd:1016
+#: modules/core_file_panel/file_panel.gd:1292
 #: modules/core_effects_panel/effects_panel.tscn
-#: scenes/file_popups/file_info_popup/file_info.gd:54
+#: scenes/file_popups/file_info_popup/file_info.gd:53
 msgid "Scene"
 msgstr "Сцена"
 
-#: modules/core_file_panel/file_panel.gd:920
-#: modules/core_file_panel/file_panel.gd:922
+#: modules/core_file_panel/file_panel.gd:1021
+#: modules/core_file_panel/file_panel.gd:1023
+#: modules/core_file_panel/file_panel.gd:1297
+#: modules/core_file_panel/file_panel.gd:1299
 #: scenes/file_popups/file_info_popup/file_info.tscn
 #: scenes/marker_popup/marker_popup.tscn
 msgid "Type"
 msgstr "Тип"
 
-#: modules/core_file_panel/file_panel.gd:920
+#: modules/core_file_panel/file_panel.gd:1021
+#: modules/core_file_panel/file_panel.gd:1297
 msgid "Missing"
 msgstr "Отсутствует"
 
-#: modules/core_file_panel/file_panel.gd:926
+#: modules/core_file_panel/file_panel.gd:1027
+#: modules/core_file_panel/file_panel.gd:1306
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "Duration"
 msgstr "Длительность"
 
-#: modules/core_file_panel/file_panel.gd:926
-#: scenes/settings_menu/settings_menu.gd:304
-#: scenes/settings_menu/settings_menu.gd:312
+#: modules/core_file_panel/file_panel.gd:1027
+#: modules/core_file_panel/file_panel.gd:1306
+#: scenes/settings_menu/settings_menu.gd:449
+#: scenes/settings_menu/settings_menu.gd:457
+#: scenes/auto_cut_popup/auto_cut_popup.gd:44
 msgid "frames"
 msgstr "кадров"
 
-#: modules/core_file_panel/file_panel.gd:943
+#: modules/core_file_panel/file_panel.gd:1045
 #: scenes/file_popups/file_info_popup/file_info.tscn
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Resolution"
 msgstr "Разрешение"
 
-#: modules/core_file_panel/file_panel.gd:947
-#: modules/core_file_panel/file_panel.gd:956
+#: modules/core_file_panel/file_panel.gd:1045
+#, fuzzy
+msgid "%.2f framerate"
+msgstr "Частота кадров"
+
+#: modules/core_file_panel/file_panel.gd:1049
+#: modules/core_file_panel/file_panel.gd:1058
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "Codec"
 msgstr "Кодек"
 
-#: modules/core_file_panel/file_panel.gd:948
+#: modules/core_file_panel/file_panel.gd:1050
 msgid "Audio streams"
 msgstr "Аудиопотоки"
 
-#: modules/core_file_panel/file_panel.gd:958
+#: modules/core_file_panel/file_panel.gd:1060
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "Bitrate"
 msgstr "Битрейт"
 
-#: modules/core_file_panel/file_panel.gd:970
+#: modules/core_file_panel/file_panel.gd:1072
 msgid "Proxy"
 msgstr "Прокси"
 
-#: modules/core_file_panel/file_panel.gd:970
-#: modules/core_timeline_panel/time_stamps.gd:390
+#: modules/core_file_panel/file_panel.gd:1072
+#: modules/core_timeline_panel/time_stamps.gd:392
 msgid "Active"
 msgstr "Активно"
 
-#: modules/core_file_panel/file_panel.gd:970
+#: modules/core_file_panel/file_panel.gd:1072
 msgid "Generated"
 msgstr "Создан"
 
-#: modules/core_file_panel/file_panel.gd:973
+#: modules/core_file_panel/file_panel.gd:1075
 msgid "Replaced audio"
 msgstr "Заменённое аудио"
 
-#: modules/core_file_panel/file_panel.gd:979
+#: modules/core_file_panel/file_panel.gd:1081
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "Size"
 msgstr "Размер"
 
-#: modules/core_file_panel/file_panel.gd:980
+#: modules/core_file_panel/file_panel.gd:1082
+#: modules/core_file_panel/file_panel.gd:1312
 #: scenes/file_popups/file_info_popup/file_info.tscn
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Path"
 msgstr "Путь"
 
-#: modules/core_file_panel/file_panel.gd:983
+#: modules/core_file_panel/file_panel.gd:1085
 msgid "(Loading thumbnail...)"
 msgstr "(Загрузка миниатюры...)"
+
+#: modules/core_file_panel/file_panel.gd:1151
+msgid "Added %d item(s) to library."
+msgstr ""
+
+#: modules/core_file_panel/file_panel.gd:1153
+msgid "Selected file(s) already exist in the library."
+msgstr ""
+
+#: modules/core_file_panel/file_panel.gd:1302
+#: modules/core_file_panel/file_panel.gd:1386
+msgid "Part of %s"
+msgstr ""
+
+#: modules/core_file_panel/file_panel.gd:1367
+#, fuzzy
+msgid "Remove from library (%d)"
+msgstr "Убрать из списка"
+
+#: modules/core_file_panel/file_panel.gd:1388
+#: modules/core_file_panel/file_panel.gd:1392
+#, fuzzy
+msgid "Add to project"
+msgstr "Поиск проектов"
+
+#: modules/core_file_panel/file_panel.gd:1393
+#, fuzzy
+msgid "Remove from library"
+msgstr "Убрать из списка"
 
 #: modules/transform_advanced/transform_advanced_ui.tscn
 msgid "Frame:"
@@ -763,10 +897,14 @@ msgid "Markers copied to clipboard"
 msgstr "Маркеры скопированы в буфер обмена"
 
 #: modules/core_markers_panel/markers_panel.tscn
-#: scenes/settings_menu/settings_menu.gd:222
-#: scenes/settings_menu/settings_menu.gd:464
+#: scenes/settings_menu/settings_menu.gd:232
+#: scenes/settings_menu/settings_menu.gd:500
 msgid "Markers"
 msgstr "Маркеры"
+
+#: modules/core_timeline_panel/draw/draw_clips.gd:160
+msgid "speed: %d%%"
+msgstr ""
 
 #: modules/core_timeline_panel/timeline_panel.gd:448
 #: modules/core_timeline_panel/timeline_panel.gd:472
@@ -774,12 +912,12 @@ msgid "Track options"
 msgstr "Параметры дорожки"
 
 #: modules/core_timeline_panel/timeline_panel.gd:460
-#: modules/core_timeline_panel/timeline_panel.gd:1321
+#: modules/core_timeline_panel/timeline_panel.gd:1336
 msgid "Create text clip"
 msgstr "Создать текстовый клип"
 
 #: modules/core_timeline_panel/timeline_panel.gd:461
-#: modules/core_timeline_panel/timeline_panel.gd:1334
+#: modules/core_timeline_panel/timeline_panel.gd:1349
 msgid "Create color clip"
 msgstr "Создать цветовой клип"
 
@@ -788,7 +926,7 @@ msgid "Remove empty space"
 msgstr "Убрать пустое пространство"
 
 #: modules/core_timeline_panel/timeline_panel.gd:468
-#: modules/core_timeline_panel/timeline_panel.gd:1618
+#: modules/core_timeline_panel/timeline_panel.gd:1633
 msgid "Remove empty space (all tracks)"
 msgstr "Убрать пустое пространство (все дорожки)"
 
@@ -817,118 +955,126 @@ msgstr "Заглушить дорожку"
 msgid "Lock track"
 msgstr "Заблокировать дорожку"
 
-#: modules/core_timeline_panel/timeline_panel.gd:950
+#: modules/core_timeline_panel/timeline_panel.gd:965
 msgid "Change fade"
 msgstr "Изменить затухание"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1173
+#: modules/core_timeline_panel/timeline_panel.gd:1188
 msgid "Delete clip"
 msgstr "Удалить клип"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1176
+#: modules/core_timeline_panel/timeline_panel.gd:1191
 msgid "Ripple delete clip"
 msgstr "Удалить клип со сдвигом"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1179
+#: modules/core_timeline_panel/timeline_panel.gd:1194
 msgid "Ripple delete clip (all tracks)"
 msgstr "Удалить клип со сдвигом (все дорожки)"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1182
+#: modules/core_timeline_panel/timeline_panel.gd:1197
 msgid "Split clip on mouse"
 msgstr "Разрезать клип под курсором мыши"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1185
+#: modules/core_timeline_panel/timeline_panel.gd:1200
 msgid "Split clip on playhead"
 msgstr "Разрезать клип на курсоре воспроизведения"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1207
+#: modules/core_timeline_panel/timeline_panel.gd:1222
 msgid "Group clips"
 msgstr "Сгруппировать клипы"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1210
+#: modules/core_timeline_panel/timeline_panel.gd:1225
 msgid "Ungroup clips"
 msgstr "Разгруппировать клипы"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1215
+#: modules/core_timeline_panel/timeline_panel.gd:1230
 msgid "Hide clip"
 msgstr "Скрыть клип"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1218
+#: modules/core_timeline_panel/timeline_panel.gd:1233
 msgid "Mute clip"
 msgstr "Заглушить клип"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1222
+#: modules/core_timeline_panel/timeline_panel.gd:1237
 #: scenes/change_speed_popup/change_speed.tscn
 msgid "Change speed"
 msgstr "Изменить скорость"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1224
+#: modules/core_timeline_panel/timeline_panel.gd:1239
 msgid "Reset speed"
 msgstr "Сбросить скорость"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1227
+#: modules/core_timeline_panel/timeline_panel.gd:1242
 msgid "Auto-cut silence"
 msgstr "Автоудаление тишины"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1238
+#: modules/core_timeline_panel/timeline_panel.gd:1253
 msgid "Split audio from visuals"
 msgstr "Отделить аудио от видео"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1243
+#: modules/core_timeline_panel/timeline_panel.gd:1258
 msgid "Clip replace audio"
 msgstr "Заменить аудио клипа"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1250
+#: modules/core_timeline_panel/timeline_panel.gd:1265
 msgid "Audio Track %d"
 msgstr "Аудиодорожка %d"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1255
+#: modules/core_timeline_panel/timeline_panel.gd:1270
 msgid "Select Audio Track"
 msgstr "Выберите аудиодорожку"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1257
+#: modules/core_timeline_panel/timeline_panel.gd:1272
 #: modules/core_effects_panel/effects_panel.gd:424
 msgid "Change audio track"
 msgstr "Сменить аудиодорожку"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1707
+#: modules/core_timeline_panel/timeline_panel.gd:1722
 msgid "Mute all"
 msgstr "Заглушить все"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1712
+#: modules/core_timeline_panel/timeline_panel.gd:1727
 msgid "Hide all"
 msgstr "Скрыть все"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1718
+#: modules/core_timeline_panel/timeline_panel.gd:1733
 msgid "Delete all"
 msgstr "Удалить все"
 
-#: modules/core_timeline_panel/timeline_panel.gd:1723
+#: modules/core_timeline_panel/timeline_panel.gd:1738
 msgid "Clips options"
 msgstr "Параметры клипов"
 
-#: modules/core_timeline_panel/time_stamps.gd:384
+#: modules/core_timeline_panel/time_stamps.gd:379
+#: modules/core_timeline_panel/time_stamps.gd:385
+#: modules/core_timeline_panel/time_stamps.gd:390
+#: modules/core_timeline_panel/time_stamps.gd:395
+#, fuzzy
+msgid "(Frame: %d)"
+msgstr "%s (кадр: %d)"
+
+#: modules/core_timeline_panel/time_stamps.gd:385
 msgid "Render region start"
 msgstr "Начало области рендеринга"
 
-#: modules/core_timeline_panel/time_stamps.gd:384
-#: modules/core_timeline_panel/time_stamps.gd:388
+#: modules/core_timeline_panel/time_stamps.gd:385
+#: modules/core_timeline_panel/time_stamps.gd:390
 msgid "Drag to adjust"
 msgstr "Перетащите, чтобы изменить"
 
-#: modules/core_timeline_panel/time_stamps.gd:388
+#: modules/core_timeline_panel/time_stamps.gd:390
 msgid "Render region end"
 msgstr "Конец области рендеринга"
 
-#: modules/core_timeline_panel/time_stamps.gd:390
+#: modules/core_timeline_panel/time_stamps.gd:392
 msgid "In-active"
 msgstr "Неактивно"
 
-#: modules/core_timeline_panel/time_stamps.gd:391
+#: modules/core_timeline_panel/time_stamps.gd:393
 msgid "Click to deactivate, drag to move"
 msgstr "Щёлкните, чтобы отключить; перетащите, чтобы переместить"
 
-#: modules/core_timeline_panel/time_stamps.gd:391
+#: modules/core_timeline_panel/time_stamps.gd:393
 msgid "Click to activate, drag to move"
 msgstr "Щёлкните, чтобы включить; перетащите, чтобы переместить"
 
@@ -938,8 +1084,10 @@ msgstr "Режим выделения: используется для выде�
 
 #: modules/core_timeline_panel/timeline.tscn
 msgid ""
-"Cut mode: Lets you cut clips on the position of your mouse cursor by clicking."
-msgstr "Режим разрезания: позволяет разрезать клипы щелчком в позиции курсора мыши."
+"Cut mode: Lets you cut clips on the position of your mouse cursor by "
+"clicking."
+msgstr ""
+"Режим разрезания: позволяет разрезать клипы щелчком в позиции курсора мыши."
 
 #: modules/core_timeline_panel/timeline.tscn
 msgid "Turn group selection on/off for clips in the timeline."
@@ -969,6 +1117,11 @@ msgstr "Предыдущий ключевой кадр."
 msgid "Next keyframe."
 msgstr "Следующий ключевой кадр."
 
+#: modules/core_effects_panel/effect_param_ui.gd:215
+#, fuzzy
+msgid "Color 1"
+msgstr "Цвет"
+
 #: modules/core_effects_panel/effect_param_ui.gd:310
 msgid "Keyframe all parameters"
 msgstr "Ключевые кадры всех параметров"
@@ -977,7 +1130,8 @@ msgstr "Ключевые кадры всех параметров"
 #: modules/core_effects_panel/effects_presets.gd:52
 #: modules/core_effects_panel/effects_presets.gd:69
 #: modules/core_effects_panel/effects_presets.gd:81
-#: scenes/auto_cut_popup/auto_cut_popup.gd:244
+#: scenes/auto_cut_popup/auto_cut_popup.gd:246
+#: scripts/autoloads/settings.gd:239
 msgid "Default"
 msgstr "По умолчанию"
 
@@ -991,6 +1145,7 @@ msgstr "Слева"
 
 #: modules/core_effects_panel/effect_param_ui.gd:372
 #: modules/core_effects_panel/effect_param_ui.gd:376
+#: scripts/autoloads/settings.gd:277
 msgid "Center"
 msgstr "По центру"
 
@@ -999,10 +1154,12 @@ msgid "Right"
 msgstr "Справа"
 
 #: modules/core_effects_panel/effect_param_ui.gd:375
+#: scripts/autoloads/settings.gd:309
 msgid "Top"
 msgstr "Сверху"
 
 #: modules/core_effects_panel/effect_param_ui.gd:377
+#: scripts/autoloads/settings.gd:309
 msgid "Bottom"
 msgstr "Снизу"
 
@@ -1066,7 +1223,8 @@ msgstr "Чёрный"
 msgid "Solid color"
 msgstr "Сплошной цвет"
 
-#: modules/core_effects_panel/effect_param_ui.gd:396 scenes/welcome/welcome.gd:218
+#: modules/core_effects_panel/effect_param_ui.gd:396
+#: scenes/welcome/welcome.gd:221
 msgid "Linear"
 msgstr "Линейный"
 
@@ -1124,8 +1282,8 @@ msgstr "Правый переход"
 msgid "Style"
 msgstr "Стиль"
 
-#: modules/core_effects_panel/effects_transitions_ui.gd:173
-#: scenes/welcome/welcome.gd:219
+#: modules/core_effects_panel/effects_transitions_ui.gd:176
+#: scenes/welcome/welcome.gd:222
 msgid "Smooth"
 msgstr "Плавный"
 
@@ -1207,19 +1365,14 @@ msgstr "Сохранить как пресет..."
 
 #: modules/core_effects_panel/effects_presets.gd:211
 #: scenes/startup_screen/save_profile_preset/save_profile_preset.tscn
-#: scenes/auto_cut_popup/auto_cut_popup.gd:344
+#: scenes/auto_cut_popup/auto_cut_popup.gd:346
 msgid "Save preset"
 msgstr "Сохранить пресет"
 
 #: modules/core_effects_panel/effects_presets.gd:212
-#: scenes/auto_cut_popup/auto_cut_popup.gd:345
+#: scenes/auto_cut_popup/auto_cut_popup.gd:347
 msgid "Preset name"
 msgstr "Название пресета"
-
-#: modules/core_effects_panel/effects_presets.gd:219
-#: scenes/startup_screen/save_profile_preset/save_profile_preset.gd:35
-msgid "Custom"
-msgstr "Пользовательский"
 
 #: modules/core_effects_panel/effects_presets.gd:292
 msgid "Apply text preset"
@@ -1348,14 +1501,14 @@ msgstr "Следующие файлы отсутствуют и не могут 
 
 #: scenes/file_popups/missing_files_popup/missing_files.tscn
 msgid ""
-"Files which did not get re-linked will be kept as missing. You can always right-"
-"click those missing files in the file panel to relink."
+"Files which did not get re-linked will be kept as missing. You can always "
+"right-click those missing files in the file panel to relink."
 msgstr ""
-"Файлы, которые не удалось переподключить, останутся отсутствующими. Вы всегда "
-"можете щёлкнуть правой кнопкой мыши по отсутствующему файлу на панели файлов, "
-"чтобы переподключить его."
+"Файлы, которые не удалось переподключить, останутся отсутствующими. Вы "
+"всегда можете щёлкнуть правой кнопкой мыши по отсутствующему файлу на панели "
+"файлов, чтобы переподключить его."
 
-#: scenes/file_popups/missing_files_popup/missing_files.gd:28
+#: scenes/file_popups/missing_files_popup/missing_files.gd:29
 msgid "Re-link file"
 msgstr "Переподключить файл"
 
@@ -1416,15 +1569,19 @@ msgstr "Подогнать проект под файл"
 msgid "Close popup"
 msgstr "Закрыть окно"
 
-#: scenes/file_popups/file_info_popup/file_info.gd:60
+#: scenes/file_popups/file_info_popup/file_info.gd:59
 msgid "In memory"
 msgstr "В памяти"
 
-#: scenes/file_popups/file_info_popup/file_info.gd:97
+#: scenes/file_popups/file_info_popup/file_info.gd:80
+msgid "%.2f fps"
+msgstr ""
+
+#: scenes/file_popups/file_info_popup/file_info.gd:96
 msgid "Interlaced"
 msgstr "Чересстрочная"
 
-#: scenes/file_popups/file_info_popup/file_info.gd:97
+#: scenes/file_popups/file_info_popup/file_info.gd:96
 msgid "Progressive"
 msgstr "Прогрессивная"
 
@@ -1441,8 +1598,8 @@ msgid ""
 "Some clips on the timeline exceed the new file lengths. Do you want to "
 "automatically shorten these clips to fit?"
 msgstr ""
-"Некоторые клипы на таймлайне длиннее новых версий файлов. Автоматически укоротить "
-"эти клипы по длине файлов?"
+"Некоторые клипы на таймлайне длиннее новых версий файлов. Автоматически "
+"укоротить эти клипы по длине файлов?"
 
 #: scenes/file_popups/files_shortened_popup/files_shortened.tscn
 msgid "Shorten clips"
@@ -1462,7 +1619,8 @@ msgid "Unsaved changes"
 msgstr "Несохранённые изменения"
 
 #: scenes/editor/save_on_exit_popup/save_on_exit_popup.tscn
-msgid "You have unsaved changes in your current project. Save before proceeding?"
+msgid ""
+"You have unsaved changes in your current project. Save before proceeding?"
 msgstr ""
 "В текущем проекте есть несохранённые изменения. Сохранить перед продолжением?"
 
@@ -1471,169 +1629,170 @@ msgid "Don't save"
 msgstr "Не сохранять"
 
 #: scenes/editor/save_on_exit_popup/save_on_exit_popup.tscn
-#: scenes/editor/editor.gd:282 scripts/autoloads/command_manager.gd:25
+#: scenes/editor/editor.gd:283 scripts/autoloads/command_manager.gd:25
 msgid "Save project"
 msgstr "Сохранить проект"
 
 #: scenes/editor/save_on_exit_popup/save_on_exit_popup.gd:36
-#: scenes/editor/editor.gd:284 scripts/autoloads/project.gd:123
+#: scenes/editor/editor.gd:285 scripts/autoloads/project.gd:123
 msgid "Save project as ..."
 msgstr "Сохранить проект как ..."
 
 #: scenes/editor/save_on_exit_popup/save_on_exit_popup.gd:38
-#: scenes/startup_screen/startup_screen.gd:382
-#: scenes/startup_screen/startup_screen.gd:458 scripts/autoloads/project.gd:125
+#: scenes/startup_screen/startup_screen.gd:387
+#: scenes/startup_screen/startup_screen.gd:463 scripts/autoloads/project.gd:125
 msgid "GoZen project file"
 msgstr "Файл проекта GoZen"
 
-#: scenes/editor/editor.gd:182
+#: scenes/editor/editor.gd:183
 msgid "Safe mode enabled: User modules and custom scenes are disabled."
 msgstr ""
 "Включён безопасный режим: пользовательские модули и пользовательские сцены "
 "отключены."
 
-#: scenes/editor/editor.gd:276
+#: scenes/editor/editor.gd:277
 msgid "Project"
 msgstr "Проект"
 
-#: scenes/editor/editor.gd:280 scenes/startup_screen/startup_screen.tscn
+#: scenes/editor/editor.gd:281 scenes/startup_screen/startup_screen.tscn
 #: scripts/autoloads/project.gd:53
 msgid "New project"
 msgstr "Новый проект"
 
-#: scenes/editor/editor.gd:287
+#: scenes/editor/editor.gd:288
 msgid "Pack project ..."
 msgstr "Упаковать проект ..."
 
-#: scenes/editor/editor.gd:288
+#: scenes/editor/editor.gd:289
 msgid ""
-"Create a zip file with the *.gozen project file and all files used in the project."
+"Create a zip file with the *.gozen project file and all files used in the "
+"project."
 msgstr ""
 "Создать ZIP-файл с файлом проекта *.gozen и всеми файлами, используемыми в "
 "проекте."
 
-#: scenes/editor/editor.gd:290 scenes/startup_screen/startup_screen.tscn
-#: scenes/startup_screen/startup_screen.gd:380 scripts/autoloads/project.gd:289
+#: scenes/editor/editor.gd:291 scenes/startup_screen/startup_screen.tscn
+#: scenes/startup_screen/startup_screen.gd:385 scripts/autoloads/project.gd:290
 #: scripts/autoloads/command_manager.gd:27
 msgid "Open project"
 msgstr "Открыть проект"
 
-#: scenes/editor/editor.gd:296 scenes/startup_screen/startup_screen.tscn
+#: scenes/editor/editor.gd:297 scenes/startup_screen/startup_screen.tscn
 msgid "Recent projects"
 msgstr "Недавние проекты"
 
-#: scenes/editor/editor.gd:300
+#: scenes/editor/editor.gd:301
 msgid "Project manager"
 msgstr "Менеджер проектов"
 
-#: scenes/editor/editor.gd:301
+#: scenes/editor/editor.gd:302
 msgid "Welcome screen"
 msgstr "Экран приветствия"
 
-#: scenes/editor/editor.gd:303 scenes/settings_menu/settings_menu.gd:128
+#: scenes/editor/editor.gd:304 scenes/settings_menu/settings_menu.gd:128
 msgid "Project settings"
 msgstr "Настройки проекта"
 
-#: scenes/editor/editor.gd:305
+#: scenes/editor/editor.gd:306
 msgid "Quit"
 msgstr "Выход"
 
-#: scenes/editor/editor.gd:363
+#: scenes/editor/editor.gd:364
 msgid "Edit"
 msgstr "Монтаж"
 
-#: scenes/editor/editor.gd:367 scripts/autoloads/command_manager.gd:73
+#: scenes/editor/editor.gd:368 scripts/autoloads/command_manager.gd:73
 msgid "Undo"
 msgstr "Отменить"
 
-#: scenes/editor/editor.gd:369 scripts/autoloads/command_manager.gd:74
+#: scenes/editor/editor.gd:370 scripts/autoloads/command_manager.gd:74
 msgid "Redo"
 msgstr "Повторить"
 
-#: scenes/editor/editor.gd:371
+#: scenes/editor/editor.gd:372
 msgid "History"
 msgstr "История"
 
-#: scenes/editor/editor.gd:397
+#: scenes/editor/editor.gd:398
 msgid "View"
 msgstr "Вид"
 
-#: scenes/editor/editor.gd:401
+#: scenes/editor/editor.gd:402
 #: scenes/editor/new_workspace_popup/new_workspace_popup.tscn
 msgid "Save workspace"
 msgstr "Сохранить рабочее пространство"
 
-#: scenes/editor/editor.gd:402
+#: scenes/editor/editor.gd:403
 #: scenes/editor/new_workspace_popup/new_workspace_popup.tscn
 msgid "New workspace"
 msgstr "Новое рабочее пространство"
 
-#: scenes/editor/editor.gd:404 scenes/editor/editor.gd:422
+#: scenes/editor/editor.gd:405 scenes/editor/editor.gd:423
 msgid "Show panel titles"
 msgstr "Показать заголовки панелей"
 
-#: scenes/editor/editor.gd:405
+#: scenes/editor/editor.gd:406
 msgid "Panels"
 msgstr "Панели"
 
-#: scenes/editor/editor.gd:420
+#: scenes/editor/editor.gd:421
 msgid "Hide panel titles"
 msgstr "Скрыть заголовки панелей"
 
-#: scenes/editor/editor.gd:451
+#: scenes/editor/editor.gd:452
 msgid "Preferences"
 msgstr "Параметры"
 
-#: scenes/editor/editor.gd:456 scenes/startup_screen/startup_screen.tscn
+#: scenes/editor/editor.gd:457 scenes/startup_screen/startup_screen.tscn
 msgid "Editor settings"
 msgstr "Настройки редактора"
 
-#: scenes/editor/editor.gd:459
+#: scenes/editor/editor.gd:460 scenes/startup_screen/startup_screen.tscn
 msgid "Module manager"
 msgstr "Менеджер модулей"
 
-#: scenes/editor/editor.gd:461
+#: scenes/editor/editor.gd:462
 msgid "Command bar"
 msgstr "Командная панель"
 
-#: scenes/editor/editor.gd:482 scripts/autoloads/notification_manager.gd:153
+#: scenes/editor/editor.gd:483 scripts/autoloads/notification_manager.gd:153
 msgid "Info"
 msgstr "Информация"
 
-#: scenes/editor/editor.gd:486
+#: scenes/editor/editor.gd:487
 msgid "Report bug"
 msgstr "Сообщить об ошибке"
 
-#: scenes/editor/editor.gd:487 scenes/welcome/welcome.tscn
+#: scenes/editor/editor.gd:488 scenes/welcome/welcome.tscn
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Manual"
 msgstr "Руководство"
 
-#: scenes/editor/editor.gd:488 scenes/startup_screen/startup_screen.tscn
+#: scenes/editor/editor.gd:489 scenes/startup_screen/startup_screen.tscn
 msgid "Tutorials"
 msgstr "Обучающие видео"
 
-#: scenes/editor/editor.gd:489 scenes/welcome/welcome.tscn
+#: scenes/editor/editor.gd:490 scenes/welcome/welcome.tscn
 #: scenes/about_gozen_popup/about_gozen.tscn
 msgid "Discord"
 msgstr "Discord"
 
-#: scenes/editor/editor.gd:491 scenes/welcome/welcome.tscn
+#: scenes/editor/editor.gd:492 scenes/welcome/welcome.tscn
 #: scenes/about_gozen_popup/about_gozen.tscn
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Website"
 msgstr "Веб-сайт"
 
-#: scenes/editor/editor.gd:492 scenes/about_gozen_popup/about_gozen.tscn
+#: scenes/editor/editor.gd:493 scenes/about_gozen_popup/about_gozen.tscn
 #: scripts/autoloads/command_manager.gd:81
 msgid "About GoZen"
 msgstr "О GoZen"
 
-#: scenes/editor/editor.gd:562
+#: scenes/editor/editor.gd:580
 msgid "Move Left"
 msgstr "Переместить влево"
 
-#: scenes/editor/editor.gd:563
+#: scenes/editor/editor.gd:581
 msgid "Move Right"
 msgstr "Переместить вправо"
 
@@ -1666,8 +1825,8 @@ msgstr "Рендеринг"
 msgid "Modules"
 msgstr "Модули"
 
-#: scenes/welcome/welcome.tscn scenes/settings_menu/settings_menu.gd:364
-#: scenes/settings_menu/settings_menu.gd:466
+#: scenes/welcome/welcome.tscn scenes/settings_menu/settings_menu.gd:233
+#: scenes/settings_menu/settings_menu.gd:510
 msgid "Extras"
 msgstr "Дополнительно"
 
@@ -1682,24 +1841,24 @@ msgid ""
 "beginners and semi-professionals designed to make editing simple, fast, and "
 "stress-free."
 msgstr ""
-"Спасибо, что пользуетесь GoZen и решили попробовать этот видеоредактор. GoZen — "
-"минималистичный, современный, открытый, настраиваемый и модульный видеоредактор "
-"для новичков и полупрофессионалов, созданный, чтобы сделать монтаж простым, "
-"быстрым и комфортным."
+"Спасибо, что пользуетесь GoZen и решили попробовать этот видеоредактор. "
+"GoZen — минималистичный, современный, открытый, настраиваемый и модульный "
+"видеоредактор для новичков и полупрофессионалов, созданный, чтобы сделать "
+"монтаж простым, быстрым и комфортным."
 
 #: scenes/welcome/welcome.tscn
 msgid ""
-"GoZen's not trying to compete with bigger video editors, our goal is to provide a "
-"strong basic video editor with everything you need and nothing you don't. Use the "
-"buttons on the left of the screen to navigate the introduction to using this "
-"video editor."
+"GoZen's not trying to compete with bigger video editors, our goal is to "
+"provide a strong basic video editor with everything you need and nothing you "
+"don't. Use the buttons on the left of the screen to navigate the "
+"introduction to using this video editor."
 msgstr ""
-"GoZen не пытается конкурировать с крупными видеоредакторами. Наша цель — надёжный "
-"базовый видеоредактор, в котором есть всё необходимое и ничего лишнего. "
-"Используйте кнопки слева, чтобы перемещаться по введению в работу с этим "
-"видеоредактором."
+"GoZen не пытается конкурировать с крупными видеоредакторами. Наша цель — "
+"надёжный базовый видеоредактор, в котором есть всё необходимое и ничего "
+"лишнего. Используйте кнопки слева, чтобы перемещаться по введению в работу с "
+"этим видеоредактором."
 
-#: scenes/welcome/welcome.tscn scenes/settings_menu/settings_menu.gd:232
+#: scenes/welcome/welcome.tscn scenes/settings_menu/settings_menu.gd:297
 msgid "Language"
 msgstr "Язык"
 
@@ -1725,15 +1884,15 @@ msgstr "Добавление файлов"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
-"You can add files by dragging them from your file manager into the editor. Right "
-"clicking the file panel in an empty space or folder will also give the option to "
-"add files. Besides that, on top of the file panel there's a button which you can "
-"press to add files."
+"You can add files by dragging them from your file manager into the editor. "
+"Right clicking the file panel in an empty space or folder will also give the "
+"option to add files. Besides that, on top of the file panel there's a button "
+"which you can press to add files."
 msgstr ""
-"Вы можете добавлять файлы, перетаскивая их из файлового менеджера в редактор. "
-"Щелчок правой кнопкой мыши по пустому месту или папке на панели файлов также "
-"позволяет добавить файлы. Кроме того, вверху панели файлов есть кнопка добавления "
-"файлов."
+"Вы можете добавлять файлы, перетаскивая их из файлового менеджера в "
+"редактор. Щелчок правой кнопкой мыши по пустому месту или папке на панели "
+"файлов также позволяет добавить файлы. Кроме того, вверху панели файлов есть "
+"кнопка добавления файлов."
 
 #: scenes/welcome/welcome.tscn
 msgid "The timeline"
@@ -1741,9 +1900,10 @@ msgstr "Таймлайн"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
-"The timeline in GoZen is quite different from other video editors, as in audio "
-"and visual clips can be put on the same tracks. This keeps the timeline more "
-"compact and gives your more freedom to place your clips wherever you want."
+"The timeline in GoZen is quite different from other video editors, as in "
+"audio and visual clips can be put on the same tracks. This keeps the "
+"timeline more compact and gives your more freedom to place your clips "
+"wherever you want."
 msgstr ""
 "Таймлайн в GoZen заметно отличается от других видеоредакторов: аудиоклипы и "
 "видеоклипы можно размещать на одних и тех же дорожках. Это делает таймлайн "
@@ -1751,12 +1911,13 @@ msgstr ""
 
 #: scenes/welcome/welcome.tscn
 msgid ""
-"Some people do prefer to have their videos split into 2 clips, separating the "
-"visuals from the audio. This is possible by holding CTRL/SHIFT when dragging in "
-"video files to the timeline."
+"Some people do prefer to have their videos split into 2 clips, separating "
+"the visuals from the audio. This is possible by holding CTRL/SHIFT when "
+"dragging in video files to the timeline."
 msgstr ""
-"Некоторые предпочитают разделять видео на 2 клипа, отделяя видеоряд от аудио. Для "
-"этого удерживайте CTRL/SHIFT при перетаскивании видеофайлов на таймлайн."
+"Некоторые предпочитают разделять видео на 2 клипа, отделяя видеоряд от "
+"аудио. Для этого удерживайте CTRL/SHIFT при перетаскивании видеофайлов на "
+"таймлайн."
 
 #: scenes/welcome/welcome.tscn
 msgid "Audio Clip Example"
@@ -1793,13 +1954,13 @@ msgstr "Предпросмотр видео и изображений на кл�
 #: scenes/welcome/welcome.tscn
 msgid ""
 "Moving through the timeline can be done with the scroll wheel, and scrolling "
-"between tracks can be done by holding SHIFT. Zooming in on the timeline can be "
-"done by holding CTRL and making the tracks bigger/smaller can be done with "
-"CTRL+SHIFT. "
+"between tracks can be done by holding SHIFT. Zooming in on the timeline can "
+"be done by holding CTRL and making the tracks bigger/smaller can be done "
+"with CTRL+SHIFT. "
 msgstr ""
 "Перемещение по таймлайну выполняется колесом прокрутки, а прокрутка между "
-"дорожками — с удержанием SHIFT. Масштабирование таймлайна — с удержанием CTRL, а "
-"изменение высоты дорожек — с помощью CTRL+SHIFT. "
+"дорожками — с удержанием SHIFT. Масштабирование таймлайна — с удержанием "
+"CTRL, а изменение высоты дорожек — с помощью CTRL+SHIFT. "
 
 #: scenes/welcome/welcome.tscn
 msgid "Editing in GoZen"
@@ -1808,15 +1969,15 @@ msgstr "Монтаж в GoZen"
 #: scenes/welcome/welcome.tscn
 msgid ""
 "The editing process is quite straight forward due to the minimalistic UI and "
-"functionality. There are some shortcuts to be aware of to make your editing more "
-"comfortable and the default position of those  shortcuts make it possible to keep "
-"your left hand on your keyboard and right hand on your mouse. Ergonomics are "
-"important."
+"functionality. There are some shortcuts to be aware of to make your editing "
+"more comfortable and the default position of those  shortcuts make it "
+"possible to keep your left hand on your keyboard and right hand on your "
+"mouse. Ergonomics are important."
 msgstr ""
 "Процесс монтажа довольно прост благодаря минималистичному интерфейсу и "
-"функциональности. Есть несколько горячих клавиш, о которых стоит знать, чтобы "
-"сделать монтаж удобнее. Их расположение по умолчанию позволяет держать левую руку "
-"на клавиатуре, а правую — на мыши. Эргономика важна."
+"функциональности. Есть несколько горячих клавиш, о которых стоит знать, "
+"чтобы сделать монтаж удобнее. Их расположение по умолчанию позволяет держать "
+"левую руку на клавиатуре, а правую — на мыши. Эргономика важна."
 
 #: scenes/welcome/welcome.tscn
 msgid "Timeline mode shortcuts"
@@ -1824,13 +1985,14 @@ msgstr "Горячие клавиши режимов таймлайна"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
-"GoZen has 2 timeline modes. The default mode is for selecting/moving/... clips, "
-"the other mode cut clips where you clip. These modes can be toggled with "
-"shortcuts and is a fast way to edit your videos."
+"GoZen has 2 timeline modes. The default mode is for selecting/moving/... "
+"clips, the other mode cut clips where you clip. These modes can be toggled "
+"with shortcuts and is a fast way to edit your videos."
 msgstr ""
-"В GoZen есть 2 режима таймлайна. Режим по умолчанию предназначен для выделения/"
-"перемещения/... клипов, другой режим разрезает клипы там, где вы щёлкаете. Режимы "
-"переключаются горячими клавишами — это быстрый способ монтировать видео."
+"В GoZen есть 2 режима таймлайна. Режим по умолчанию предназначен для "
+"выделения/перемещения/... клипов, другой режим разрезает клипы там, где вы "
+"щёлкаете. Режимы переключаются горячими клавишами — это быстрый способ "
+"монтировать видео."
 
 #: scenes/welcome/welcome.tscn
 msgid "Select mode:"
@@ -1906,44 +2068,46 @@ msgstr "Фокус на таймлайне:"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
-"Effects and transitions inside of GoZen are very similar and their settings can "
-"both be accessed from the effects panel. Same is true for the settings of the "
-"text and color clips. Selecting a clip on the timeline will make that clip's "
-"effects visible in the effects panel and from there you can click the button to "
-"add effects, or use the shortcut CTRL+A to show the popup for adding effects."
+"Effects and transitions inside of GoZen are very similar and their settings "
+"can both be accessed from the effects panel. Same is true for the settings "
+"of the text and color clips. Selecting a clip on the timeline will make that "
+"clip's effects visible in the effects panel and from there you can click the "
+"button to add effects, or use the shortcut CTRL+A to show the popup for "
+"adding effects."
 msgstr ""
-"Эффекты и переходы в GoZen очень похожи, и настройки обоих доступны на панели "
-"эффектов. То же касается настроек текстовых и цветовых клипов. Выделите клип на "
-"таймлайне — его эффекты появятся на панели эффектов, где можно нажать кнопку "
-"добавления эффектов или использовать сочетание CTRL+A, чтобы открыть окно "
-"добавления эффектов."
+"Эффекты и переходы в GoZen очень похожи, и настройки обоих доступны на "
+"панели эффектов. То же касается настроек текстовых и цветовых клипов. "
+"Выделите клип на таймлайне — его эффекты появятся на панели эффектов, где "
+"можно нажать кнопку добавления эффектов или использовать сочетание CTRL+A, "
+"чтобы открыть окно добавления эффектов."
 
 #: scenes/welcome/welcome.tscn
 msgid ""
-"Transitions can be created by hovering over the corners of clips, this will make "
-"the fading handles appear. Because clips can both contain visuals and audio, we "
-"have 2 sets of handles: Top ones are for audio and the bottom ones are for visual "
-"fades."
+"Transitions can be created by hovering over the corners of clips, this will "
+"make the fading handles appear. Because clips can both contain visuals and "
+"audio, we have 2 sets of handles: Top ones are for audio and the bottom ones "
+"are for visual fades."
 msgstr ""
-"Переходы создаются при наведении на углы клипов — появятся маркеры затухания. "
-"Поскольку клипы могут содержать и видеоряд, и аудио, есть 2 набора маркеров: "
-"верхние отвечают за затухание аудио, нижние — за затухание видеоряда."
+"Переходы создаются при наведении на углы клипов — появятся маркеры "
+"затухания. Поскольку клипы могут содержать и видеоряд, и аудио, есть 2 "
+"набора маркеров: верхние отвечают за затухание аудио, нижние — за затухание "
+"видеоряда."
 
-#: scenes/welcome/welcome.tscn scenes/settings_menu/settings_menu.gd:452
+#: scenes/welcome/welcome.tscn scenes/settings_menu/settings_menu.gd:430
 msgid "Keyframes"
 msgstr "Ключевые кадры"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
-"Keyframing can be done by pressing the diamond next to them, once a property has "
-"a keyframe it will automatically start recording changes which are made on time "
-"stamps where no keyframe has been made yet. Holding shift changes the keyframe "
-"type from Linear to Smooth."
+"Keyframing can be done by pressing the diamond next to them, once a property "
+"has a keyframe it will automatically start recording changes which are made "
+"on time stamps where no keyframe has been made yet. Holding shift changes "
+"the keyframe type from Linear to Smooth."
 msgstr ""
 "Ключевые кадры создаются нажатием на ромб рядом с параметром. Как только у "
-"свойства появляется ключевой кадр, изменения начинают записываться автоматически "
-"на тех временных отметках, где ключевых кадров ещё нет. Удержание Shift меняет "
-"тип ключевого кадра с линейного на плавный."
+"свойства появляется ключевой кадр, изменения начинают записываться "
+"автоматически на тех временных отметках, где ключевых кадров ещё нет. "
+"Удержание Shift меняет тип ключевого кадра с линейного на плавный."
 
 #: scenes/welcome/welcome.tscn
 msgid "Default keyframe type:"
@@ -1955,14 +2119,14 @@ msgstr "Текст и цвета"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
-"We have video, scene, audio, and image files. Those are the files we can drag and "
-"drop into the editor. As for text and colors, those are also files but have to be "
-"created inside of the editor by pressing the file icon in the top right corner of "
-"the file panel."
+"We have video, scene, audio, and image files. Those are the files we can "
+"drag and drop into the editor. As for text and colors, those are also files "
+"but have to be created inside of the editor by pressing the file icon in the "
+"top right corner of the file panel."
 msgstr ""
 "Есть видео, сцены, аудио и изображения — эти файлы можно перетаскивать в "
-"редактор. Текст и цвета — тоже файлы, но их нужно создавать внутри редактора, "
-"нажимая значок файла в правом верхнем углу панели файлов."
+"редактор. Текст и цвета — тоже файлы, но их нужно создавать внутри "
+"редактора, нажимая значок файла в правом верхнем углу панели файлов."
 
 #: scenes/welcome/welcome.tscn
 msgid "Rendering your videos"
@@ -1970,12 +2134,13 @@ msgstr "Рендеринг ваших видео"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
-"Probably the most important part besides being able to edit videos is rendering "
-"them. There are pre-made render profiles to choose from, but you can of course "
-"make your own as well."
+"Probably the most important part besides being able to edit videos is "
+"rendering them. There are pre-made render profiles to choose from, but you "
+"can of course make your own as well."
 msgstr ""
-"Пожалуй, самая важная часть после возможности монтировать видео — их рендеринг. "
-"Есть готовые профили рендеринга на выбор, но вы, конечно, можете создать и свои."
+"Пожалуй, самая важная часть после возможности монтировать видео — их "
+"рендеринг. Есть готовые профили рендеринга на выбор, но вы, конечно, можете "
+"создать и свои."
 
 #: scenes/welcome/welcome.tscn
 msgid "Default render profile:"
@@ -1983,11 +2148,11 @@ msgstr "Профиль рендеринга по умолчанию:"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
-"Want to just render out a region? Use the region shortcuts to easily define which "
-"part of your project which you want to export."
+"Want to just render out a region? Use the region shortcuts to easily define "
+"which part of your project which you want to export."
 msgstr ""
-"Хотите отрендерить только область? Используйте горячие клавиши области, чтобы "
-"легко задать, какую часть проекта вы хотите экспортировать."
+"Хотите отрендерить только область? Используйте горячие клавиши области, "
+"чтобы легко задать, какую часть проекта вы хотите экспортировать."
 
 #: scenes/welcome/welcome.tscn
 msgid "Region in:"
@@ -2003,16 +2168,17 @@ msgstr "Краткое замечание о рендеринге с польз�
 
 #: scenes/welcome/welcome.tscn
 msgid ""
-"Rendering speeds can vary greatly depending on which render settings you choose. "
-"We give you access to the render settings to export the video the way you want, "
-"but if you aren't certain what these values do, it's best to stick with the "
-"default render profiles to avoid long rendering times and/or giant file sizes."
+"Rendering speeds can vary greatly depending on which render settings you "
+"choose. We give you access to the render settings to export the video the "
+"way you want, but if you aren't certain what these values do, it's best to "
+"stick with the default render profiles to avoid long rendering times and/or "
+"giant file sizes."
 msgstr ""
-"Скорость рендеринга может сильно различаться в зависимости от выбранных настроек. "
-"Мы даём доступ к настройкам рендеринга, чтобы вы могли экспортировать видео так, "
-"как нужно вам, но если вы не уверены, что делают эти параметры, лучше "
-"придерживаться профилей рендеринга по умолчанию, чтобы избежать долгого "
-"рендеринга и/или огромных размеров файлов."
+"Скорость рендеринга может сильно различаться в зависимости от выбранных "
+"настроек. Мы даём доступ к настройкам рендеринга, чтобы вы могли "
+"экспортировать видео так, как нужно вам, но если вы не уверены, что делают "
+"эти параметры, лучше придерживаться профилей рендеринга по умолчанию, чтобы "
+"избежать долгого рендеринга и/или огромных размеров файлов."
 
 #: scenes/welcome/welcome.tscn
 msgid "Modularity in GoZen"
@@ -2022,32 +2188,24 @@ msgstr "Модульность GoZen"
 msgid ""
 "Modules can be used for extending the editor. Want extra panels which add "
 "functionality to the editor, or maybe you want some nice shiny effects, or "
-"there's a specific transition you want for your project? You can do that with "
-"modules."
+"there's a specific transition you want for your project? You can do that "
+"with modules."
 msgstr ""
 "Модули позволяют расширять редактор. Нужны дополнительные панели с новой "
-"функциональностью, красивые эффекты или особый переход для вашего проекта? Всё "
-"это можно сделать с помощью модулей."
+"функциональностью, красивые эффекты или особый переход для вашего проекта? "
+"Всё это можно сделать с помощью модулей."
 
 #: scenes/welcome/welcome.tscn
 msgid ""
 "To add modules you can click \"Preferences\" in the menu bar and click on "
 "\"Module manager\"."
 msgstr ""
-"Чтобы добавить модули, нажмите «Параметры» в строке меню и выберите «Менеджер "
-"модулей»."
-
-#: scenes/welcome/welcome.tscn
-msgid "Coming soon!"
-msgstr "Скоро!"
+"Чтобы добавить модули, нажмите «Параметры» в строке меню и выберите "
+"«Менеджер модулей»."
 
 #: scenes/welcome/welcome.tscn
 msgid "GoZen Modules"
 msgstr "Модули GoZen"
-
-#: scenes/welcome/welcome.tscn
-msgid "Steam workshop"
-msgstr "Мастерская Steam"
 
 #: scenes/welcome/welcome.tscn
 msgid "Custom Scene files"
@@ -2055,15 +2213,15 @@ msgstr "Пользовательские файлы сцен"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
-"Modules (*.gzmodule) change the editor and add functionality to the editor, while "
-"GoZen Scenes (*.gzscene) are Godot scenes which can be used directly in the "
-"timeline as visual clips/files. For creating these files, a bit of development is "
-"needed inside a custom Godot project."
+"Modules (*.gzmodule) change the editor and add functionality to the editor, "
+"while GoZen Scenes (*.gzscene) are Godot scenes which can be used directly "
+"in the timeline as visual clips/files. For creating these files, a bit of "
+"development is needed inside a custom Godot project."
 msgstr ""
 "Модули (*.gzmodule) изменяют редактор и добавляют в него функциональность, а "
-"сцены GoZen (*.gzscene) — это сцены Godot, которые можно использовать прямо на "
-"таймлайне как визуальные клипы/файлы. Для создания таких файлов потребуется "
-"немного разработки в собственном проекте Godot."
+"сцены GoZen (*.gzscene) — это сцены Godot, которые можно использовать прямо "
+"на таймлайне как визуальные клипы/файлы. Для создания таких файлов "
+"потребуется немного разработки в собственном проекте Godot."
 
 #: scenes/welcome/welcome.tscn
 msgid "Scene/module template"
@@ -2075,29 +2233,30 @@ msgstr "Рабочие пространства"
 
 #: scenes/welcome/welcome.tscn
 msgid ""
-"Workspaces in GoZen are the different tabs which can be accessed in the top right "
-"corner. The default ones are \"Edit\" and \"Render\". You can create more and "
-"through the \"View\" tab in the menu bar you can choose which panels should be "
-"visible in each tab and create new workspaces.\n"
+"Workspaces in GoZen are the different tabs which can be accessed in the top "
+"right corner. The default ones are \"Edit\" and \"Render\". You can create "
+"more and through the \"View\" tab in the menu bar you can choose which "
+"panels should be visible in each tab and create new workspaces.\n"
 "\n"
-"To quickly switch between workspaces you can use CTRL+Enter, this will move you "
-"to the next workspace."
+"To quickly switch between workspaces you can use CTRL+Enter, this will move "
+"you to the next workspace."
 msgstr ""
-"Рабочие пространства в GoZen — это вкладки, доступные в правом верхнем углу. По "
-"умолчанию это \"Монтаж\" и \"Рендеринг\". Вы можете создавать новые, а через "
-"вкладку \"Вид\" в строке меню выбирать, какие панели видны в каждой вкладке, и "
-"создавать новые рабочие пространства.\n"
+"Рабочие пространства в GoZen — это вкладки, доступные в правом верхнем углу. "
+"По умолчанию это \"Монтаж\" и \"Рендеринг\". Вы можете создавать новые, а "
+"через вкладку \"Вид\" в строке меню выбирать, какие панели видны в каждой "
+"вкладке, и создавать новые рабочие пространства.\n"
 "\n"
-"Для быстрого переключения между рабочими пространствами используйте CTRL+Enter — "
-"это переведёт вас в следующее рабочее пространство."
+"Для быстрого переключения между рабочими пространствами используйте "
+"CTRL+Enter — это переведёт вас в следующее рабочее пространство."
 
 #: scenes/welcome/welcome.tscn
 msgid ""
-"Here are a few common settings you might want to adjust before you get started. "
-"You can always change these later in Preferences -> Editor Settings."
+"Here are a few common settings you might want to adjust before you get "
+"started. You can always change these later in Preferences -> Editor Settings."
 msgstr ""
-"Вот несколько распространённых настроек, которые можно изменить перед началом "
-"работы. Позже их всегда можно поменять в разделе Параметры -> Настройки редактора."
+"Вот несколько распространённых настроек, которые можно изменить перед "
+"началом работы. Позже их всегда можно поменять в разделе Параметры -> "
+"Настройки редактора."
 
 #: scenes/welcome/welcome.tscn
 msgid "Auto save:"
@@ -2114,14 +2273,14 @@ msgstr "Настройки проекта по умолчанию"
 #: scenes/welcome/welcome.tscn
 msgid ""
 "GoZen has the option to quickly create new projects, those projects will use "
-"following settings. Quick creation of projects can be done by pressing outside of "
-"the start screen or by clicking the 2 icons next to the \"Create project\" button "
-"on the start screen."
+"following settings. Quick creation of projects can be done by pressing "
+"outside of the start screen or by clicking the 2 icons next to the \"Create "
+"project\" button on the start screen."
 msgstr ""
-"В GoZen можно быстро создавать новые проекты — они будут использовать следующие "
-"настройки. Быстрое создание проектов доступно щелчком за пределами стартового "
-"экрана или нажатием на 2 значка рядом с кнопкой \"Создать проект\" на стартовом "
-"экране."
+"В GoZen можно быстро создавать новые проекты — они будут использовать "
+"следующие настройки. Быстрое создание проектов доступно щелчком за пределами "
+"стартового экрана или нажатием на 2 значка рядом с кнопкой \"Создать "
+"проект\" на стартовом экране."
 
 #: scenes/welcome/welcome.tscn
 msgid "Resolution:"
@@ -2135,35 +2294,35 @@ msgstr "Частота кадров:"
 msgid "Full version only!"
 msgstr "Только в полной версии!"
 
-#: scenes/welcome/welcome.gd:161
+#: scenes/welcome/welcome.gd:164
 msgid "Keep Audio & Video linked"
 msgstr "Сохранять связь аудио и видео"
 
-#: scenes/welcome/welcome.gd:163
+#: scenes/welcome/welcome.gd:166
 msgid "Always split Audio to a new track"
 msgstr "Всегда отделять аудио на новую дорожку"
 
-#: scenes/welcome/welcome.gd:172
+#: scenes/welcome/welcome.gd:175
 msgid "Off"
 msgstr "Выкл."
 
-#: scenes/welcome/welcome.gd:174
+#: scenes/welcome/welcome.gd:177
 msgid "Minimal"
 msgstr "Минимальный"
 
-#: scenes/welcome/welcome.gd:176
+#: scenes/welcome/welcome.gd:179
 msgid "Continuous"
 msgstr "Непрерывный"
 
-#: scenes/welcome/welcome.gd:196 scenes/settings_menu/settings_menu.gd:1095
+#: scenes/welcome/welcome.gd:199 scenes/settings_menu/settings_menu.gd:1093
 msgid "Press any key..."
 msgstr "Нажмите любую клавишу..."
 
-#: scenes/welcome/welcome.gd:246
+#: scenes/welcome/welcome.gd:249
 msgid "Seek Playhead"
 msgstr "Переместить курсор воспроизведения"
 
-#: scenes/welcome/welcome.gd:248
+#: scenes/welcome/welcome.gd:251
 msgid "Clear Selection"
 msgstr "Снять выделение"
 
@@ -2203,13 +2362,33 @@ msgstr "Описание"
 msgid "Actions"
 msgstr "Действия"
 
-#: scenes/modules_popup/modules_popup.gd:84
+#: scenes/modules_popup/modules_popup.gd:33
+#, fuzzy
+msgid "Browse Workshop"
+msgstr "Мастерская Steam"
+
+#: scenes/modules_popup/modules_popup.gd:96
+#, fuzzy
+msgid "Unsubscribe & Delete Module"
+msgstr "Удалить модуль"
+
+#: scenes/modules_popup/modules_popup.gd:96
 msgid "Delete Module"
 msgstr "Удалить модуль"
 
-#: scenes/modules_popup/modules_popup.gd:109 scenes/modules_popup/modules_popup.tscn
+#: scenes/modules_popup/modules_popup.gd:122
+#: scenes/modules_popup/modules_popup.tscn
 msgid "Install Module"
 msgstr "Установить модуль"
+
+#: scenes/modules_popup/modules_popup.gd:124
+#, fuzzy
+msgid "GoZen Module"
+msgstr "Модули GoZen"
+
+#: scenes/modules_popup/modules_popup.gd:146
+msgid "Failed to install module. Check logs for details."
+msgstr ""
 
 #: scenes/modules_popup/modules_popup.tscn
 msgid "Module Manager"
@@ -2288,11 +2467,12 @@ msgstr "Проверка безопасности модуля"
 
 #: scenes/module_security_popup/module_security_popup.tscn
 msgid ""
-"I agree that I have checked the following warnings of the module and that GoZen "
-"is not responsible for damages and issues which this module can cause."
+"I agree that I have checked the following warnings of the module and that "
+"GoZen is not responsible for damages and issues which this module can cause."
 msgstr ""
-"Я подтверждаю, что ознакомился со следующими предупреждениями модуля и что GoZen "
-"не несёт ответственности за ущерб и проблемы, которые может вызвать этот модуль."
+"Я подтверждаю, что ознакомился со следующими предупреждениями модуля и что "
+"GoZen не несёт ответственности за ущерб и проблемы, которые может вызвать "
+"этот модуль."
 
 #: scenes/change_speed_popup/change_speed.tscn
 msgid "Speed:"
@@ -2311,7 +2491,8 @@ msgid "Duplication failed"
 msgstr "Не удалось дублировать"
 
 #: scenes/duplication_error_popup/duplication_error.tscn
-msgid "Could not duplicate %d clip(s) because there was not enough empty space."
+msgid ""
+"Could not duplicate %d clip(s) because there was not enough empty space."
 msgstr "Не удалось дублировать клипы (%d): недостаточно свободного места."
 
 #: scenes/progress_overlay/progress_overlay.gd:79
@@ -2323,16 +2504,18 @@ msgstr "Оставшееся время — %s"
 msgid "This file could not be loaded."
 msgstr "Не удалось загрузить этот файл."
 
-#: scenes/progress_overlay/progress_overlay.tscn scripts/autoloads/project.gd:223
+#: scenes/progress_overlay/progress_overlay.tscn
+#: scripts/autoloads/project.gd:223
 msgid "Loading project"
 msgstr "Загрузка проекта"
 
-#: scenes/progress_overlay/progress_overlay.tscn scripts/autoloads/project.gd:224
+#: scenes/progress_overlay/progress_overlay.tscn
+#: scripts/autoloads/project.gd:224
 msgid "Initializing ..."
 msgstr "Инициализация ..."
 
 #: scenes/about_gozen_popup/about_gozen.tscn
-#: scenes/startup_screen/startup_screen.gd:292
+#: scenes/startup_screen/startup_screen.gd:297
 msgid "Version"
 msgstr "Версия"
 
@@ -2348,11 +2531,13 @@ msgstr "YouTube"
 msgid "License"
 msgstr "Лицензия"
 
-#: scenes/settings_menu/settings_menu.gd:96 scenes/settings_menu/settings_menu.tscn
+#: scenes/settings_menu/settings_menu.gd:98
+#: scenes/settings_menu/settings_menu.tscn
 msgid "Search settings ..."
 msgstr "Поиск настроек ..."
 
-#: scenes/settings_menu/settings_menu.gd:97 scenes/settings_menu/settings_menu.tscn
+#: scenes/settings_menu/settings_menu.gd:99
+#: scenes/settings_menu/settings_menu.tscn
 msgid "Close settings"
 msgstr "Закрыть настройки"
 
@@ -2361,7 +2546,7 @@ msgid "Editor"
 msgstr "Редактор"
 
 #: scenes/settings_menu/settings_menu.gd:130
-#: scenes/settings_menu/settings_menu.gd:468
+#: scenes/settings_menu/settings_menu.gd:234
 msgid "Shortcuts"
 msgstr "Горячие клавиши"
 
@@ -2373,323 +2558,326 @@ msgstr "Основные модули"
 msgid "User modules"
 msgstr "Пользовательские модули"
 
-#: scenes/settings_menu/settings_menu.gd:220
-msgid "Marker one"
-msgstr "Маркер один"
+#: scenes/settings_menu/settings_menu.gd:229
+#: scenes/settings_menu/settings_menu.gd:285
+#: scenes/settings_menu/settings_menu.gd:623
+msgid "Appearance"
+msgstr "Внешний вид"
 
-#: scenes/settings_menu/settings_menu.gd:220
-msgid "Marker two"
-msgstr "Маркер два"
-
-#: scenes/settings_menu/settings_menu.gd:220
-msgid "Marker three"
-msgstr "Маркер три"
-
-#: scenes/settings_menu/settings_menu.gd:221
-msgid "Marker four"
-msgstr "Маркер четыре"
-
-#: scenes/settings_menu/settings_menu.gd:221
-msgid "Marker five"
-msgstr "Маркер пять"
+#: scenes/settings_menu/settings_menu.gd:230
+msgid "Defaults"
+msgstr "Значения по умолчанию"
 
 #: scenes/settings_menu/settings_menu.gd:231
+msgid "Performance"
+msgstr "Производительность"
+
+#: scenes/settings_menu/settings_menu.gd:235
+msgid "Cache"
+msgstr "Кэш"
+
+#: scenes/settings_menu/settings_menu.gd:296
 msgid "Display"
 msgstr "Отображение"
 
-#: scenes/settings_menu/settings_menu.gd:239
+#: scenes/settings_menu/settings_menu.gd:304
 msgid "Display scale"
 msgstr "Масштаб интерфейса"
 
-#: scenes/settings_menu/settings_menu.gd:250
+#: scenes/settings_menu/settings_menu.gd:316
 msgid "Editor theme"
 msgstr "Тема редактора"
 
-#: scenes/settings_menu/settings_menu.gd:260
+#: scenes/settings_menu/settings_menu.gd:325
 msgid "Show menu bar"
 msgstr "Показывать строку меню"
 
-#: scenes/settings_menu/settings_menu.gd:265
+#: scenes/settings_menu/settings_menu.gd:330
 msgid "Show safe areas on startup"
 msgstr "Показывать безопасные зоны при запуске"
 
-#: scenes/settings_menu/settings_menu.gd:270
+#: scenes/settings_menu/settings_menu.gd:335
 msgid "Audio waveforms"
 msgstr "Форма звуковых волны"
 
-#: scenes/settings_menu/settings_menu.gd:271
+#: scenes/settings_menu/settings_menu.gd:336
 msgid "Waveform style"
 msgstr "Стиль формы звуковой волны"
 
-#: scenes/settings_menu/settings_menu.gd:278
+#: scenes/settings_menu/settings_menu.gd:343
 msgid "Waveform amplifier"
 msgstr "Усиление формы звуковой волны"
 
-#: scenes/settings_menu/settings_menu.gd:285
+#: scenes/settings_menu/settings_menu.gd:350
 msgid ""
-"Sometimes the waveforms aren't very clear due to audio levels being too low, with "
-"this setting you can adjust their intensity"
+"Sometimes the waveforms aren't very clear due to audio levels being too low, "
+"with this setting you can adjust their intensity"
 msgstr ""
-"Иногда формы звуковой волны плохо различимы из-за слишком низкого уровня аудио. С "
-"помощью этой настройки можно изменить их интенсивность."
+"Иногда формы звуковой волны плохо различимы из-за слишком низкого уровня "
+"аудио. С помощью этой настройки можно изменить их интенсивность."
 
-#: scenes/settings_menu/settings_menu.gd:286
+#: scenes/settings_menu/settings_menu.gd:351
 msgid "Dialogs"
 msgstr "Диалоговые окна"
 
-#: scenes/settings_menu/settings_menu.gd:287
+#: scenes/settings_menu/settings_menu.gd:352
 msgid "Panel tabs position"
 msgstr "Положение вкладок панелей"
 
-#: scenes/settings_menu/settings_menu.gd:297
+#: scenes/settings_menu/settings_menu.gd:364
+msgid "Paths"
+msgstr "Пути"
+
+#: scenes/settings_menu/settings_menu.gd:365
+msgid "Default project path"
+msgstr "Путь проектов по умолчанию"
+
+#: scenes/settings_menu/settings_menu.gd:370
+msgid "The default directory where new projects are created."
+msgstr "Папка, в которой по умолчанию создаются новые проекты."
+
+#: scenes/settings_menu/settings_menu.gd:371
+msgid "Default durations"
+msgstr "Длительности по умолчанию"
+
+#: scenes/settings_menu/settings_menu.gd:372
+msgid "Default image duration"
+msgstr "Длительность изображения по умолчанию"
+
+#: scenes/settings_menu/settings_menu.gd:379
+#: scenes/settings_menu/settings_menu.gd:387
+#: scenes/settings_menu/settings_menu.gd:395
+msgid "Duration in frames per second."
+msgstr "Длительность в кадрах."
+
+#: scenes/settings_menu/settings_menu.gd:380
+msgid "Default color duration"
+msgstr "Длительность цветового клипа по умолчанию"
+
+#: scenes/settings_menu/settings_menu.gd:388
+msgid "Default text duration"
+msgstr "Длительность текста по умолчанию"
+
+#: scenes/settings_menu/settings_menu.gd:396
+#: scenes/settings_menu/settings_menu.gd:606
+msgid "Project resolution"
+msgstr "Разрешение проекта"
+
+#: scenes/settings_menu/settings_menu.gd:401
+#: scenes/settings_menu/settings_menu.gd:611
+msgid "Project frame-rate"
+msgstr "Частота кадров проекта"
+
+#: scenes/settings_menu/settings_menu.gd:407
+msgid "Quick create project options"
+msgstr "Параметры быстрого создания проекта"
+
+#: scenes/settings_menu/settings_menu.gd:408
+msgid "Horizontal resolution"
+msgstr "Горизонтальное разрешение"
+
+#: scenes/settings_menu/settings_menu.gd:413
+msgid "Horizontal framerate"
+msgstr "Частота кадров горизонтального видео"
+
+#: scenes/settings_menu/settings_menu.gd:419
+msgid "Vertical resolution"
+msgstr "Вертикальное разрешение"
+
+#: scenes/settings_menu/settings_menu.gd:424
+msgid "Vertical framerate"
+msgstr "Частота кадров вертикального видео"
+
+#: scenes/settings_menu/settings_menu.gd:431
+msgid "Default keyframe type"
+msgstr "Тип ключевых кадров по умолчанию"
+
+#: scenes/settings_menu/settings_menu.gd:442
 msgid "Video Decoding"
 msgstr "Декодирование видео"
 
-#: scenes/settings_menu/settings_menu.gd:298
+#: scenes/settings_menu/settings_menu.gd:443
 msgid "Smart Seek Threshold"
 msgstr "Порог умной перемотки"
 
-#: scenes/settings_menu/settings_menu.gd:305
+#: scenes/settings_menu/settings_menu.gd:450
 msgid ""
 "Defines how many frames the decoder will sequentially read ahead instead of "
-"performing a full seek operation. Higher values prevent lag during short jumps "
-"but use more CPU."
+"performing a full seek operation. Higher values prevent lag during short "
+"jumps but use more CPU."
 msgstr ""
 "Определяет, сколько кадров декодер последовательно читает наперёд вместо "
-"выполнения полной перемотки. Большие значения предотвращают задержки при коротких "
-"переходах, но сильнее нагружают процессор."
+"выполнения полной перемотки. Большие значения предотвращают задержки при "
+"коротких переходах, но сильнее нагружают процессор."
 
-#: scenes/settings_menu/settings_menu.gd:306
+#: scenes/settings_menu/settings_menu.gd:451
 msgid "Video Cache Size"
 msgstr "Размер кэша видео"
 
-#: scenes/settings_menu/settings_menu.gd:313
+#: scenes/settings_menu/settings_menu.gd:458
 msgid ""
 "The maximum number of decoded frames to keep in RAM. Higher values enable "
 "smoother backward seeking and scrubbing but increase memory usage."
 msgstr ""
 "Максимальное число декодированных кадров, хранящихся в оперативной памяти. "
-"Большие значения делают перемотку назад и перемотку перетаскиванием плавнее, но "
-"увеличивают расход памяти."
+"Большие значения делают перемотку назад и перемотку перетаскиванием плавнее, "
+"но увеличивают расход памяти."
 
-#: scenes/settings_menu/settings_menu.gd:314
+#: scenes/settings_menu/settings_menu.gd:459
 msgid "Fast Scrubbing"
 msgstr "Быстрая перемотка"
 
-#: scenes/settings_menu/settings_menu.gd:319
+#: scenes/settings_menu/settings_menu.gd:464
 msgid ""
-"Show nearest keyframe previews while dragging the playhead, then refine to the "
-"exact frame when pausing or releasing. Disable for exact frames while dragging."
+"Show nearest keyframe previews while dragging the playhead, then refine to "
+"the exact frame when pausing or releasing. Disable for exact frames while "
+"dragging."
 msgstr ""
 "Показывать предпросмотр ближайших ключевых кадров при перетаскивании курсора "
-"воспроизведения, уточняя до точного кадра при паузе или отпускании. Отключите, "
-"чтобы показывать точные кадры при перетаскивании."
+"воспроизведения, уточняя до точного кадра при паузе или отпускании. "
+"Отключите, чтобы показывать точные кадры при перетаскивании."
 
-#: scenes/settings_menu/settings_menu.gd:324
+#: scenes/settings_menu/settings_menu.gd:468
 msgid "Decoder Threads"
 msgstr "Потоки декодера"
 
-#: scenes/settings_menu/settings_menu.gd:331
+#: scenes/settings_menu/settings_menu.gd:475
 msgid ""
-"Number of threads to use for video decoding. 0 means automatic, putting this too "
-"high makes memory usage too high which can cause your system to crash."
+"Number of threads to use for video decoding. 0 means automatic, putting this "
+"too high makes memory usage too high which can cause your system to crash."
 msgstr ""
 "Число потоков для декодирования видео. 0 — автоматически. Слишком большое "
 "значение сильно увеличивает расход памяти, что может привести к сбою системы."
 
-#: scenes/settings_menu/settings_menu.gd:332
+#: scenes/settings_menu/settings_menu.gd:476
 msgid "Use proxies"
 msgstr "Использовать прокси"
 
-#: scenes/settings_menu/settings_menu.gd:337
+#: scenes/settings_menu/settings_menu.gd:481
 msgid "Automatically generate proxies"
 msgstr "Автоматически создавать прокси"
 
-#: scenes/settings_menu/settings_menu.gd:342
-msgid "Automatically generate proxy files for all video's when they are loaded."
+#: scenes/settings_menu/settings_menu.gd:486
+msgid ""
+"Automatically generate proxy files for all video's when they are loaded."
 msgstr "Автоматически создавать прокси-файлы для всех видео при их загрузке."
 
-#: scenes/settings_menu/settings_menu.gd:343
+#: scenes/settings_menu/settings_menu.gd:487
 msgid "Proxies save path"
 msgstr "Путь сохранения прокси"
 
-#: scenes/settings_menu/settings_menu.gd:348
+#: scenes/settings_menu/settings_menu.gd:492
 msgid ""
 "Changing this setting should be done with a path which points to an already "
-"existing folder. All previously made proxy clips will need to be generated again "
-"and deleted manually from the previous folder."
+"existing folder. All previously made proxy clips will need to be generated "
+"again and deleted manually from the previous folder."
 msgstr ""
-"При изменении этой настройки указывайте путь к уже существующей папке. Все ранее "
-"созданные прокси-клипы потребуется создать заново, а из прежней папки их нужно "
-"будет удалить вручную."
+"При изменении этой настройки указывайте путь к уже существующей папке. Все "
+"ранее созданные прокси-клипы потребуется создать заново, а из прежней папки "
+"их нужно будет удалить вручную."
 
-#: scenes/settings_menu/settings_menu.gd:352
-msgid "Cache Management"
-msgstr "Управление кэшем"
+#: scenes/settings_menu/settings_menu.gd:499
+msgid "Marker one"
+msgstr "Маркер один"
 
-#: scenes/settings_menu/settings_menu.gd:353
-msgid "Waveforms"
-msgstr "Формы звуковой волны"
+#: scenes/settings_menu/settings_menu.gd:499
+msgid "Marker two"
+msgstr "Маркер два"
 
-#: scenes/settings_menu/settings_menu.gd:355
-msgid "File thumbnails"
-msgstr "Миниатюры файлов"
+#: scenes/settings_menu/settings_menu.gd:499
+msgid "Marker three"
+msgstr "Маркер три"
 
-#: scenes/settings_menu/settings_menu.gd:357
-msgid "Project thumbnails"
-msgstr "Миниатюры проектов"
+#: scenes/settings_menu/settings_menu.gd:499
+msgid "Marker four"
+msgstr "Маркер четыре"
 
-#: scenes/settings_menu/settings_menu.gd:359
-msgid "Proxies"
-msgstr "Прокси"
+#: scenes/settings_menu/settings_menu.gd:499
+msgid "Marker five"
+msgstr "Маркер пять"
 
-#: scenes/settings_menu/settings_menu.gd:365
+#: scenes/settings_menu/settings_menu.gd:511
 msgid "Auto save"
 msgstr "Автосохранение"
 
-#: scenes/settings_menu/settings_menu.gd:374
+#: scenes/settings_menu/settings_menu.gd:519
 msgid "Auto update modules"
 msgstr "Автообновление модулей"
 
-#: scenes/settings_menu/settings_menu.gd:379
+#: scenes/settings_menu/settings_menu.gd:524
 msgid ""
-"Automatically check for updates to installed modules when refocusing the editor."
+"Automatically check for updates to installed modules when refocusing the "
+"editor."
 msgstr ""
-"Автоматически проверять обновления установленных модулей при возвращении фокуса в "
-"редактор."
+"Автоматически проверять обновления установленных модулей при возвращении "
+"фокуса в редактор."
 
-#: scenes/settings_menu/settings_menu.gd:383
-#: scenes/settings_menu/settings_menu.gd:595
-#: scenes/settings_menu/settings_menu.gd:596
-msgid "Appearance"
-msgstr "Внешний вид"
+#: scenes/settings_menu/settings_menu.gd:531
+msgid "Cache Management"
+msgstr "Управление кэшем"
 
-#: scenes/settings_menu/settings_menu.gd:385
-msgid "Defaults"
-msgstr "Значения по умолчанию"
+#: scenes/settings_menu/settings_menu.gd:532
+msgid "Waveforms"
+msgstr "Формы звуковой волны"
 
-#: scenes/settings_menu/settings_menu.gd:386
-msgid "Paths"
-msgstr "Пути"
+#: scenes/settings_menu/settings_menu.gd:534
+msgid "File thumbnails"
+msgstr "Миниатюры файлов"
 
-#: scenes/settings_menu/settings_menu.gd:387
-msgid "Default project path"
-msgstr "Путь проектов по умолчанию"
+#: scenes/settings_menu/settings_menu.gd:536
+msgid "Project thumbnails"
+msgstr "Миниатюры проектов"
 
-#: scenes/settings_menu/settings_menu.gd:392
-msgid "The default directory where new projects are created."
-msgstr "Папка, в которой по умолчанию создаются новые проекты."
+#: scenes/settings_menu/settings_menu.gd:538
+msgid "Proxies"
+msgstr "Прокси"
 
-#: scenes/settings_menu/settings_menu.gd:393
-msgid "Default durations"
-msgstr "Длительности по умолчанию"
-
-#: scenes/settings_menu/settings_menu.gd:394
-msgid "Default image duration"
-msgstr "Длительность изображения по умолчанию"
-
-#: scenes/settings_menu/settings_menu.gd:401
-#: scenes/settings_menu/settings_menu.gd:409
-#: scenes/settings_menu/settings_menu.gd:417
-msgid "Duration in frames per second."
-msgstr "Длительность в кадрах."
-
-#: scenes/settings_menu/settings_menu.gd:402
-msgid "Default color duration"
-msgstr "Длительность цветового клипа по умолчанию"
-
-#: scenes/settings_menu/settings_menu.gd:410
-msgid "Default text duration"
-msgstr "Длительность текста по умолчанию"
-
-#: scenes/settings_menu/settings_menu.gd:418
-#: scenes/settings_menu/settings_menu.gd:581
-msgid "Project resolution"
-msgstr "Разрешение проекта"
-
-#: scenes/settings_menu/settings_menu.gd:423
-#: scenes/settings_menu/settings_menu.gd:586
-msgid "Project frame-rate"
-msgstr "Частота кадров проекта"
-
-#: scenes/settings_menu/settings_menu.gd:429
-msgid "Quick create project options"
-msgstr "Параметры быстрого создания проекта"
-
-#: scenes/settings_menu/settings_menu.gd:430
-msgid "Horizontal resolution"
-msgstr "Горизонтальное разрешение"
-
-#: scenes/settings_menu/settings_menu.gd:435
-msgid "Horizontal framerate"
-msgstr "Частота кадров горизонтального видео"
-
-#: scenes/settings_menu/settings_menu.gd:441
-msgid "Vertical resolution"
-msgstr "Вертикальное разрешение"
-
-#: scenes/settings_menu/settings_menu.gd:446
-msgid "Vertical framerate"
-msgstr "Частота кадров вертикального видео"
-
-#: scenes/settings_menu/settings_menu.gd:453
-msgid "Default keyframe type"
-msgstr "Тип ключевых кадров по умолчанию"
-
-#: scenes/settings_menu/settings_menu.gd:462
-msgid "Performance"
-msgstr "Производительность"
-
-#: scenes/settings_menu/settings_menu.gd:469
-msgid "Cache"
-msgstr "Кэш"
-
-#: scenes/settings_menu/settings_menu.gd:580
+#: scenes/settings_menu/settings_menu.gd:605
 msgid "Video settings"
 msgstr "Настройки видео"
 
-#: scenes/settings_menu/settings_menu.gd:593
+#: scenes/settings_menu/settings_menu.gd:618
 msgid "Project framerate (fps)."
 msgstr "Частота кадров проекта (кадр/с)."
 
-#: scenes/settings_menu/settings_menu.gd:597
+#: scenes/settings_menu/settings_menu.gd:624
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Background color"
 msgstr "Цвет фона"
 
-#: scenes/settings_menu/settings_menu.gd:602
+#: scenes/settings_menu/settings_menu.gd:629
 msgid "The background color when no clips are displayed."
 msgstr "Цвет фона, когда клипы не отображаются."
 
-#: scenes/settings_menu/settings_menu.gd:629
+#: scenes/settings_menu/settings_menu.gd:656
 msgid "Reset to default"
 msgstr "Сбросить по умолчанию"
 
-#: scenes/settings_menu/settings_menu.gd:853
+#: scenes/settings_menu/settings_menu.gd:873
 msgid "Project & Workspace"
 msgstr "Проект и рабочее пространство"
 
-#: scenes/settings_menu/settings_menu.gd:868
+#: scenes/settings_menu/settings_menu.gd:886
 msgid "Playback & Navigation"
 msgstr "Воспроизведение и навигация"
 
-#: scenes/settings_menu/settings_menu.gd:881
+#: scenes/settings_menu/settings_menu.gd:897
 msgid "Timeline & View"
 msgstr "Таймлайн и вид"
 
-#: scenes/settings_menu/settings_menu.gd:898
+#: scenes/settings_menu/settings_menu.gd:912
 msgid "Clips & Editing"
 msgstr "Клипы и монтаж"
 
-#: scenes/settings_menu/settings_menu.gd:919
+#: scenes/settings_menu/settings_menu.gd:931
 msgid "Files & Effects"
 msgstr "Файлы и эффекты"
 
-#: scenes/settings_menu/settings_menu.gd:927
+#: scenes/settings_menu/settings_menu.gd:934
 msgid "Debug"
 msgstr "Отладка"
 
-#: scenes/settings_menu/settings_menu.gd:958
+#: scenes/settings_menu/settings_menu.gd:960
 msgid "Other"
 msgstr "Прочее"
 
@@ -2707,19 +2895,19 @@ msgstr ""
 msgid "Clear"
 msgstr "Очистить"
 
-#: scenes/settings_menu/settings_menu.gd:1062
+#: scenes/settings_menu/settings_menu.gd:1060
 msgid "Waveforms cache cleared."
 msgstr "Кэш форм звуковых волн очищен."
 
-#: scenes/settings_menu/settings_menu.gd:1068
+#: scenes/settings_menu/settings_menu.gd:1066
 msgid "File thumbnails cache cleared."
 msgstr "Кэш миниатюр файлов очищен."
 
-#: scenes/settings_menu/settings_menu.gd:1073
+#: scenes/settings_menu/settings_menu.gd:1071
 msgid "Project thumbnails cache cleared."
 msgstr "Кэш миниатюр проектов очищен."
 
-#: scenes/settings_menu/settings_menu.gd:1078
+#: scenes/settings_menu/settings_menu.gd:1076
 msgid "Proxies cleared."
 msgstr "Прокси удалены."
 
@@ -2760,9 +2948,11 @@ msgid "Failed to import settings!"
 msgstr "Не удалось импортировать настройки!"
 
 #: scenes/settings_menu/settings_menu.gd:1304
-msgid "Are you sure you want to reset all editor settings to their default values?"
+msgid ""
+"Are you sure you want to reset all editor settings to their default values?"
 msgstr ""
-"Вы уверены, что хотите сбросить все настройки редактора до значений по умолчанию?"
+"Вы уверены, что хотите сбросить все настройки редактора до значений по "
+"умолчанию?"
 
 #: scenes/settings_menu/settings_menu.gd:1305
 msgid "Reset"
@@ -2845,6 +3035,11 @@ msgid "Open a previously created project through your file explorer."
 msgstr "Открыть ранее созданный проект через проводник."
 
 #: scenes/startup_screen/startup_screen.tscn
+#, fuzzy
+msgid "Scan a folder for GoZen projects."
+msgstr "Поиск проектов"
+
+#: scenes/startup_screen/startup_screen.tscn
 msgid "Scan for projects"
 msgstr "Поиск проектов"
 
@@ -2858,17 +3053,19 @@ msgstr "Создать новый проект"
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid ""
-"Quick option to create a horizontal project with settings defined in the editor "
-"settings menu."
+"Quick option to create a horizontal project with settings defined in the "
+"editor settings menu."
 msgstr ""
-"Быстрое создание горизонтального проекта с настройками из меню настроек редактора."
+"Быстрое создание горизонтального проекта с настройками из меню настроек "
+"редактора."
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid ""
-"Quick option to create a vertical project with settings defined in the editor "
-"settings menu."
+"Quick option to create a vertical project with settings defined in the "
+"editor settings menu."
 msgstr ""
-"Быстрое создание вертикального проекта с настройками из меню настроек редактора."
+"Быстрое создание вертикального проекта с настройками из меню настроек "
+"редактора."
 
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Show the welcome screen."
@@ -2918,28 +3115,33 @@ msgstr "Назад"
 msgid "Image by"
 msgstr "Автор изображения:"
 
-#: scenes/startup_screen/startup_screen.gd:237
+#: scenes/startup_screen/startup_screen.gd:242
 msgid "Modified: %s"
 msgstr "Изменён: %s"
 
-#: scenes/startup_screen/startup_screen.gd:254
+#: scenes/startup_screen/startup_screen.gd:259
 msgid "Remove from list"
 msgstr "Убрать из списка"
 
-#: scenes/startup_screen/startup_screen.gd:319
-#: scenes/auto_cut_popup/auto_cut_popup.gd:268
+#: scenes/startup_screen/startup_screen.gd:324
+#: scenes/auto_cut_popup/auto_cut_popup.gd:270
 msgid "User presets"
 msgstr "Пользовательские пресеты"
 
-#: scenes/startup_screen/startup_screen.gd:409
+#: scenes/startup_screen/startup_screen.gd:414
 msgid "Already a project with this name in the current folder! %s"
 msgstr "В текущей папке уже есть проект с таким именем! %s"
 
-#: scenes/startup_screen/startup_screen.gd:456
+#: scenes/startup_screen/startup_screen.gd:461
 msgid "Select project save path"
 msgstr "Выберите путь сохранения проекта"
 
-#: scenes/startup_screen/startup_screen.gd:554
+#: scenes/startup_screen/startup_screen.gd:467
+#, fuzzy
+msgid "Select"
+msgstr "Режим выделения"
+
+#: scenes/startup_screen/startup_screen.gd:559
 msgid "Select folder to scan"
 msgstr "Выберите папку для сканирования"
 
@@ -3011,9 +3213,42 @@ msgstr "Удаление со сдвигом"
 msgid "Confirm Auto-Cut"
 msgstr "Подтвердить автоудаление"
 
-#: scripts/autoloads/module_manager.gd:483
+#: scripts/autoloads/settings.gd:278
+#, fuzzy
+msgid "Bottom to Top"
+msgstr "Снизу"
+
+#: scripts/autoloads/settings.gd:279
+msgid "Top to bottom"
+msgstr ""
+
+#: scripts/autoloads/module_manager.gd:225
+#: scripts/autoloads/module_manager.gd:307
+#: scripts/autoloads/module_manager.gd:326
+#, fuzzy
+msgid "Custom module"
+msgstr "Режим разрезания:"
+
+#: scripts/autoloads/module_manager.gd:318
+msgid "Module installed. A restart might be required to apply all extensions."
+msgstr ""
+
+#: scripts/autoloads/module_manager.gd:437
+msgid "Module '%s' deleted. A restart might be required."
+msgstr ""
+
+#: scripts/autoloads/module_manager.gd:475
+msgid "Module state changed. A restart might be required."
+msgstr ""
+
+#: scripts/autoloads/module_manager.gd:540
 msgid "Updated module '%s' to v%s."
 msgstr "Модуль «%s» обновлён до v%s."
+
+#: scripts/autoloads/module_manager.gd:859
+#, fuzzy
+msgid "Steam Workshop module"
+msgstr "Мастерская Steam"
 
 #: scripts/autoloads/project.gd:54
 msgid "Initialize new project ..."
@@ -3023,9 +3258,27 @@ msgstr "Инициализация нового проекта ..."
 msgid "Setting up playback ..."
 msgstr "Настройка воспроизведения ..."
 
-#: scripts/autoloads/project.gd:66 scripts/autoloads/project.gd:266
+#: scripts/autoloads/project.gd:66 scripts/autoloads/project.gd:267
 msgid "Finalizing ..."
 msgstr "Завершение ..."
+
+#: scripts/autoloads/project.gd:111
+msgid "Something went wrong whilst auto-saving project!"
+msgstr ""
+
+#: scripts/autoloads/project.gd:113
+msgid "Something went wrong whilst saving project!"
+msgstr ""
+
+#: scripts/autoloads/project.gd:116
+#, fuzzy
+msgid "Project auto-saved successfully!"
+msgstr "Настройки успешно экспортированы!"
+
+#: scripts/autoloads/project.gd:118
+#, fuzzy
+msgid "Project saved successfully!"
+msgstr "Настройки успешно экспортированы!"
 
 #: scripts/autoloads/project.gd:135
 msgid "Archive project as ..."
@@ -3043,15 +3296,39 @@ msgstr "Архивирование проекта"
 msgid "Preparing files ..."
 msgstr "Подготовка файлов ..."
 
-#: scripts/autoloads/project.gd:238
+#: scripts/autoloads/project.gd:166
+msgid "Failed to open zip packer!"
+msgstr ""
+
+#: scripts/autoloads/project.gd:196
+#, fuzzy
+msgid "Zipping: %s"
+msgstr "Перемещение: %s"
+
+#: scripts/autoloads/project.gd:204
+#, fuzzy
+msgid "Zipping files ..."
+msgstr "Подготовка файлов ..."
+
+#: scripts/autoloads/project.gd:211
+#, fuzzy
+msgid "Archive complete!"
+msgstr "Архивировать проект"
+
+#: scripts/autoloads/project.gd:216
+#, fuzzy
+msgid "Archiving finished"
+msgstr "Архивирование проекта"
+
+#: scripts/autoloads/project.gd:239
 msgid "Setting up timeline ..."
 msgstr "Настройка таймлайна ..."
 
-#: scripts/autoloads/project.gd:243
+#: scripts/autoloads/project.gd:244
 msgid "Loading project files ..."
 msgstr "Загрузка файлов проекта ..."
 
-#: scripts/autoloads/project.gd:290
+#: scripts/autoloads/project.gd:291
 msgid "GoZen project files"
 msgstr "Файлы проекта GoZen"
 
@@ -3075,17 +3352,29 @@ msgstr "Ошибка при отправке видеокадра"
 msgid "Setting up ..."
 msgstr "Настройка ..."
 
-#: scripts/autoloads/render_manager.gd:261 scripts/autoloads/render_manager.gd:264
+#: scripts/autoloads/render_manager.gd:261
+#: scripts/autoloads/render_manager.gd:264
 msgid "Sending data ..."
 msgstr "Отправка данных ..."
 
-#: scripts/autoloads/render_manager.gd:262 scripts/autoloads/render_manager.gd:263
+#: scripts/autoloads/render_manager.gd:262
+#: scripts/autoloads/render_manager.gd:263
 msgid "Compiling audio ..."
 msgstr "Сборка аудио ..."
 
 #: scripts/autoloads/render_manager.gd:265
 msgid "Sending final frame ..."
 msgstr "Отправка последнего кадра ..."
+
+#: scripts/autoloads/render_manager.gd:452
+#, fuzzy
+msgid "Render failed!"
+msgstr "Профиль рендеринга"
+
+#: scripts/autoloads/render_manager.gd:458
+#, fuzzy
+msgid "Render finished!"
+msgstr "Рендеринг завершён"
 
 #: scripts/autoloads/command_manager.gd:16
 msgid "Open editor settings"
@@ -3259,6 +3548,12 @@ msgstr "Открыть окно маркеров"
 msgid "Toggle fullscreen preview"
 msgstr "Переключить полноэкранный предпросмотр"
 
+#: scripts/autoloads/effects_handler.gd:184 scripts/classes/clip_effects.gd:107
+#: scripts/logic/clip_logic.gd:1298
+#, fuzzy
+msgid "Scene Parameters"
+msgstr "Ключевые кадры всех параметров"
+
 #: scripts/autoloads/notification_manager.gd:150
 msgid "Warning"
 msgstr "Предупреждение"
@@ -3267,42 +3562,978 @@ msgstr "Предупреждение"
 msgid "Error"
 msgstr "Ошибка"
 
-#: scripts/logic/file_logic.gd:409
+#: scripts/logic/file_logic.gd:404 scripts/logic/clip_logic.gd:672
+msgid "%s (copy)"
+msgstr ""
+
+#: scripts/logic/file_logic.gd:427
 msgid "Files dropped"
 msgstr "Файлы перетащены"
 
-#: scripts/logic/file_logic.gd:410
+#: scripts/logic/file_logic.gd:428
 msgid "Scanning files ..."
 msgstr "Сканирование файлов ..."
 
-#: scripts/logic/file_logic.gd:466
+#: scripts/logic/file_logic.gd:453
+msgid "File with path '%s' has already been added to the project!"
+msgstr ""
+
+#: scripts/logic/file_logic.gd:484
 msgid "Processing file: "
 msgstr "Обработка файла: "
 
-#: scripts/logic/file_logic.gd:469
+#: scripts/logic/file_logic.gd:487
 msgid "Files loading ..."
 msgstr "Загрузка файлов ..."
 
-#: scripts/logic/file_logic.gd:544
+#: scripts/logic/file_logic.gd:562 scripts/logic/file_logic.gd:2105
 msgid "File missing or moved: "
 msgstr "Файл отсутствует или перемещён: "
 
-#: scripts/logic/file_logic.gd:1575
+#: scripts/logic/file_logic.gd:599
+msgid "Module scene not found: "
+msgstr ""
+
+#: scripts/logic/file_logic.gd:1624
 msgid "Scanning folder: "
 msgstr "Сканирование папки: "
 
-#: scripts/logic/clip_logic.gd:1167
+#: scripts/logic/file_logic.gd:2111
+msgid "File '%s' is already in the project."
+msgstr ""
+
+#: scripts/logic/file_logic.gd:2116
+msgid "Add library file to project"
+msgstr ""
+
+#: scripts/logic/clip_logic.gd:1172
 msgid "Cannot unlink audio: the current track is locked."
 msgstr "Не удалось отделить аудио: текущая дорожка заблокирована."
 
-#: scripts/logic/clip_logic.gd:1174
+#: scripts/logic/clip_logic.gd:1179
 msgid "This video clip has no audio to unlink."
 msgstr "У этого видеоклипа нет аудио для отделения."
 
-#: scripts/logic/clip_logic.gd:1181
+#: scripts/logic/clip_logic.gd:1186
 msgid "No space available underneath: the track below is locked."
 msgstr "Нет места ниже: нижняя дорожка заблокирована."
 
-#: scripts/logic/clip_logic.gd:1185
+#: scripts/logic/clip_logic.gd:1190
 msgid "No space available on the track underneath to unlink audio!"
 msgstr "На дорожке ниже нет места для отделения аудио!"
+
+#: modules/core_effects/audio/stereo_to_mono.tres
+#, fuzzy
+msgid "Stereo to mono"
+msgstr "Стерео"
+
+#: modules/core_effects/audio/pitch.tres
+msgid "Pitch shift"
+msgstr ""
+
+#: modules/core_effects/audio/pitch.tres
+msgid "Pitch scale"
+msgstr ""
+
+#: modules/core_effects/audio/channel_swap.tres
+#, fuzzy
+msgid "Channel swap"
+msgstr "Изменить скорость"
+
+#: modules/core_effects/audio/pan.tres
+msgid "Stereo balance / pan"
+msgstr ""
+
+#: modules/core_effects/audio/pan.tres
+#, fuzzy
+msgid "Pan"
+msgstr "Панели"
+
+#: modules/core_effects/audio/normalize.tres
+msgid "Normalize"
+msgstr ""
+
+#: modules/core_effects/audio/normalize.tres
+msgid "Target dB"
+msgstr ""
+
+#: modules/core_effects/audio/volume.tres
+msgid "Volume"
+msgstr ""
+
+#: modules/core_effects/audio/volume.tres
+msgid "Volume db"
+msgstr ""
+
+#: modules/core_effects/transitions/slide.tres
+msgid "Slide"
+msgstr ""
+
+#: modules/core_effects/transitions/slide.tres
+#: modules/core_effects/transitions/wipe.tres
+#, fuzzy
+msgid "Direction"
+msgstr "Длительность"
+
+#: modules/core_effects/transitions/fade.tres
+#: modules/core_effects/transitions/zoom_in.tres
+msgid "Fade"
+msgstr ""
+
+#: modules/core_effects/transitions/zoom_in.tres
+msgid "Zoom in"
+msgstr ""
+
+#: modules/core_effects/transitions/dissolve.tres
+msgid "Dissolve"
+msgstr ""
+
+#: modules/core_effects/transitions/wipe.tres
+msgid "Wipe"
+msgstr ""
+
+#: modules/core_effects/visual/crop.tres
+msgid "Crop"
+msgstr ""
+
+#: modules/core_effects/visual/mask.tres
+msgid "Polygon Mask"
+msgstr ""
+
+#: modules/core_effects/visual/mask.tres
+msgid ""
+"Draw a polygon mask directly onto the video. Left click on the video preview "
+"to add and drag points. Right click on points to remove them."
+msgstr ""
+
+#: modules/core_effects/visual/mask.tres
+msgid "Points"
+msgstr ""
+
+#: modules/core_effects/visual/mask.tres
+msgid "Invert Mask"
+msgstr ""
+
+#: modules/core_effects/visual/mask.tres
+msgid "Feather / Softness"
+msgstr ""
+
+#: modules/core_effects/visual/transform.tres
+#, fuzzy
+msgid "Transform"
+msgstr "Переходы"
+
+#: modules/core_effects/visual/transform.tres
+#: modules/transform_advanced/transform_advanced.tres
+#, fuzzy
+msgid "Position"
+msgstr "Переходы"
+
+#: modules/core_effects/visual/transform.tres
+#: modules/transform_advanced/transform_advanced.tres
+#, fuzzy
+msgid "Scale"
+msgstr "Масштаб интерфейса"
+
+#: modules/core_effects/visual/transform.tres
+#, fuzzy
+msgid "Rotation"
+msgstr "Разрешение"
+
+#: modules/core_effects/visual/transform.tres
+#: modules/transform_advanced/transform_advanced.tres
+msgid "Pivot"
+msgstr ""
+
+#: modules/core_effects/visual/transform.tres
+#: modules/transform_advanced/transform_advanced.tres
+msgid "Alpha"
+msgstr ""
+
+#: modules/core_effects/visual/flip.tres
+msgid "Flip"
+msgstr ""
+
+#: modules/core_effects/visual/flip.tres modules/extra_effects/visual/wave.tres
+#: modules/extra_effects/visual/shake.tres
+#, fuzzy
+msgid "Horizontal"
+msgstr "Частота кадров горизонтального видео"
+
+#: modules/core_effects/visual/flip.tres modules/extra_effects/visual/wave.tres
+#: modules/extra_effects/visual/shake.tres
+#, fuzzy
+msgid "Vertical"
+msgstr "Частота кадров вертикального видео"
+
+#: modules/core_effects/visual/color_correction.tres
+#, fuzzy
+msgid "Color Correction"
+msgstr "Снять выделение"
+
+#: modules/core_effects/visual/color_correction.tres
+#: modules/core_effects/visual/white_balance.tres
+#: modules/core_effects/visual/bloom.tres
+msgid "Tint"
+msgstr ""
+
+#: modules/core_effects/visual/color_correction.tres
+msgid "Brightness"
+msgstr ""
+
+#: modules/core_effects/visual/color_correction.tres
+msgid "Contrast"
+msgstr ""
+
+#: modules/core_effects/visual/color_correction.tres
+#, fuzzy
+msgid "Saturation"
+msgstr "Длительность"
+
+#: modules/core_effects/visual/color_correction.tres
+#, fuzzy
+msgid "Tint amount"
+msgstr "Количество дорожек"
+
+#: modules/core_effects/visual/color_correction.tres
+msgid "Red value"
+msgstr ""
+
+#: modules/core_effects/visual/color_correction.tres
+msgid "Green value"
+msgstr ""
+
+#: modules/core_effects/visual/color_correction.tres
+msgid "Blue value"
+msgstr ""
+
+#: modules/core_effects/visual/drop_shadow.tres
+msgid "Drop Shadow"
+msgstr ""
+
+#: modules/core_effects/visual/drop_shadow.tres
+msgid "Offset"
+msgstr ""
+
+#: modules/core_effects/visual/drop_shadow.tres
+msgid "Fade / Softness"
+msgstr ""
+
+#: modules/core_effects/visual/drop_shadow.tres
+msgid "Radius of the shadow."
+msgstr ""
+
+#: modules/core_effects/visual/drop_shadow.tres
+#, fuzzy
+msgid "Shadow Color"
+msgstr "Сплошной цвет"
+
+#: modules/core_effects/visual/white_balance.tres
+msgid "White Balance"
+msgstr ""
+
+#: modules/core_effects/visual/white_balance.tres
+#, fuzzy
+msgid "Temperature"
+msgstr "Создан"
+
+#: modules/core_effects/visual/guassion_blur.tres
+msgid "Gaussian Blur"
+msgstr ""
+
+#: modules/core_effects/visual/guassion_blur.tres
+msgid "Sigma"
+msgstr ""
+
+#: modules/core_effects/visual/sharpen.tres
+msgid "Sharpen"
+msgstr ""
+
+#: modules/core_effects/visual/sharpen.tres
+#: modules/core_effects/visual/soften.tres
+#: modules/core_effects/visual/soft_edges.tres
+#: modules/extra_effects/visual/noise.tres
+msgid "Amount"
+msgstr ""
+
+#: modules/core_effects/visual/soften.tres
+msgid "Soften"
+msgstr ""
+
+#: modules/core_effects/visual/vignette.tres
+msgid "Vignette"
+msgstr ""
+
+#: modules/core_effects/visual/vignette.tres
+#: modules/core_effects/visual/bloom.tres
+#: modules/extra_effects/visual/rounded_corners.tres
+#, fuzzy
+msgid "Radius"
+msgstr "Радиальный"
+
+#: modules/core_effects/visual/vignette.tres
+#: modules/core_effects/visual/color_isolation.tres
+msgid "Softness"
+msgstr ""
+
+#: modules/core_effects/visual/blend_mode.tres
+#, fuzzy
+msgid "Blend Mode"
+msgstr "Модули GoZen"
+
+#: modules/core_effects/visual/glow.tres
+msgid "Glow"
+msgstr ""
+
+#: modules/core_effects/visual/glow.tres
+msgid "Radius of the glow."
+msgstr ""
+
+#: modules/core_effects/visual/glow.tres modules/core_effects/visual/bloom.tres
+#: modules/extra_effects/visual/glitch.tres
+msgid "Intensity"
+msgstr ""
+
+#: modules/core_effects/visual/outline.tres
+msgid "Outline"
+msgstr ""
+
+#: modules/core_effects/visual/outline.tres
+#, fuzzy
+msgid "Outline color."
+msgstr "Сплошной цвет"
+
+#: modules/core_effects/visual/outline.tres
+msgid "Thickness"
+msgstr ""
+
+#: modules/core_effects/visual/outline.tres
+msgid "Roundness"
+msgstr ""
+
+#: modules/core_effects/visual/soft_edges.tres
+msgid "Soft edges (feathering)"
+msgstr ""
+
+#: modules/core_effects/visual/soft_edges.tres
+msgid "Feather the edges."
+msgstr ""
+
+#: modules/core_effects/visual/bloom.tres
+msgid "Bloom"
+msgstr ""
+
+#: modules/core_effects/visual/bloom.tres
+#: modules/core_effects/visual/color_isolation.tres
+#, fuzzy
+msgid "Threshold"
+msgstr "Потоки"
+
+#: modules/core_effects/visual/bloom.tres
+#: modules/extra_effects/visual/chroma_key.tres
+#, fuzzy
+msgid "Smoothness"
+msgstr "Плавный"
+
+#: modules/core_effects/visual/color_isolation.tres
+#, fuzzy
+msgid "Color Isolation"
+msgstr "Снять выделение"
+
+#: modules/core_effects/visual/color_isolation.tres
+msgid "Keep only the selected color visible and turn the rest grayscale"
+msgstr ""
+
+#: modules/core_file_panel/module.tres
+#, fuzzy
+msgid "File Panel"
+msgstr "Информация о файле"
+
+#: modules/core_file_panel/module.tres
+#, fuzzy
+msgid "Show text files"
+msgstr "Добавить текстовый файл"
+
+#: modules/core_file_panel/module.tres
+#, fuzzy
+msgid "Show color files"
+msgstr "Добавить цветовой файл"
+
+#: modules/transform_advanced/transform_advanced.tres
+msgid "Transform (advanced)"
+msgstr ""
+
+#: modules/transform_advanced/transform_advanced.tres
+msgid "Advanced transform with better keyframing."
+msgstr ""
+
+#: modules/transform_advanced/transform_advanced.tres
+#, fuzzy
+msgid "Rotation X"
+msgstr "Разрешение"
+
+#: modules/transform_advanced/transform_advanced.tres
+#, fuzzy
+msgid "Rotation Y"
+msgstr "Разрешение"
+
+#: modules/transform_advanced/transform_advanced.tres
+#, fuzzy
+msgid "Rotation Z"
+msgstr "Разрешение"
+
+#: modules/transform_advanced/transform_advanced.tres
+#: modules/extra_effects/visual/rotate.tres
+msgid "FOV"
+msgstr ""
+
+#: modules/core_markers_panel/module.tres
+#, fuzzy
+msgid "Markers Panel"
+msgstr "Маркер один"
+
+#: modules/core_markers_panel/module.tres
+msgid "Prefix"
+msgstr ""
+
+#: modules/core_markers_panel/module.tres
+msgid "The prefix you want markers to have in the markers panel."
+msgstr ""
+
+#: modules/core_markers_panel/module.tres
+msgid "Suffix"
+msgstr ""
+
+#: modules/core_markers_panel/module.tres
+msgid "The suffix you want markers to have in the markers panel."
+msgstr ""
+
+#: modules/extra_effects/audio/retro_filter.tres
+#, fuzzy
+msgid "Retro filter"
+msgstr "Переименовать файл"
+
+#: modules/extra_effects/audio/retro_filter.tres
+msgid "Bit depth"
+msgstr ""
+
+#: modules/extra_effects/visual/chroma_key.tres
+msgid "Chroma Key"
+msgstr ""
+
+#: modules/extra_effects/visual/chroma_key.tres
+msgid "Chroma key"
+msgstr ""
+
+#: modules/extra_effects/visual/chroma_key.tres
+msgid "Similarity"
+msgstr ""
+
+#: modules/extra_effects/visual/rounded_corners.tres
+msgid "Rounded Corners"
+msgstr ""
+
+#: modules/extra_effects/visual/rounded_corners.tres
+msgid "This effect is best applied before using transform effects."
+msgstr ""
+
+#: modules/extra_effects/visual/rounded_corners.tres
+msgid "Corner radius"
+msgstr ""
+
+#: modules/extra_effects/visual/360.tres
+msgid "360 Video Controller"
+msgstr ""
+
+#: modules/extra_effects/visual/360.tres
+msgid "Yaw"
+msgstr ""
+
+#: modules/extra_effects/visual/360.tres
+msgid "Pitch"
+msgstr ""
+
+#: modules/extra_effects/visual/360.tres
+msgid "Roll"
+msgstr ""
+
+#: modules/extra_effects/visual/360.tres
+#, fuzzy
+msgid "Field of View"
+msgstr "Таймлайн и вид"
+
+#: modules/extra_effects/visual/noise.tres
+msgid "Noise / Grain"
+msgstr ""
+
+#: modules/extra_effects/visual/noise.tres
+msgid "Seed (Animate for movement)"
+msgstr ""
+
+#: modules/extra_effects/visual/rotate.tres
+msgid "Rotate"
+msgstr ""
+
+#: modules/extra_effects/visual/rotate.tres
+msgid "Rotate clip in X, Y, and Z."
+msgstr ""
+
+#: modules/extra_effects/visual/rotate.tres
+msgid "X"
+msgstr ""
+
+#: modules/extra_effects/visual/rotate.tres
+#, fuzzy
+msgid "X rotation."
+msgstr "Длительность"
+
+#: modules/extra_effects/visual/rotate.tres
+msgid "Y"
+msgstr ""
+
+#: modules/extra_effects/visual/rotate.tres
+#, fuzzy
+msgid "Y rotation."
+msgstr "Длительность"
+
+#: modules/extra_effects/visual/rotate.tres
+msgid "Z"
+msgstr ""
+
+#: modules/extra_effects/visual/rotate.tres
+#, fuzzy
+msgid "Z rotation."
+msgstr "Длительность"
+
+#: modules/extra_effects/visual/rotate.tres
+msgid "Field of view (depth)."
+msgstr ""
+
+#: modules/extra_effects/visual/scroll.tres
+msgid "Scroll"
+msgstr ""
+
+#: modules/extra_effects/visual/scroll.tres
+#, fuzzy
+msgid "Initial position"
+msgstr "Положение вкладок панелей"
+
+#: modules/extra_effects/visual/scroll.tres
+msgid "Scroll speed"
+msgstr ""
+
+#: modules/extra_effects/visual/shear.tres
+msgid "Shear"
+msgstr ""
+
+#: modules/extra_effects/visual/shear.tres
+msgid "Factor"
+msgstr ""
+
+#: modules/extra_effects/visual/wave.tres
+#, fuzzy
+msgid "Wave"
+msgstr "Формы звуковой волны"
+
+#: modules/extra_effects/visual/wave.tres
+#: modules/extra_effects/visual/shake.tres
+#, fuzzy
+msgid "Amplitude"
+msgstr "Режим разрезания"
+
+#: modules/extra_effects/visual/wave.tres
+#: modules/extra_effects/visual/glitch.tres
+msgid "Frequency"
+msgstr ""
+
+#: modules/extra_effects/visual/shake.tres
+msgid "Shake"
+msgstr ""
+
+#: modules/extra_effects/visual/glitch.tres
+msgid "Glitch"
+msgstr ""
+
+#: modules/extra_effects/visual/glitch.tres
+#, fuzzy
+msgid "Max Height"
+msgstr "Переместить вправо"
+
+#: modules/extra_effects/visual/glitch.tres
+msgid "Maximum height of the glitch \"blocks\"."
+msgstr ""
+
+#: modules/extra_effects/visual/glitch.tres
+#, fuzzy
+msgid "Color Shift"
+msgstr "Цвет"
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Timeline Panel"
+msgstr "Таймлайн и вид"
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Default track amount"
+msgstr "Количество дорожек"
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Track height"
+msgstr "Сверхсветлый"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Pause after dragging"
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Show mode bar"
+msgstr "Показывать строку меню"
+
+#: modules/core_timeline_panel/module.tres
+msgid ""
+"The mode bar is the bar on the left of the timeline with buttons for "
+"changing the current timeline mode."
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Empty space click action"
+msgstr "Действие по щелчку в пустом месте:"
+
+#: modules/core_timeline_panel/module.tres
+msgid "What happens when you click on empty space in the timeline."
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+msgid "Seek"
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Delete empty space modifier"
+msgstr "Убрать пустое пространство"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Modifier key to double-click and delete empty space."
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+msgid "Ctrl"
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+msgid "Shift"
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Default video drag behavior"
+msgstr "Поведение при перетаскивании видео по умолчанию:"
+
+#: modules/core_timeline_panel/module.tres
+msgid ""
+"When dragging in a video, should audio and visuals be combined, or split."
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Always split audio to new track"
+msgstr "Всегда отделять аудио на новую дорожку"
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Keep audio & video linked"
+msgstr "Сохранять связь аудио и видео"
+
+#: modules/core_timeline_panel/module.tres
+msgid "Scroll horizontally by default"
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+msgid ""
+"When enabled, the vertical mouse wheel scrolls the timeline horizontally and "
+"holding Shift scrolls vertically. Disable this if you prefer vertical "
+"scrolling by default."
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Default preserve pitch"
+msgstr "Путь проектов по умолчанию"
+
+#: modules/core_timeline_panel/module.tres
+msgid ""
+"When changing a clip's speed, choose whether audio pitch should be preserved "
+"by default."
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Clip previews"
+msgstr "Параметры клипов"
+
+#: modules/core_timeline_panel/module.tres
+msgid ""
+"Setting for previews of videos and images on clips inside of the timeline."
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+msgid "Allow preview overlapping"
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+msgid ""
+"Choose whether audio waveforms overlap clip previews, split below them, or "
+"switch automatically based on track height."
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+#, fuzzy
+msgid "Auto"
+msgstr "Автосохранение"
+
+#: modules/core_timeline_panel/module.tres
+msgid "False"
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+msgid "True"
+msgstr ""
+
+#: modules/core_effects_panel/module.tres
+#, fuzzy
+msgid "Effects Panel"
+msgstr "Эффекты"
+
+#: modules/core_effects_panel/module.tres
+#, fuzzy
+msgid "Enable number shortcuts"
+msgstr "Горячие клавиши режимов таймлайна"
+
+#: modules/core_effects_panel/module.tres
+msgid "Enable folding/unfolding panels using the number keys 1 to 5."
+msgstr ""
+
+#: shaders/colors/color_effect.tres
+msgid "Shape"
+msgstr ""
+
+#: shaders/colors/color_effect.tres
+msgid "Choose between a solid color or a gradient shape."
+msgstr ""
+
+#: shaders/colors/color_effect.tres
+#, fuzzy
+msgid "Color 2"
+msgstr "Цвет"
+
+#: shaders/colors/color_effect.tres
+msgid "Position 1"
+msgstr ""
+
+#: shaders/colors/color_effect.tres
+msgid "Position 2"
+msgstr ""
+
+#: scripts/classes/text_effect.tres
+#, fuzzy
+msgid "Text data"
+msgstr "Текст"
+
+#: scripts/classes/text_effect.tres
+msgid "Font"
+msgstr ""
+
+#: scripts/classes/text_effect.tres
+#, fuzzy
+msgid "Text h align"
+msgstr "Автовыравнивание"
+
+#: scripts/classes/text_effect.tres
+#, fuzzy
+msgid "Text v align"
+msgstr "Автовыравнивание"
+
+#: scripts/classes/text_effect.tres
+#, fuzzy
+msgid "Font size"
+msgstr "Размер GOP"
+
+#: scripts/classes/text_effect.tres
+#, fuzzy
+msgid "Font color"
+msgstr "Сплошной цвет"
+
+#: scripts/classes/text_effect.tres
+msgid "Font weight"
+msgstr ""
+
+#: scripts/classes/text_effect.tres
+msgid "Font italic"
+msgstr ""
+
+#: project.godot
+#, fuzzy
+msgid "Timeline zoom in"
+msgstr "Таймлайн и вид"
+
+#: project.godot
+#, fuzzy
+msgid "Timeline zoom out"
+msgstr "Горячие клавиши режимов таймлайна"
+
+#: project.godot
+#, fuzzy
+msgid "Split clips at mouse"
+msgstr "Разрезать клип под курсором мыши"
+
+#: project.godot
+#, fuzzy
+msgid "Delete clips"
+msgstr "Удалить клип"
+
+#: project.godot
+#, fuzzy
+msgid "Ripple delete clips"
+msgstr "Удалить клип со сдвигом"
+
+#: project.godot
+#, fuzzy
+msgid "Ripple delete clips all tracks"
+msgstr "Удалить клип со сдвигом (все дорожки)"
+
+#: project.godot
+#, fuzzy
+msgid "Scroll left"
+msgstr "Скольжение клипов влево"
+
+#: project.godot
+#, fuzzy
+msgid "Scroll right"
+msgstr "Скольжение клипов вправо"
+
+#: project.godot
+msgid "Scroll up"
+msgstr ""
+
+#: project.godot
+msgid "Scroll down"
+msgstr ""
+
+#: project.godot
+msgid "Breakpoint"
+msgstr ""
+
+#: project.godot
+#, fuzzy
+msgid "Timeline play pause"
+msgstr "Таймлайн и вид"
+
+#: project.godot
+#, fuzzy
+msgid "Open command bar"
+msgstr "Командная панель"
+
+#: project.godot
+msgid "Help"
+msgstr ""
+
+#: project.godot
+#, fuzzy
+msgid "Delete file"
+msgstr "Удалить папку"
+
+#: project.godot
+#, fuzzy
+msgid "Render region in"
+msgstr "Конец области рендеринга"
+
+#: project.godot
+#, fuzzy
+msgid "Render region out"
+msgstr "Область рендеринга"
+
+#: project.godot
+#, fuzzy
+msgid "Remove empty space all tracks"
+msgstr "Убрать пустое пространство (все дорожки)"
+
+#: project.godot
+#, fuzzy
+msgid "Timeline mode select"
+msgstr "Горячие клавиши режимов таймлайна"
+
+#: project.godot
+#, fuzzy
+msgid "Timeline mode split"
+msgstr "Горячие клавиши режимов таймлайна"
+
+#: project.godot
+#, fuzzy
+msgid "Prev frame"
+msgstr "Предыдущий кадр"
+
+#: project.godot
+#, fuzzy
+msgid "Trim to clip start"
+msgstr "Подрезать начало:"
+
+#: project.godot
+#, fuzzy
+msgid "Trim to clip end"
+msgstr "Подрезать конец клипов"
+
+#: project.godot
+#, fuzzy
+msgid "Timeline zoom full"
+msgstr "Горячие клавиши таймлайна"
+
+#: project.godot
+#, fuzzy
+msgid "Slip clip left"
+msgstr "Скольжение клипов влево"
+
+#: project.godot
+#, fuzzy
+msgid "Slip clip right"
+msgstr "Скольжение клипов вправо"
+
+#: project.godot
+#, fuzzy
+msgid "Go to first frame"
+msgstr "Перейти к кадру"
+
+#: project.godot
+#, fuzzy
+msgid "Go to last frame"
+msgstr "Перейти к кадру"
+
+#: project.godot
+#, fuzzy
+msgid "Ripple trim to clip start"
+msgstr "Подрезать начало клипов со сдвигом"
+
+#: project.godot
+#, fuzzy
+msgid "Ripple trim to clip end"
+msgstr "Подрезать конец клипов со сдвигом"
+
+#: project.godot
+#, fuzzy
+msgid "Toggle fullscreen"
+msgstr "Переключить полноэкранный предпросмотр"
+
+#: project.godot
+#, fuzzy
+msgid "Speed up playback"
+msgstr "Настройка воспроизведения ..."
+
+#: project.godot
+msgid "Speed down playback"
+msgstr ""
+
+#~ msgid "Coming soon!"
+#~ msgstr "Скоро!"

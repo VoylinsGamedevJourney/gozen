@@ -14,6 +14,7 @@ For the localization system we use [Gettext PO files](https://www.gnu.org/softwa
 | English (Source)      | `en`    | [Voylin](https://codeberg.org/voylin) |
 | French                | `fr_FR` | [Slander](https://github.com/Slander), [#Guigui](https://github.com/HastagGuigui) |
 | Japanese              | `ja`    | [Voylin](https://codeberg.org/voylin) |
+| Russian               | `ru`    | [Lumaa_Lex](https://codeberg.org/Lumaa_Lex) |
 | Spanish               | `es_ES` | [Dekotale](https://codeberg.org/dekotale) |
 
 ### Languages needing maintainers ⚠️
