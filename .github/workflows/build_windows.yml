@@ -61,7 +61,7 @@ jobs:
         with:
           msystem: UCRT64
           update: true
-          install: git mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-scons mingw-w64-ucrt-x86_64-python make
+          install: git mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-libatomic mingw-w64-ucrt-x86_64-scons mingw-w64-ucrt-x86_64-python make
 
       # Find latest non-expired FFmpeg artifact run in gozen-ffmpeg.
       - name: Resolve FFmpeg artifact run ID
@@ -129,7 +129,7 @@ jobs:
         with:
           msystem: UCRT64
           update: true
-          install: git mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-scons mingw-w64-ucrt-x86_64-python make
+          install: git mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-libatomic mingw-w64-ucrt-x86_64-scons mingw-w64-ucrt-x86_64-python make
 
       - name: Setup Steamworks SDK
         uses: ./.github/actions/setup-steamworks
