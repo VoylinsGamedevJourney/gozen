@@ -16,7 +16,7 @@ const PACK_FILE_REMOVAL: int = 1 << 1
 const ALLOWED_EXTENSIONS: PackedStringArray = [
 		"gd", "tres", "tscn", "glsl", "gdshader", "import", "uid", "png",
 		"webp", "jpg", "jpeg", "svg", "ttf", "otf", "woff", "woff2", "wav",
-		"ogg", "mp3", "md", "txt", "json", ]
+		"ogg", "mp3", "md", "txt", "json", "po", "mo", "csv", "translation", ]
 const BLOCKED_EXTENSIONS: PackedStringArray = [
 		"gdc", "gde", "gdextension", "dll", "so", "dylib", "framework", "wasm",
 		"exe", "bat", "cmd", "sh", "ps1", "vbs", "py", "js", ]

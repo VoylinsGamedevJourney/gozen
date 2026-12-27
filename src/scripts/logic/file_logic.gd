@@ -701,6 +701,8 @@ func load_data(file: FileData, is_already_in_project: bool = true) -> void:
 		data[file.id] = null
 		return
 
+	if ModuleManager.load_module_localization(module_data):
+		Settings.on_localization_updated.emit()
 	scene_data = module_data.custom_scenes[0]
 	data[file.id] = scene_data
 	file.duration = scene_data.default_duration

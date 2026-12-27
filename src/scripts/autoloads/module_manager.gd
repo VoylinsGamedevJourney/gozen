@@ -10,6 +10,7 @@ const STEAM_APP_ID: int = 4070440
 
 var loaded_modules: Dictionary = {}
 var loaded_gozen_modules: Array[GoZenModule] = []
+var loaded_localizations: Dictionary[String, Array] = {} ## Array's are of [Translation].
 
 var _steam_workshop: RefCounted = null
 var _steam_initialized: bool = false
@@ -363,9 +364,14 @@ func _load_and_register_module(pack_path: String, expected_dir: String) -> Dicti
 				result["version"] = gozen_module.get_version()
 				result["module_dir"] = module_dir
 				if already_loaded_mod != null:
+					clear_module_localization(already_loaded_mod)
 					loaded_gozen_modules[already_loaded_idx] = module
 				else:
 					loaded_gozen_modules.append(module)
+
+				# Should be loaded before other stuff just in case.
+				if load_module_localization(gozen_module):
+					Settings.on_localization_updated.emit()
 
 				for module_theme: GoZenModuleTheme in module.custom_themes:
 					if module_theme and module_theme.theme:
@@ -424,7 +430,10 @@ func delete_module(filename: String, unsubscribe_workshop: bool = true) -> void:
 		for module_transition: GoZenModuleTransition in module.custom_transitions:
 			if module_transition and module_transition.transition:
 				_delete_transition(module_transition)
+		var had_translations: bool = clear_module_localization(module)
 		loaded_gozen_modules.remove_at(i)
+		if had_translations:
+			Settings.on_localization_updated.emit()
 		NotificationManager.info(tr("Module '%s' deleted. A restart might be required.") % module_name)
 		break
 
@@ -628,26 +637,68 @@ func _register_theme(module_theme: GoZenModuleTheme) -> void:
 	Settings.custom_themes[theme_name] = theme.resource_path
 
 
+func register_localizations() -> void:
+	for module: GoZenModule in loaded_gozen_modules:
+		load_module_localization(module)
+
+
+#--- Localization handling ---
+
+func load_module_localization(module: GoZenModule) -> bool:
+	if module and module.translations.is_empty():
+		var module_key: String = module.resource_path
+		if loaded_localizations.has(module_key):
+			clear_module_localization(module)
+
+		var added_translations: Array[Translation] = []
+		for translation_resource: Translation in module.translations:
+			if translation_resource:
+				TranslationServer.add_translation(translation_resource)
+				added_translations.append(translation_resource)
+		if added_translations.is_empty():
+			return false
+		loaded_localizations[module_key] = added_translations
+		return true
+	return false
+
+
+func clear_module_localization(module: GoZenModule) -> bool:
+	if module:
+		var module_key: String = module.resource_path
+		if not loaded_localizations.has(module_key):
+			return false
+
+		var module_translations: Array = loaded_localizations[module_key] as Array
+		for translation_entry: Variant in module_translations:
+			if translation_entry is Translation:
+				TranslationServer.remove_translation(translation_entry as Translation)
+
+		loaded_localizations.erase(module_key)
+		return not module_translations.is_empty()
+	return false
+
+
 #--- UID handling ---
 
 func register_module_uids(dir_path: String) -> void:
 	var dir: DirAccess = DirAccess.open(dir_path)
-	if dir:
-		dir.list_dir_begin()
-		var entry: String = dir.get_next()
-		while entry != "":
-			if entry not in [".", ".."]:
-				var full_path: String = dir_path.path_join(entry)
-				if dir.current_is_dir():
-					register_module_uids(full_path)
-				elif entry.ends_with(".uid"):
-					_register_uid_file(full_path)
-				elif entry.ends_with(".import"):
-					_register_import_uid(full_path)
-				elif entry.ends_with(".tres") or entry.ends_with(".tscn"):
-					_register_text_resource_uid(full_path)
-			entry = dir.get_next()
-		dir.list_dir_end()
+	if !dir: return # Should normally not happen
+
+	dir.list_dir_begin()
+	var entry: String = dir.get_next()
+	while entry != "":
+		if entry not in [".", ".."]:
+			var full_path: String = dir_path.path_join(entry)
+			if dir.current_is_dir():
+				register_module_uids(full_path)
+			elif entry.ends_with(".uid"):
+				_register_uid_file(full_path)
+			elif entry.ends_with(".import"):
+				_register_import_uid(full_path)
+			elif entry.ends_with(".tres") or entry.ends_with(".tscn"):
+				_register_text_resource_uid(full_path)
+		entry = dir.get_next()
+	dir.list_dir_end()
 
 
 func _register_uid_file(uid_file_path: String) -> void:

@@ -16,6 +16,7 @@ Every module is defined by a `module.tres` file at its root, which uses the `GoZ
     - `custom_themes`: Array of `GoZenModuleTheme` (adds custom look-and-feel themes);
     - `custom_effects`: Array of `GoZenModuleEffect` (injects new Audio/Visual effects);
     - `custom_transitions`: Array of `GoZenModuleTransition` (injects custom transitions);
+    - `translations`: Array of `Translation` resources (adds the necessary localization strings needed for localizing your module);
 
 ### 3. The Loading Pipeline (`ModuleManager.gd`)
 During the editor's startup (`_enter_tree`), the `ModuleManager` autoload takes care of following tasks:
@@ -26,6 +27,7 @@ During the editor's startup (`_enter_tree`), the `ModuleManager` autoload takes 
     - Panels are made available to `WorkspaceManager`;
     - Effects and Transitions are made available to `EffectsHandler`;
     - Themes are added to `Settings.custom_themes`;
+    - Localizations are registered with `TranslationServer` (after `Settings` initializes the active language);
 
 ### 4. User Module Installation
 Users can install external modules via the Module Manager UI (Preferences > Module manager). When a `.gzmodule` is selected:
@@ -128,6 +130,16 @@ chain. Seeking and resynchronization reset stream history; pause also resets it.
 - Test playback/export parity, parameter edits, keyframes, bypass, ordering,
   seeking, long clips, multiple tracks and persistent delay/reverb state. The
   current API does not guarantee arbitrary native effects or exact seek parity.
+
+### 6. Localization
+Modules can ship their own `Translation` resources so module metadata, settings, effects, transitions, scenes, custom panel UIs, ... all match the user's selected editor language.
+
+#### Adding translations to a module
+1. Place your translation files inside your module folder, for example `res://modules/my_module/translations/ja.po` (`.po`, `.mo`, or Godot `.csv` / `.translation` files are supported);
+1. Make sure Godot has imported the files so their `.import` / `.translation` resources are generated before packing;
+1. Open your `module.tres` (`GoZenModule`) in the Godot Inspector and add the imported `Translation` resources to `custom_translations`;
+
+`ModuleManager` registers custom `translations` with `TranslationServer` on startup, when a module or `.gzscene` is loaded, and removes them if the module is updated or deleted.
 
 ## The creation of modules
 To create a module you need to add a folder to the modules folder with the name you want your module to have (make certain that there are no spaces, replace spaces with '_'). Inside of that folder have a GoZenModule resource which is called `module.tres`. For knowing how the module system works, take a look at the existing modules.

@@ -68,10 +68,10 @@ func _populate_tree() -> void:
 		item.set_checked(0, true)
 		item.set_editable(0, false)
 		var display_name: String = module.name if module.name != "" else module.resource_path.get_base_dir().get_file()
-		item.set_text(0, display_name)
+		item.set_text(0, tr(display_name))
 		item.set_metadata(0, module.resource_path)
-		item.set_text(1, module.description)
-		item.set_tooltip_text(0, "%s (v%s)" % [display_name, module.get_version()])
+		item.set_text(1, tr(module.description))
+		item.set_tooltip_text(0, "%s (v%s)" % [tr(display_name), module.get_version()])
 
 	for filename: String in ModuleManager.loaded_modules.keys():
 		var data: Dictionary = ModuleManager.loaded_modules[filename]
@@ -83,10 +83,10 @@ func _populate_tree() -> void:
 		var source_suffix: String = " [Workshop]" if is_workshop_module else ""
 		item.set_cell_mode(0, TreeItem.CELL_MODE_CHECK)
 		item.set_checked(0, data.get("enabled", false) as bool)
-		item.set_text(0, "%s - v%s%s" % [module_display_name, module_version, source_suffix])
+		item.set_text(0, "%s - v%s%s" % [tr(module_display_name), module_version, source_suffix])
 		item.set_editable(0, true)
 		item.set_metadata(0, filename)
-		item.set_text(1, str(data.get("description", "")))
+		item.set_text(1, tr(str(data.get("description", ""))))
 
 		var delete_icon: Texture2D = load(Library.ICON_DELETE) as Texture2D
 		var delete_image: Image = delete_icon.get_image()

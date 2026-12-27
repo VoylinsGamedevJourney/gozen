@@ -42,6 +42,8 @@ func _ready() -> void:
 	load_custom_themes()
 
 	apply_language()
+	ModuleManager.register_localizations()
+
 	apply_display_scale()
 	apply_theme()
 	apply_shortcuts()

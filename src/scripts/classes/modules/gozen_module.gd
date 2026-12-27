@@ -17,6 +17,9 @@ extends Resource
 @export var custom_transitions: Array[GoZenModuleTransition] = []
 @export var custom_themes: Array[GoZenModuleTheme] = []
 
+@export_group("Localization")
+@export var translations: Array[Translation] = []
+
 
 
 func get_version() -> String:
