@@ -48,7 +48,7 @@ var _staging_content_dir: String = ""
 
 
 func _ready() -> void:
-	if !Engine.is_editor_hint():
+	if not Engine.is_editor_hint():
 		return
 
 	_setup_tags()
@@ -75,7 +75,7 @@ func _ready() -> void:
 func _process(_delta: float) -> void:
 	if Engine.is_editor_hint() and _steam_workshop:
 		_steam_workshop.call("run_callbacks")
-		if !_is_uploading:
+		if not _is_uploading:
 			return
 		var progress_dict: Dictionary = _steam_workshop.call("get_update_progress") as Dictionary
 		var bytes_total: int = progress_dict.get("bytes_total", 0) as int
@@ -95,7 +95,7 @@ func _exit_tree() -> void:
 
 func on_panel_shown() -> void:
 	if Engine.is_editor_hint():
-		if !_steam_initialized:
+		if not _steam_initialized:
 			_try_init_steam(true)
 		_refresh_list()
 		_update_steam_status()
@@ -126,7 +126,7 @@ func _load_saved_items() -> void:
 
 func _save_item_ids() -> void:
 	var file: FileAccess = FileAccess.open(SAVED_ITEMS_CONFIG_PATH, FileAccess.WRITE)
-	if !file:
+	if not file:
 		return _append_log("Warning: Could not write saved Workshop IDs to '%s'." % SAVED_ITEMS_CONFIG_PATH)
 	file.store_string(JSON.stringify(_saved_item_ids, "\t"))
 	file.close()
@@ -137,8 +137,8 @@ func _save_item_ids() -> void:
 func _try_init_steam(silent_on_missing: bool = false) -> void:
 	if _steam_initialized:
 		return
-	elif !ClassDB.class_exists(&"SteamWorkshop"):
-		if !silent_on_missing:
+	elif not ClassDB.class_exists(&"SteamWorkshop"):
+		if not silent_on_missing:
 			_append_log("SteamWorkshop class is not available in the current GDExtension. Install the Steam Debug GDE bundle into bin/.")
 		_update_steam_status()
 		return
@@ -146,20 +146,20 @@ func _try_init_steam(silent_on_missing: bool = false) -> void:
 	OS.set_environment("SteamAppId", str(STEAM_APP_ID))
 	OS.set_environment("SteamGameId", str(STEAM_APP_ID))
 	_steam_workshop = ClassDB.instantiate(&"SteamWorkshop") as RefCounted
-	if !_steam_workshop:
+	if not _steam_workshop:
 		_append_log("Failed to instantiate SteamWorkshop.")
 		_update_steam_status()
 		return
 
-	if !_steam_workshop.call("initialize", STEAM_APP_ID):
+	if not _steam_workshop.call("initialize", STEAM_APP_ID):
 		_steam_workshop = null
 		_append_log("Steam initialization failed. Make sure the Steam desktop client is running and logged in.")
 		_update_steam_status()
 		return
 	_steam_initialized = true
-	if _steam_workshop.has_signal(&"item_created") and !_steam_workshop.is_connected(&"item_created", _on_item_created):
+	if _steam_workshop.has_signal(&"item_created") and not _steam_workshop.is_connected(&"item_created", _on_item_created):
 		_steam_workshop.connect(&"item_created", _on_item_created)
-	if _steam_workshop.has_signal(&"item_updated") and !_steam_workshop.is_connected(&"item_updated", _on_item_updated):
+	if _steam_workshop.has_signal(&"item_updated") and not _steam_workshop.is_connected(&"item_updated", _on_item_updated):
 		_steam_workshop.connect(&"item_updated", _on_item_updated)
 	_append_log("Connected to Steamworks (App ID %d)." % STEAM_APP_ID)
 	_update_steam_status()
@@ -167,11 +167,11 @@ func _try_init_steam(silent_on_missing: bool = false) -> void:
 
 
 func _update_steam_status() -> void:
-	if !ClassDB.class_exists(&"SteamWorkshop"):
+	if not ClassDB.class_exists(&"SteamWorkshop"):
 		steam_status_label.text = "Steam GDExtension missing (install Steam Debug GDE in bin/)"
 		steam_status_label.modulate = Color(1.0, 0.45, 0.45)
 		connect_steam_button.disabled = true
-	elif !_steam_initialized:
+	elif not _steam_initialized:
 		steam_status_label.text = "Steam not connected (is Steam running?)"
 		steam_status_label.modulate = Color(1.0, 0.8, 0.4)
 		connect_steam_button.disabled = false
@@ -183,8 +183,8 @@ func _update_steam_status() -> void:
 
 func _update_upload_button() -> void:
 	var item_id_text: String = item_id_line_edit.text.strip_edges()
-	open_item_button.disabled = !(item_id_text.is_valid_int() and item_id_text.to_int() > 0)
-	upload_button.text = "Update Workshop Item" if !open_item_button.disabled else "Create & Upload Item"
+	open_item_button.disabled = not (item_id_text.is_valid_int() and item_id_text.to_int() > 0)
+	upload_button.text = "Update Workshop Item" if not open_item_button.disabled else "Create & Upload Item"
 	upload_button.disabled = _is_uploading
 
 
@@ -193,13 +193,13 @@ func _update_upload_button() -> void:
 func _refresh_list() -> void:
 	var previous_folder: String = _get_selected_module_folder()
 	module_option_button.clear()
-	if !DirAccess.dir_exists_absolute(MODULES_ROOT_PATH):
+	if not DirAccess.dir_exists_absolute(MODULES_ROOT_PATH):
 		pack_module_button.disabled = true
 		return
 
 	var module_folders: Array[String] = []
 	for directory_name: String in DirAccess.get_directories_at(MODULES_ROOT_PATH):
-		if !directory_name.begins_with("."):
+		if not directory_name.begins_with("."):
 			if FileAccess.file_exists(MODULES_ROOT_PATH.path_join(directory_name).path_join("module.tres")):
 				module_folders.append(directory_name)
 	module_folders.sort()
@@ -211,7 +211,7 @@ func _refresh_list() -> void:
 		if folder_name == previous_folder:
 			selected_index = index
 	pack_module_button.disabled = module_folders.is_empty()
-	if !module_folders.is_empty():
+	if not module_folders.is_empty():
 		module_option_button.select(selected_index)
 		_apply_module_metadata(module_folders[selected_index])
 
@@ -228,11 +228,11 @@ func _apply_module_metadata(module_folder: String) -> void:
 		return
 
 	var module_tres_path: String = MODULES_ROOT_PATH.path_join(module_folder).path_join("module.tres")
-	if !ResourceLoader.exists(module_tres_path):
+	if not ResourceLoader.exists(module_tres_path):
 		return
 
 	var module_resource: Resource = ResourceLoader.load(module_tres_path, "", ResourceLoader.CACHE_MODE_IGNORE)
-	if !module_resource:
+	if not module_resource:
 		return
 
 	title_line_edit.text = str(module_resource.get("name"))
@@ -240,7 +240,7 @@ func _apply_module_metadata(module_folder: String) -> void:
 		title_line_edit.text = module_folder.capitalize()
 	description_text_edit.text = str(module_resource.get("description"))
 	var module_version: String = str(module_resource.get("version"))
-	if !module_version.is_empty():
+	if not module_version.is_empty():
 		change_note_line_edit.placeholder_text = "Update to v%s" % module_version
 
 	_tag_checkboxes["Effects"].button_pressed = _array_property_has_items(module_resource, &"custom_effects")
@@ -255,7 +255,7 @@ func _apply_module_metadata(module_folder: String) -> void:
 func _array_property_has_items(resource: Resource, property_name: StringName) -> bool:
 	var value: Variant = resource.get(property_name)
 	if value is Array:
-		return !(value as Array).is_empty()
+		return not (value as Array).is_empty()
 	return false
 
 
@@ -272,7 +272,7 @@ func _on_pack_module_pressed() -> void:
 
 	var output_pck_path: String = directory.path_join(module_folder + ".gzmodule")
 	var pack_error: Error = _pack_module_to_pck(MODULES_ROOT_PATH.path_join(module_folder), output_pck_path)
-	if pack_error != OK:
+	if pack_error:
 		_append_log("Failed to pack module '%s' (error code: %d)." % [module_folder, pack_error])
 		return
 	_staging_content_dir = directory
@@ -289,24 +289,24 @@ func _pack_module_to_pck(module_path: String, output_pck_path: String) -> Error:
 
 	var packer: PCKPacker = PCKPacker.new()
 	var start_error: Error = packer.pck_start(output_pck_path)
-	if start_error != OK:
+	if start_error:
 		return start_error
 
 	var files_to_pack: Array[String] = []
 	var seen_files: Dictionary[String, bool] = {}
 	for file_path: String in collected_files:
-		if FileAccess.file_exists(file_path) and !seen_files.has(file_path):
+		if FileAccess.file_exists(file_path) and not seen_files.has(file_path):
 			seen_files[file_path] = true
 			files_to_pack.append(file_path)
 
 		if file_path.ends_with(".import"):
 			for imported_path: String in _get_imported_files(file_path):
-				if FileAccess.file_exists(imported_path) and !seen_files.has(imported_path):
+				if FileAccess.file_exists(imported_path) and not seen_files.has(imported_path):
 					seen_files[imported_path] = true
 					files_to_pack.append(imported_path)
 	for file_path: String in files_to_pack:
 		var add_error: Error = packer.add_file(file_path, file_path)
-		if add_error != OK:
+		if add_error:
 			return add_error
 	return packer.flush(true)
 
@@ -330,26 +330,26 @@ func _collect_files_recursive(current_path: String, files: Array[String]) -> voi
 func _get_imported_files(import_file_path: String) -> Array[String]:
 	var imported_files: Array[String] = []
 	var config: ConfigFile = ConfigFile.new()
-	if config.load(import_file_path) != OK:
+	if config.load(import_file_path):
 		return imported_files
 
 	if config.has_section_key("deps", "dest_files"):
 		var raw_destination_files: Variant = config.get_value("deps", "dest_files", [])
 		if raw_destination_files is PackedStringArray:
 			for destination_path: String in (raw_destination_files as PackedStringArray):
-				if !destination_path.is_empty() and destination_path not in imported_files:
+				if not destination_path.is_empty() and destination_path not in imported_files:
 					imported_files.append(destination_path)
 		elif raw_destination_files is Array:
 			for destination_variant: Variant in (raw_destination_files as Array):
 				var destination_path: String = str(destination_variant)
-				if !destination_path.is_empty() and destination_path not in imported_files:
+				if not destination_path.is_empty() and destination_path not in imported_files:
 					imported_files.append(destination_path)
 
 	if config.has_section("remap"):
 		for key: String in config.get_section_keys("remap"):
 			if key == "path" or key.begins_with("path."):
 				var remap_path: String = str(config.get_value("remap", key, ""))
-				if !remap_path.is_empty() and remap_path not in imported_files:
+				if not remap_path.is_empty() and remap_path not in imported_files:
 					imported_files.append(remap_path)
 	return imported_files
 
@@ -368,7 +368,7 @@ func _run_check(pck_path: String) -> PackedStringArray:
 		security_status_label.push_color(Color(1.0, 0.45, 0.45))
 		security_status_label.add_text(issues[index])
 		security_status_label.pop()
-		if !context_text.is_empty():
+		if not context_text.is_empty():
 			security_status_label.add_text("\n")
 			security_status_label.push_color(Color(0.7, 0.7, 0.7))
 			security_status_label.add_text(context_text)
@@ -383,7 +383,7 @@ func _get_directory_for_module(module_folder: String) -> String:
 
 
 func _clear_directory(target_dir: String) -> void:
-	if !DirAccess.dir_exists_absolute(target_dir):
+	if not DirAccess.dir_exists_absolute(target_dir):
 		DirAccess.make_dir_recursive_absolute(target_dir)
 		return
 	var directory: DirAccess = DirAccess.open(target_dir)
@@ -405,10 +405,10 @@ func _on_upload_pressed() -> void:
 		return
 
 	var package_path: String = package_path_line_edit.text.strip_edges()
-	if package_path.is_empty() or !FileAccess.file_exists(package_path):
+	if package_path.is_empty() or not FileAccess.file_exists(package_path):
 		_append_log("Please pack a module or select an existing .gzmodule file first.")
 		return
-	if !package_path.to_lower().ends_with(".gzmodule"):
+	if not package_path.to_lower().ends_with(".gzmodule"):
 		_append_log("Selected package must be a .gzmodule file.")
 		return
 
@@ -417,19 +417,19 @@ func _on_upload_pressed() -> void:
 		return
 
 	var preview_path: String = preview_path_line_edit.text.strip_edges()
-	if !preview_path.is_empty() and !FileAccess.file_exists(preview_path):
+	if not preview_path.is_empty() and not FileAccess.file_exists(preview_path):
 		_append_log("Preview image does not exist: '%s'." % preview_path)
 		return
 
 	var security_issues: PackedStringArray = _run_check(package_path)
-	if !security_issues.is_empty():
+	if not security_issues.is_empty():
 		_append_log("Note: PCKChecker reported %d warning(s). Users subscribing to this item will see a security confirmation prompt." % int(security_issues.size() / 2.0))
 
 	var upload_content_directory: String = _get_directory_for_module("upload_" + package_path.get_file().get_basename())
 	_clear_directory(upload_content_directory)
 	var file_path: String = upload_content_directory.path_join(package_path.get_file())
 	var copy_error: Error = DirAccess.copy_absolute(package_path, file_path)
-	if copy_error != OK:
+	if copy_error:
 		_append_log("Failed to stage package into '%s' (error code: %d)." % [file_path, copy_error])
 		return
 	_staging_content_dir = upload_content_directory
@@ -456,11 +456,11 @@ func _start_item_update(published_file_id: int) -> void:
 			title_line_edit.text.strip_edges(),
 			description_text_edit.text,
 			ProjectSettings.globalize_path(_staging_content_dir),
-			ProjectSettings.globalize_path(preview_image_path) if !preview_image_path.is_empty() else "",
+			ProjectSettings.globalize_path(preview_image_path) if not preview_image_path.is_empty() else "",
 			_collect_selected_tags(),
 			change_note_line_edit.text.strip_edges(),
 			visibility_option_button.get_selected_id()) as bool
-	if !update_started:
+	if not update_started:
 		_is_uploading = false
 		_update_upload_button()
 		_append_log("SteamWorkshop.upload_workshop_item() returned false.")
@@ -475,7 +475,7 @@ func _on_item_created(published_file_id: int, needs_legal_agreement: bool, resul
 		return
 	item_id_line_edit.text = str(published_file_id)
 	var selected_module: String = _get_selected_module_folder()
-	if !selected_module.is_empty():
+	if not selected_module.is_empty():
 		_saved_item_ids[selected_module] = str(published_file_id)
 		_save_item_ids()
 
@@ -497,7 +497,7 @@ func _on_item_updated(published_file_id: int, needs_legal_agreement: bool, resul
 		return
 	upload_progress_bar.value = 100.0
 	var selected_module: String = _get_selected_module_folder()
-	if !selected_module.is_empty() and published_file_id > 0:
+	if not selected_module.is_empty() and published_file_id > 0:
 		_saved_item_ids[selected_module] = str(published_file_id)
 		_save_item_ids()
 	_append_log("Successfully uploaded Workshop item %d!" % published_file_id)
@@ -514,7 +514,7 @@ func _collect_selected_tags() -> PackedStringArray:
 
 	for raw_tag: String in extra_tags_line_edit.text.split(",", false):
 		var clean_tag: String = raw_tag.strip_edges()
-		if !clean_tag.is_empty() and clean_tag not in tags:
+		if not clean_tag.is_empty() and clean_tag not in tags:
 			tags.append(clean_tag)
 	return tags
 
@@ -532,7 +532,7 @@ func _on_refresh_modules_pressed() -> void:
 
 func _on_open_workshop_pressed() -> void:
 	var workshop_url: String = "https://steamcommunity.com/app/%d/workshop/" % STEAM_APP_ID
-	if _steam_workshop and !_steam_workshop.call("open_workshop_overlay", workshop_url) as bool:
+	if _steam_workshop and not _steam_workshop.call("open_workshop_overlay", workshop_url) as bool:
 		OS.shell_open(workshop_url)
 
 
@@ -607,7 +607,7 @@ func _open_file_dialog(dialog_title: String, filters: PackedStringArray, on_sele
 
 
 func _append_log(message: String) -> void:
-	if !log_text_edit.text.is_empty():
+	if not log_text_edit.text.is_empty():
 		log_text_edit.text += "\n"
 	log_text_edit.text += "[%s] %s" % [Time.get_time_string_from_system(), message]
 	log_text_edit.scroll_vertical = float(log_text_edit.get_line_count())

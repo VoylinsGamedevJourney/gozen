@@ -40,7 +40,7 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		_on_cancel_button_pressed()
 	elif event.is_action_pressed("timeline_play_pause"):
-		if !file_a_player.playing:
+		if not file_a_player.playing:
 			_start_playback(file_a_wave.get("playback_position") as float)
 		else:
 			_stop_playback()
@@ -59,7 +59,7 @@ func _process(_delta: float) -> void:
 		if is_playing: _start_playback(_scrub_time)
 		_scrub_time = -1.0
 	is_playing = file_a_player.playing or file_b_player.playing
-	if !is_playing: return
+	if not is_playing: return
 
 	var playback_position: float = file_a_player.get_playback_position()
 	if file_b_id != -1 and not file_b_player.playing and playback_position >= offset_spinbox.value:

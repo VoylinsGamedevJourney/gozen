@@ -104,7 +104,7 @@ func set_transition_smoothing(clip: ClipData, is_left: bool, smooth: bool) -> vo
 
 
 func _set_transition_smoothing(transition: Effect, val: int) -> void:
-	if !transition.keyframe_transitions.has("fade"):
+	if not transition.keyframe_transitions.has("fade"):
 		transition.keyframe_transitions["fade"] = {}
 	transition.keyframe_transitions["fade"][0] = val
 	transition._cache_dirty = true
@@ -167,10 +167,16 @@ func sync_project_effects(clips: Dictionary, files: Dictionary) -> void:
 			synced_color_effect.change_default_param("color_1", file_color)
 			_apply_param_exceptions(synced_color_effect)
 			if clip.effects.color_effect:
+				synced_color_effect.use_curve_keyframes = clip.effects.color_effect.use_curve_keyframes
 				synced_color_effect.keyframes = Effect.duplicate_keyframes(clip.effects.color_effect.keyframes)
 				synced_color_effect.keyframe_transitions = Effect.duplicate_keyframes(clip.effects.color_effect.keyframe_transitions)
+				synced_color_effect.keyframe_handles = Effect.duplicate_keyframe_handles(clip.effects.color_effect.keyframe_handles)
 				synced_color_effect.is_enabled = clip.effects.color_effect.is_enabled
 			synced_color_effect.set_default_keyframe()
+			if synced_color_effect.use_curve_keyframes:
+				for param: EffectParam in synced_color_effect.params:
+					if Effect.is_curve_param(param):
+						synced_color_effect.check_param_curve_handles(param)
 			clip.effects.color_effect = synced_color_effect
 			# End of color handling stuff.
 
@@ -187,21 +193,31 @@ func sync_project_effects(clips: Dictionary, files: Dictionary) -> void:
 					for param: EffectParam in module_data.params:
 						new_effect.params.append(param.duplicate(true))
 
-				new_effect.keyframes = old_effect.keyframes.duplicate(true)
+				new_effect.use_curve_keyframes = old_effect.use_curve_keyframes
+				new_effect.keyframes = Effect.duplicate_keyframes(old_effect.keyframes)
 				new_effect.keyframe_transitions = Effect.duplicate_keyframes(old_effect.keyframe_transitions)
+				new_effect.keyframe_handles = Effect.duplicate_keyframe_handles(old_effect.keyframe_handles)
 				new_effect.is_enabled = old_effect.is_enabled
 				new_effect.set_default_keyframe()
+				if new_effect.use_curve_keyframes:
+					for param: EffectParam in new_effect.params:
+						if Effect.is_curve_param(param):
+							new_effect.check_param_curve_handles(param)
 				clip.effects.video[i] = new_effect
 			elif visual_effect_instances.has(old_effect.id):
 				var new_effect: Effect = visual_effect_instances[old_effect.id].deep_copy()
 				_apply_param_exceptions(new_effect)
 
+				new_effect.use_curve_keyframes = old_effect.use_curve_keyframes
 				new_effect.keyframes = Effect.duplicate_keyframes(old_effect.keyframes)
 				new_effect.keyframe_transitions = Effect.duplicate_keyframes(old_effect.keyframe_transitions)
-				if "velocities" in old_effect and "velocities" in new_effect:
-					new_effect.set("velocities", (old_effect.get("velocities") as Dictionary).duplicate(true))
+				new_effect.keyframe_handles = Effect.duplicate_keyframe_handles(old_effect.keyframe_handles)
 				new_effect.is_enabled = old_effect.is_enabled
 				new_effect.set_default_keyframe()
+				if new_effect.use_curve_keyframes:
+					for param: EffectParam in new_effect.params:
+						if Effect.is_curve_param(param):
+							new_effect.check_param_curve_handles(param)
 				clip.effects.video[i] = new_effect
 
 		for i: int in clip.effects.audio.size():
@@ -210,10 +226,16 @@ func sync_project_effects(clips: Dictionary, files: Dictionary) -> void:
 				var new_effect: Effect = audio_effect_instances[old_effect.id].deep_copy()
 				_apply_param_exceptions(new_effect)
 
+				new_effect.use_curve_keyframes = old_effect.use_curve_keyframes
 				new_effect.keyframes = Effect.duplicate_keyframes(old_effect.keyframes)
 				new_effect.keyframe_transitions = Effect.duplicate_keyframes(old_effect.keyframe_transitions)
+				new_effect.keyframe_handles = Effect.duplicate_keyframe_handles(old_effect.keyframe_handles)
 				new_effect.is_enabled = old_effect.is_enabled
 				new_effect.set_default_keyframe()
+				if new_effect.use_curve_keyframes:
+					for param: EffectParam in new_effect.params:
+						if Effect.is_curve_param(param):
+							new_effect.check_param_curve_handles(param)
 				clip.effects.audio[i] = new_effect
 
 		if clip.effects.transition_left and transition_instances.has(clip.effects.transition_left.id):
@@ -264,13 +286,15 @@ func _apply_param_exceptions(effect: Effect) -> void:
 func add_effect(clips: Array[ClipData], effect: Effect, is_visual: bool) -> void:
 	UndoManager.create_action("Add effect: %s" % effect.nickname)
 	for clip: ClipData in clips:
-		if is_visual and !(clip.type & Type.GROUP_VISUAL): continue
-		if !is_visual and !(clip.type & Type.GROUP_AUDIO): continue
+		if is_visual and not (clip.type & Type.GROUP_VISUAL): continue
+		if not is_visual and not (clip.type & Type.GROUP_AUDIO): continue
 
 		var effect_copy: Effect = effect.deep_copy()
 		var index: int = clip.effects.video.size() if is_visual else clip.effects.audio.size()
 		_apply_param_exceptions(effect_copy)
 		effect_copy.set_default_keyframe()
+		if not OS.has_feature("lite") and Settings.get_default_advanced_keyframing() and effect_copy.has_curve_params():
+			effect_copy.enable_curve_keyframes()
 
 		UndoManager.add_do(_add_effect.bind(clip, index, effect_copy, is_visual))
 		UndoManager.add_undo(_remove_effect.bind(clip, index, is_visual))
@@ -287,6 +311,46 @@ func _add_effect(clip: ClipData, index: int, effect: Effect, is_visual: bool) ->
 	effects_updated.emit()
 
 
+#---- Curve keyframing ----
+
+func toggle_curve_keyframes(clip: ClipData, index: int, is_visual: bool) -> void:
+	var effect: Effect = _get_effect(clip, index, is_visual)
+	if not effect or not effect.has_curve_params():
+		return
+
+	var old_use_curve: bool = effect.use_curve_keyframes
+	var old_handles: Dictionary = Effect.duplicate_keyframe_handles(effect.keyframe_handles)
+	if old_use_curve:
+		UndoManager.create_action("Disable advanced keyframing: %s" % effect.nickname)
+		UndoManager.add_do(_set_curve_keyframe_state.bind(clip, index, is_visual, false, {}))
+		UndoManager.add_undo(_set_curve_keyframe_state.bind(clip, index, is_visual, true, old_handles))
+	else:
+		UndoManager.create_action("Enable advanced keyframing: %s" % effect.nickname)
+		UndoManager.add_do(_enable_curve_keyframes.bind(clip, index, is_visual))
+		UndoManager.add_undo(_set_curve_keyframe_state.bind(clip, index, is_visual, false, old_handles))
+	UndoManager.commit_action()
+
+
+func _enable_curve_keyframes(clip: ClipData, index: int, is_visual: bool) -> void:
+	var effect: Effect = _get_effect(clip, index, is_visual)
+	if not effect:
+		return
+	effect.enable_curve_keyframes()
+	Project.unsaved_changes = true
+	effects_updated.emit()
+
+
+func _set_curve_keyframe_state(clip: ClipData, index: int, is_visual: bool, use_curve: bool, handles: Dictionary) -> void:
+	var effect: Effect = _get_effect(clip, index, is_visual)
+	if not effect:
+		return
+	effect.use_curve_keyframes = use_curve
+	effect.keyframe_handles = Effect.duplicate_keyframe_handles(handles)
+	effect._cache_dirty = true
+	Project.unsaved_changes = true
+	effects_updated.emit()
+
+
 #---- Resetting effects ----
 
 func reset_effect(clip: ClipData, index: int, is_visual: bool) -> void:
@@ -295,10 +359,11 @@ func reset_effect(clip: ClipData, index: int, is_visual: bool) -> void:
 
 	var old_keyframes: Dictionary = Effect.duplicate_keyframes(effect.keyframes)
 	var old_transitions: Dictionary = Effect.duplicate_keyframes(effect.keyframe_transitions)
+	var old_handles: Dictionary = Effect.duplicate_keyframe_handles(effect.keyframe_handles)
 
 	UndoManager.create_action("Reset effect: %s" % effect.nickname)
 	UndoManager.add_do(_reset_effect.bind(clip, index, is_visual))
-	UndoManager.add_undo(_restore_effect_keyframes.bind(clip, index, is_visual, old_keyframes, old_transitions))
+	UndoManager.add_undo(_restore_effect_keyframes.bind(clip, index, is_visual, old_keyframes, old_transitions, old_handles))
 	UndoManager.commit_action()
 
 
@@ -308,18 +373,22 @@ func _reset_effect(clip: ClipData, index: int, is_visual: bool) -> void:
 
 	effect.keyframes.clear()
 	effect.keyframe_transitions.clear()
+	effect.keyframe_handles.clear()
 	_apply_param_exceptions(effect)
 
 	effect.set_default_keyframe()
+	if effect.use_curve_keyframes:
+		effect.enable_curve_keyframes()
 	effects_updated.emit()
 
 
-func _restore_effect_keyframes(clip: ClipData, index: int, is_visual: bool, old_keyframes: Dictionary, old_transitions: Dictionary) -> void:
+func _restore_effect_keyframes(clip: ClipData, index: int, is_visual: bool, old_keyframes: Dictionary, old_transitions: Dictionary, old_handles: Dictionary) -> void:
 	var effect: Effect = _get_effect(clip, index, is_visual)
 	if not effect: return
 
 	effect.keyframes = Effect.duplicate_keyframes(old_keyframes)
 	effect.keyframe_transitions = Effect.duplicate_keyframes(old_transitions)
+	effect.keyframe_handles = Effect.duplicate_keyframe_handles(old_handles)
 	effect._cache_dirty = true
 	effects_updated.emit()
 
@@ -327,7 +396,7 @@ func _restore_effect_keyframes(clip: ClipData, index: int, is_visual: bool, old_
 #---- Removing effects ----
 
 func remove_effect(clip: ClipData, index: int, is_visual: bool) -> void:
-	if !ClipLogic.has(clip.id) or index < 0: return
+	if not ClipLogic.has(clip.id) or index < 0: return
 
 	var effect: Effect = _get_effect(clip, index, is_visual)
 	if not effect: return
@@ -391,7 +460,7 @@ func update_param(clip: ClipData, effect_index: int, is_visual: bool, param_id: 
 	var target_frame: int = 0
 
 	# No keyframes (except 0) made, so we change main value, unless new keyframe requested.
-	if (!new_keyframe and param_keyframes.size() == 1) or !is_keyframeable:
+	if (!new_keyframe and param_keyframes.size() == 1) or not is_keyframeable:
 		target_frame = 0
 	else:
 		target_frame = clampi(EditorCore.frame_nr - clip.start, 0, maxi(0, clip.duration - 1))
@@ -399,7 +468,7 @@ func update_param(clip: ClipData, effect_index: int, is_visual: bool, param_id: 
 	var action_name: String = "Update %s_%s_c%d_f%d" % [effect.nickname, param_id, clip.id, target_frame]
 	UndoManager.create_action(action_name, UndoRedo.MERGE_ENDS)
 
-	if target_frame == 0 and ((!new_keyframe and param_keyframes.size() == 1) or !is_keyframeable):
+	if target_frame == 0 and ((!new_keyframe and param_keyframes.size() == 1) or not is_keyframeable):
 		var old_value: Variant = effect.keyframes[param_id][0]
 		var old_transition: int = (effect.keyframe_transitions.get(param_id, {}) as Dictionary).get(0, 0)
 		UndoManager.add_do(_set_keyframe.bind(
@@ -437,7 +506,7 @@ func update_param(clip: ClipData, effect_index: int, is_visual: bool, param_id: 
 
 func remove_keyframe(clip: ClipData, index: int, is_visual: bool, param_id: String, frame_nr: int) -> void:
 	var effect: Effect = _get_effect(clip, index, is_visual)
-	if !effect.keyframes.has(param_id):
+	if not effect.keyframes.has(param_id):
 		return
 
 	var effect_keyframes: Dictionary = effect.keyframes[param_id]
@@ -460,10 +529,13 @@ func _set_keyframe(clip: ClipData, index: int, is_visual: bool, param_id: String
 		effect.keyframes[param_id] = typed_dict
 	effect.keyframes[param_id][frame_nr] = value
 
+
 	if transition_type != -1:
 		if not effect.keyframe_transitions.has(param_id):
 			effect.keyframe_transitions[param_id] = {}
 		effect.keyframe_transitions[param_id][frame_nr] = transition_type
+	if effect.use_curve_keyframes:
+		effect.check_frame_curve_handles(param_id, frame_nr, transition_type)
 	effect._cache_dirty = true
 	effects_updated.emit()
 
@@ -477,9 +549,10 @@ func _remove_keyframe(clip: ClipData, index: int, is_visual: bool, param_id: Str
 			effect.keyframes.erase(param_id)
 		if effect.keyframe_transitions.has(param_id):
 			(effect.keyframe_transitions[param_id] as Dictionary).erase(frame_nr)
+		if effect.use_curve_keyframes:
+			effect.remove_frame_curve_handles(param_id, frame_nr)
 	effect._cache_dirty = true
 	effects_updated.emit()
-
 
 
 #---- Adding effect keyframes ----
@@ -562,7 +635,7 @@ func move_effect_keyframe_at_frame(clip: ClipData, effect_index: int, is_visual:
 					_remove_keyframe.bind(clip, effect_index, is_visual, param_id, old_frame))
 			UndoManager.add_undo(
 					_set_keyframe.bind(clip, effect_index, is_visual, param_id, old_frame, value_to_move, trans_to_move))
-		if !(has_target and preserve_existing):
+		if not (has_target and preserve_existing):
 			UndoManager.add_do(_set_keyframe.bind(
 					clip, effect_index, is_visual, param_id, new_frame, final_value, final_transition))
 			if has_target:

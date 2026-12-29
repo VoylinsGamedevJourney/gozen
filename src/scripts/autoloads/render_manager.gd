@@ -334,7 +334,7 @@ func start_encoder(start_frame: int = 0, end_frame: int = -1) -> void:
 	start_time = Time.get_ticks_msec()
 	encoding_time = 0
 
-	if !encoder.open(viewport.get_image().get_format() == Image.FORMAT_RGBA8):
+	if not encoder.open(viewport.get_image().get_format() == Image.FORMAT_RGBA8):
 		stop_encoder()
 		update_encoder_status.emit(Status.ERROR_OPEN)
 		await RenderingServer.frame_post_draw
@@ -348,7 +348,7 @@ func start_encoder(start_frame: int = 0, end_frame: int = -1) -> void:
 		await get_tree().process_frame
 
 		# RGBA to YUV shader setup.
-		if !rendering_device:
+		if not rendering_device:
 			rendering_device = RenderingServer.get_rendering_device()
 		var render_resolution: Vector2i = current_render_resolution
 		var shader_file: RDShaderFile = load("uid://de0r3l6ipvr0y")

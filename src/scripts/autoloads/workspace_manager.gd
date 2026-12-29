@@ -39,15 +39,15 @@ func _ready() -> void:
 		return
 
 	# Checking if we have the workspaces or if we should add the default ones.
-	if !DirAccess.dir_exists_absolute(get_workspaces_dir()) and DirAccess.make_dir_absolute(get_workspaces_dir()) != OK:
+	if not DirAccess.dir_exists_absolute(get_workspaces_dir()) and DirAccess.make_dir_absolute(get_workspaces_dir()):
 		_error("Couldn't create workspaces save directory at '%s'!" % get_workspaces_dir())
 
 	if DirAccess.get_files_at(get_workspaces_dir()).size() == 0:
 		var edit_workspace: WorkspaceLayout = _create_default_edit_workspace()
 		var render_workspace: WorkspaceLayout = _create_default_render_workspace()
-		if ResourceSaver.save(edit_workspace, get_workspaces_dir().path_join("edit.tres")) != OK:
+		if ResourceSaver.save(edit_workspace, get_workspaces_dir().path_join("edit.tres")):
 			_error("Something went wrong saving the default 'edit' workspace!")
-		if ResourceSaver.save(render_workspace, get_workspaces_dir().path_join("render.tres")) != OK:
+		if ResourceSaver.save(render_workspace, get_workspaces_dir().path_join("render.tres")):
 			_error("Something went wrong saving the default 'render' workspace!")
 
 	_load_available_workspaces()
@@ -74,14 +74,14 @@ func reset_workspaces() -> void:
 		return
 
 	var workspaces_dir: String = get_workspaces_dir()
-	if !DirAccess.dir_exists_absolute(workspaces_dir):
+	if not DirAccess.dir_exists_absolute(workspaces_dir):
 		DirAccess.make_dir_recursive_absolute(workspaces_dir)
 
 	var edit_workspace: WorkspaceLayout = _create_default_edit_workspace()
 	var render_workspace: WorkspaceLayout = _create_default_render_workspace()
-	if ResourceSaver.save(edit_workspace, workspaces_dir.path_join("edit.tres")) != OK:
+	if ResourceSaver.save(edit_workspace, workspaces_dir.path_join("edit.tres")):
 		_error("Something went wrong saving the default 'edit' workspace!")
-	if ResourceSaver.save(render_workspace, workspaces_dir.path_join("render.tres")) != OK:
+	if ResourceSaver.save(render_workspace, workspaces_dir.path_join("render.tres")):
 		_error("Something went wrong saving the default 'render' workspace!")
 	_load_available_workspaces()
 
@@ -99,7 +99,7 @@ func save_workspace(workspace_name: String) -> void:
 
 		var path: String = get_workspaces_dir().path_join(workspace_name.to_lower().replace(" ", "_") + ".tres")
 		var err: Error = ResourceSaver.save(layout, path)
-		if err != OK:
+		if err:
 			return _error("Failed to save workspace '%s' at '%s'!" % [workspace_name, path])
 		current_workspace_layout = layout
 
@@ -126,7 +126,7 @@ func create_workspace(workspace_name: String) -> void:
 
 	var path: String = get_workspaces_dir().path_join(workspace_name.to_lower().replace(" ", "_") + ".tres")
 	var err: Error = ResourceSaver.save(layout, path)
-	if err != OK:
+	if err:
 		return _error("Failed to save workspace '%s' at '%s'!" % [workspace_name, path])
 
 	available_workspaces.append(workspace_name)
@@ -143,7 +143,7 @@ func load_workspace(workspace_name: String) -> void:
 			layout = _create_default_render_workspace()
 	else:
 		var path: String = get_workspaces_dir().path_join(workspace_name.to_lower().replace(" ", "_") + ".tres")
-		if !FileAccess.file_exists(path):
+		if not FileAccess.file_exists(path):
 			return _error("Workspace file not found at '%s'" % path)
 		layout = load(path)
 
@@ -183,7 +183,7 @@ func set_tab_titles_visiblity(show: bool) -> void:
 
 
 func toggle_tab_titles() -> void:
-	show_tab_titles = !show_tab_titles
+	show_tab_titles = not show_tab_titles
 	var tabs: Array[Node] = get_tree().get_nodes_in_group("dockable_tabs")
 	for tab_node: TabContainer in tabs:
 		tab_node.tabs_visible = show_tab_titles or tab_node.get_tab_count() > 1

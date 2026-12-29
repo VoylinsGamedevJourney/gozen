@@ -32,18 +32,18 @@ func _ready() -> void:
 	Settings.on_theme_updated.connect(func() -> void: thumb_cache.clear())
 
 	# Create the thumb directory if not existing.
-	if !DirAccess.dir_exists_absolute(folder_files):
+	if not DirAccess.dir_exists_absolute(folder_files):
 		var base_cache_dir: String = folder_files.get_base_dir()
 		if DirAccess.make_dir_absolute(base_cache_dir):
 			_error("Couldn't create folder at %s!" % base_cache_dir)
 		if DirAccess.make_dir_absolute(folder_files):
 			_error("Couldn't create folder at %s!" % folder_files)
 
-	if !DirAccess.dir_exists_absolute(folder_projects):
+	if not DirAccess.dir_exists_absolute(folder_projects):
 		if DirAccess.make_dir_recursive_absolute(folder_projects):
 			_error("Couldn't create folder at %s!" % folder_projects)
 
-	if !DirAccess.dir_exists_absolute(folder_clip_previews):
+	if not DirAccess.dir_exists_absolute(folder_clip_previews):
 		if DirAccess.make_dir_recursive_absolute(folder_clip_previews):
 			_error("Couldn't create folder at %s!" % folder_clip_previews)
 
@@ -77,7 +77,7 @@ func _process(_delta: float) -> void:
 
 
 func save_project_thumb(project_path: String, image: Image) -> void:
-	if image and !image.is_empty():
+	if image and not image.is_empty():
 		var scaled: Image = scale_thumbnail(image.duplicate() as Image)
 		var save_path: String = folder_projects.path_join(project_path.md5_text() + ".webp")
 		scaled.save_webp(save_path, true, 0.7)
@@ -136,7 +136,7 @@ func get_thumb(file: FileData) -> Texture2D:
 			return thumb_cache[temp_image_key]
 
 		var temp: Variant = FileLogic.data.get(file.id)
-		if !temp or temp is not ImageTexture:
+		if not temp or temp is not ImageTexture:
 			return null
 
 		var image_tex: ImageTexture = temp
@@ -157,9 +157,9 @@ func get_thumb(file: FileData) -> Texture2D:
 	Threader.mutex.lock()
 	if data.has(file.path):
 		var existing_thumb_path: String = folder_files.path_join(FILE_NAME % data[file.path])
-		if !FileAccess.file_exists(existing_thumb_path):
+		if not FileAccess.file_exists(existing_thumb_path):
 			thumb_cache.erase(existing_thumb_path)
-			if !data.erase(file.path):
+			if not data.erase(file.path):
 				_error("Couldn't erase '%s' from data!" % file.path)
 			_save_data()
 
@@ -168,7 +168,7 @@ func get_thumb(file: FileData) -> Texture2D:
 	var thumb_id: int = data.get(file.path, 0)
 	Threader.mutex.unlock()
 
-	if !thumb_available:
+	if not thumb_available:
 		if file.id < 0 and file.type == Type.AUDIO:
 			return _get_default_thumb(Library.THUMB_DEFAULT_AUDIO)
 		if not _failed_thumbs.has(file.path) and FileAccess.file_exists(file.path) and not thumbs_todo.has(file):
@@ -197,7 +197,7 @@ func get_thumb(file: FileData) -> Texture2D:
 
 func _save_data() -> void:
 	var file: FileAccess = FileAccess.open(folder_files.path_join(DATA_NAME), FileAccess.WRITE)
-	if !file.store_var(data) or file.get_error():
+	if not file.store_var(data) or file.get_error():
 		_error("Error happened when storing empty thumb data!")
 
 
@@ -255,7 +255,7 @@ func _generate_thumb(file: FileData, try: int = 0) -> void:
 		Type.VIDEO: image = _get_video_thumb(file)
 		Type.SCENE: image = (load(Library.THUMB_DEFAULT_SCENE) as Texture2D).get_image()
 
-	if !image:
+	if not image:
 		if try < 2:
 			_generate_thumb.call_deferred(file, try + 1)
 	else: # Resizing the image with correct aspect ratio for non-audio thumbs.
@@ -284,7 +284,7 @@ func _on_audio_wave_generated(file: FileData) -> void:
 		_failed_thumbs.erase(file.path)
 		if data.has(file.path):
 			thumb_cache.erase(folder_files.path_join(FILE_NAME % data[file.path]))
-			if !data.erase(file.path):
+			if not data.erase(file.path):
 				_error("Couldn't erase '%s' from data!" % file.path)
 			_save_data()
 		Threader.mutex.unlock()
@@ -295,7 +295,7 @@ func _on_audio_wave_generated(file: FileData) -> void:
 
 
 func scale_thumbnail(image: Image) -> Image:
-	if image and !image.is_empty():
+	if image and not image.is_empty():
 		var image_scale: float = min(107 / float(image.get_width()), 60 / float(image.get_height()))
 		image.resize(
 				int(image.get_width() * image_scale),
@@ -313,7 +313,7 @@ func scale_thumbnail(image: Image) -> Image:
 
 
 func get_clip_preview_sheet(file: FileData, sheet_index: int) -> Texture2D:
-	if !file or file.type != Type.VIDEO or file.path.begins_with("temp://"):
+	if not file or file.type != Type.VIDEO or file.path.begins_with("temp://"):
 		return null
 
 	var sheet_path: String = folder_clip_previews.path_join("%s_%d.webp" % [file.path.md5_text(), sheet_index])
@@ -342,7 +342,7 @@ func clear_clip_previews() -> void:
 func _generate_clip_preview_sheet(video_path: String, sheet_index: int) -> void:
 	var video_thumbnailer: VideoThumbnailer = VideoThumbnailer.new()
 	var err: int = video_thumbnailer.generate_thumb_sheets(video_path, folder_clip_previews, sheet_index)
-	if err != OK and err != ERR_SKIP:
+	if err and err != ERR_SKIP:
 		_error("Failed to generate clip preview sheet %d for '%s' (err: %d)!" % [sheet_index, video_path, err])
 
 
@@ -366,7 +366,7 @@ func _on_file_reloaded(file: FileData) -> void:
 		thumb_cache.erase(thumb_path)
 		if FileAccess.file_exists(thumb_path):
 			DirAccess.remove_absolute(thumb_path)
-		if !data.erase(file.path):
+		if not data.erase(file.path):
 			_error("Couldn't erase '%s' from data!" % file.path)
 		_save_data()
 	Threader.mutex.unlock()

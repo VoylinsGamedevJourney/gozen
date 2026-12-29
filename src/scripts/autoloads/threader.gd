@@ -24,7 +24,7 @@ func _process(_delta: float) -> void:
 			if error:
 				_error("Error with task: ", task.id, " - Error: ", error)
 
-			if !task.after_task.is_null():
+			if not task.after_task.is_null():
 				completed_callbacks.append(task.after_task)
 			tasks.remove_at(i)
 	mutex.unlock()

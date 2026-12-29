@@ -33,7 +33,7 @@ func process_pcm(audio_data: PackedByteArray, sample_rate: int, params: Dictiona
 	var frame_count: int = audio_data.size() >> 2
 	var left: PackedFloat32Array = []
 	var right: PackedFloat32Array = []
-	if left.resize(frame_count) != OK or right.resize(frame_count) != OK:
+	if left.resize(frame_count) or right.resize(frame_count):
 		push_error("Couldn't allocate audio effect PCM block!")
 		return audio_data
 	for i: int in frame_count:
@@ -49,11 +49,11 @@ func process_pcm(audio_data: PackedByteArray, sample_rate: int, params: Dictiona
 
 	# Convert back to the original PCM format, clipping to the signed 16-bit range.
 	var output: PackedByteArray = []
-	if output.resize(audio_data.size()) != OK:
+	if output.resize(audio_data.size()):
 		push_error("Couldn't allocate processed audio block!")
 		return audio_data
 	for i: int in frame_count:
-		if !is_finite(left[i]) or !is_finite(right[i]):
+		if not is_finite(left[i]) or not is_finite(right[i]):
 			push_error("Audio effect returned a non-finite sample!")
 			return audio_data
 		var offset: int = i * 4

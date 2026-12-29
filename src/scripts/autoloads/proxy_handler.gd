@@ -13,7 +13,7 @@ var active_generations: Array[int] = []
 
 func _ready() -> void:
 	var proxy_path: String = Settings.get_proxies_path()
-	if !DirAccess.dir_exists_absolute(proxy_path) and DirAccess.make_dir_absolute(proxy_path):
+	if not DirAccess.dir_exists_absolute(proxy_path) and DirAccess.make_dir_absolute(proxy_path):
 		_error("Couldn't create directory at '%s'!" % proxy_path)
 
 
@@ -22,12 +22,12 @@ func request_generation(file: FileData) -> void:
 		return # Only proxies for videos possible, and avoid duplicate generation tasks.
 	elif FileAccess.file_exists(file.path):
 		var proxy_path: String = Settings.get_proxies_path()
-		if !DirAccess.dir_exists_absolute(proxy_path) and DirAccess.make_dir_recursive_absolute(proxy_path):
+		if not DirAccess.dir_exists_absolute(proxy_path) and DirAccess.make_dir_recursive_absolute(proxy_path):
 			_error("Couldn't create directory at '%s'!" % proxy_path)
 
 		# Check if already exists, if yes, we link.
 		var new_path: String = proxy_path.path_join(_create_proxy_name(file.path))
-		if !FileAccess.file_exists(new_path):
+		if not FileAccess.file_exists(new_path):
 			active_generations.append(file.id)
 			Threader.add_task( _generate_proxy_task.bind(file, new_path), _on_proxy_finished.bind(file))
 		else:
@@ -37,7 +37,7 @@ func request_generation(file: FileData) -> void:
 
 
 func generate_missing_proxies() -> void:
-	if !OS.has_feature("lite") and !RenderManager.is_encoding:
+	if not OS.has_feature("lite") and not RenderManager.is_encoding:
 		for file: FileData in FileLogic.get_all_video_files():
 			if file.proxy_path.is_empty() or not FileAccess.file_exists(file.proxy_path):
 				request_generation(file)
@@ -59,7 +59,7 @@ func find_existing_proxy(file_path: String) -> String:
 
 
 func delete_proxy(file: FileData) -> void:
-	if !file.proxy_path.is_empty():
+	if not file.proxy_path.is_empty():
 		if DirAccess.remove_absolute(file.proxy_path):
 			_error("Couldn't remove directory at '%s'!" % file.proxy_path)
 		FileLogic.set_proxy_path(file, "")
@@ -71,7 +71,7 @@ func _generate_proxy_task(file: FileData, output_path: String) -> void:
 	var video: Video = Video.new()
 	var encoder: Encoder = Encoder.new()
 	var tmp_path: String = output_path + "_tmp"
-	if video.open(ProjectSettings.globalize_path(file.path)) != OK:
+	if video.open(ProjectSettings.globalize_path(file.path)):
 		return _error("Failed to open source!")
 
 	var original_resolution: Vector2i = video.get_resolution()
@@ -88,7 +88,7 @@ func _generate_proxy_task(file: FileData, output_path: String) -> void:
 	encoder.set_video_codec_id(Encoder.VideoCodec.V_H264)
 	encoder.set_h264_preset(Encoder.H264Presets.H264_PRESET_ULTRAFAST)
 	encoder.set_crf(32)
-	if !encoder.open(true):
+	if not encoder.open(true):
 		_error("Failed to open encoder!")
 		return video.close()
 
@@ -165,12 +165,12 @@ func _generate_proxy_task(file: FileData, output_path: String) -> void:
 			rendering_device.submit()
 			rendering_device.sync()
 			var yuv_data: PackedByteArray = rendering_device.texture_get_data(yuv_output_tex, 0)
-			if !encoder.send_frame(yuv_data):
+			if not encoder.send_frame(yuv_data):
 				_error("Couldn't send yuv_data frame to encoder!")
 				break
 
 		# We skip decoding since generate_thumbnail_at_frame handles that.
-		if !video.next_frame(true): break
+		if not video.next_frame(true): break
 		loaded_amount += 1
 		proxy_loading.emit.call_deferred(file, int((loaded_amount / total_frames) * 100.0))
 	proxy_loading.emit.call_deferred(file, 100)

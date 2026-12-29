@@ -93,9 +93,8 @@ func _on_circle_gui_input(event: InputEvent) -> void:
 			circle.accept_event()
 		return
 
-
 	if event is InputEventMouseMotion and _is_dragging:
-		if !Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 			_is_dragging = false
 			return
 

@@ -14,7 +14,7 @@ func serialize() -> Dictionary:
 	var data: Dictionary = {}
 	if is_muted:
 		data["is_muted"] = true
-	if !is_visible:
+	if not is_visible:
 		data["is_visible"] = false
 	if is_locked:
 		data["is_locked"] = true

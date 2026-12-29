@@ -122,7 +122,7 @@ func _notification(what: int) -> void:
 
 
 func _process(delta: float) -> void:
-	if !Project.is_loaded or !is_visible_in_tree():
+	if not Project.is_loaded or not is_visible_in_tree():
 		_edge_scroll_speed = 0.0
 		return
 	elif Timeline.current_state not in [Timeline.State.MOVING, Timeline.State.RESIZING, Timeline.State.SPEEDING]:
@@ -134,7 +134,7 @@ func _process(delta: float) -> void:
 	var viewport_width: float = scroll_timeline.size.x
 	var viewport_height: float = scroll_timeline.size.y
 	if Timeline.current_state == Timeline.State.DROPPING:
-		if !Rect2(Vector2.ZERO, scroll_timeline.size).has_point(viewport_mouse):
+		if not Rect2(Vector2.ZERO, scroll_timeline.size).has_point(viewport_mouse):
 			_edge_scroll_speed = 0.0
 			return
 	elif viewport_mouse.y < -30.0 or viewport_mouse.y > viewport_height + 30.0:
@@ -213,11 +213,11 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if !PopupManager._open_popups.is_empty():
+	if not PopupManager._open_popups.is_empty():
 		return
 
 	var focus: Control = get_window().gui_get_focus_owner()
-	if !is_visible_in_tree() or !Project.is_loaded or focus is LineEdit or focus is TextEdit:
+	if not is_visible_in_tree() or not Project.is_loaded or focus is LineEdit or focus is TextEdit:
 		return
 
 	if event is InputEventKey and (event as InputEventKey).keycode in [KEY_CTRL, KEY_META]:
@@ -227,7 +227,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("split_clips_at_playhead", false, true):
 		Timeline.split_clips_at(EditorCore.frame_nr)
 	elif event.is_action_pressed("ui_cancel"):
-		if !PopupManager._open_popups.is_empty():
+		if not PopupManager._open_popups.is_empty():
 			return
 		if Timeline.current_state in [Timeline.State.MOVING, Timeline.State.DROPPING]:
 			return
@@ -285,13 +285,13 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("remove_empty_space_all_tracks", false, true):
 			var track_index: int = get_track_from_mouse()
 			var frame_nr: int = get_frame_from_mouse()
-			if !TrackLogic.get_clip_at_overlap(track_index, frame_nr):
+			if not TrackLogic.get_clip_at_overlap(track_index, frame_nr):
 				remove_empty_space_all_tracks_at(track_index, frame_nr)
 				accept_event()
 		elif event.is_action_pressed("remove_empty_space", false, true):
 			var track_index: int = get_track_from_mouse()
 			var frame_nr: int = get_frame_from_mouse()
-			if !TrackLogic.get_clip_at_overlap(track_index, frame_nr):
+			if not TrackLogic.get_clip_at_overlap(track_index, frame_nr):
 				remove_empty_space_at(track_index, frame_nr)
 				accept_event()
 		elif event.is_action_pressed("group_clips", false, true):
@@ -399,12 +399,12 @@ func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 						Timeline.resize_target.linked_clips.append(grouped_clip)
 			Timeline.current_state = Timeline.State.SPEEDING if event.is_command_or_control_pressed() else Timeline.State.RESIZING
 			draw_clips.queue_redraw()
-		elif _last_mouse_button == MOUSE_BUTTON_LEFT and event.double_click and !pressed_clip:
+		elif _last_mouse_button == MOUSE_BUTTON_LEFT and event.double_click and not pressed_clip:
 			var mod: int = Settings.get_module_setting("core_timeline_panel", "delete_empty_modifier", KEY_NONE)
 			if mod == KEY_NONE or (mod == KEY_CTRL and event.ctrl_pressed) or (mod == KEY_SHIFT and event.shift_pressed):
 				remove_empty_space_at(get_track_from_mouse(event.position), get_frame_from_mouse(event.position))
 				return
-		elif !pressed_clip:
+		elif not pressed_clip:
 			if event.shift_pressed:
 				var mouse_pos: Vector2 = event.position
 				_start_box_select(mouse_pos, mouse_pos)
@@ -421,7 +421,7 @@ func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 		elif pressed_clip not in ClipLogic.active_clips:
 			var clips_to_select: Array[ClipData] = ClipLogic.get_clips_to_select(pressed_clip)
 
-			if !event.shift_pressed:
+			if not event.shift_pressed:
 				ClipLogic.active_clips = clips_to_select
 			else:
 				for clip: ClipData in clips_to_select:
@@ -555,14 +555,14 @@ func _on_gui_input_mouse_motion(event: InputEventMouseMotion) -> void:
 
 
 func _on_gui_input_magnify_gesture(event: InputEventMagnifyGesture) -> void:
-	if !is_equal_approx(event.factor, 1.0):
+	if not is_equal_approx(event.factor, 1.0):
 		zoom_at_mouse(event.factor)
 	else:
 		accept_event()
 
 
 func _on_gui_input_pan_gesture(event: InputEventPanGesture) -> void:
-	if !event.is_command_or_control_pressed():
+	if not event.is_command_or_control_pressed():
 		return
 
 	var pan_delta: float = event.delta.y if absf(event.delta.y) >= absf(event.delta.x) else event.delta.x
@@ -575,7 +575,7 @@ func _on_gui_input_pan_gesture(event: InputEventPanGesture) -> void:
 			var new_height: float = clampf(current_height + (float(height_steps) * 2.0), TRACK_HEIGHT_LIMIT.x, TRACK_HEIGHT_LIMIT.y)
 			Settings.set_module_setting("core_timeline_panel", "track_height", new_height)
 		accept_event()
-	elif !is_zero_approx(pan_delta):
+	elif not is_zero_approx(pan_delta):
 		zoom_at_mouse(pow(ZOOM_STEP, clampf(-pan_delta, -PAN_ZOOM_DELTA_CLAMP, PAN_ZOOM_DELTA_CLAMP)))
 	else:
 		accept_event()
@@ -718,7 +718,7 @@ func _project_ready() -> void:
 
 
 func _get_drag_data(_p: Vector2) -> Variant:
-	if Timeline.current_state != Timeline.State.SELECT or !pressed_clip or TrackLogic.tracks[pressed_clip.track].is_locked or Input.is_key_pressed(KEY_SHIFT):
+	if Timeline.current_state != Timeline.State.SELECT or not pressed_clip or TrackLogic.tracks[pressed_clip.track].is_locked or Input.is_key_pressed(KEY_SHIFT):
 		return null
 	if pressed_clip not in ClipLogic.active_clips:
 		ClipLogic.active_clips = ClipLogic.get_clips_to_select(pressed_clip)
@@ -746,9 +746,9 @@ func _can_drop_data(_pos: Vector2, data: Variant) -> bool:
 			return false
 
 		if drag_data.is_visual:
-			if !(clip_on_mouse.type & Type.GROUP_VISUAL):
+			if not (clip_on_mouse.type & Type.GROUP_VISUAL):
 				return false
-		elif !(clip_on_mouse.type & Type.GROUP_AUDIO):
+		elif not (clip_on_mouse.type & Type.GROUP_AUDIO):
 			return false
 		return true
 
@@ -771,7 +771,7 @@ func _can_drop_data(_pos: Vector2, data: Variant) -> bool:
 	if _update_clips:
 		draw_clips.queue_redraw()
 		_update_clips = false
-	elif !result:
+	elif not result:
 		draw_clips.queue_redraw()
 		_update_clips = true
 	Timeline.drop_valid = result
@@ -826,7 +826,7 @@ func _drop_data(_p: Vector2, data: Variant) -> void:
 
 func _on_mouse_entered() -> void:
 	Timeline.is_mouse_over = true
-	if !Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+	if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 		_on_ui_cancel()
 	draw_all()
 
@@ -1178,7 +1178,7 @@ func _handle_fade_motion(mouse_pos: Vector2) -> void:
 
 
 func _add_popup_menu_items_clip(popup: PopupMenu) -> void:
-	if !right_click_clip:
+	if not right_click_clip:
 		return
 	if right_click_clip not in ClipLogic.active_clips:
 		ClipLogic.active_clips = [right_click_clip]
@@ -1647,7 +1647,7 @@ func _get_global_free_region(frame_nr: int) -> Vector2i:
 	var global_region_start: int = 0
 	var global_region_end: int = Utils.INT_32_MAX
 	for current_track_index: int in TrackLogic.tracks.size():
-		if !TrackLogic.tracks[current_track_index].is_locked:
+		if not TrackLogic.tracks[current_track_index].is_locked:
 			var track_free_region: Vector2i = TrackLogic.get_free_region(current_track_index, frame_nr)
 			if track_free_region.x == -1:
 				return Vector2i(-1, -1)
@@ -1778,7 +1778,7 @@ func _build_file_drop_requests(file_ids: Array[int], base_track: int, base_frame
 
 	for file_id: int in file_ids:
 		var file: FileData = extra_files.get(file_id, FileLogic.get_data(file_id))
-		if !file:
+		if not file:
 			continue
 		var target_frame: int = base_frame + total_duration
 		var minimum_streams_to_split: int = 0 if split_all_audio else 1

@@ -172,7 +172,7 @@ func _open_project_settings(settings_panel: SettingsPanel) -> void:
 func close(popup: int) -> void:
 	if _open_popups.has(popup):
 		_open_popups[popup].queue_free.call_deferred()
-		if !_open_popups.erase(popup):
+		if not _open_popups.erase(popup):
 			_error("Could not erase popup '%s' from open_popups!" % popup)
 	get_viewport().set_input_as_handled()
 	_check_background()
@@ -186,7 +186,7 @@ func close_all() -> void:
 
 
 func get_popup(popup: int) -> Control:
-	if !_open_popups.has(popup):
+	if not _open_popups.has(popup):
 		open(popup)
 	return _open_popups[popup]
 
@@ -197,7 +197,7 @@ func create_file_dialog(title: String, mode: FileDialog.FileMode, filters: Array
 	dialog.title = title
 	dialog.access = FileDialog.ACCESS_FILESYSTEM
 	dialog.file_mode = mode
-	if !filters.is_empty():
+	if not filters.is_empty():
 		dialog.filters = filters
 
 	dialog.visibility_changed.connect(func() -> void: if not dialog.visible: dialog.queue_free.call_deferred())
@@ -206,7 +206,7 @@ func create_file_dialog(title: String, mode: FileDialog.FileMode, filters: Array
 
 func create_menu(permanent: bool = false) -> PopupMenu:
 	var popup: PopupMenu = PopupMenu.new()
-	if !permanent:
+	if not permanent:
 		popup.popup_hide.connect(popup.queue_free)
 	popup.size = Vector2i(100,0)
 	popup.add_theme_constant_override("icon_max_width", 20)
@@ -218,7 +218,7 @@ func show_menu(popup: PopupMenu) -> void:
 		get_tree().root.add_child(popup)
 
 	var mouse_pos: Vector2
-	if !popup.is_embedded():
+	if not popup.is_embedded():
 		mouse_pos = DisplayServer.mouse_get_position()
 	else:
 		mouse_pos = get_viewport().get_mouse_position()
@@ -234,7 +234,7 @@ func _on_size_changed() -> void:
 
 
 func _check_background() -> void:
-	control.visible = !_open_popups.is_empty()
+	control.visible = not _open_popups.is_empty()
 
 
 func _on_theme_updated() -> void:

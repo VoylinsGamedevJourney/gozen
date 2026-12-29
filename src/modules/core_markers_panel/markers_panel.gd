@@ -47,7 +47,7 @@ func _on_markers_updated() -> void:
 	var selected: int = markers_option_button.selected
 	for marker: MarkerData in MarkerLogic.markers:
 		var time: String = Format.time_str_from_frame(marker.frame_nr, Project.data.framerate, true)
-		if !has_hours:
+		if not has_hours:
 			time = time.trim_prefix("00:")
 
 		markers_text[marker.type] += "%s%s%s%s\n" % [prefix, time, suffix, marker.text]

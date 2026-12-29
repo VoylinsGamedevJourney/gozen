@@ -68,7 +68,7 @@ func _rebuild() -> void:
 		button_visibility.toggle_mode = true
 		button_visibility.texture_normal = load(Library.ICON_VISIBLE)
 		button_visibility.texture_pressed = load(Library.ICON_INVISIBLE)
-		button_visibility.button_pressed = !track_data.is_visible
+		button_visibility.button_pressed = not track_data.is_visible
 		button_visibility.ignore_texture_size = true
 		button_visibility.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
 		button_visibility.custom_minimum_size = BUTTON_SIZE_ICON
@@ -76,9 +76,9 @@ func _rebuild() -> void:
 		button_visibility.focus_mode = Control.FOCUS_NONE
 		button_visibility.tooltip_text = tr("Toggle track visibility")
 
-		button_visibility.modulate = button_visibility.get_theme_color("hidden_modulate", "VisibilityButton") if !track_data.is_visible else button_visibility.get_theme_color("visible_modulate", "VisibilityButton")
+		button_visibility.modulate = button_visibility.get_theme_color("hidden_modulate", "VisibilityButton") if not track_data.is_visible else button_visibility.get_theme_color("visible_modulate", "VisibilityButton")
 		button_visibility.toggled.connect(func(toggled: bool) -> void:
-				track_data.is_visible = !toggled
+				track_data.is_visible = not toggled
 				button_visibility.modulate = button_visibility.get_theme_color("hidden_modulate", "VisibilityButton") if toggled else button_visibility.get_theme_color("visible_modulate", "VisibilityButton")
 				update_bg_color.call()
 				EditorCore.set_frame_nr(EditorCore.frame_nr)

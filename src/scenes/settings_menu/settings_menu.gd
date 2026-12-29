@@ -68,7 +68,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if !_active_dialog and event is InputEventMouseButton:
+	if not _active_dialog and event is InputEventMouseButton:
 		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
 		if mouse_event.pressed and mouse_event.button_index == MouseButton.MOUSE_BUTTON_LEFT:
 			_on_close_button_pressed()
@@ -143,7 +143,7 @@ func set_mode(mode: Mode) -> void:
 
 
 func _check_if_build(section_name: String) -> void:
-	if _sections.get(section_name, false) or !sections.has(section_name) or !_section_creators.has(section_name):
+	if _sections.get(section_name, false) or not sections.has(section_name) or not _section_creators.has(section_name):
 		return
 
 	var create_callable: Callable = _section_creators[section_name]
@@ -151,7 +151,7 @@ func _check_if_build(section_name: String) -> void:
 	var section_nodes: Array = create_callable.call() as Array
 	_sections[section_name] = true
 	for node: Variant in section_nodes:
-		if node is Node and !(node as Node).get_parent():
+		if node is Node and not (node as Node).get_parent():
 			section_grid.add_child(node as Node)
 
 
@@ -360,7 +360,7 @@ func _build_appearance_options(default_settings: SettingsData) -> Array:
 
 
 func _build_defaults_options(default_settings: SettingsData) -> Array:
-	return [
+	var defaults_options: Array = [
 			create_header(tr("Paths")), Control.new(),
 			create_label(tr("Default project path")),
 			create_line_edit(
@@ -435,6 +435,15 @@ func _build_defaults_options(default_settings: SettingsData) -> Array:
 					default_settings.default_keyframe_type,
 					Settings.set_default_keyframe_type,
 					TYPE_INT)]
+	if not OS.has_feature("lite"):
+		defaults_options.append_array([
+				create_label(tr("Enable advanced keyframes by default")),
+				create_check_button(
+						Settings.get_default_advanced_keyframing(),
+						default_settings.default_advanced_keyframing,
+						Settings.set_default_advanced_keyframing,
+						tr("Use the curve keyframe editor by default for newly added clips and effects."))])
+	return defaults_options
 
 
 func _build_performance_options(default_settings: SettingsData) -> Array:
@@ -1094,7 +1103,7 @@ func _on_shortcut_button_pressed(button: Button, action: String, index: int) -> 
 
 
 func _on_shortcut_button_gui_input(event: InputEvent, button: Button, action: String, index: int) -> void:
-	if !listening_active and event is InputEventMouseButton:
+	if not listening_active and event is InputEventMouseButton:
 		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
 		if mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_RIGHT:
 			Settings.set_shortcut_event_at_index(action, index, null)
@@ -1158,7 +1167,7 @@ func _filter_shortcut_groups(grid: GridContainer, search: String) -> bool:
 			var label: Label = group_children[index] as Label
 			var shortcut_control: Control = group_children[index + 1] as Control if index + 1 < group_children.size() else null
 			var match_found: bool = search.is_empty() or label.text.to_lower().contains(search)
-			if !match_found:
+			if not match_found:
 				match_found = not search.is_empty() and foldable_container.title.to_lower().contains(search)
 			label.visible = match_found
 			if shortcut_control:

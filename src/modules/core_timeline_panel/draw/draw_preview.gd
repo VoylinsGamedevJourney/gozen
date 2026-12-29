@@ -107,7 +107,7 @@ func _handle_draggable() -> void:
 
 
 func _handle_draggable_file(file: FileData) -> int: ## Returns file duration.
-	if !file:
+	if not file:
 		return 0
 	var multi_audio_streams: bool = file.audio_streams.size() > 0
 	var is_video: bool = file.type & Type.VIDEO
@@ -132,7 +132,7 @@ func _draw_clip_resize_preview(clip: ClipData, is_speeding: bool) -> void:
 	var draw_begin: int = clip.begin
 	var draw_speed: float = clip.speed
 
-	if !Timeline.resize_target.is_end:
+	if not Timeline.resize_target.is_end:
 		draw_start += Timeline.resize_target.delta
 		draw_length -= Timeline.resize_target.delta
 		if Timeline.current_state == Timeline.State.RESIZING:
@@ -176,7 +176,7 @@ func _draw_split_video_preview(file: FileData) -> void:
 	if _split_audio == SPLIT_AUDIO.CTRL:
 		var stream_index: int = file.audio_streams[0]
 		_wave_dict = _get_wave_dict(stream_index)
-		if !_wave_dict.is_empty():
+		if not _wave_dict.is_empty():
 			_clip_rect = Rect2(video_preview_position, _preview_size)
 			_is_muted = false
 			_draw_wave(0, file.duration, 1.0, _should_draw_wave_bottom_section(file.type))

@@ -105,7 +105,7 @@ func delete(clips_to_delete: Array[ClipData]) -> void:
 	for clip: ClipData in clips_to_delete:
 		if clip and not TrackLogic.tracks[clip.track].is_locked:
 			unlocked_clips.append(clip)
-	if !unlocked_clips.is_empty():
+	if not unlocked_clips.is_empty():
 		UndoManager.create_action("Delete clip_data(s)")
 		for clip: ClipData in unlocked_clips:
 			UndoManager.add_do(_delete.bind(clip))
@@ -115,7 +115,7 @@ func delete(clips_to_delete: Array[ClipData]) -> void:
 
 func _delete(clip: ClipData) -> void:
 	TrackLogic.remove_clip_from_track(clip.track, clip)
-	if !clips.erase(clip.id):
+	if not clips.erase(clip.id):
 		_error("Couldn't erase clip '%s' in clips!" % clip.id)
 
 	active_clips.erase(clip)
@@ -174,7 +174,7 @@ func ripple_delete(clips_to_delete: Array[ClipData]) -> void:
 				UndoManager.add_undo(_move.bind(
 						move_clip, track, move_clip.start))
 
-	if !EditorCore.is_playing:
+	if not EditorCore.is_playing:
 		UndoManager.add_do(
 				EditorCore.scrub_to_frame.bind(leftmost_frame, true))
 		UndoManager.add_undo(
@@ -237,7 +237,7 @@ func ripple_delete_all_tracks(clips_to_delete: Array[ClipData]) -> void:
 				UndoManager.add_undo(MarkerLogic._update.bind(
 						marker.frame_nr, marker.text, marker.type, marker))
 
-	if !EditorCore.is_playing:
+	if not EditorCore.is_playing:
 		UndoManager.add_do(
 				EditorCore.scrub_to_frame.bind(gap_start, true))
 		UndoManager.add_undo(
@@ -396,7 +396,7 @@ func ripple_resize(requests: Array[RequestClipResize]) -> void:
 						following_clip, following_clip.track, following_clip.start - ripple_shift_amount))
 				UndoManager.add_undo(_move.bind(
 						following_clip, following_clip.track, following_clip.start))
-	if has_start_trim and !EditorCore.is_playing:
+	if has_start_trim and not EditorCore.is_playing:
 		UndoManager.add_do(EditorCore.scrub_to_frame.bind(leftmost_frame, true))
 		UndoManager.add_undo(EditorCore.scrub_to_frame.bind(EditorCore.visual_frame_nr, true))
 	UndoManager.commit_action()
@@ -783,7 +783,7 @@ func ungroup_clips(clips_to_ungroup: Array[ClipData]) -> void:
 			if out_group in groups_to_remove: continue
 			groups_to_remove.append(out_group)
 
-	if !groups_to_remove.is_empty():
+	if not groups_to_remove.is_empty():
 		var ungrouped_clips: Array[ClipData] = []
 		UndoManager.create_action("Ungroup clips")
 		for clip: ClipData in clips.values():
@@ -818,8 +818,10 @@ func _copy_effects(effects: Array, split_pos: int) -> Array:
 	var new_effects: Array = []
 	for effect: Effect in effects:
 		var new_effect: Effect = effect.deep_copy()
+		new_effect.use_curve_keyframes = effect.use_curve_keyframes
 		new_effect.keyframes = {}
 		new_effect.keyframe_transitions = {}
+		new_effect.keyframe_handles = {}
 		new_effect._cache_dirty = true
 
 		for param: EffectParam in new_effect.params:
@@ -851,7 +853,7 @@ func _copy_effects(effects: Array, split_pos: int) -> Array:
 					new_effect.keyframe_transitions[param_id] = new_transitions
 
 			# Shift existing keyframes that appear after the split.
-			if !effect.keyframes.has(param_id):
+			if not effect.keyframes.has(param_id):
 				continue
 			for frame: int in effect.keyframes[param_id]:
 				if frame <= split_pos:
@@ -867,20 +869,77 @@ func _copy_effects(effects: Array, split_pos: int) -> Array:
 					new_effect.keyframes[param_id][new_frame] = (value as Dictionary).duplicate(true)
 				else:
 					new_effect.keyframes[param_id][new_frame] = value
-		for keyframe_id: String in effect.keyframes:
-			if not keyframe_id.begins_with("_adv_"):
-				continue
 
-			var source_advanced: Dictionary = effect.keyframes[keyframe_id]
-			var copied_advanced: Dictionary = {}
-			if split_pos == 0:
-				for frame: int in source_advanced:
-					copied_advanced[frame] = (source_advanced[frame] as Dictionary).duplicate(true)
-			else:
-				for frame: int in source_advanced:
-					if frame >= split_pos:
-						copied_advanced[frame - split_pos] = (source_advanced[frame] as Dictionary).duplicate(true)
-			new_effect.keyframes[keyframe_id] = copied_advanced
+		if effect.use_curve_keyframes:
+			for param: EffectParam in new_effect.params:
+				if not Effect.is_curve_param(param):
+					continue
+				var param_id: String = param.id
+				var components: Array[String] = [""]
+				if typeof(param.default_value) in [TYPE_VECTOR2, TYPE_VECTOR2I]:
+					components = ["x", "y"]
+
+				new_effect.keyframe_handles[param_id] = {}
+				var target_param_handles: Dictionary = new_effect.keyframe_handles[param_id] as Dictionary
+				var source_param_handles: Dictionary = effect.keyframe_handles.get(param_id, {}) as Dictionary
+				var sorted_keys: PackedInt64Array = effect._validate_cache(param_id)
+
+				var prev_frame: int = -1
+				var next_frame: int = -1
+				if split_pos > 0 and not sorted_keys.is_empty():
+					for key: int in sorted_keys:
+						if key <= split_pos:
+							prev_frame = key
+						else:
+							next_frame = key
+							break
+
+				for component_key: String in components:
+					var typed_handles: Dictionary[int, Vector4] = {}
+					var source_component_handles: Dictionary = source_param_handles.get(component_key, {}) as Dictionary
+
+					if split_pos == 0:
+						for frame_nr: int in source_component_handles:
+							typed_handles[frame_nr] = source_component_handles[frame_nr] as Vector4
+					else:
+						for frame_nr: int in source_component_handles:
+							if frame_nr >= split_pos:
+								typed_handles[frame_nr - split_pos] = source_component_handles[frame_nr] as Vector4
+
+						if prev_frame != -1 and prev_frame < split_pos and next_frame != -1 and effect.keyframes.has(param_id):
+							var param_keyframes: Dictionary = effect.keyframes[param_id] as Dictionary
+							var duration: float = float(next_frame - prev_frame)
+							var start: float = Effect._get_component_float(param_keyframes[prev_frame], component_key)
+							var end: float = Effect._get_component_float(param_keyframes[next_frame], component_key)
+							var start_out_handle: Vector2 = effect._get_bezier_handle(param_id, component_key, prev_frame, true)
+							var end_in_handle: Vector2 = effect._get_bezier_handle(param_id, component_key, next_frame, false)
+							var weight: float = float(split_pos - prev_frame) / duration
+							var bezier_t: float = effect._solve_bezier_param(weight, start_out_handle.x, end_in_handle.x)
+
+							var start_point: Vector2 = Vector2(float(prev_frame), start)
+							var start_control: Vector2 = Vector2(float(prev_frame) + start_out_handle.x * duration, start + start_out_handle.y)
+							var end_control: Vector2 = Vector2(float(prev_frame) + end_in_handle.x * duration, end + end_in_handle.y)
+							var end_point: Vector2 = Vector2(float(next_frame), end)
+							var start_to_start_control: Vector2 = start_point.lerp(start_control, bezier_t)
+							var start_control_to_end_control: Vector2 = start_control.lerp(end_control, bezier_t)
+							var end_control_to_end: Vector2 = end_control.lerp(end_point, bezier_t)
+							var left_split_control: Vector2 = start_to_start_control.lerp(start_control_to_end_control, bezier_t)
+							var right_split_control: Vector2 = start_control_to_end_control.lerp(end_control_to_end, bezier_t)
+							var split_point: Vector2 = left_split_control.lerp(right_split_control, bezier_t)
+							var right_duration: float = float(next_frame - split_pos)
+							typed_handles[0] = Vector4(
+									0.33,
+									0.0,
+									clampf((right_split_control.x - split_point.x) / right_duration, 0.0, 1.0),
+									right_split_control.y - split_point.y)
+							var right_next_frame: int = next_frame - split_pos
+							var next_handle: Vector4 = typed_handles.get(right_next_frame, Vector4(0.33, 0.0, 0.33, 0.0)) as Vector4
+							next_handle.x = clampf((end_point.x - end_control_to_end.x) / right_duration, 0.0, 1.0)
+							next_handle.y = end_control_to_end.y - end_point.y
+							typed_handles[right_next_frame] = next_handle
+						elif not typed_handles.has(0):
+							typed_handles[0] = Vector4(0.33, 0.0, 0.33, 0.0)
+					target_param_handles[component_key] = typed_handles
 		new_effects.append(new_effect)
 	return new_effects
 
@@ -1212,6 +1271,8 @@ func unlink_audio_from_visuals(video_clip: ClipData) -> bool:
 	if audio_clip.effects.audio.is_empty():
 		var volume_effect: Effect = (load(Library.EFFECT_AUDIO_VOLUME) as Effect).deep_copy()
 		volume_effect.set_default_keyframe()
+		if not OS.has_feature("lite") and Settings.get_default_advanced_keyframing() and volume_effect.has_curve_params():
+			volume_effect.enable_curve_keyframes()
 		audio_clip.effects.audio.append(volume_effect)
 	audio_clip.effects.transition_left = _create_default_transition()
 	audio_clip.effects.transition_right = _create_default_transition()
@@ -1287,11 +1348,13 @@ func _create_default_effects(file_type: int, file_id: int = -1, file_data: FileD
 				param.default_value = Vector2i(resolution / 2.0)
 
 		transform_effect.set_default_keyframe()
+		if not OS.has_feature("lite") and Settings.get_default_advanced_keyframing() and transform_effect.has_curve_params():
+			transform_effect.enable_curve_keyframes()
 		effects.video.append(transform_effect)
 		if file_type == Type.SCENE and file_id != -1:
 			var raw_scene_data: Variant = FileLogic.data.get(file_id)
 			var scene_module_data: GoZenModuleScene = raw_scene_data as GoZenModuleScene if raw_scene_data is GoZenModuleScene else null
-			if !scene_module_data and file_data and file_data.path.begins_with("temp://scene#"):
+			if not scene_module_data and file_data and file_data.path.begins_with("temp://scene#"):
 				scene_module_data = FileLogic.get_module_scene_from_path(file_data.path)
 			var scene_effect: Effect = Effect.new()
 			scene_effect.id = "scene_effect_params"
@@ -1301,12 +1364,15 @@ func _create_default_effects(file_type: int, file_id: int = -1, file_data: FileD
 				for param: EffectParam in scene_module_data.params:
 					scene_effect.params.append(param.duplicate(true))
 			scene_effect.set_default_keyframe()
+			if not OS.has_feature("lite") and Settings.get_default_advanced_keyframing() and scene_effect.has_curve_params():
+				scene_effect.enable_curve_keyframes()
 			effects.video.append(scene_effect)
 	if file_type & Type.GROUP_AUDIO:
 		var volume_effect: Effect = (load(Library.EFFECT_AUDIO_VOLUME) as Effect).deep_copy()
 		volume_effect.set_default_keyframe()
+		if not OS.has_feature("lite") and Settings.get_default_advanced_keyframing() and volume_effect.has_curve_params():
+			volume_effect.enable_curve_keyframes()
 		effects.audio.append(volume_effect)
-
 	effects.transition_left = _create_default_transition()
 	effects.transition_right = _create_default_transition()
 	return effects
@@ -1326,6 +1392,8 @@ func _create_default_color_effect(file_id: int = -1, file_data: FileData = null)
 	color_effect.change_default_param("color_1", initial_color)
 	EffectsHandler._apply_param_exceptions(color_effect)
 	color_effect.set_default_keyframe()
+	if not OS.has_feature("lite") and Settings.get_default_advanced_keyframing() and color_effect.has_curve_params():
+		color_effect.enable_curve_keyframes()
 	return color_effect
 
 

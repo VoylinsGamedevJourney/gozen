@@ -2,6 +2,16 @@ class_name EffectsPanel
 extends PanelContainer
 
 
+enum EffectOptionAction {
+	ADVANCED_KEYFRAMING,
+	COPY_EFFECT,
+	PASTE_EFFECT,
+	PASTE_SETTINGS,
+	DUPLICATE_EFFECT,
+	RESET_EFFECT,
+}
+
+
 const EffectParamUIScript: GDScript = preload("res://modules/core_effects_panel/effect_param_ui.gd")
 const EffectsPresetsScript: GDScript = preload("res://modules/core_effects_panel/effects_presets.gd")
 const EffectsTransitionsUIScript: GDScript = preload("res://modules/core_effects_panel/effects_transitions_ui.gd")
@@ -189,7 +199,7 @@ func _drop_effect(at_pos: Vector2, data: Variant, is_visual: bool, vbox: VBoxCon
 	vbox.queue_redraw()
 
 	var effect_drag: RequestEffectDrag = data as RequestEffectDrag
-	if effect_drag != null and effect_drag.is_visual == is_visual:
+	if effect_drag and effect_drag.is_visual == is_visual:
 		var child_offset: int = 0 if is_visual else _get_audio_child_offset()
 		var old_index: int = effect_drag.effect_index
 		var new_index: int = 0
@@ -254,7 +264,7 @@ func _get_audio_child_offset() -> int:
 
 
 func _on_clip_pressed(clip: ClipData) -> void:
-	if !clip or !ClipLogic.has(clip.id):
+	if not clip or not ClipLogic.has(clip.id):
 		for section: FoldableContainer in vbox_sections.get_children():
 			section.visible = false
 		_set_active_clip(null, null)
@@ -280,7 +290,7 @@ func _on_clip_pressed(clip: ClipData) -> void:
 
 
 func _on_effect_added(clip: ClipData, index: int, is_visual: bool) -> void:
-	if !active_clip or !clip or clip.id != active_clip.id:
+	if not active_clip or not clip or clip.id != active_clip.id:
 		return
 
 	var effect_container: FoldableContainer
@@ -305,7 +315,7 @@ func _on_effect_added(clip: ClipData, index: int, is_visual: bool) -> void:
 		target_parent = _vbox_audio
 		target_index += _get_audio_child_offset()
 
-	if !target_parent:
+	if not target_parent:
 		effect_container.queue_free()
 		return
 
@@ -358,7 +368,7 @@ func _load_effects() -> void:
 	_vbox_transitions = VBoxContainer.new()
 	section_transitions.add_child(_vbox_transitions)
 
-	if !active_clip or !ClipLogic.has(active_clip.id):
+	if not active_clip or not ClipLogic.has(active_clip.id):
 		_update_ui_values()
 		return
 
@@ -461,11 +471,19 @@ func _create_effect_ui(effect: Effect, is_visual: bool, is_file_effect: bool = f
 	button_keyframe_all.pressed.connect(_param_ui.on_keyframe_all_pressed.bind(effect, is_visual))
 	container.add_title_bar_control(button_keyframe_all)
 
-	if !is_file_effect:
+	if not is_file_effect:
 		var button_preset: TextureButton = EffectParamUI.create_icon_button(
-				Library.ICON_EFFECT_SETTINGS, tr("Presets & Options."), SIZE_EFFECT_HEADER_ICON)
+				Library.ICON_EFFECT_SETTINGS, tr("Presets"), SIZE_EFFECT_HEADER_ICON)
 		button_preset.pressed.connect(func() -> void:
 				_presets.show_preset_popup(false, is_visual, effect, button_preset))
+		container.add_title_bar_control(button_preset)
+
+		if not OS.has_feature("lite"):
+			var button_options: TextureButton = EffectParamUI.create_icon_button(
+					Library.ICON_EDITOR_SETTINGS, tr("Effect options"), SIZE_EFFECT_HEADER_ICON)
+			button_options.name = "EffectOptionsButton"
+			button_options.pressed.connect(_open_effect_options_popup.bind(effect, is_visual, false, button_options))
+			container.add_title_bar_control(button_options)
 
 		var button_visible: TextureButton = EffectParamUI.create_icon_button(
 				Library.ICON_VISIBLE if effect.is_enabled else Library.ICON_INVISIBLE, "", SIZE_EFFECT_HEADER_ICON)
@@ -476,10 +494,16 @@ func _create_effect_ui(effect: Effect, is_visual: bool, is_file_effect: bool = f
 				Library.ICON_DELETE, tr("Delete effect"), SIZE_EFFECT_HEADER_ICON)
 		button_delete.pressed.connect(_on_remove_effect.bind(effect, is_visual))
 
-		container.add_title_bar_control(button_preset)
 		container.add_title_bar_control(button_visible)
 		container.add_title_bar_control(button_delete)
 	else:
+		if not OS.has_feature("lite") and effect.has_curve_params() and effect.display_default_keyframe_bar:
+			var button_options: TextureButton = EffectParamUI.create_icon_button(
+					Library.ICON_EDITOR_SETTINGS, tr("Effect options"), SIZE_EFFECT_HEADER_ICON)
+			button_options.name = "EffectOptionsButton"
+			button_options.pressed.connect(_open_effect_options_popup.bind(effect, is_visual, true, button_options))
+			container.add_title_bar_control(button_options)
+
 		var button_reset: TextureButton = EffectParamUI.create_icon_button(
 				Library.ICON_REFRESH, tr("Reset to default."), SIZE_EFFECT_HEADER_ICON)
 		if effect.id == "text":
@@ -511,9 +535,9 @@ func _create_effect_ui(effect: Effect, is_visual: bool, is_file_effect: bool = f
 					if container_mouse_pos.y < 30: # Title bar.
 						if event_mouse.pressed:
 							EffectsHandler.effect_selected.emit(effect)
-							container.folded = !container.folded
+							container.folded = not container.folded
 						else:
-							container.folded = !container.folded
+							container.folded = not container.folded
 					elif event_mouse.is_pressed():
 						EffectsHandler.effect_selected.emit(effect))
 
@@ -538,15 +562,22 @@ func _create_effect_ui(effect: Effect, is_visual: bool, is_file_effect: bool = f
 				if param.keyframeable:
 					keyframes_found = true
 				content_vbox.add_child(param_hbox)
-			elif effect_ui.custom_ui != null:
+			elif effect_ui.custom_ui:
 				var custom_scene: Node = effect_ui.custom_ui.instantiate()
 				if custom_scene.has_method("setup"):
 					custom_scene.call("setup", effect, active_clip, is_visual)
 				content_vbox.add_child(custom_scene)
 
 	if keyframes_found and effect.display_default_keyframe_bar:
-		content_vbox.add_child(HSeparator.new())
-		content_vbox.add_child(_param_ui.create_keyframe_track_row(effect, is_visual, relative_frame_nr))
+		var sep: HSeparator = HSeparator.new()
+		sep.name = "KeyframeSeparator"
+		content_vbox.add_child(sep)
+		var should_use_curve: bool = _should_use_curve_editor(effect)
+		content_vbox.set_meta("using_curve_editor", should_use_curve)
+		if should_use_curve:
+			content_vbox.add_child(_param_ui.create_keyframe_curve_editor(effect, is_visual))
+		else:
+			content_vbox.add_child(_param_ui.create_keyframe_track_row(effect, is_visual, relative_frame_nr))
 	return container
 
 
@@ -605,15 +636,87 @@ func _on_reset_effect(effect: Effect, is_visual: bool) -> void:
 	EffectsHandler.reset_effect(active_clip, EffectParamUI.get_effect_index(active_clip, effect, is_visual), is_visual)
 
 
+func _should_use_curve_editor(effect: Effect) -> bool:
+	return not OS.has_feature("lite") and effect.use_curve_keyframes and effect.has_curve_params()
+
+
+func _sync_effect_keyframe_ui(effect: Effect, content_vbox: VBoxContainer, is_visual: bool, frame_nr: int) -> void:
+	if not effect.display_default_keyframe_bar or not content_vbox.has_meta("using_curve_editor"):
+		return
+
+	var wants_curve: bool = _should_use_curve_editor(effect)
+	var has_curve_meta: bool = content_vbox.get_meta("using_curve_editor", false) as bool
+	if wants_curve == has_curve_meta:
+		return
+
+	var existing_track: Node = content_vbox.get_node_or_null("TrackHBox")
+	if existing_track:
+		content_vbox.remove_child(existing_track)
+		existing_track.queue_free()
+
+	var existing_curve: Node = content_vbox.get_node_or_null("KeyframeCurveEditor")
+	if existing_curve:
+		content_vbox.remove_child(existing_curve)
+		existing_curve.queue_free()
+
+	content_vbox.set_meta("using_curve_editor", wants_curve)
+	if wants_curve:
+		content_vbox.add_child(_param_ui.create_keyframe_curve_editor(effect, is_visual))
+	else:
+		content_vbox.add_child(_param_ui.create_keyframe_track_row(effect, is_visual, frame_nr))
+
+
+func _open_effect_options_popup(effect: Effect, is_visual: bool, is_file_effect: bool, anchor_button: Control) -> void:
+	var popup: PopupMenu = PopupManager.create_menu()
+	var can_use_curves: bool = effect.has_curve_params()
+	if can_use_curves or not is_file_effect:
+		popup.add_check_item(tr("Advanced keyframing"), EffectOptionAction.ADVANCED_KEYFRAMING)
+		var advanced_index: int = popup.get_item_index(EffectOptionAction.ADVANCED_KEYFRAMING)
+		popup.set_item_checked(advanced_index, effect.use_curve_keyframes and can_use_curves)
+		popup.set_item_disabled(advanced_index, not can_use_curves)
+
+	if not is_file_effect:
+		popup.add_separator()
+		popup.add_item(tr("Copy effect"), EffectOptionAction.COPY_EFFECT)
+		popup.set_item_disabled(popup.get_item_index(EffectOptionAction.COPY_EFFECT), true)
+		popup.add_item(tr("Paste effect"), EffectOptionAction.PASTE_EFFECT)
+		popup.set_item_disabled(popup.get_item_index(EffectOptionAction.PASTE_EFFECT), true)
+		popup.add_item(tr("Paste settings"), EffectOptionAction.PASTE_SETTINGS)
+		popup.set_item_disabled(popup.get_item_index(EffectOptionAction.PASTE_SETTINGS), true)
+		popup.add_item(tr("Duplicate effect"), EffectOptionAction.DUPLICATE_EFFECT)
+		popup.set_item_disabled(popup.get_item_index(EffectOptionAction.DUPLICATE_EFFECT), true)
+		popup.add_separator()
+		popup.add_icon_item(load(Library.ICON_REFRESH) as Texture2D, tr("Reset effect"), EffectOptionAction.RESET_EFFECT)
+
+	popup.id_pressed.connect(func(option_id: int) -> void:
+			if not active_clip or not ClipLogic.has(active_clip.id):
+				return
+			if option_id == EffectOptionAction.ADVANCED_KEYFRAMING:
+				var effect_index: int = EffectParamUI.get_effect_index(active_clip, effect, is_visual)
+				EffectsHandler.toggle_curve_keyframes(active_clip, effect_index, is_visual)
+			elif option_id == EffectOptionAction.RESET_EFFECT:
+				_on_reset_effect(effect, is_visual))
+
+	popup.content_scale_factor = Settings.data.display_scale
+	get_tree().root.add_child(popup)
+	popup.reset_size()
+	if not popup.is_embedded():
+		var button_screen_rect: Rect2 = anchor_button.get_screen_transform() * Rect2(Vector2.ZERO, anchor_button.size)
+		popup.position = Vector2i(int(button_screen_rect.position.x), int(button_screen_rect.end.y))
+	else:
+		popup.position = Vector2i(anchor_button.global_position) + Vector2i(0, int(anchor_button.size.y))
+	popup.popup()
+
+
 func _update_ui_values() -> void:
-	if !active_clip or !ClipLogic.has(active_clip.id):
+	if not active_clip or not ClipLogic.has(active_clip.id):
 		_set_active_clip(null, active_file)
 		return
 
 	if clip_enable_visuals_button.button_pressed != active_clip.effects.is_showing:
 		clip_enable_visuals_button.set_pressed_no_signal(active_clip.effects.is_showing)
-		section_visuals.folded = !active_clip.effects.is_showing
-	if clip_enable_audio_button.button_pressed != !active_clip.effects.is_muted:
+		section_visuals.folded = not active_clip.effects.is_showing
+	if clip_enable_audio_button.button_pressed != not active_clip.effects.is_muted:
 		clip_enable_audio_button.set_pressed_no_signal(!active_clip.effects.is_muted)
 		section_audio.folded = active_clip.effects.is_muted
 
@@ -626,9 +729,11 @@ func _update_ui_values() -> void:
 	if section_color.visible and section_color.get_child_count() > 0 and active_clip.effects.color_effect:
 		var color_ui_container: FoldableContainer = section_color.get_child(0) as FoldableContainer
 		if color_ui_container.get_child_count() > 0:
+			var color_content_vbox: VBoxContainer = color_ui_container.get_child(0) as VBoxContainer
+			_sync_effect_keyframe_ui(active_clip.effects.color_effect, color_content_vbox, true, frame_nr)
 			_param_ui.update_ui_values_for_container(
 					active_clip.effects.color_effect,
-					color_ui_container.get_child(0) as VBoxContainer,
+					color_content_vbox,
 					frame_nr)
 
 	for i: int in active_clip.effects.video.size():
@@ -656,17 +761,18 @@ func _update_ui_values_effect(effects: Array, index: int, frame_nr: int) -> void
 					child_offset -= 1
 
 	var child_index: int = index + child_offset
-	if !container or child_index < 0 or container.get_child_count() <= child_index:
+	if not container or child_index < 0 or container.get_child_count() <= child_index:
 		return
 
 	var effect_container: FoldableContainer = container.get_child(child_index) as FoldableContainer
-	if !effect_container:
+	if not effect_container:
 		return
 
 	var content_vbox: VBoxContainer = effect_container.get_child(0) as VBoxContainer
-	if !effect.is_enabled:
+	if not effect.is_enabled:
 		effect_container.folded = true
 
+	_sync_effect_keyframe_ui(effect, content_vbox, effects == active_clip.effects.video, frame_nr)
 	_param_ui.update_ui_values_for_container(effect, content_vbox, frame_nr)
 
 
@@ -686,13 +792,13 @@ func _on_switch_enabled(effect: Effect, is_visual: bool) -> void:
 			for i: int in range(0, index):
 				if active_clip.effects.video[i].id == "scene_effect_params":
 					child_index -= 1
-	if !container or child_index < 0 or container.get_child_count() <= child_index:
+	if not container or child_index < 0 or container.get_child_count() <= child_index:
 		return
 
 	var effect_container: FoldableContainer = container.get_child(child_index) as FoldableContainer
 	var visible_button: TextureButton = effect_container.find_child("VisibleButton", true, false) as TextureButton
 	var is_enabled: bool = active_clip.effects.video[index].is_enabled if is_visual else active_clip.effects.audio[index].is_enabled
-	effect_container.folded = !is_enabled
+	effect_container.folded = not is_enabled
 	if visible_button:
 		visible_button.texture_normal = load(Library.ICON_INVISIBLE if effect_container.folded else Library.ICON_VISIBLE) as Texture2D
 
@@ -721,17 +827,17 @@ func _open_add_effects_popup(type: int, from_add_button: bool) -> void:
 func _on_visuals_enable_button_toggled(toggled_on: bool) -> void:
 	if active_clip and active_clip.effects.is_showing != toggled_on:
 		ClipLogic.toggle_clip_visible(active_clip, toggled_on)
-	section_visuals.folded = !toggled_on
+	section_visuals.folded = not toggled_on
 
 
 func _on_audio_enable_button_toggled(toggled_on: bool) -> void:
 	if active_clip and active_clip.effects.is_muted == toggled_on:
 		ClipLogic.toggle_clip_mute(active_clip, !toggled_on)
-	section_audio.folded = !toggled_on
+	section_audio.folded = not toggled_on
 
 
 func _toggle_section(target: FoldableContainer) -> void:
-	if !Input.is_key_pressed(KEY_SHIFT):
+	if not Input.is_key_pressed(KEY_SHIFT):
 		section_text.folded = target != null
 		section_color.folded = target != null
 		section_module.folded = target != null
@@ -739,11 +845,11 @@ func _toggle_section(target: FoldableContainer) -> void:
 		section_visuals.folded = section_visuals != target
 		section_audio.folded = section_audio != target
 	elif target:
-		target.folded = !target.folded
+		target.folded = not target.folded
 	else:
-		section_text.folded = !section_text.folded
-		section_color.folded = !section_color.folded
-		section_module.folded = !section_module.folded
+		section_text.folded = not section_text.folded
+		section_color.folded = not section_color.folded
+		section_module.folded = not section_module.folded
 
 
 func _on_special_pressed() -> void:
@@ -763,11 +869,11 @@ func _on_audio_pressed() -> void:
 
 
 func _on_fold_all_pressed() -> void:
-	if !Input.is_key_pressed(KEY_SHIFT):
+	if not Input.is_key_pressed(KEY_SHIFT):
 		return _fold_all(true)
 
 	for section: FoldableContainer in vbox_sections.get_children():
-		if !section.folded:
+		if not section.folded:
 			return _fold_all(true)
 	return _fold_all(false)
 

@@ -110,7 +110,7 @@ func _handle_viewport_input(event: InputEvent, from_texture: bool) -> bool:
 				mouse_default_cursor_shape = Control.CURSOR_DRAG
 				overlay_control.mouse_default_cursor_shape = Control.CURSOR_DRAG
 				return true
-			elif !mouse_event.pressed and _is_panning:
+			elif not mouse_event.pressed and _is_panning:
 				_is_panning = false
 				mouse_default_cursor_shape = Control.CURSOR_ARROW
 				overlay_control.mouse_default_cursor_shape = Control.CURSOR_ARROW
@@ -118,7 +118,7 @@ func _handle_viewport_input(event: InputEvent, from_texture: bool) -> bool:
 		elif mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_RIGHT:
 			_open_context_menu()
 			return true
-		elif !mouse_event.is_command_or_control_pressed() and mouse_event.pressed:
+		elif not mouse_event.is_command_or_control_pressed() and mouse_event.pressed:
 			var overlay_mouse_pos: Vector2 = mouse_event.position + position if from_texture else mouse_event.position
 			if mouse_event.button_index == MOUSE_BUTTON_WHEEL_UP:
 				zoom_at(ZOOM_STEP, overlay_mouse_pos)
@@ -139,7 +139,7 @@ func _handle_viewport_input(event: InputEvent, from_texture: bool) -> bool:
 	elif event is InputEventMagnifyGesture:
 		var magnify_event: InputEventMagnifyGesture = event as InputEventMagnifyGesture
 		var overlay_mouse_pos: Vector2 = magnify_event.position + position if from_texture else magnify_event.position
-		if !is_equal_approx(magnify_event.factor, 1.0):
+		if not is_equal_approx(magnify_event.factor, 1.0):
 			zoom_at(magnify_event.factor, overlay_mouse_pos)
 		return true
 	elif event is InputEventPanGesture:
@@ -147,7 +147,7 @@ func _handle_viewport_input(event: InputEvent, from_texture: bool) -> bool:
 		if pan_event.is_command_or_control_pressed():
 			var pan_delta: float = pan_event.delta.y if absf(pan_event.delta.y) >= absf(pan_event.delta.x) else pan_event.delta.x
 			var overlay_mouse_pos: Vector2 = pan_event.position + position if from_texture else pan_event.position
-			if !is_zero_approx(pan_delta):
+			if not is_zero_approx(pan_delta):
 				zoom_at(pow(ZOOM_STEP, clampf(-pan_delta, -3.0, 3.0)), overlay_mouse_pos)
 			return true
 		elif view_zoom > 1.0:
@@ -186,7 +186,7 @@ func set_show_safe_areas(value: bool) -> void:
 
 
 func toggle_safe_areas() -> void:
-	show_safe_areas = !show_safe_areas
+	show_safe_areas = not show_safe_areas
 
 
 #--- Zoom logic ---
@@ -222,7 +222,7 @@ func reset_zoom() -> void:
 
 func _apply_zoom(new_zoom: float, overlay_pivot: Vector2) -> void:
 	var previous_zoom: float = view_zoom
-	if !is_equal_approx(previous_zoom, new_zoom):
+	if not is_equal_approx(previous_zoom, new_zoom):
 		if Project.is_loaded and overlay_control.size.y > 0.0:
 			var overlay_size: Vector2 = overlay_control.size
 			var base_size: Vector2 = _get_base_size(overlay_size)

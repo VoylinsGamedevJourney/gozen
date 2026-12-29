@@ -1,0 +1,121 @@
+[gd_scene format=3 uid="uid://382hvgtsxaul"]
+
+[ext_resource type="Script" uid="uid://10s7drj2vgvh" path="res://modules/core_effects_panel/keyframe_curve_editor.gd" id="1_a4otg"]
+[ext_resource type="Script" uid="uid://xmnt542ugc55" path="res://modules/core_effects_panel/keyframe_track.gd" id="2_ay64y"]
+
+[node name="KeyframeCurveEditor" type="VBoxContainer" unique_id=1868612350 node_paths=PackedStringArray("param_option", "curve_content_vbox", "frame_spinbox", "value_spinbox", "graph", "scroll", "y_axis", "standard_track_hbox", "prev_keyframe_button", "standard_track", "next_keyframe_button")]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_a4otg")
+param_option = NodePath("ParamOptionButton")
+curve_content_vbox = NodePath("CurveContentVBox")
+frame_spinbox = NodePath("CurveContentVBox/KeyframeEditHBox/FrameSpinBox")
+value_spinbox = NodePath("CurveContentVBox/KeyframeEditHBox/ValueSpinBox")
+graph = NodePath("CurveContentVBox/GraphHBox/Scroll/KeyframeGraph")
+scroll = NodePath("CurveContentVBox/GraphHBox/Scroll")
+y_axis = NodePath("CurveContentVBox/GraphHBox/YControl")
+standard_track_hbox = NodePath("StandardTrackHBox")
+prev_keyframe_button = NodePath("StandardTrackHBox/PrevKeyframeButton")
+standard_track = NodePath("StandardTrackHBox/TrackScroll/KeyframeTrack")
+next_keyframe_button = NodePath("StandardTrackHBox/NextKeyframeButton")
+
+[node name="ParamOptionButton" type="OptionButton" parent="." unique_id=1822258353]
+layout_mode = 2
+mouse_default_cursor_shape = 2
+focus_mode = 0
+
+[node name="CurveContentVBox" type="VBoxContainer" parent="." unique_id=1322458911]
+layout_mode = 2
+
+[node name="KeyframeEditHBox" type="HBoxContainer" parent="CurveContentVBox" unique_id=1648293011]
+layout_mode = 2
+
+[node name="FrameLabel" type="Label" parent="CurveContentVBox/KeyframeEditHBox" unique_id=1702506020]
+layout_mode = 2
+text = "Frame:"
+
+[node name="FrameSpinBox" type="SpinBox" parent="CurveContentVBox/KeyframeEditHBox" unique_id=810032421]
+layout_mode = 2
+size_flags_horizontal = 3
+rounded = true
+editable = false
+
+[node name="ValueLabel" type="Label" parent="CurveContentVBox/KeyframeEditHBox" unique_id=812583767]
+layout_mode = 2
+text = "Value:"
+
+[node name="ValueSpinBox" type="SpinBox" parent="CurveContentVBox/KeyframeEditHBox" unique_id=1926633875]
+layout_mode = 2
+size_flags_horizontal = 3
+step = 0.01
+allow_greater = true
+allow_lesser = true
+editable = false
+
+[node name="GraphHBox" type="HBoxContainer" parent="CurveContentVBox" unique_id=1951831040]
+layout_mode = 2
+
+[node name="YControl" type="Control" parent="CurveContentVBox/GraphHBox" unique_id=325844116]
+custom_minimum_size = Vector2(40, 0)
+layout_mode = 2
+
+[node name="Scroll" type="ScrollContainer" parent="CurveContentVBox/GraphHBox" unique_id=44860997]
+custom_minimum_size = Vector2(100, 200)
+layout_mode = 2
+size_flags_horizontal = 3
+scroll_horizontal_custom_step = 30.0
+vertical_scroll_mode = 0
+scroll_horizontal_by_default = true
+
+[node name="KeyframeGraph" type="ColorRect" parent="CurveContentVBox/GraphHBox/Scroll" unique_id=1101434337]
+custom_minimum_size = Vector2(150, 150)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+color = Color(0, 0, 0, 1)
+
+[node name="StandardTrackHBox" type="HBoxContainer" parent="." unique_id=985412203]
+visible = false
+layout_mode = 2
+
+[node name="PrevKeyframeButton" type="TextureButton" parent="StandardTrackHBox" unique_id=985412204]
+custom_minimum_size = Vector2(10, 10)
+layout_mode = 2
+tooltip_text = "Previous keyframe."
+mouse_default_cursor_shape = 2
+focus_mode = 0
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="TrackScroll" type="ScrollContainer" parent="StandardTrackHBox" unique_id=985412205]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+horizontal_scroll_mode = 2
+vertical_scroll_mode = 0
+
+[node name="KeyframeTrack" type="ColorRect" parent="StandardTrackHBox/TrackScroll" unique_id=985412206]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("2_ay64y")
+
+[node name="NextKeyframeButton" type="TextureButton" parent="StandardTrackHBox" unique_id=985412207]
+custom_minimum_size = Vector2(10, 10)
+layout_mode = 2
+tooltip_text = "Next keyframe."
+mouse_default_cursor_shape = 2
+focus_mode = 0
+ignore_texture_size = true
+stretch_mode = 5
+
+[connection signal="item_selected" from="ParamOptionButton" to="." method="_on_param_selected"]
+[connection signal="value_changed" from="CurveContentVBox/KeyframeEditHBox/FrameSpinBox" to="." method="_on_frame_spinbox_value_changed"]
+[connection signal="value_changed" from="CurveContentVBox/KeyframeEditHBox/ValueSpinBox" to="." method="_on_value_spinbox_value_changed"]
+[connection signal="draw" from="CurveContentVBox/GraphHBox/YControl" to="." method="_on_y_axis_draw"]
+[connection signal="resized" from="CurveContentVBox/GraphHBox/Scroll" to="." method="_update_graph_size"]
+[connection signal="draw" from="CurveContentVBox/GraphHBox/Scroll/KeyframeGraph" to="." method="_on_graph_draw"]
+[connection signal="gui_input" from="CurveContentVBox/GraphHBox/Scroll/KeyframeGraph" to="." method="_on_graph_gui_input"]

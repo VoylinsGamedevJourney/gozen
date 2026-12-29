@@ -14,7 +14,7 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("help"):
 		PopupManager.open(PopupManager.CREDITS)
 
-	if !Project.is_loaded or !PopupManager._open_popups.is_empty():
+	if not Project.is_loaded or not PopupManager._open_popups.is_empty():
 		return # EVERYTHING which is only allowed to open after the start screen goes below!
 
 	# Check if in line edit or not:
@@ -43,15 +43,15 @@ func _input(event: InputEvent) -> void:
 		await clipboard_paste()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_undo", false, true) and UndoManager.has_undo():
-		if !UndoManager.undo():
+		if not UndoManager.undo():
 			_error("Couldn't undo!")
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("ui_redo", false, true) and UndoManager.has_redo():
-		if !UndoManager.redo():
+		if not UndoManager.redo():
 			_error("Couldn't redo!")
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("switch_workspace"):
-		if RenderManager.encoder == null or !RenderManager.encoder.is_open():
+		if RenderManager.encoder == null or not RenderManager.encoder.is_open():
 			switch_workspace()
 		get_viewport().set_input_as_handled()
 
@@ -125,21 +125,13 @@ func _strict_input_check(event: InputEvent) -> bool:
 	return false
 
 
-func show_editor_workspace() -> void:
-	on_show_editor_workspace.emit()
-
-
-func show_render_workspace() -> void:
-	on_show_render_workspace.emit()
-
-
 func switch_workspace() -> void:
 	on_switch_workspace.emit()
 
 
 func clipboard_paste() -> void:
 	# Check for clip(s).
-	if !ClipLogic.copied_clips.is_empty() and WorkspaceManager.is_panel_mouse_focused("Timeline"):
+	if not ClipLogic.copied_clips.is_empty() and WorkspaceManager.is_panel_mouse_focused("Timeline"):
 		ClipLogic.paste_copied_clips()
 	elif WorkspaceManager.is_panel_mouse_focused("FilePanel") or WorkspaceManager.is_panel_mouse_focused("Timeline"):
 		await clipboard_try_paste_file()
@@ -176,7 +168,7 @@ func clipboard_try_paste_file() -> void:
 		if FileAccess.file_exists(clean_path):
 			valid_paths.append(clean_path)
 
-	if !valid_paths.is_empty():
+	if not valid_paths.is_empty():
 		await FileLogic.dropped(valid_paths)
 
 

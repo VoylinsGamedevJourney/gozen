@@ -230,7 +230,7 @@ func _create_transition_param_ui(transition: Effect, param: EffectParam, is_left
 
 
 func _update_transition_side_values(transition_vbox: VBoxContainer, transition: Effect, is_left: bool) -> void:
-	if !transition:
+	if not transition:
 		return
 	var style_hbox: HBoxContainer = transition_vbox.get_node_or_null("StyleLeft" if is_left else "StyleRight") as HBoxContainer
 	if style_hbox:

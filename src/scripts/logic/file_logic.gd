@@ -136,10 +136,10 @@ func _create_file(path: String) -> FileData:
 	elif extension in ProjectSettings.get_setting("extensions/scene"):
 		file.type = Type.SCENE
 		file.duration = 300 # Temporary default.
-	elif !path.contains("temp://"):
+	elif not path.contains("temp://"):
 		_error("Invalid file:", path)
 
-	if !path.contains("temp://"):
+	if not path.contains("temp://"):
 		# This is the same function for all actual files, so we put it once here.
 		file.modified_time = FileAccess.get_modified_time(path)
 	else:
@@ -202,7 +202,7 @@ func _delete(file: FileData) -> void:
 	_mutex.lock()
 	var old_video: Variant = data.get(file.id)
 	var old_pool: Array = video_pools.get(file.id, [])
-	if !files.erase(file.id) or !data.erase(file.id):
+	if not files.erase(file.id) or not data.erase(file.id):
 		_error("File id '%s' isn't present in files/data!" % file.id)
 
 	if video_pools.has(file.id):
@@ -298,7 +298,7 @@ func save_pasted_image(image: Image) -> String:
 		while true:
 			file_name = "image_%s_%d.webp" % [date, counter]
 			saved_path = folder.path_join(file_name)
-			if !FileAccess.file_exists(saved_path):
+			if not FileAccess.file_exists(saved_path):
 				break
 			counter += 1
 		image.save_webp(saved_path, false, 0.8)
@@ -306,7 +306,7 @@ func save_pasted_image(image: Image) -> String:
 		while true:
 			file_name = "image_%s_%d.png" % [date, counter]
 			saved_path = folder.path_join(file_name)
-			if !FileAccess.file_exists(saved_path):
+			if not FileAccess.file_exists(saved_path):
 				break
 			counter += 1
 		image.save_png(saved_path)
@@ -502,14 +502,14 @@ func dropped(dropped_file_paths: Array[String]) -> void:
 					error_occured = true
 				dropped_files.erase(file)
 				break
-			elif !Threader.check_tasks(file) and not _video_load_queue.has(file):
+			elif not Threader.check_tasks(file) and not _video_load_queue.has(file):
 				progress.update_file(file.path, -1)
 				error_occured = true
 				dropped_files.erase(file)
 				break
 	Project.unsaved_changes = true
 	await RenderingServer.frame_post_draw
-	if !error_occured:
+	if not error_occured:
 		PopupManager.close(PopupManager.PROGRESS)
 		files_dropped_and_loaded.emit(final_dropped_files, drop_mouse_pos)
 	else:
@@ -557,8 +557,8 @@ func open_import_folder_dialog() -> void:
 
 ## (Re)load the data of a file.
 func load_data(file: FileData, is_already_in_project: bool = true) -> void:
-	if !file.path.begins_with("temp://") and !FileAccess.file_exists(file.path):
-		if !_missing_file_ids.has(file.id):
+	if not file.path.begins_with("temp://") and not FileAccess.file_exists(file.path):
+		if not _missing_file_ids.has(file.id):
 			NotificationManager.warning(tr("File missing or moved: ") + file.path.get_file())
 		var missing_replacement: Variant = null
 		if (file.type & Type.GROUP_VISUAL) != 0:
@@ -584,7 +584,7 @@ func load_data(file: FileData, is_already_in_project: bool = true) -> void:
 			var color_hex: String = file.path.get_slice("#", 1) if file.path.contains("#") else "ffffffff"
 			data[file.id] = Color.from_string(color_hex, Color.WHITE)
 		elif file.path == "temp://text":
-			if !file.text_effect:
+			if not file.text_effect:
 				file.text_effect = (load(Library.EFFECT_TEXT) as Effect).deep_copy()
 			if file.text_effect.keyframes.is_empty():
 				file.text_effect.set_default_keyframe()
@@ -595,7 +595,7 @@ func load_data(file: FileData, is_already_in_project: bool = true) -> void:
 				data[file.id] = scene_data
 				file.duration = scene_data.default_duration
 			else:
-				if !_missing_file_ids.has(file.id):
+				if not _missing_file_ids.has(file.id):
 					NotificationManager.warning(tr("Module scene not found: ") + file.nickname)
 				_missing_file_ids[file.id] = true
 				data[file.id] = _get_missing_texture()
@@ -631,7 +631,7 @@ func load_data(file: FileData, is_already_in_project: bool = true) -> void:
 	var scene_md5: String = FileAccess.get_md5(file.path)
 	if not ModuleManager.is_scene_pck_trusted(file.path, scene_md5):
 		var security_issues: PackedStringArray = PCKChecker.submit(file.path)
-		if !security_issues.is_empty():
+		if not security_issues.is_empty():
 			_pending_scene_security[file.id] = true
 			ModuleManager.show_security_popup(
 					file.nickname,
@@ -656,7 +656,7 @@ func load_data(file: FileData, is_already_in_project: bool = true) -> void:
 	if DirAccess.dir_exists_absolute(ModuleManager.PATH_MODULES_LOCAL):
 		existing_dirs.assign(DirAccess.get_directories_at(ModuleManager.PATH_MODULES_LOCAL))
 
-	if !ProjectSettings.load_resource_pack(file.path):
+	if not ProjectSettings.load_resource_pack(file.path):
 		_error("Something went wrong loading scene data from '%s'!" % file.path)
 		data[file.id] = null
 		return
@@ -671,7 +671,7 @@ func load_data(file: FileData, is_already_in_project: bool = true) -> void:
 	else:
 		module_path = ModuleManager.PATH_MODULES_LOCAL.path_join(module_name).path_join("module.tres")
 
-	if !ResourceLoader.exists(module_path) and DirAccess.dir_exists_absolute(ModuleManager.PATH_MODULES_LOCAL):
+	if not ResourceLoader.exists(module_path) and DirAccess.dir_exists_absolute(ModuleManager.PATH_MODULES_LOCAL):
 		for module_dir: String in DirAccess.get_directories_at(ModuleManager.PATH_MODULES_LOCAL):
 			if module_dir.begins_with("."):
 				continue
@@ -681,13 +681,13 @@ func load_data(file: FileData, is_already_in_project: bool = true) -> void:
 					module_path = candidate_path
 					break
 
-	if !ResourceLoader.exists(module_path):
+	if not ResourceLoader.exists(module_path):
 		for loaded_mod: GoZenModule in ModuleManager.loaded_gozen_modules:
 			if loaded_mod.name == module_name or loaded_mod.resource_path.get_base_dir().get_file() == module_name:
 				module_path = loaded_mod.resource_path
 				break
 
-	if !ResourceLoader.exists(module_path):
+	if not ResourceLoader.exists(module_path):
 		_error("Scene is missing the required `module.tres` for '%s'!" % module_name)
 		data[file.id] = null
 		return
@@ -696,7 +696,7 @@ func load_data(file: FileData, is_already_in_project: bool = true) -> void:
 	ModuleManager.register_module_uids(module_path.get_base_dir())
 	var module_data: GoZenModule = ResourceLoader.load(
 			module_path, "", ResourceLoader.CACHE_MODE_REPLACE_DEEP) as GoZenModule
-	if !module_data or module_data.custom_scenes.is_empty():
+	if not module_data or module_data.custom_scenes.is_empty():
 		_error("Failed to load `module.tres` or it isn't a GoZenModule with scenes!")
 		data[file.id] = null
 		return
@@ -723,7 +723,7 @@ func _load_video(file: FileData) -> void:
 			file.proxy_path = proxy
 
 	var is_proxy_loaded: bool = false
-	if Settings.get_use_proxies() and !file.proxy_path.is_empty():
+	if Settings.get_use_proxies() and not file.proxy_path.is_empty():
 		if FileAccess.file_exists(file.proxy_path) and temp_video.open(file.proxy_path) == OK:
 			is_proxy_loaded = true
 		else:
@@ -731,7 +731,7 @@ func _load_video(file: FileData) -> void:
 
 	var old_video: Variant
 	var old_pool: Array
-	if !is_proxy_loaded and temp_video.open(path_to_load) != OK:
+	if not is_proxy_loaded and temp_video.open(path_to_load):
 		_mutex.lock()
 		old_video = data.get(file.id)
 		old_pool = video_pools.get(file.id, [])
@@ -777,7 +777,7 @@ func _load_video(file: FileData) -> void:
 					if not wave_streams.has(stream_index) or (wave_streams[stream_index] as Dictionary).is_empty():
 						has_waves = false
 						break
-			if !has_waves:
+			if not has_waves:
 				Threader.add_task(_create_wave.bind(file), _on_wave_ready.bind(file))
 			else:
 				_on_wave_ready.call_deferred(file)
@@ -836,7 +836,7 @@ func _create_wave(file: FileData) -> void:
 
 
 func _create_wave_for_stream(file: FileData, stream_index: int, current_index: int = 0, num_streams: int = 1) -> void:
-	if !DirAccess.dir_exists_absolute(wave_folder) and DirAccess.make_dir_recursive_absolute(wave_folder):
+	if not DirAccess.dir_exists_absolute(wave_folder) and DirAccess.make_dir_recursive_absolute(wave_folder):
 		_error("Couldn't create folder '%s'!" % wave_folder)
 
 	var cache_path: String = wave_folder.path_join(file.path.md5_text() + "_" + str(file.modified_time) + "_" + str(Project.data.framerate) + "_" + str(stream_index) + ".wave")
@@ -888,7 +888,7 @@ func _create_wave_for_stream(file: FileData, stream_index: int, current_index: i
 	if not FileAccess.file_exists(file.path):
 		return
 	var audio_reader: Audio = Audio.new()
-	if audio_reader.open(file.path, stream_index) != OK:
+	if audio_reader.open(file.path, stream_index):
 		return
 
 	while current_time < stream_length:
@@ -938,7 +938,7 @@ func _create_wave_for_stream(file: FileData, stream_index: int, current_index: i
 		current_time += chunk_duration
 
 	var save_file: FileAccess = FileAccess.open(cache_path, FileAccess.WRITE)
-	if !save_file or !save_file.store_var(audio_wave[file.id][stream_index]) or save_file.get_error():
+	if not save_file or not save_file.store_var(audio_wave[file.id][stream_index]) or save_file.get_error():
 		_error("Couldn't save wave file for file '%s'!" % file.path)
 	audio_reader.close()
 
@@ -1069,15 +1069,15 @@ func get_video_reader(file: FileData, instance_index: int) -> Video:
 
 	# No instance found so we create a new one.
 	var new_video: Video = Video.new()
-	if Settings.get_use_proxies() and !file.proxy_path.is_empty() and FileAccess.file_exists(file.proxy_path):
-		if new_video.open(file.proxy_path) != OK:
+	if Settings.get_use_proxies() and not file.proxy_path.is_empty() and FileAccess.file_exists(file.proxy_path):
+		if new_video.open(file.proxy_path):
 			_error("Failed to create pool instance for '%s'!" % file.proxy_path)
 			_mutex.lock()
 			var res: Video = data.get(file.id) as Video
 			_mutex.unlock()
 			return res # Return main video as fallback.
 
-	if !new_video.is_open() and new_video.open(file.path) != OK:
+	if not new_video.is_open() and new_video.open(file.path):
 			_error("Failed to create pool instance for '%s'!" % file.path)
 			_mutex.lock()
 			var res: Video = data.get(file.id) as Video
@@ -1150,7 +1150,7 @@ func get_audio_stream(file: FileData, instance_index: int, stream_index: int = -
 	_mutex.unlock()
 
 	var new_stream: AudioStreamFFmpeg = AudioStreamFFmpeg.new()
-	if new_stream.open(file.path, stream_index) != OK:
+	if new_stream.open(file.path, stream_index):
 		_error("Failed to create audio pool instance for '%s'!" % file.path)
 		return null
 
@@ -1213,7 +1213,7 @@ func _check_external_modifications() -> void:
 		if file.path.begins_with("temp://") or _pending_scene_security.has(file.id):
 			continue
 		elif not FileAccess.file_exists(file.path):
-			if data.has(file.id) and !_missing_file_ids.has(file.id) and !missing_files.has(file.id):
+			if data.has(file.id) and not _missing_file_ids.has(file.id) and not missing_files.has(file.id):
 				missing_files.append(file.id)
 			continue
 
@@ -1501,9 +1501,9 @@ func update_audio_waves() -> void:
 
 func reload_videos() -> void:
 	for file: FileData in get_all_video_files():
-		if !FileAccess.file_exists(file.path):
+		if not FileAccess.file_exists(file.path):
 			load_data(file)
-		elif !_video_load_queue.has(file):
+		elif not _video_load_queue.has(file):
 			_video_load_queue.append(file)
 	_process_video_load_queue()
 
@@ -1570,7 +1570,7 @@ func _update_video_smart_seek_threshold(value: int) -> void:
 
 ## Check if a file is (still) valid or not.
 func check(file_path: String) -> bool:
-	if !FileAccess.file_exists(file_path):
+	if not FileAccess.file_exists(file_path):
 		return false # Probably a temp file.
 
 	var ext: String = file_path.get_extension().to_lower()
@@ -1653,11 +1653,11 @@ func _load_library() -> void:
 	library_module_scene_folders.clear()
 
 	var library_path: String = get_library_path()
-	if !FileAccess.file_exists(library_path):
+	if not FileAccess.file_exists(library_path):
 		return
 
 	var file: FileAccess = FileAccess.open(library_path, FileAccess.READ)
-	if !file:
+	if not file:
 		return _error("Couldn't open library file at '%s'!" % library_path)
 	var parsed: Variant = str_to_var(file.get_as_text())
 	file.close()
@@ -1702,21 +1702,21 @@ func _save_library() -> void:
 	var library_path: String = get_library_path()
 	var temp_path: String = library_path + ".tmp"
 	var file: FileAccess = FileAccess.open(temp_path, FileAccess.WRITE)
-	if !file:
+	if not file:
 		return _error("Couldn't open library file for writing at '%s'!" % temp_path)
 
 	var save_dict: Dictionary = {
 			"folders": library_folders,
 			"items": library_items,
 			"module_scene_folders": library_module_scene_folders}
-	if !file.store_string(var_to_str(save_dict)) or file.get_error():
+	if not file.store_string(var_to_str(save_dict)) or file.get_error():
 		file.close()
 		return _error("Couldn't write library file at '%s'!" % temp_path)
 	file.close()
 
-	if FileAccess.file_exists(library_path) and DirAccess.remove_absolute(library_path) != OK:
+	if FileAccess.file_exists(library_path) and DirAccess.remove_absolute(library_path):
 		_error("Couldn't remove old library file at '%s'!" % library_path)
-	if DirAccess.rename_absolute(temp_path, library_path) != OK:
+	if DirAccess.rename_absolute(temp_path, library_path):
 		_error("Couldn't rename temp library file to '%s'!" % library_path)
 
 
@@ -1726,20 +1726,20 @@ func get_library_module_scenes() -> Array[Dictionary]:
 
 	var result: Array[Dictionary] = []
 	for module: GoZenModule in ModuleManager.loaded_gozen_modules:
-		if !module or module.custom_scenes.is_empty():
+		if not module or module.custom_scenes.is_empty():
 			continue
 		var module_folder: String = module.resource_path.get_base_dir().get_file()
-		var module_name: String = module.name if !module.name.is_empty() else module_folder
+		var module_name: String = module.name if not module.name.is_empty() else module_folder
 		for scene_index: int in module.custom_scenes.size():
 			var module_scene: GoZenModuleScene = module.custom_scenes[scene_index]
-			if !module_scene or !module_scene.scene:
+			if not module_scene or not module_scene.scene:
 				continue
 
 			var item_id: String = "module:%s:%d" % [module_folder, scene_index]
 			var scene_name: String = ""
-			if !module_scene.resource_name.is_empty():
+			if not module_scene.resource_name.is_empty():
 				scene_name = module_scene.resource_name
-			elif !module_scene.scene.resource_path.is_empty() and !module_scene.scene.resource_path.contains("::"):
+			elif not module_scene.scene.resource_path.is_empty() and not module_scene.scene.resource_path.contains("::"):
 				scene_name = Format.clean_file_name(module_scene.scene.resource_path.get_file().get_basename())
 			elif module.custom_scenes.size() > 1:
 				scene_name = "%s (%d)" % [module_name, scene_index + 1]
@@ -1834,7 +1834,7 @@ func add_folder_to_library(folder_path: String) -> int:
 			used_numeric_ids.append(numeric_part.to_int())
 
 	for file_data: FileData in files.values():
-		if !file_data.folder.begins_with(folder_path):
+		if not file_data.folder.begins_with(folder_path):
 			continue
 		if file_data.path.begins_with("temp://scene#"):
 			continue
@@ -1868,7 +1868,7 @@ func add_folder_to_library(folder_path: String) -> int:
 func _has_library_duplicate(file_data: FileData, target_folder: String) -> bool:
 	var is_temporary: bool = file_data.path.begins_with("temp://")
 	for existing_entry: Dictionary in library_items.values():
-		if !is_temporary:
+		if not is_temporary:
 			if str(existing_entry.get("path", "")) == file_data.path:
 				return true
 		elif str(existing_entry.get("path", "")) == file_data.path \
@@ -1914,7 +1914,7 @@ func rename_library_item(item_id: String, new_nickname: String) -> void:
 		return
 
 	var clean_name: String = new_nickname.strip_edges()
-	if !clean_name.is_empty():
+	if not clean_name.is_empty():
 		library_items[item_id]["nickname"] = clean_name
 		_save_library()
 		library_updated.emit()
@@ -1993,7 +1993,7 @@ func move_library_items(item_ids: Array[String], folder_paths: Array[String], ta
 				if current_folder.begins_with(dragged_folder):
 					in_dragged_folder = true
 					break
-			if !in_dragged_folder and current_folder != target_folder:
+			if not in_dragged_folder and current_folder != target_folder:
 				library_items[item_id]["folder"] = target_folder
 				changed = true
 		elif item_id.begins_with("module:"):
@@ -2003,7 +2003,7 @@ func move_library_items(item_ids: Array[String], folder_paths: Array[String], ta
 				if current_mod_folder.begins_with(dragged_folder):
 					in_dragged_folder = true
 					break
-			if !in_dragged_folder and current_mod_folder != target_folder:
+			if not in_dragged_folder and current_mod_folder != target_folder:
 				if target_folder == "/":
 					library_module_scene_folders.erase(item_id)
 				else:
@@ -2017,13 +2017,13 @@ func move_library_items(item_ids: Array[String], folder_paths: Array[String], ta
 				if folder_path != other and folder_path.begins_with(other):
 					is_sub = true
 					break
-			if !is_sub:
+			if not is_sub:
 				top_folders.append(folder_path)
 
 	for folder_path: String in top_folders:
 		var folder_name: String = folder_path.trim_suffix("/").get_file()
 		var new_path: String = target_folder + folder_name + "/"
-		if !target_folder.begins_with(folder_path) and folder_path != new_path and new_path not in library_folders:
+		if not target_folder.begins_with(folder_path) and folder_path != new_path and new_path not in library_folders:
 			for i: int in library_folders.size():
 				if library_folders[i].begins_with(folder_path):
 					library_folders[i] = new_path + library_folders[i].trim_prefix(folder_path)
@@ -2078,12 +2078,12 @@ func create_file_from_library(entry: Dictionary, existing_ids: Array = files.key
 		return null
 
 	var file_data: FileData = _create_file(entry_path)
-	if !file_data:
+	if not file_data:
 		return null
 
 	file_data.id = get_new_id(existing_ids)
 	var entry_nickname: String = str(entry.get("nickname", ""))
-	if !entry_nickname.is_empty():
+	if not entry_nickname.is_empty():
 		file_data.nickname = entry_nickname
 
 	if file_data.type == Type.TEXT:
@@ -2101,11 +2101,11 @@ func import_library_item_to_project(entry: Dictionary) -> void:
 	var entry_path: String = str(entry.get("path", ""))
 	if entry_path.is_empty():
 		return
-	if !entry_path.begins_with("temp://") and not FileAccess.file_exists(entry_path):
+	if not entry_path.begins_with("temp://") and not FileAccess.file_exists(entry_path):
 		NotificationManager.warning(tr("File missing or moved: ") + entry_path.get_file())
 		return
 
-	if !entry_path.begins_with("temp://") or entry_path.begins_with("temp://scene#"):
+	if not entry_path.begins_with("temp://") or entry_path.begins_with("temp://scene#"):
 		for existing_file: FileData in files.values():
 			if existing_file.path == entry_path:
 				NotificationManager.info(tr("File '%s' is already in the project.") % existing_file.nickname)
@@ -2132,7 +2132,7 @@ func resolve_library_drag(draggable: Draggable) -> Dictionary:
 		var entry_type: int = entry.get("type", Type.EMPTY) as int
 		if entry_path.is_empty() or entry_type == Type.EMPTY:
 			continue
-		if !entry_path.begins_with("temp://") and !FileAccess.file_exists(entry_path):
+		if not entry_path.begins_with("temp://") and not FileAccess.file_exists(entry_path):
 			continue
 
 		var reusable_file: FileData = null
@@ -2145,7 +2145,7 @@ func resolve_library_drag(draggable: Draggable) -> Dictionary:
 			var new_file: FileData = create_file_from_library(entry, used_ids)
 			if new_file != null:
 				used_ids.append(new_file.id)
-				if !entry_path.begins_with("temp://") or entry_path.begins_with("temp://scene#"):
+				if not entry_path.begins_with("temp://") or entry_path.begins_with("temp://scene#"):
 					path_to_file[entry_path] = new_file
 				new_files.append(new_file)
 				resolved_file_ids.append(new_file.id)

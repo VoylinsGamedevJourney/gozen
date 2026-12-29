@@ -53,7 +53,7 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _gui_input_mouse_button(event: InputEventMouseButton) -> void:
-	if !event.pressed:
+	if not event.pressed:
 		return
 	if event.button_index == MOUSE_BUTTON_MIDDLE:
 		project_view.call("reset_zoom")
@@ -70,7 +70,7 @@ func _gui_input_mouse_button(event: InputEventMouseButton) -> void:
 
 
 func _gui_input_magnify_gesture(event: InputEventMagnifyGesture) -> void:
-	if !is_equal_approx(event.factor, 1.0):
+	if not is_equal_approx(event.factor, 1.0):
 		project_view.call("zoom_view", event.factor)
 	accept_event()
 
@@ -78,7 +78,7 @@ func _gui_input_magnify_gesture(event: InputEventMagnifyGesture) -> void:
 func _gui_input_pan_gesture(event: InputEventPanGesture) -> void:
 	if event.is_command_or_control_pressed():
 		var pan_delta: float = event.delta.y if absf(event.delta.y) >= absf(event.delta.x) else event.delta.x
-		if !is_zero_approx(pan_delta):
+		if not is_zero_approx(pan_delta):
 			project_view.call("zoom_view", pow(1.1, clampf(-pan_delta, -3.0, 3.0)))
 		accept_event()
 
@@ -109,7 +109,7 @@ func _on_frame_changed() -> void:
 #--- Bar Middle ---
 
 func _on_play_changed(value: bool) -> void:
-	button_play.visible = !value
+	button_play.visible = not value
 	button_pause.visible = value
 
 
@@ -174,7 +174,7 @@ func _on_zoom_spinbox_line_edit_gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
 		var request_reset: bool = mouse_event.pressed and mouse_event.double_click and mouse_event.button_index == MOUSE_BUTTON_LEFT
-		if !request_reset:
+		if not request_reset:
 			request_reset = mouse_event.pressed and mouse_event.button_index == MOUSE_BUTTON_MIDDLE
 
 		if request_reset:

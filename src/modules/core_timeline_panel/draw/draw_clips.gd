@@ -44,7 +44,7 @@ func _draw() -> void:
 	var handled_clips: Array[ClipData] = []
 
 	# Remove preview from visible clips.
-	if Timeline.draggable != null and !Timeline.draggable.is_file:
+	if Timeline.draggable != null and not Timeline.draggable.is_file:
 		if Timeline.current_state in [Timeline.State.MOVING, Timeline.State.DROPPING, Timeline.State.RESIZING]:
 			for clip_id: int in Timeline.draggable.ids:
 				var clip: ClipData = ClipLogic.get_data(clip_id)
@@ -119,13 +119,13 @@ func _draw() -> void:
 		# - Clip previews (Drawn behind audio waves when overlapping)
 		if clip_preview_mode != 0 and final_rect.size.x >= 4.0 and clip_rect.size.x >= 8.0:
 			var preview_rect: Rect2 = clip_rect
-			var is_preview_split: bool = _has_visual_preview and !_audio_wave.is_empty() and allow_preview_split
+			var is_preview_split: bool = _has_visual_preview and not _audio_wave.is_empty() and allow_preview_split
 			if is_preview_split:
 				preview_rect.size.y = clip_rect.size.y * (1.0 - WAVE_HEIGHT_RATIO)
 			_draw_clip_previews(clip, preview_rect, visible_rect, clip_preview_mode, !is_preview_split)
 
 		# - Audio waves
-		if !_audio_wave.is_empty() and (zoom >= 0.01 or final_rect.size.x >= 4):
+		if not _audio_wave.is_empty() and (zoom >= 0.01 or final_rect.size.x >= 4):
 			var wave_begin: int = int((clip.begin - int(wave_offset_sec * Project.data.framerate)) / float(lod))
 			var wave_rect: Rect2 = clip_rect
 			if _has_visual_preview:
@@ -196,11 +196,11 @@ func _get_visible(start: int, end: int) -> Array[ClipData]:
 
 
 func _draw_clip_previews(clip: ClipData, clip_rect: Rect2, visible_rect: Rect2, preview_mode: int, has_bottom_margin: bool = true) -> void:
-	if !(clip.type & (Type.VIDEO | Type.IMAGE)):
+	if not (clip.type & (Type.VIDEO | Type.IMAGE)):
 		return
 
 	var file: FileData = FileLogic.get_data(clip.file)
-	if !file:
+	if not file:
 		return
 
 	var bottom_margin: float = -PREVIEW_MARGIN if has_bottom_margin else 0.0
@@ -281,7 +281,7 @@ func _draw_single_clip_preview(clip: ClipData, file: FileData, slot_rect: Rect2,
 	var u_width: float = draw_rect_clipped.size.x / slot_rect.size.x
 	if clip.type == Type.IMAGE:
 		var thumb_texture: Texture2D = Thumbnailer.get_thumb(file)
-		if !thumb_texture or !Thumbnailer.has_thumb(file):
+		if not thumb_texture or not Thumbnailer.has_thumb(file):
 			return Rect2()
 		var tex_size: Vector2 = thumb_texture.get_size()
 		var image_src_rect: Rect2 = Rect2(u_start * tex_size.x, 0.0, u_width * tex_size.x, tex_size.y)
@@ -294,7 +294,7 @@ func _draw_single_clip_preview(clip: ClipData, file: FileData, slot_rect: Rect2,
 	var column: int = index_in_sheet % PREVIEW_SHEET_COLUMNS
 	var row: int = int(index_in_sheet / float(PREVIEW_SHEET_COLUMNS))
 	var sheet_texture: Texture2D = Thumbnailer.get_clip_preview_sheet(file, sheet_index)
-	if !sheet_texture:
+	if not sheet_texture:
 		return Rect2()
 
 	var sheet_src_rect: Rect2 = Rect2(

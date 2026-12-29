@@ -50,7 +50,7 @@ func input(event: InputEvent, control: Control) -> void:
 
 func _input_mouse_motion(event: InputEventMouseMotion, control: Control, frame: int) -> void:
 	if _drag_index != -1:
-		if !Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
+		if not Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
 			_drag_index = -1
 			_drag_has_moved = false
 			return
@@ -137,7 +137,7 @@ func _draw_handle(control: Control, screen_position: Vector2, swatch_color: Colo
 #region: --- Keyframe handling ---
 
 func _set_keyframe_raw(frame: int, param_id: String, value: Variant) -> void:
-	if !effect.keyframes.has(param_id):
+	if not effect.keyframes.has(param_id):
 		effect.keyframes[param_id] = {}
 
 	effect.keyframes[param_id][frame] = value

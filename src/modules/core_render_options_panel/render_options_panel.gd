@@ -89,7 +89,7 @@ func _ready() -> void:
 		# alphabetically and check if they are valid RenderProfile classes.
 		for file_name: String in DirAccess.get_files_at(get_user_profiles_path()):
 			file_name = file_name.trim_suffix(".remap")
-			if !file_name.ends_with(".tres") and !file_name.ends_with(".res"): continue
+			if not file_name.ends_with(".tres") and not file_name.ends_with(".res"): continue
 
 			var path: String = get_user_profiles_path().path_join(file_name)
 			var profile: RenderProfile = load(path) as RenderProfile
@@ -249,12 +249,12 @@ func _delete_custom_profile(index: int) -> void:
 
 func add_profile(profile: RenderProfile, save_path: String = "") -> void:
 	var tooltip: String = tr("Profile: %s") % profile.profile_name
-	if !save_path.is_empty() and option_button_render_profiles.item_count == custom_profile_id_start:
+	if not save_path.is_empty() and option_button_render_profiles.item_count == custom_profile_id_start:
 		option_button_render_profiles.add_separator(tr("Custom render profiles"))
 	option_button_render_profiles.add_item(profile.profile_name)
 
 	var item_index: int = option_button_render_profiles.item_count - 1
-	if !save_path.is_empty(): # Custom profile.
+	if not save_path.is_empty(): # Custom profile.
 		tooltip += "\n\n" + tr("Shift click to delete.")
 		option_button_render_profiles.set_item_metadata(item_index, save_path)
 	else:
@@ -264,7 +264,7 @@ func add_profile(profile: RenderProfile, save_path: String = "") -> void:
 
 
 func load_profile(profile: RenderProfile) -> void:
-	if !profile:
+	if not profile:
 		_error("Render profile is null!")
 		return
 	_is_loading_profile = true
@@ -418,8 +418,8 @@ func _update_audio_bitrate_ui() -> void:
 	var is_lossless: bool = selected_audio_codec_id in [
 			Encoder.AudioCodec.A_WAV, Encoder.AudioCodec.A_PCM, Encoder.AudioCodec.A_FLAC, ]
 
-	audio_bitrate_label.visible = !is_lossless
-	audio_bitrate_spinbox.visible = !is_lossless
+	audio_bitrate_label.visible = not is_lossless
+	audio_bitrate_spinbox.visible = not is_lossless
 	if is_lossless:
 		return
 
@@ -513,7 +513,7 @@ func _on_start_render_button_pressed(draft: bool = false) -> void:
 
 
 func _on_render_settings_changed() -> void:
-	if !_is_loading_profile:
+	if not _is_loading_profile:
 		button_save_render_profile.visible = not OS.has_feature("lite")
 		option_button_render_profiles.selected = -1
 		region_start_spinbox.visible = render_region_check_button.button_pressed
@@ -558,7 +558,7 @@ func _save_custom_profile(profile_name: String, icon_path: String) -> void:
 	new_profile.b_frames = int(video_bframes_spin_box.value)
 	new_profile.h264_preset = int(video_speed_hslider.value) as Encoder.H264Presets
 
-	if !DirAccess.dir_exists_absolute(get_user_profiles_path()):
+	if not DirAccess.dir_exists_absolute(get_user_profiles_path()):
 		if DirAccess.make_dir_recursive_absolute(get_user_profiles_path()):
 			_error("Couldn't create directory at '%s'!" % get_user_profiles_path())
 
@@ -568,7 +568,7 @@ func _save_custom_profile(profile_name: String, icon_path: String) -> void:
 		save_name = "custom"
 	var save_path: String = get_user_profiles_path().path_join(save_name + ".tres")
 	var err: int = ResourceSaver.save(new_profile, save_path)
-	if err != OK:
+	if err:
 		return _error("Failed to save custom profile to '%s' - %s" % [save_path, err])
 
 	var existing_index: int = -1

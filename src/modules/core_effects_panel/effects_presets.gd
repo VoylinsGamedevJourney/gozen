@@ -160,12 +160,12 @@ func _open_preset_popup(
 		vbox.add_child(default_hbox)
 
 	var dir: DirAccess = DirAccess.open(PRESETS_PATH)
-	if dir == null or dir.list_dir_begin() != OK:
+	if dir == null or dir.list_dir_begin():
 		push_error(Format.ERROR % ["EffectsPresets", "Couldn't open '%s' directory!" % PRESETS_PATH])
 	else:
 		var file_name: String = dir.get_next()
 		while file_name != "":
-			if !dir.current_is_dir() and file_name.begins_with(prefix + "_") and file_name.ends_with(".preset"):
+			if not dir.current_is_dir() and file_name.begins_with(prefix + "_") and file_name.ends_with(".preset"):
 				var preset_name: String = file_name.trim_prefix(prefix + "_").trim_suffix(".preset")
 				var full_preset_path: String = PRESETS_PATH + file_name
 				var hbox: HBoxContainer = HBoxContainer.new()
@@ -195,7 +195,7 @@ func _open_preset_popup(
 	host_control.add_child(popup)
 	popup.reset_size()
 	var popup_position: Vector2i
-	if !popup.is_embedded():
+	if not popup.is_embedded():
 		var button_screen_rect: Rect2 = anchor_button.get_screen_transform() * Rect2(Vector2.ZERO, anchor_button.size)
 		popup_position = Vector2i(int(button_screen_rect.position.x), int(button_screen_rect.end.y))
 	else:
@@ -219,7 +219,7 @@ func _prompt_save_custom_preset(prefix: String, build_save_data: Callable) -> vo
 				preset_name = tr("Custom")
 			var path: String = PRESETS_PATH.path_join(prefix + "_" + preset_name.validate_filename() + ".preset")
 			var save_data: Variant = build_save_data.call()
-			if save_data != null:
+			if save_data:
 				var file: FileAccess = FileAccess.open(path, FileAccess.WRITE)
 				if file:
 					file.store_var(save_data)

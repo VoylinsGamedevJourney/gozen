@@ -75,7 +75,7 @@ func _update_estimate() -> void:
 	if _target_value > 0:
 		var remaining: float = Approximator.calculate_remaining(_progress_history, _target_value)
 		if remaining == 0.0:
-			if !_has_estimate:
+			if not _has_estimate:
 				estimated_time_label.text = tr("Estimated time - %s") % "--:--:--"
 		elif remaining != -2.0:
 			_has_estimate = true
@@ -85,14 +85,14 @@ func _update_estimate() -> void:
 func set_state_file_loading(loading_size: int) -> void:
 	if progress_hint.visible:
 		progress_hint.visible = false
-	if !scroll_container.visible:
+	if not scroll_container.visible:
 		scroll_container.visible = true
 		scroll_container.custom_minimum_size.y = clampi(loading_size, 0, 10) * 25
 
 
 ## status: 0 = loading, 1 = loaded, -1 = problem.
 func update_file(path: String, status: int) -> void:
-	if !file_labels.has(path):
+	if not file_labels.has(path):
 		var new_label: Label = Label.new()
 		new_label.text = "- " + path.get_file()
 		new_label.add_theme_color_override("font_color", get_theme_color("loading_color", "ProgressOverlay"))

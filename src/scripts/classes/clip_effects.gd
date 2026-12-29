@@ -126,7 +126,7 @@ func _deserialize_audio(data: Dictionary) -> void:
 			continue
 
 		var effect_id: String = (effect_value as Dictionary).get("id", "")
-		if !EffectsHandler.audio_effect_instances.has(effect_id): continue
+		if not EffectsHandler.audio_effect_instances.has(effect_id): continue
 
 		var effect: Effect = EffectsHandler.audio_effect_instances[effect_id].deep_copy()
 		effect.deserialize(effect_value as Dictionary)

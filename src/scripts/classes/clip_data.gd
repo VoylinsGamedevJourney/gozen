@@ -38,7 +38,7 @@ func serialize() -> Dictionary:
 
 	if begin != 0:
 		data["begin"] = begin
-	if !groups.is_empty():
+	if not groups.is_empty():
 		data["groups"] = groups
 
 	if speed != 1.0:

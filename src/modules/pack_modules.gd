@@ -7,7 +7,7 @@ extends EditorScript
 const PATH_EXPORT: String = "res://../modules"
 
 
-@export var export_folders: Array[String] = [ "godot_themes", "transform_advanced" ]
+@export var export_folders: Array[String] = [ "godot_themes" ]
 
 
 
@@ -48,7 +48,7 @@ func _pack_module(module_path: String, module_name: String) -> void:
 	var package_path: String = PATH_EXPORT.path_join(module_name + extension)
 	var packer: PCKPacker = PCKPacker.new()
 	var err: Error = packer.pck_start(package_path)
-	if err != OK:
+	if err:
 		_error("Couldn't start package for module '%s'!\n\tError code: %s" % [module_name, err])
 		return
 
@@ -67,12 +67,12 @@ func _pack_module(module_path: String, module_name: String) -> void:
 
 	for file_path: String in files_to_pack:
 		err = packer.add_file(file_path, file_path)
-		if err != OK:
+		if err:
 			_error("Could not add '%s' to PCK for module '%s'!\n\tError code: %s" % [
 					file_path, module_name, err])
 
 	err = packer.flush(true)
-	if err != OK:
+	if err:
 		return _error("Could not flush PCK for module '%s'!\n\tError code: %s" % [module_name, err])
 	_debug("Packed module '%s' with %s files!" % [module_name, files.size()])
 
@@ -99,7 +99,7 @@ func _collect_files(current_path: String, files: Array[String]) -> void:
 func _get_imported_files(import_file_path: String) -> Array[String]:
 	var imported_files: Array[String] = []
 	var config: ConfigFile = ConfigFile.new()
-	if config.load(import_file_path) != OK:
+	if config.load(import_file_path):
 		_error("Couldn't load import file '%s'!" % import_file_path)
 		return imported_files
 

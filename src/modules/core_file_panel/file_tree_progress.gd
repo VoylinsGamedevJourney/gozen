@@ -35,7 +35,7 @@ func _draw() -> void:
 
 func _on_proxy_loading(file: FileData, progress: int) -> void:
 	proxy_progress[file.id] = progress
-	if progress == 100 and !proxy_progress.erase(file.id):
+	if progress == 100 and not proxy_progress.erase(file.id):
 		_error("Couldn't erase '%s' from proxy_progress!" % file.id)
 	queue_redraw()
 

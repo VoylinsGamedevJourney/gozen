@@ -35,6 +35,7 @@ var quick_create_horizontal_fps: float = 30.0
 var quick_create_vertical_res: Vector2i = Vector2i(1080, 1920)
 var quick_create_vertical_fps: float = 30.0
 var default_keyframe_type: int = KeyframeType.LINEAR
+var default_advanced_keyframing: bool = false
 
 # Rendering
 var default_render_profile: String = "YouTube"

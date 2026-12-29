@@ -15,6 +15,7 @@ func set_data(encoding_time: int, export_path: String) -> void:
 	label_path.text = path
 	label_path.tooltip_text = path
 	label_render_time.text = Format.time_str(encoding_time / 1000.0)
+	DisplayServer.window_request_attention()
 
 
 func _input(event: InputEvent) -> void:

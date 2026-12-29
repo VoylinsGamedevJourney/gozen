@@ -67,13 +67,13 @@ func new_project(request: RequestProjectNew) -> void:
 	get_window().title = "GoZen - %s" % get_project_name()
 	_update_recent_projects(get_project_path())
 	PopupManager.close_all()
-	if !data.project_path.is_empty():
+	if not data.project_path.is_empty():
 		save()
 
 	set_background_color(request.background_color)
 
 	is_loaded = true
-	if !data.project_path.is_empty():
+	if not data.project_path.is_empty():
 		_auto_save()
 	project_ready.emit()
 	Timeline.focus_on_playhead.call_deferred()
@@ -114,7 +114,7 @@ func save(auto_saved: bool = false) -> void:
 		return
 	elif was_unsaved and auto_saved:
 		NotificationManager.info(tr("Project auto-saved successfully!"))
-	elif !auto_saved:
+	elif not auto_saved:
 		NotificationManager.info(tr("Project saved successfully!"))
 
 
@@ -161,7 +161,7 @@ func _archive_project(zip_path: String) -> void:
 func _archive_task(zip_path: String, archive_data: Dictionary, file_count: int, loading_overlay: ProgressOverlay) -> void:
 	var packer: ZIPPacker = ZIPPacker.new()
 	var err: int = packer.open(zip_path)
-	if err != OK:
+	if err:
 		_error("open zip packer at ", zip_path)
 		loading_overlay.update.call_deferred(0, tr("Failed to open zip packer!"))
 		return
@@ -255,7 +255,7 @@ func open(new_project_path: String) -> void:
 	while not all_loaded:
 		all_loaded = true
 		for file: FileData in data.files.values():
-			if file.type & (Type.VIDEO | Type.AUDIO) and !FileLogic.data.has(file.id):
+			if file.type & (Type.VIDEO | Type.AUDIO) and not FileLogic.data.has(file.id):
 				all_loaded = false
 				break
 		if not all_loaded:
@@ -313,7 +313,7 @@ func _auto_save() -> void:
 		return
 
 	if Settings.get_auto_save():
-		if is_loaded and !RenderManager.is_encoding and !data.project_path.is_empty() and unsaved_changes:
+		if is_loaded and not RenderManager.is_encoding and not data.project_path.is_empty() and unsaved_changes:
 			save.call_deferred(true)
 		auto_save_timer.start(AUTO_SAVE_TIME)
 	else:
@@ -361,7 +361,7 @@ func _on_close() -> void:
 
 
 func check_unsaved_and_perform(callback: Callable) -> void:
-	if !unsaved_changes or (data.files.is_empty() and data.clips.is_empty()):
+	if not unsaved_changes or (data.files.is_empty() and data.clips.is_empty()):
 		callback.call()
 		return
 
@@ -442,7 +442,7 @@ func get_project_base_folder() -> String: return data.project_path.get_base_dir(
 
 func get_picker_path(fallback: OS.SystemDir) -> String:
 	var dir: String = get_project_base_folder()
-	if !dir.is_empty():
+	if not dir.is_empty():
 		return dir
 
 	dir = OS.get_system_dir(fallback)
@@ -468,7 +468,7 @@ func set_resolution(resolution: Vector2i) -> void:
 	# don't care for now. XD
 	var _update_effect: Callable = func(effect: Effect, new_ratio: Vector2) -> void:
 		var scale_params: Array[String] = []
-		if effect.id == "transform" or effect.id == "transform_advanced":
+		if effect.id == "transform":
 			scale_params = ["pivot", "position"]
 		elif effect.id == "rounded_corners":
 			scale_params = ["size", "center"]
@@ -492,6 +492,17 @@ func set_resolution(resolution: Vector2i) -> void:
 							frames[frame] = value as float * new_ratio.y
 						else:
 							frames[frame] = value as float * new_ratio.x
+
+			if effect.keyframe_handles.has(param_id):
+				var param_handles: Dictionary = effect.keyframe_handles[param_id] as Dictionary
+				for component_key: String in param_handles:
+					var component_handles: Dictionary = param_handles[component_key] as Dictionary
+					var scale_factor: float = new_ratio.y if (component_key == "y" or (component_key == "" and (param_id.ends_with("y") or param_id == "height"))) else new_ratio.x
+					for frame: int in component_handles.keys():
+						var handle_value: Vector4 = component_handles[frame] as Vector4
+						handle_value.y *= scale_factor
+						handle_value.w *= scale_factor
+						component_handles[frame] = handle_value
 
 			for param: EffectParam in effect.params:
 				if param.id == param_id:
@@ -527,7 +538,7 @@ func get_resolution_center() -> Vector2i: return data.resolution / 2.0
 
 
 func set_framerate(new_framerate: float, force: bool = false) -> void:
-	if !force and is_equal_approx(data.framerate, new_framerate): return
+	if not force and is_equal_approx(data.framerate, new_framerate): return
 
 	var old_framerate: float = data.framerate
 	data.framerate = new_framerate
@@ -584,6 +595,7 @@ func set_framerate(new_framerate: float, force: bool = false) -> void:
 
 	framerate_changed.emit()
 
+
 func _scale_keyframes(effect: Effect, ratio: float) -> void:
 	for param_id: String in effect.keyframes.keys():
 		var new_keys: Dictionary[int, Variant] = {}
@@ -591,6 +603,22 @@ func _scale_keyframes(effect: Effect, ratio: float) -> void:
 		for frame: int in frames.keys():
 			new_keys[roundi(frame * ratio)] = frames[frame]
 		effect.keyframes[param_id] = new_keys
+
+	for param_id: String in effect.keyframe_transitions.keys():
+		var new_transitions: Dictionary[int, int] = {}
+		var transitions: Dictionary = effect.keyframe_transitions[param_id] as Dictionary
+		for frame: int in transitions.keys():
+			new_transitions[roundi(frame * ratio)] = transitions[frame] as int
+		effect.keyframe_transitions[param_id] = new_transitions
+
+	for param_id: String in effect.keyframe_handles.keys():
+		var param_handles: Dictionary = effect.keyframe_handles[param_id] as Dictionary
+		for component_key: String in param_handles.keys():
+			var new_handles: Dictionary[int, Vector4] = {}
+			var handles: Dictionary = param_handles[component_key] as Dictionary
+			for frame: int in handles.keys():
+				new_handles[roundi(frame * ratio)] = handles[frame] as Vector4
+			param_handles[component_key] = new_handles
 	effect._cache_dirty = true
 
 
@@ -639,7 +667,7 @@ func set_render_region_in(new_in: int = EditorCore.frame_nr) -> void:
 
 func set_render_region_out(new_out: int = EditorCore.frame_nr) -> void:
 	if new_out == data.render_region.x:
-		if data.render_region == Vector2i.ZERO and !data.use_render_region:
+		if data.render_region == Vector2i.ZERO and not data.use_render_region:
 			return
 
 		var previous_region: Vector2i = data.render_region

@@ -36,11 +36,11 @@ func serialize() -> Dictionary:
 		"ato_offset": ato_offset,
 		"ato_file": ato_file}
 
-	if !proxy_path.is_empty():
+	if not proxy_path.is_empty():
 		data["proxy_path"] = proxy_path
 	if folder != "/":
 		data["folder"] = folder
-	if !audio_streams.is_empty():
+	if not audio_streams.is_empty():
 		data["audio_streams"] = audio_streams
 
 	if text_effect:

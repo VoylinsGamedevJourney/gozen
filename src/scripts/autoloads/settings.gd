@@ -25,17 +25,17 @@ var custom_themes: Dictionary = {} ## { Name: Path }
 
 
 func _ready() -> void:
-	if !FileAccess.file_exists(get_settings_path()):
+	if not FileAccess.file_exists(get_settings_path()):
 		data.is_first_time = true
 		data.language = get_system_locale()
 		data.display_scale = get_display_scale()
 	else:
 		var response: int = DataManager.load_data(get_settings_path(), data)
-		if response != OK:
+		if response:
 			_error("Couldn't load settings!", response)
 		data.check_version()
 
-	if !DirAccess.dir_exists_absolute(get_themes_path()) and DirAccess.make_dir_absolute(get_themes_path()):
+	if not DirAccess.dir_exists_absolute(get_themes_path()) and DirAccess.make_dir_absolute(get_themes_path()):
 		_error("Couldn't create directory at '%s'!" % get_themes_path())
 
 	load_system_fonts()
@@ -65,7 +65,7 @@ func get_themes_path() -> String:
 
 func save() -> void:
 	var response: int = DataManager.save_data(get_settings_path(), data)
-	if response != OK:
+	if response:
 		_error("Something went wrong saving settings!", response)
 
 
@@ -94,12 +94,12 @@ func load_custom_themes() -> void:
 
 	var default_themes: Dictionary[String, String] = get_themes()
 	var dir: DirAccess = DirAccess.open(get_themes_path())
-	if !dir or dir.list_dir_begin():
+	if not dir or dir.list_dir_begin():
 		return
 
 	var file_name: String = dir.get_next()
 	while file_name != "":
-		if !dir.current_is_dir() and file_name.ends_with(".tres"):
+		if not dir.current_is_dir() and file_name.ends_with(".tres"):
 			var theme_name: String = file_name.get_basename().replace('_', ' ')
 			if not theme_name in default_themes and not theme_name in custom_themes:
 				custom_themes[theme_name] = get_themes_path().path_join(file_name)
@@ -240,7 +240,7 @@ func get_themes() -> Dictionary[String, String]:
 		"": "" } # Separator
 
 	for custom_theme_name: String in custom_themes:
-		if !themes.has(custom_theme_name):
+		if not themes.has(custom_theme_name):
 			themes[custom_theme_name] = custom_themes[custom_theme_name]
 	return themes
 
@@ -415,6 +415,14 @@ func get_default_keyframe_type() -> int:
 	return data.default_keyframe_type
 
 
+func set_default_advanced_keyframing(value: bool) -> void:
+	data.default_advanced_keyframing = value
+
+
+func get_default_advanced_keyframing() -> bool:
+	return data.default_advanced_keyframing
+
+
 #--- Modules set/get ---
 
 func set_module_setting(module_folder: String, setting_id: String, value: Variant) -> void:
@@ -515,7 +523,7 @@ func get_auto_generate_proxies() -> bool:
 
 
 func set_proxies_path(new_path: String) -> void:
-	if !DirAccess.dir_exists_absolute(new_path):
+	if not DirAccess.dir_exists_absolute(new_path):
 		_error("Invalid new path '%s'!" % new_path)
 		return
 	data.proxies_path = new_path
@@ -612,7 +620,7 @@ func _create_clean_key_event(event_key: InputEventKey) -> InputEventKey:
 
 func apply_shortcuts() -> void:
 	for action: String in data.shortcuts:
-		if !InputMap.has_action(action):
+		if not InputMap.has_action(action):
 			continue
 		InputMap.action_erase_events(action)
 		for event: InputEvent in data.shortcuts[action]:
@@ -631,7 +639,7 @@ func reset_shortcuts_to_default() -> void:
 
 
 func set_shortcut(action: String, events: Array[InputEvent]) -> void:
-	if !data.shortcuts.has(action):
+	if not data.shortcuts.has(action):
 		return
 	var cleaned_events: Array[InputEvent] = []
 	InputMap.action_erase_events(action)
@@ -770,7 +778,7 @@ func _apply_all_settings(prev_threads: int, prev_use_proxies: bool, prev_languag
 		Project.auto_save_timer.stop()
 
 	for module: GoZenModule in ModuleManager.loaded_gozen_modules:
-		if !module.settings.is_empty():
+		if not module.settings.is_empty():
 			var folder_name: String = module.resource_path.get_base_dir().get_file()
 			for setting: GoZenModuleSetting in module.settings:
 				var module_value: Variant = get_module_setting(folder_name, setting.id, setting.default_value)

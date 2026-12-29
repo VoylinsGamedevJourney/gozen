@@ -153,7 +153,7 @@ func _input_mouse_button_pressed_left(event: InputEventMouseButton, rotation_dis
 func _input_mouse_button_pressed_right(event: InputEventMouseButton) -> void:
 	var current_view_zoom: Variant = current_control.get("view_zoom")
 	var is_default_zoom: bool = current_view_zoom is float
-	if is_default_zoom and !is_equal_approx(current_view_zoom as float, 1.0):
+	if is_default_zoom and not is_equal_approx(current_view_zoom as float, 1.0):
 		is_default_zoom = false
 
 	if event.is_command_or_control_pressed() or is_default_zoom:

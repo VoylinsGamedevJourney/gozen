@@ -99,7 +99,7 @@ func play(value: bool) -> void:
 			_reset_pcm_stream()
 		return
 	if stop_frame != -1 or clip:
-		player.stream_paused = !value
+		player.stream_paused = not value
 
 
 func stop() -> void:
@@ -113,11 +113,11 @@ func stop() -> void:
 
 
 func set_audio(audio_clip: ClipData, instance_index: int = 0) -> void:
-	if !audio_clip or TrackLogic.tracks[audio_clip.track].is_muted or audio_clip.effects.is_muted:
+	if not audio_clip or TrackLogic.tracks[audio_clip.track].is_muted or audio_clip.effects.is_muted:
 		return stop()
 	elif RenderManager.encoder != null and RenderManager.encoder.is_open():
 		return stop()
-	elif !ClipLogic.has(audio_clip.id):
+	elif not ClipLogic.has(audio_clip.id):
 		return stop()
 
 	# Replace audio logic.
@@ -135,7 +135,7 @@ func set_audio(audio_clip: ClipData, instance_index: int = 0) -> void:
 			stream_index = -1
 
 	# Getting file_id data.
-	if !FileLogic.has(target_file.id):
+	if not FileLogic.has(target_file.id):
 		return stop()
 	# Only opt in to PCM playback for clips with an enabled custom processor.
 	if AudioClipProcessor.has_processor(audio_clip.effects.audio):
@@ -171,7 +171,7 @@ func set_audio(audio_clip: ClipData, instance_index: int = 0) -> void:
 	var time_from_start: float = float(EditorCore.frame_nr - clip.start) / framerate
 	var position: float = (time_from_start * clip.speed) + (float(clip.begin) / framerate) - time_offset
 	if position < 0.0 or position >= audio_duration:
-		if !player.playing:
+		if not player.playing:
 			return
 		player.stream_paused = true
 		return # No seeking out of bounds.
@@ -181,26 +181,26 @@ func set_audio(audio_clip: ClipData, instance_index: int = 0) -> void:
 		player.stream = stream
 		player.play(position)
 		_last_seek_time = Time.get_ticks_msec()
-		player.stream_paused = !EditorCore.is_playing
+		player.stream_paused = not EditorCore.is_playing
 		return
 
 	if Time.get_ticks_msec() - _last_seek_time < 150:
-		player.stream_paused = !EditorCore.is_playing
+		player.stream_paused = not EditorCore.is_playing
 		return
 
 	var frame_duration: float = 1.0 / framerate
 	var sync_threshold: float = maxf(frame_duration * 2.0 * clip.speed, 0.06)
 	var current_audio_time: float = player.get_playback_position() + (AudioServer.get_time_since_last_mix() * player.pitch_scale)
 	if player.playing and (contiguous or abs(current_audio_time - position) < sync_threshold):
-		player.stream_paused = !EditorCore.is_playing
+		player.stream_paused = not EditorCore.is_playing
 		return
 	elif Time.get_ticks_msec() - _last_seek_time < 250:
-		player.stream_paused = !EditorCore.is_playing
+		player.stream_paused = not EditorCore.is_playing
 		return
 
 	player.play(position)
 	_last_seek_time = Time.get_ticks_msec()
-	player.stream_paused = !EditorCore.is_playing
+	player.stream_paused = not EditorCore.is_playing
 
 
 func update_effects() -> void:
@@ -261,7 +261,7 @@ func _setup_bus_effects(effects: Array[Effect]) -> void:
 func _get_bus_effects() -> Array[Effect]:
 	var effects: Array[Effect] = []
 	for effect: Effect in clip.effects.audio:
-		if !effect.audio_effect: continue
+		if not effect.audio_effect: continue
 		if _using_pcm and AudioClipProcessor.supports_effect(effect): continue
 		effects.append(effect)
 	return effects
@@ -366,7 +366,7 @@ func _set_pcm_audio(audio_clip: ClipData, target_file: FileData, time_offset: fl
 		file.id, file.path, time_offset, stream_index, framerate, clip.effects.fade_audio, _pcm_source_mtime]
 	# Pitch is a whole-clip operation in the existing export pipeline.
 	for effect: Effect in clip.effects.audio:
-		if effect.is_enabled and effect.id == "pitch" and !effect.audio_processor and not effect.params.is_empty():
+		if effect.is_enabled and effect.id == "pitch" and not effect.audio_processor and not effect.params.is_empty():
 			key.append(effect.get_value(effect.params[0], 0))
 	# A changed source key invalidates both the cached audio and any old worker results.
 	if _pcm_key != key:

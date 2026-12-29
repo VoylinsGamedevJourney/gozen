@@ -70,11 +70,11 @@ func _parse_time_to_frame(time_text: String) -> int:
 		return -1
 
 	for part_index: int in parts.size() - 1:
-		if !parts[part_index].is_valid_int() or parts[part_index].to_int() < 0:
+		if not parts[part_index].is_valid_int() or parts[part_index].to_int() < 0:
 			return -1
 
 	var seconds_part: String = parts[parts.size() - 1]
-	if !seconds_part.is_valid_float() or seconds_part.to_float() < 0.0:
+	if not seconds_part.is_valid_float() or seconds_part.to_float() < 0.0:
 		return -1
 
 	var total_seconds: float = 0.0

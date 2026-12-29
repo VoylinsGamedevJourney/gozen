@@ -103,7 +103,7 @@ func _init_start(p_resolution: Vector2i) -> void:
 	if not fade_in_buffer.is_valid():
 		var fade_buffer_data: PackedByteArray = PackedByteArray()
 		var err: int = fade_buffer_data.resize(16)
-		if err != OK:
+		if err:
 			_error("Resizing 'fade_buffer_data' failed with '%s'!" % err)
 
 		fade_in_buffer = device.uniform_buffer_create(16, fade_buffer_data)
@@ -129,7 +129,7 @@ func _init_start(p_resolution: Vector2i) -> void:
 		fade_shader = device.shader_create_from_spirv(fade_spirv)
 		fade_pipeline = device.compute_pipeline_create(fade_shader)
 		var err: int = fade_buffer_data.resize(16)
-		if err != OK:
+		if err:
 			_error("Resizing 'fade_buffer_data' failed with '%s'!" % err)
 
 		fade_buffer_data.encode_float(0, 1.0)
@@ -164,7 +164,7 @@ func initialize_texture(size: Vector2i) -> void:
 
 
 func initialize_video(video: Video) -> void:
-	if !video: return
+	if not video: return
 
 	if initialized and resolution != Project.data.resolution:
 		cleanup()
@@ -327,12 +327,12 @@ func process_color_frame(target_color: Color, color_effect: Effect, effects: Arr
 		active_shader = color_cache.shader
 		active_pipeline = color_cache.pipeline
 	else:
-		if !color_shader.is_valid():
+		if not color_shader.is_valid():
 			var color_spirv: RDShaderSPIRV = preload("uid://dc2101230suj7").get_spirv()
 			color_shader = device.shader_create_from_spirv(color_spirv)
 			color_pipeline = device.compute_pipeline_create(color_shader)
 
-		if color_buffer_data.resize(80) != OK:
+		if color_buffer_data.resize(80):
 			_error("Resizing 'color_buffer_data' failed!")
 		color_buffer_data.encode_float(16, target_color.r)
 		color_buffer_data.encode_float(20, target_color.g)
@@ -341,9 +341,9 @@ func process_color_frame(target_color: Color, color_effect: Effect, effects: Arr
 		active_shader = color_shader
 		active_pipeline = color_pipeline
 
-	if !color_buffer.is_valid():
+	if not color_buffer.is_valid():
 		color_buffer = device.uniform_buffer_create(color_buffer_data.size(), color_buffer_data)
-	elif device.buffer_update(color_buffer, 0, color_buffer_data.size(), color_buffer_data) != OK:
+	elif device.buffer_update(color_buffer, 0, color_buffer_data.size(), color_buffer_data):
 		_error("Updating device 'color_buffer' failed!")
 
 	var compute_list: int = device.compute_list_begin()
@@ -417,14 +417,14 @@ func cleanup() -> void:
 func _update_effect_buffers(effects: Array[Effect], current_frame: int) -> void:
 	var active_ids: Array[int] = []
 	for effect: Effect in effects:
-		if !effect.is_enabled: continue
+		if not effect.is_enabled: continue
 
 		var cache: EffectCache = _get_effect_pipeline(effect.shader_path, effect)
 		if not cache: continue
 
 		var id: int = effect.get_instance_id()
 		active_ids.append(id)
-		if !effect_buffers.has(id):
+		if not effect_buffers.has(id):
 			effect_buffers[id] = []
 
 		var buffers: Array = effect_buffers[id]
@@ -449,13 +449,13 @@ func _update_effect_buffers(effects: Array[Effect], current_frame: int) -> void:
 		for buffer: RID in effect_buffers[buffer_id]:
 			Utils.cleanup_rid(device, buffer)
 
-		if !effect_buffers.erase(buffer_id):
+		if not effect_buffers.erase(buffer_id):
 			_error("Failed to erase '%s' from effect_buffers!" % buffer_id)
 
 
 func _process_frame(compute_list: int, effects: Array[Effect], transition_left: Effect, fade_in: float, transition_right: Effect, fade_out: float, _current_frame: int) -> void:
 	for effect: Effect in effects:
-		if !effect.is_enabled: continue
+		if not effect.is_enabled: continue
 
 		var cache: EffectCache = _get_effect_pipeline(effect.shader_path, effect)
 		if not cache: continue
@@ -498,7 +498,7 @@ func _update_transition_buffers(transition_left: Effect, fade_in: float, transit
 
 
 func _update_fade_buffer(fade: float, transition: Effect, buffer: RID) -> void:
-	if fade >= 1.0 or !transition:
+	if fade >= 1.0 or not transition:
 		return
 
 	var is_smooth: bool = (transition.keyframe_transitions.get("fade", {}) as Dictionary).get(0, 0) == 1
@@ -506,17 +506,17 @@ func _update_fade_buffer(fade: float, transition: Effect, buffer: RID) -> void:
 
 	var buffer_data: PackedByteArray = PackedByteArray()
 	var err: int = buffer_data.resize(16)
-	if err != OK:
+	if err:
 		_error("Resizing 'fade_buffer_data' failed with '%s'!" % err)
 
 	buffer_data.encode_float(0, final_fade)
 	err = device.buffer_update(buffer, 0, 16, buffer_data)
-	if err != OK:
+	if err:
 		_error("Updating device 'fade_buffer' failed with '%s'!" % err)
 
 
 func _apply_transition(compute_list: int, transition: Effect, _progress: float, progress_buffer: RID) -> void:
-	if !transition.is_enabled or !effect_buffers.has(transition.get_instance_id()):
+	if not transition.is_enabled or not effect_buffers.has(transition.get_instance_id()):
 		return
 
 	var cache: EffectCache = _get_effect_pipeline(transition.shader_path, transition)

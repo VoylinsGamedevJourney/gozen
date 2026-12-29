@@ -33,8 +33,7 @@ func _ready() -> void:
 	time_label.text = tr("%s (Frame: %d)") % [
 			Format.time_str_from_frame(current_frame_nr, Project.data.framerate, false),
 			current_frame_nr]
-
-	delete_button.visible = !(not marker)
+	delete_button.visible = not(not marker) # To keep it simple XD
 
 
 func _input(event: InputEvent) -> void:

@@ -22,7 +22,7 @@ static func save_data(save_path: String, instance: RefCounted) -> int:
 		return ERR_FILE_CANT_OPEN
 
 	var data: Dictionary = get_data(instance)
-	if !file.store_string(var_to_str(data)) or file.get_error():
+	if not file.store_string(var_to_str(data)) or file.get_error():
 		_error("Something went wrong storing data to file '%s'!" % tmp_path)
 		return file.get_error()
 
@@ -45,7 +45,7 @@ static func save_data(save_path: String, instance: RefCounted) -> int:
 
 	# Rename to replace original data.
 	var rename_err: Error = DirAccess.rename_absolute(tmp_path, save_path)
-	if rename_err != OK:
+	if rename_err:
 		_error("Problem happened on renaming '%s' to '%s'!" % [tmp_path, save_path])
 		return rename_err
 	return OK
@@ -53,7 +53,7 @@ static func save_data(save_path: String, instance: RefCounted) -> int:
 
 static func load_data(a_path: String, instance: RefCounted) -> int:
 	var file: FileAccess
-	if !FileAccess.file_exists(a_path):
+	if not FileAccess.file_exists(a_path):
 		return ERR_FILE_NOT_FOUND
 
 	file = FileAccess.open(a_path, FileAccess.READ)

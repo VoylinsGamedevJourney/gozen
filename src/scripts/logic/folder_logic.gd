@@ -12,7 +12,7 @@ var folders: Array[String]
 #--- Handling ---
 
 func add(folder: String) -> void:
-	if !folders.has(folder):
+	if not folders.has(folder):
 		UndoManager.create_action("Add folder")
 		UndoManager.add_do(_add.bind(folder))
 		UndoManager.add_undo(_delete.bind(folder))

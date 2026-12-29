@@ -113,7 +113,7 @@ func get_user_profiles_path() -> String:
 
 func _set_recent_projects() -> void:
 	_recent_projects_data.clear()
-	if !FileAccess.file_exists(Project.RECENT_PROJECTS_FILE):
+	if not FileAccess.file_exists(Project.RECENT_PROJECTS_FILE):
 		return
 
 	var file: FileAccess = FileAccess.open(Project.RECENT_PROJECTS_FILE, FileAccess.READ)
@@ -122,8 +122,8 @@ func _set_recent_projects() -> void:
 	var original_index: int = 0
 
 	while !file.eof_reached():
-		if path.contains(Project.EXTENSION) and !new_paths.has(path):
-			if !FileAccess.file_exists(path):
+		if path.contains(Project.EXTENSION) and not new_paths.has(path):
+			if not FileAccess.file_exists(path):
 				# We still add non-found projects in case people have projects
 				# saved on removable disks. This way when they connect their
 				# disk, they can easily find the project in recent projects.
@@ -145,7 +145,7 @@ func _set_recent_projects() -> void:
 	file.close()
 	file = FileAccess.open(Project.RECENT_PROJECTS_FILE, FileAccess.WRITE)
 	for new_path: String in new_paths:
-		if !file.store_line(new_path) or file.get_error():
+		if not file.store_line(new_path) or file.get_error():
 			_error("Error storing line for recent_projects!\n", get_stack())
 	file.close()
 	_build_recent_projects_ui()
@@ -311,7 +311,7 @@ func _set_new_project_defaults() -> void:
 	var profile_files: PackedStringArray = DirAccess.get_files_at(DEFAULT_PROFILES_PATH)
 	for profile_path: String in profile_files:
 		profile_path = profile_path.trim_suffix(".remap")
-		if !profile_path.ends_with(".tres") and !profile_path.ends_with(".res"): continue
+		if not profile_path.ends_with(".tres") and not profile_path.ends_with(".res"): continue
 
 		var project_profile: ProjectProfile = load(DEFAULT_PROFILES_PATH.path_join(profile_path))
 		if not project_profile: continue
@@ -329,7 +329,7 @@ func _set_new_project_defaults() -> void:
 		var user_profile_files: PackedStringArray = DirAccess.get_files_at(get_user_profiles_path())
 		for profile_path: String in user_profile_files:
 			profile_path = profile_path.trim_suffix(".remap")
-			if !profile_path.ends_with(".tres") and !profile_path.ends_with(".res"): continue
+			if not profile_path.ends_with(".tres") and not profile_path.ends_with(".res"): continue
 
 			var project_profile: ProjectProfile = load(get_user_profiles_path().path_join(profile_path))
 			if not project_profile: continue
@@ -404,7 +404,7 @@ func open_project(path: String) -> void:
 
 func _on_create_new_project_button_pressed() -> void:
 	var path: String = project_path_line_edit.text
-	if !path.is_empty():
+	if not path.is_empty():
 		if path.ends_with("/") or path.ends_with("\\"):
 			path = path.path_join("project" + Project.EXTENSION)
 		elif path.get_extension().to_lower() != Project.EXTENSION.replace('.', ''):

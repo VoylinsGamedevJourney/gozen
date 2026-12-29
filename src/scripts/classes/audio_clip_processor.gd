@@ -26,7 +26,7 @@ static func has_processor(effects: Array[Effect]) -> bool:
 ## Whether the built-in Normalize effect requires a clip peak lookup.
 static func needs_peak(effects: Array[Effect]) -> bool:
 	for effect: Effect in effects:
-		if effect.is_enabled and effect.id == "normalize" and !effect.audio_processor:
+		if effect.is_enabled and effect.id == "normalize" and not effect.audio_processor:
 			return true
 	return false
 
@@ -52,7 +52,7 @@ static func prepare_audio(clip: ClipData, info: Dictionary, framerate: float) ->
 
 	# Get full audio for clip.
 	var file_path: String = info.path as String
-	if file_path.is_empty() or !FileAccess.file_exists(file_path):
+	if file_path.is_empty() or not FileAccess.file_exists(file_path):
 		var silent_audio: PackedByteArray = []
 		if silent_audio.resize(expected_bytes):
 			push_error("Couldn't resize silent_audio array!")
@@ -67,7 +67,7 @@ static func prepare_audio(clip: ClipData, info: Dictionary, framerate: float) ->
 	# Apply static effects.
 	for effect: Effect in clip.effects.audio:
 		if not effect.is_enabled: continue
-		if effect.id == "pitch" and !effect.audio_processor and not effect.params.is_empty():
+		if effect.id == "pitch" and not effect.audio_processor and not effect.params.is_empty():
 			var pitch_scale: float = effect.get_value(effect.params[0], 0)
 			if not is_equal_approx(pitch_scale, 1.0):
 				audio_data = Audio.apply_pitch(audio_data, pitch_scale)

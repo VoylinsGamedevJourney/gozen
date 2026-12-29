@@ -25,7 +25,7 @@ func _run() -> void:
 	var pot_path: String = TRANSLATIONS_DIR.path_join(POT_FILENAME)
 	var localization_node: Node = EditorInterface.get_base_control().find_child(
 			"*Localization*", true, false)
-	if !localization_node:
+	if not localization_node:
 		return _error("Could not find LocalizationEditor node in editor tree!")
 	for child: Node in localization_node.find_children("*", "EditorFileDialog", true, false):
 		var dialog: EditorFileDialog = child as EditorFileDialog
@@ -33,7 +33,7 @@ func _run() -> void:
 			for filter_entry: String in dialog.filters:
 				if filter_entry.contains("pot"):
 					pot_dialog = dialog
-	if !pot_dialog:
+	if not pot_dialog:
 		return _error("Could not find POT save EditorFileDialog inside LocalizationEditor!")
 	_debug("Generating POT file at: ", pot_path)
 	pot_dialog.file_selected.emit(pot_path)
@@ -46,7 +46,7 @@ func _run() -> void:
 	dir.list_dir_begin()
 	var file_name: String = dir.get_next()
 	while file_name != "":
-		if !dir.current_is_dir() and file_name.get_extension() == "po":
+		if not dir.current_is_dir() and file_name.get_extension() == "po":
 			var po_path: String = base_dir.path_join(file_name)
 			var arguments: PackedStringArray = ["--update", "--backup=none", po_path, pot_path]
 			var output: PackedStringArray = []
@@ -63,14 +63,14 @@ func _run() -> void:
 
 func _scan_dir(path: String, result_array: PackedStringArray, extensions: PackedStringArray = EXTENSIONS_TO_SCAN) -> void:
 	var dir: DirAccess = DirAccess.open(path)
-	if !dir:
+	if not dir:
 		_debug("An error occurred when trying to access the path: " + path)
 		return
 	dir.list_dir_begin()
 	var file_name: String = dir.get_next()
 	while file_name != "":
 		if dir.current_is_dir():
-			if file_name not in IGNORE_FOLDERS and !file_name.begins_with("."):
+			if file_name not in IGNORE_FOLDERS and not file_name.begins_with("."):
 				_scan_dir(path.path_join(file_name), result_array, extensions)
 		else:
 			if file_name.get_extension() in extensions:
@@ -79,11 +79,11 @@ func _scan_dir(path: String, result_array: PackedStringArray, extensions: Packed
 
 
 func _append_extra_translations(pot_path: String) -> void:
-	if !FileAccess.file_exists(pot_path):
+	if not FileAccess.file_exists(pot_path):
 		return _error("Generated POT file not found at: ", pot_path)
 
 	var pot_read_file: FileAccess = FileAccess.open(pot_path, FileAccess.READ)
-	if !pot_read_file:
+	if not pot_read_file:
 		return _error("Could not read POT file at: ", pot_path)
 	var pot_content: String = pot_read_file.get_as_text()
 	pot_read_file.close()
@@ -118,7 +118,7 @@ func _append_extra_translations(pot_path: String) -> void:
 		separator = "\n"
 
 	var pot_write_file: FileAccess = FileAccess.open(pot_path, FileAccess.WRITE)
-	if !pot_write_file:
+	if not pot_write_file:
 		return _error("Could not write POT file at: ", pot_path)
 	pot_write_file.store_string(pot_content + separator + "\n\n".join(appended_blocks) + "\n")
 	pot_write_file.close()
@@ -162,7 +162,7 @@ func _collect_effect_strings(effect_resource: Effect, source_ref: String, is_tra
 func _collect_module_strings(module_resource: GoZenModule, source_ref: String, extra_entries: Dictionary[String, PackedStringArray]) -> void:
 	for module_effect: GoZenModuleEffect in module_resource.custom_effects:
 		if module_effect and module_effect.effect:
-			if !module_effect.effect.resource_path.is_empty():
+			if not module_effect.effect.resource_path.is_empty():
 				_collect_effect_strings(
 						module_effect.effect, module_effect.effect.resource_path, false, extra_entries)
 			else:
@@ -170,7 +170,7 @@ func _collect_module_strings(module_resource: GoZenModule, source_ref: String, e
 
 	for module_transition: GoZenModuleTransition in module_resource.custom_transitions:
 		if module_transition and module_transition.transition:
-			if !module_transition.transition.resource_path.is_empty():
+			if not module_transition.transition.resource_path.is_empty():
 				_collect_effect_strings(
 						module_transition.transition, module_transition.transition.resource_path, true, extra_entries)
 			else:
@@ -179,7 +179,7 @@ func _collect_module_strings(module_resource: GoZenModule, source_ref: String, e
 		return
 
 	var folder_name: String = source_ref.get_base_dir().get_file()
-	var display_name: String = module_resource.name if !module_resource.name.is_empty() else folder_name
+	var display_name: String = module_resource.name if not module_resource.name.is_empty() else folder_name
 	if display_name.begins_with("Core "):
 		display_name = display_name.trim_prefix("Core ")
 	elif display_name.ends_with(" Core"):
@@ -199,7 +199,7 @@ func _collect_module_strings(module_resource: GoZenModule, source_ref: String, e
 func _collect_shortcut_strings(extra_entries: Dictionary[String, PackedStringArray]) -> void:
 	for property_info: Dictionary in ProjectSettings.get_property_list():
 		var property_name: String = str(property_info.get("name", ""))
-		if !property_name.begins_with("input/"):
+		if not property_name.begins_with("input/"):
 			continue
 		var action_name: String = property_name.trim_prefix("input/")
 		if action_name.begins_with("ui_") or action_name.begins_with("_"):
@@ -208,10 +208,10 @@ func _collect_shortcut_strings(extra_entries: Dictionary[String, PackedStringArr
 
 
 func _add_extra_entry(extra_entries: Dictionary[String, PackedStringArray], text: String, source_ref: String) -> void:
-	if !text.is_empty():
-		if !extra_entries.has(text):
+	if not text.is_empty():
+		if not extra_entries.has(text):
 			extra_entries[text] = PackedStringArray([source_ref])
-		elif !extra_entries[text].has(source_ref):
+		elif not extra_entries[text].has(source_ref):
 			extra_entries[text].append(source_ref)
 
 
@@ -265,7 +265,7 @@ func _escape_po_string(plain_text: String) -> String:
 
 
 func _format_pot_msgid(msgid_text: String) -> String:
-	if !msgid_text.contains("\n"):
+	if not msgid_text.contains("\n"):
 		return "msgid \"%s\"" % _escape_po_string(msgid_text)
 
 	var lines: PackedStringArray = msgid_text.split("\n")

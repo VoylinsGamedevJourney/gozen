@@ -50,7 +50,7 @@ func _input(event: InputEvent) -> void:
 
 
 func _on_check_box_toggled(toggled_on: bool) -> void:
-	install_button.disabled = !toggled_on
+	install_button.disabled = not toggled_on
 
 
 func _on_install_anyway_button_pressed() -> void:

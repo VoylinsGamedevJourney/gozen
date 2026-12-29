@@ -2,6 +2,8 @@ class_name EffectParamUI
 extends RefCounted
 
 
+const KeyframeCurveEditorScene: PackedScene = preload("uid://382hvgtsxaul")
+
 const MIN_VALUE: float = -100000.0
 const MAX_VALUE: float = 100000.0
 const SIZE_HEADER_ICON: Vector2 = Vector2(16, 16)
@@ -77,7 +79,7 @@ func create_param_control(param: EffectParam, update_call: Callable, effect_ui: 
 		push_error(Format.ERROR % ["EffectParamUI", "Value is null! %s" % param])
 		value = 0
 
-	if effect_ui and effect_ui.custom_ui != null:
+	if effect_ui and effect_ui.custom_ui:
 		var custom_node: Control = effect_ui.custom_ui.instantiate() as Control
 		if custom_node.has_method("setup"):
 			custom_node.call("setup", param, update_call, value)
@@ -191,6 +193,13 @@ func create_keyframe_track_row(effect: Effect, is_visual: bool, relative_frame_n
 	return track_hbox
 
 
+func create_keyframe_curve_editor(effect: Effect, is_visual: bool) -> Control:
+	var curve_editor: KeyframeCurveEditor = KeyframeCurveEditorScene.instantiate() as KeyframeCurveEditor
+	curve_editor.name = "KeyframeCurveEditor"
+	curve_editor.setup(effect, active_clip, is_visual, self)
+	return curve_editor
+
+
 func update_ui_values_for_container(effect: Effect, content_vbox: VBoxContainer, frame_nr: int) -> void:
 	var container: FoldableContainer = content_vbox.get_parent() as FoldableContainer
 	_update_keyframe_all_button(effect, container, frame_nr)
@@ -205,7 +214,7 @@ func update_ui_values_for_container(effect: Effect, content_vbox: VBoxContainer,
 	for param: EffectParam in effect.params:
 		var param_id: String = param.id
 		var param_hbox: HBoxContainer = content_vbox.get_node_or_null("HBOX_" + param_id) as HBoxContainer
-		if !param_hbox:
+		if not param_hbox:
 			continue
 
 		if effect.id == "color":
@@ -233,7 +242,6 @@ func update_ui_values_for_container(effect: Effect, content_vbox: VBoxContainer,
 					var default_transition: int = Settings.get_default_keyframe_type()
 					keyframe_button.texture_normal = load(_get_keyframe_icon_path(false, default_transition == 1)) as Texture2D
 			keyframes_found = true
-
 	if keyframes_found and effect.display_default_keyframe_bar:
 		var track_hbox: HBoxContainer = content_vbox.get_node_or_null("TrackHBox") as HBoxContainer
 		if track_hbox:
@@ -242,6 +250,10 @@ func update_ui_values_for_container(effect: Effect, content_vbox: VBoxContainer,
 			track.current_relative_frame = frame_nr
 			track.clip_duration = active_clip.duration
 			track.queue_redraw()
+
+		var curve_editor: KeyframeCurveEditor = content_vbox.get_node_or_null("KeyframeCurveEditor") as KeyframeCurveEditor
+		if curve_editor:
+			curve_editor.update_playhead(frame_nr, active_clip.duration)
 
 
 func set_param_settings_value(param_settings: Control, value: Variant) -> void:
@@ -311,7 +323,7 @@ func on_keyframe_all_pressed(effect: Effect, is_visual: bool) -> void:
 
 	var index: int = get_effect_index(active_clip, effect, is_visual)
 	for param: EffectParam in effect.params:
-		if !param.keyframeable or (is_solid_color and param.id in ["color_2", "pos_1", "pos_2"]):
+		if not param.keyframeable or (is_solid_color and param.id in ["color_2", "pos_1", "pos_2"]):
 			continue
 
 		var param_id: String = param.id
@@ -554,7 +566,7 @@ func _create_vector_spinbox(min_val: float, max_val: float, step_val: float, all
 
 func _update_keyframe_all_button(effect: Effect, container: FoldableContainer, frame_nr: int) -> void:
 	var keyframe_all_button: TextureButton = container.find_child("KeyframeAllButton", true, false) as TextureButton
-	if !keyframe_all_button:
+	if not keyframe_all_button:
 		return
 
 	var is_solid_color: bool = false
@@ -572,7 +584,7 @@ func _update_keyframe_all_button(effect: Effect, container: FoldableContainer, f
 		if param.keyframeable:
 			has_keyframeable = true
 			var effect_keyframes: Dictionary = effect.keyframes.get(param.id, {}) as Dictionary
-			if !effect_keyframes.has(frame_nr):
+			if not effect_keyframes.has(frame_nr):
 				all_keyframed = false
 			else:
 				var transition_type: int = (effect.keyframe_transitions.get(param.id, {}) as Dictionary).get(frame_nr, 0)
@@ -667,7 +679,7 @@ func _jump_next_keyframe(effect: Effect, param_id: String) -> void:
 
 
 func _jump_prev_keyframe_all(effect: Effect) -> void:
-	if !active_clip:
+	if not active_clip:
 		return
 	var relative_frame: int = clampi(EditorCore.visual_frame_nr - active_clip.start, 0, maxi(0, active_clip.duration - 1))
 	var target: int = -1
@@ -684,7 +696,7 @@ func _jump_prev_keyframe_all(effect: Effect) -> void:
 
 
 func _jump_next_keyframe_all(effect: Effect) -> void:
-	if !active_clip:
+	if not active_clip:
 		return
 	var relative_frame: int = clampi(EditorCore.visual_frame_nr - active_clip.start, 0, maxi(0, active_clip.duration - 1))
 	var target: int = -1
@@ -756,7 +768,7 @@ static func attach_spinbox_wheel_handler(spinbox: SpinBox) -> void:
 	var scroll_handler: Callable = func(event: InputEvent) -> void:
 			if event is InputEventMouseButton:
 				var mouse_event: InputEventMouseButton = event as InputEventMouseButton
-				if !mouse_event.pressed:
+				if not mouse_event.pressed:
 					return
 				if mouse_event.button_index == MOUSE_BUTTON_WHEEL_UP:
 					spinbox.value += spinbox.step
@@ -787,7 +799,7 @@ static func get_param_by_id(effect: Effect, param_id: String) -> EffectParam:
 
 
 static func get_effect_index(clip: ClipData, effect: Effect, is_visual: bool) -> int:
-	if !clip:
+	if not clip:
 		return -1
 	if is_visual:
 		if clip.effects.color_effect == effect:

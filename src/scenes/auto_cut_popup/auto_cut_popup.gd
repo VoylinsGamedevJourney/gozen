@@ -55,7 +55,7 @@ func _input(event: InputEvent) -> void:
 			_on_cancel_pressed()
 			get_viewport().set_input_as_handled()
 		elif event.is_action_pressed("timeline_play_pause"):
-			if !audio_player.playing:
+			if not audio_player.playing:
 				_start_playback(wave_preview.get("playback_position") as float)
 			else:
 				_stop_playback()
@@ -226,13 +226,13 @@ func _on_audio_wave_modifier_spin_box_value_changed(value: float) -> void:
 
 
 func _on_settings_changed(_value: float) -> void:
-	if !_is_loading_preset:
+	if not _is_loading_preset:
 		_mark_preset_modified()
 		_calculate_silences()
 
 
 func _on_toggle_setting_changed(_toggled_on: bool) -> void:
-	if !_is_loading_preset:
+	if not _is_loading_preset:
 		_mark_preset_modified()
 
 
@@ -248,7 +248,7 @@ func _load_presets() -> void:
 
 	var user_presets_path: String = get_user_presets_path()
 	if not DirAccess.dir_exists_absolute(user_presets_path):
-		if DirAccess.make_dir_recursive_absolute(user_presets_path) != OK:
+		if DirAccess.make_dir_recursive_absolute(user_presets_path):
 			_error("Couldn't create presets directory at '%s'!" % user_presets_path)
 			return
 
@@ -378,7 +378,7 @@ func _save_custom_preset(preset_name: String) -> void:
 
 	var user_presets_path: String = get_user_presets_path()
 	if not DirAccess.dir_exists_absolute(user_presets_path):
-		if DirAccess.make_dir_recursive_absolute(user_presets_path) != OK:
+		if DirAccess.make_dir_recursive_absolute(user_presets_path):
 			_error("Couldn't create presets directory at '%s'!" % user_presets_path)
 			return
 
@@ -417,7 +417,7 @@ func _on_preset_delete_button_pressed() -> void:
 
 	var preset_path: String = str(preset_option_button.get_item_metadata(selected_index))
 	if not preset_path.is_empty() and FileAccess.file_exists(preset_path):
-		if DirAccess.remove_absolute(preset_path) != OK:
+		if DirAccess.remove_absolute(preset_path):
 			_error("Couldn't delete preset at '%s'!" % preset_path)
 	_load_presets()
 	preset_option_button.select(0)

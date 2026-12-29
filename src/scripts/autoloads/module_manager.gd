@@ -37,7 +37,7 @@ func get_modules_global_path() -> String:
 
 
 func _enter_tree() -> void:
-	if !DirAccess.dir_exists_absolute(get_modules_global_path()):
+	if not DirAccess.dir_exists_absolute(get_modules_global_path()):
 		if DirAccess.make_dir_absolute(get_modules_global_path()) not in [ERR_ALREADY_EXISTS, OK]:
 			_error("'%s' could not be created!" % get_modules_global_path())
 	_load_config()
@@ -85,7 +85,7 @@ func _save_config() -> void:
 	var file: FileAccess = FileAccess.open(get_config_file(), FileAccess.WRITE)
 	if file == null:
 		return _error("Couldn't open config file for writing at '%s'!" % get_config_file())
-	if !file.store_string(JSON.stringify(loaded_modules, "\t")) or file.get_error():
+	if not file.store_string(JSON.stringify(loaded_modules, "\t")) or file.get_error():
 		_error("Couldn't store string to config file!")
 	file.close()
 
@@ -112,22 +112,22 @@ func _save_trusted_scenes() -> void:
 func _apply_modules() -> void:
 	var is_safe_mode: bool = OS.get_cmdline_args().has("--safe-mode")
 	var pending_filenames: Dictionary[String, bool] = {}
-	if !OS.has_feature("lite") and !is_safe_mode:
+	if not OS.has_feature("lite") and not is_safe_mode:
 		var startup_config_changed: bool = false
 		for filename: String in loaded_modules.keys():
 			var dict: Dictionary = loaded_modules[filename]
 			if dict.get("enabled", false):
 				var path: String = get_modules_global_path().path_join(filename)
-				if !FileAccess.file_exists(path):
+				if not FileAccess.file_exists(path):
 					continue
 
 				var current_md5: String = FileAccess.get_md5(path)
 				var saved_md5: String = str(dict.get("md5", ""))
 				var is_security_accepted: bool = dict.get("security_accepted", false) as bool
 
-				if !is_security_accepted or (!current_md5.is_empty() and saved_md5 != current_md5):
+				if not is_security_accepted or (!current_md5.is_empty() and saved_md5 != current_md5):
 					var security_issues: PackedStringArray = PCKChecker.submit(path)
-					if !security_issues.is_empty():
+					if not security_issues.is_empty():
 						pending_filenames[filename] = true
 						_startup_security_queue.append({
 								"filename": filename,
@@ -135,14 +135,14 @@ func _apply_modules() -> void:
 								"issues": security_issues })
 						continue
 					dict["security_accepted"] = true
-					if !current_md5.is_empty():
+					if not current_md5.is_empty():
 						dict["md5"] = current_md5
 					startup_config_changed = true
-				if !ProjectSettings.load_resource_pack(path):
+				if not ProjectSettings.load_resource_pack(path):
 					_error("Couldn't load resource at '%s'!" % path)
 		if startup_config_changed:
 			_save_config()
-	if !DirAccess.dir_exists_absolute(PATH_MODULES_LOCAL):
+	if not DirAccess.dir_exists_absolute(PATH_MODULES_LOCAL):
 		return
 	for module_dir: String in DirAccess.get_directories_at(PATH_MODULES_LOCAL):
 		if module_dir.begins_with("."):
@@ -158,14 +158,14 @@ func _apply_modules() -> void:
 			var module_resource: Resource = load(module_tres)
 			if module_resource is GoZenModule:
 				loaded_gozen_modules.append(module_resource)
-	if !OS.has_feature("lite") and !is_safe_mode:
+	if not OS.has_feature("lite") and not is_safe_mode:
 		var config_changed: bool = false
 		for filename: String in loaded_modules.keys():
 			if pending_filenames.has(filename):
 				continue
 
 			var module_config: Dictionary = loaded_modules[filename]
-			if !module_config.get("enabled", false):
+			if not module_config.get("enabled", false):
 				continue
 
 			var saved_module_dir: String = str(module_config.get("module_dir", ""))
@@ -208,12 +208,12 @@ func process_startup_security_prompts() -> void:
 
 
 func _activate_accepted_startup_module(filename: String, module_path: String) -> void:
-	if !_is_uncompressed_pck(module_path):
+	if not _is_uncompressed_pck(module_path):
 		return
 
 	var expected_module_dir: String = str((loaded_modules.get(filename, {}) as Dictionary).get("module_dir", filename.get_basename()))
 	var load_result: Dictionary = _load_and_register_module(module_path, expected_module_dir)
-	if !(load_result.get("loaded", false) as bool):
+	if not (load_result.get("loaded", false) as bool):
 		return
 
 	if loaded_modules.has(filename):
@@ -236,9 +236,9 @@ func show_security_popup(module_display_name: String, issues: PackedStringArray,
 			"on_confirmed": on_confirmed,
 			"on_canceled": on_canceled,
 			"is_already_used": is_already_used })
-	if !PopupManager._open_popups.has(PopupManager.MODULE_SECURITY):
+	if not PopupManager._open_popups.has(PopupManager.MODULE_SECURITY):
 		_is_security_popup_active = false
-	if !_is_security_popup_active:
+	if not _is_security_popup_active:
 		_open_next_security_popup()
 
 
@@ -271,30 +271,30 @@ func _open_next_security_popup() -> void:
 func install_module(path: String, from_update: bool = false, bypass_security: bool = false, target_filename_override: String = "", extra_metadata: Dictionary = {}) -> bool:
 	_debug("Installing from", path)
 	var source_path: String = ProjectSettings.globalize_path(path)
-	if !_is_uncompressed_pck(source_path):
+	if not _is_uncompressed_pck(source_path):
 		_error("File '%s' is compressed or not a valid PCK package!" % source_path)
 		return false
 
-	if !bypass_security:
+	if not bypass_security:
 		var security_issues: PackedStringArray = PCKChecker.submit(source_path)
-		if !security_issues.is_empty():
+		if not security_issues.is_empty():
 			show_security_popup(
 					source_path.get_file(),
 					security_issues,
 					func() -> void:
 						install_module(path, from_update, true, target_filename_override, extra_metadata))
 			return false
-	var filename: String = target_filename_override if !target_filename_override.is_empty() else source_path.get_file()
+	var filename: String = target_filename_override if not target_filename_override.is_empty() else source_path.get_file()
 	var target_path: String = get_modules_global_path().path_join(filename)
 	var err: int = DirAccess.copy_absolute(source_path, target_path)
-	if err != OK:
+	if err:
 		_error("Failed to copy module to: ", target_path)
 		return false
 
 	var module_md5: String = FileAccess.get_md5(target_path)
 	var expected_dir: String = str((loaded_modules.get(filename, {}) as Dictionary).get("module_dir", filename.get_basename()))
 	var load_result: Dictionary = _load_and_register_module(target_path, expected_dir)
-	if !(load_result.get("loaded", false) as bool):
+	if not (load_result.get("loaded", false) as bool):
 		_error("Module '%s' could not be loaded cleanly. Ensure it was packed with imported assets." % filename)
 		if FileAccess.file_exists(target_path):
 			DirAccess.remove_absolute(target_path)
@@ -314,7 +314,7 @@ func install_module(path: String, from_update: bool = false, bypass_security: bo
 	loaded_modules[filename] = module_entry
 	_save_config()
 	modules_updated.emit()
-	if !from_update:
+	if not from_update:
 		NotificationManager.info(tr("Module installed. A restart might be required to apply all extensions."))
 	return true
 
@@ -330,13 +330,13 @@ func _load_and_register_module(pack_path: String, expected_dir: String) -> Dicti
 	if DirAccess.dir_exists_absolute(PATH_MODULES_LOCAL):
 		existing_dirs.assign(DirAccess.get_directories_at(PATH_MODULES_LOCAL))
 
-	if !ProjectSettings.load_resource_pack(pack_path):
+	if not ProjectSettings.load_resource_pack(pack_path):
 		_error("Failed to load resource pack at '%s'!" % pack_path)
 		return result
 
 	var dirs_to_check: Array[String] = []
 	for module_dir: String in DirAccess.get_directories_at(PATH_MODULES_LOCAL):
-		if !module_dir.begins_with("."):
+		if not module_dir.begins_with("."):
 			if module_dir not in existing_dirs or module_dir == expected_dir:
 				dirs_to_check.append(module_dir)
 
@@ -384,7 +384,7 @@ func _load_and_register_module(pack_path: String, expected_dir: String) -> Dicti
 						_register_transition(module_transition)
 
 				for module_panel: GoZenModulePanel in module.custom_panels:
-					if !module_panel or !module_panel.scene: continue
+					if not module_panel or not module_panel.scene: continue
 					var panel: Node = module_panel.scene.instantiate()
 					if panel is Control:
 						WorkspaceManager.register_panel(panel.name, panel as Control)
@@ -395,7 +395,7 @@ func _load_and_register_module(pack_path: String, expected_dir: String) -> Dicti
 #--- Delete logic ---
 
 func delete_module(filename: String, unsubscribe_workshop: bool = true) -> void:
-	if !loaded_modules.has(filename):
+	if not loaded_modules.has(filename):
 		return
 
 	var removed_entry: Dictionary = loaded_modules[filename] as Dictionary
@@ -408,7 +408,7 @@ func delete_module(filename: String, unsubscribe_workshop: bool = true) -> void:
 	var target_path: String = get_modules_global_path().path_join(filename)
 	loaded_modules.erase(filename)
 
-	if FileAccess.file_exists(target_path) and DirAccess.remove_absolute(target_path) != OK:
+	if FileAccess.file_exists(target_path) and DirAccess.remove_absolute(target_path):
 		_error("Can't remove dir '%s'!" % target_path)
 	_save_config()
 
@@ -451,7 +451,7 @@ func _delete_custom_theme(module_theme: GoZenModuleTheme) -> void:
 
 func _delete_effect(module_effect: GoZenModuleEffect) -> void:
 	var effect: Effect = module_effect.effect
-	if !effect.shader_path.is_empty():
+	if not effect.shader_path.is_empty():
 		EffectsHandler.visual_effects.erase(effect.nickname)
 		EffectsHandler.visual_effect_instances.erase(effect.id)
 		EffectsHandler.shader_cache.erase(effect.shader_path)
@@ -478,18 +478,18 @@ func set_module_enabled(filename: String, enabled: bool) -> void:
 #--- Auto-module updating ---
 
 func _check_module_updates() -> void:
-	if OS.has_feature("lite") or OS.get_cmdline_args().has("--safe-mode") or !is_node_ready() or !Settings.get_auto_update_modules():
+	if OS.has_feature("lite") or OS.get_cmdline_args().has("--safe-mode") or not is_node_ready() or not Settings.get_auto_update_modules():
 		return
 	if PopupManager._open_popups.has(PopupManager.MODULE_SECURITY):
 		return
 
 	for filename: String in loaded_modules.keys():
 		var module_config: Dictionary = loaded_modules[filename]
-		if !module_config.get("enabled", false):
+		if not module_config.get("enabled", false):
 			continue
 
 		var source_path: String = str(module_config.get("source_path", ""))
-		if source_path.is_empty() or !_is_uncompressed_pck(source_path):
+		if source_path.is_empty() or not _is_uncompressed_pck(source_path):
 			continue
 
 		var new_md5: String = FileAccess.get_md5(source_path)
@@ -514,14 +514,14 @@ func _check_module_updates() -> void:
 func _apply_module_update(filename: String, module_config: Dictionary, source_path: String, new_md5: String) -> void:
 	var base_filename: String = filename.get_basename()
 	var saved_module_dir: String = str(module_config.get("module_dir", ""))
-	var module_tres_path: String = PATH_MODULES_LOCAL.path_join(saved_module_dir if !saved_module_dir.is_empty() else base_filename).path_join("module.tres")
+	var module_tres_path: String = PATH_MODULES_LOCAL.path_join(saved_module_dir if not saved_module_dir.is_empty() else base_filename).path_join("module.tres")
 	for module: GoZenModule in loaded_gozen_modules:
 		var module_dir: String = module.resource_path.get_base_dir().get_file()
 		var module_name_normalized: String = module.name.to_lower().replace(" ", "_")
 		if (!saved_module_dir.is_empty() and module_dir == saved_module_dir) or module_dir == base_filename or module_name_normalized == base_filename:
 			module_tres_path = module.resource_path
 			break
-	if !ProjectSettings.load_resource_pack(source_path):
+	if not ProjectSettings.load_resource_pack(source_path):
 		return
 
 	var preserved_metadata: Dictionary = {}
@@ -536,11 +536,11 @@ func _apply_module_update(filename: String, module_config: Dictionary, source_pa
 		var old_version: String = str(module_config.get("version", "1.0"))
 		var new_version: String = candidate_module.get_version()
 		if _is_version_higher(new_version, old_version) and install_module(source_path, true, true, filename, preserved_metadata):
-			var display_name: String = candidate_module.name if !candidate_module.name.is_empty() else base_filename
+			var display_name: String = candidate_module.name if not candidate_module.name.is_empty() else base_filename
 			NotificationManager.info(tr("Updated module '%s' to v%s.") % [display_name, new_version])
 			updated = true
 
-	if !updated:
+	if not updated:
 		_declined_update_sums[new_md5] = true
 		var installed_path: String = get_modules_global_path().path_join(filename)
 		if FileAccess.file_exists(installed_path):
@@ -573,7 +573,7 @@ func _is_uncompressed_pck(file_path: String) -> bool:
 func register_panels() -> void:
 	for module: GoZenModule in loaded_gozen_modules:
 		for module_panel: GoZenModulePanel in module.custom_panels:
-			if !module_panel or !module_panel.scene: continue
+			if not module_panel or not module_panel.scene: continue
 			var panel: Node = module_panel.scene.instantiate()
 			if panel is Control:
 				WorkspaceManager.register_panel(panel.name, panel as Control)
@@ -592,8 +592,8 @@ func register_effects() -> void:
 func _register_effect(module_effect: GoZenModuleEffect) -> void:
 	var effect: Effect = module_effect.effect
 	# A custom PCM processor alone is enough to register an audio effect.
-	if !effect.audio_effect and !effect.audio_processor: # Visual.
-		if !EffectsHandler.visual_effect_instances.has(effect.id):
+	if not effect.audio_effect and not effect.audio_processor: # Visual.
+		if not EffectsHandler.visual_effect_instances.has(effect.id):
 			EffectsHandler.visual_effects[effect.nickname] = effect.id
 			EffectsHandler.visual_effect_instances[effect.id] = effect
 			if effect.shader_path.is_empty():
@@ -604,17 +604,17 @@ func _register_effect(module_effect: GoZenModuleEffect) -> void:
 					EffectsHandler.shader_cache[effect.shader_path] = loaded_shader as RDShaderFile
 				else:
 					_error("Failed to load shader '%s' for effect '%s'!" % [effect.shader_path, effect.id])
-	elif !EffectsHandler.audio_effect_instances.has(effect.id): # Audio
+	elif not EffectsHandler.audio_effect_instances.has(effect.id): # Audio
 		EffectsHandler.audio_effects[effect.nickname] = effect.id
 		EffectsHandler.audio_effect_instances[effect.id] = effect
 
 
 func _register_transition(module_transition: GoZenModuleTransition) -> void:
 	var transition: Effect = module_transition.transition
-	if !EffectsHandler.transition_instances.has(transition.id):
+	if not EffectsHandler.transition_instances.has(transition.id):
 		EffectsHandler.transitions[transition.nickname] = transition.id
 		EffectsHandler.transition_instances[transition.id] = transition
-		if !transition.shader_path.is_empty():
+		if not transition.shader_path.is_empty():
 			var loaded_shader: Resource = load(transition.shader_path)
 			if loaded_shader is RDShaderFile:
 				EffectsHandler.shader_cache[transition.shader_path] = loaded_shader as RDShaderFile
@@ -682,7 +682,7 @@ func clear_module_localization(module: GoZenModule) -> bool:
 
 func register_module_uids(dir_path: String) -> void:
 	var dir: DirAccess = DirAccess.open(dir_path)
-	if !dir: return # Should normally not happen
+	if not dir: return # Should normally not happen
 
 	dir.list_dir_begin()
 	var entry: String = dir.get_next()
@@ -733,7 +733,7 @@ func _register_uid(uid_text: String, resource_path: String) -> void:
 	if uid_text.begins_with("uid://"):
 		var uid_id: int = ResourceUID.text_to_id(uid_text)
 		if uid_id != ResourceUID.INVALID_ID:
-			if !ResourceUID.has_id(uid_id):
+			if not ResourceUID.has_id(uid_id):
 				ResourceUID.add_id(uid_id, resource_path)
 			elif ResourceUID.get_id_path(uid_id) != resource_path:
 				ResourceUID.set_id(uid_id, resource_path)
@@ -771,21 +771,21 @@ func is_steam_workshop_available() -> bool:
 
 
 func open_steam_workshop_overlay(workshop_url: String = URL.STEAM_WORKSHOP) -> bool:
-	if !is_steam_workshop_available():
+	if not is_steam_workshop_available():
 		return false
 	return _steam_workshop.call("open_workshop_overlay", workshop_url) as bool
 
 
 func _init_steam_workshop() -> void:
-	if !OS.has_feature("steam") or OS.has_feature("lite") or OS.get_cmdline_args().has("--safe-mode"):
+	if not OS.has_feature("steam") or OS.has_feature("lite") or OS.get_cmdline_args().has("--safe-mode"):
 		return
-	if !ClassDB.class_exists(&"SteamWorkshop"):
+	if not ClassDB.class_exists(&"SteamWorkshop"):
 		return
 
 	_steam_workshop = ClassDB.instantiate(&"SteamWorkshop") as RefCounted
 	if _steam_workshop == null:
 		return
-	if !(_steam_workshop.call("initialize", STEAM_APP_ID) as bool):
+	if not (_steam_workshop.call("initialize", STEAM_APP_ID) as bool):
 		_steam_workshop = null
 		return
 
@@ -797,7 +797,7 @@ func _init_steam_workshop() -> void:
 
 
 func _sync_workshop_modules(startup_mode: bool) -> void:
-	if !is_steam_workshop_available():
+	if not is_steam_workshop_available():
 		return
 
 	var subscribed_ids: PackedInt64Array = _steam_workshop.call("get_subscribed_items") as PackedInt64Array
@@ -811,7 +811,7 @@ func _sync_workshop_modules(startup_mode: bool) -> void:
 		if str(entry.get("source", "")) != "workshop":
 			continue
 		var tracked_id: int = entry.get("workshop_id", 0) as int
-		if !subscribed_lookup.has(tracked_id):
+		if not subscribed_lookup.has(tracked_id):
 			delete_module(filename, false)
 			config_changed = true
 
@@ -819,7 +819,7 @@ func _sync_workshop_modules(startup_mode: bool) -> void:
 		var item_info: Dictionary = _steam_workshop.call("get_item_info", workshop_id) as Dictionary
 		var needs_update: bool = item_info.get("needs_update", false) as bool
 		var is_installed: bool = item_info.get("installed", false) as bool
-		if needs_update or !is_installed:
+		if needs_update or not is_installed:
 			_steam_workshop.call("download_item", workshop_id, true)
 		if is_installed:
 			var item_folder: String = str(item_info.get("folder", ""))
@@ -833,7 +833,7 @@ func _sync_workshop_modules(startup_mode: bool) -> void:
 
 func _stage_or_install_workshop_item(workshop_id: int, item_folder: String, startup_mode: bool) -> bool:
 	var source_pck_path: String = _find_workshop_module_pck(item_folder)
-	if source_pck_path.is_empty() or !_is_uncompressed_pck(source_pck_path):
+	if source_pck_path.is_empty() or not _is_uncompressed_pck(source_pck_path):
 		return false
 
 	var workshop_filename: String = "workshop_%d.gzmodule" % workshop_id
@@ -846,10 +846,10 @@ func _stage_or_install_workshop_item(workshop_id: int, item_folder: String, star
 		if str(existing_entry.get("md5", "")) == source_md5 and FileAccess.file_exists(target_path):
 			return false
 
-	if !startup_mode:
+	if not startup_mode:
 		install_module(source_pck_path, false, false, workshop_filename, { "source": "workshop", "workshop_id": workshop_id })
 		return false
-	if DirAccess.copy_absolute(source_pck_path, target_path) != OK:
+	if DirAccess.copy_absolute(source_pck_path, target_path):
 		_error("Failed to copy Workshop module '%s' to '%s'!" % [source_pck_path, target_path])
 		return false
 	loaded_modules[workshop_filename] = {
@@ -866,14 +866,14 @@ func _stage_or_install_workshop_item(workshop_id: int, item_folder: String, star
 
 
 func _find_workshop_module_pck(item_folder: String) -> String:
-	if item_folder.is_empty() or !DirAccess.dir_exists_absolute(item_folder):
+	if item_folder.is_empty() or not DirAccess.dir_exists_absolute(item_folder):
 		return ""
 	var dir: DirAccess = DirAccess.open(item_folder)
 	if dir != null:
 		dir.list_dir_begin()
 		var entry_name: String = dir.get_next()
 		while !entry_name.is_empty():
-			if !dir.current_is_dir() and entry_name.to_lower().ends_with(".gzmodule"):
+			if not dir.current_is_dir() and entry_name.to_lower().ends_with(".gzmodule"):
 				dir.list_dir_end()
 				return item_folder.path_join(entry_name)
 			entry_name = dir.get_next()
@@ -894,7 +894,7 @@ func _on_workshop_item_unsubscribed(published_file_id: int) -> void:
 
 
 func _on_workshop_item_installed(published_file_id: int) -> void:
-	if !is_steam_workshop_available():
+	if not is_steam_workshop_available():
 		return
 	var item_info: Dictionary = _steam_workshop.call("get_item_info", published_file_id) as Dictionary
 	if item_info.get("installed", false) as bool:

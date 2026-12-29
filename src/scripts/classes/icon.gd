@@ -46,7 +46,7 @@ func _update_texture() -> void:
 	var temp_image: Image = Image.new()
 	var target_color: Color = BASE_SVG_COLOR
 
-	if svg_path.is_empty() or !FileAccess.file_exists(svg_path):
+	if svg_path.is_empty() or not FileAccess.file_exists(svg_path):
 		file = FileAccess.open(base_svg_path.trim_suffix(".remap"), FileAccess.READ)
 	else:
 		file = FileAccess.open(svg_path.trim_suffix(".remap"), FileAccess.READ)
@@ -56,16 +56,16 @@ func _update_texture() -> void:
 	svg_text = file.get_as_text()
 	file.close()
 
-	if !Engine.is_editor_hint(): # Due to loading stuff on startup.
+	if not Engine.is_editor_hint(): # Due to loading stuff on startup.
 		var current_theme: Theme = Settings.get_custom_theme()
 		if current_theme and current_theme.has_color("color", "icons"):
 			target_color = current_theme.get_color("color", "icons")
 
-	if !is_static and BASE_SVG_COLOR != target_color:
+	if not is_static and BASE_SVG_COLOR != target_color:
 		svg_text = svg_text.replace(BASE_SVG_COLOR.to_html(false), target_color.to_html(false))
 		svg_text = svg_text.replace(BASE_SVG_COLOR.to_html(false).to_upper(), target_color.to_html(false))
 
-	if temp_image.load_svg_from_string(svg_text) != OK:
+	if temp_image.load_svg_from_string(svg_text):
 		print_rich("[color=red][b]%s:[\b][color=grey] Couldn't load svg from string!" % self)
 
 	if get_width() == 0:

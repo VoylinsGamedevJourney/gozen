@@ -37,7 +37,7 @@ func _on_save_button_pressed() -> void:
 func _on_rename_file_line_edit_text_submitted(new_nickname: String) -> void:
 	# Only save if an actual new nickname got given.
 	var trimmed_nickname: String = new_nickname.strip_edges()
-	if !trimmed_nickname.is_empty():
+	if not trimmed_nickname.is_empty():
 		if confirm_callback.is_valid():
 			confirm_callback.call(trimmed_nickname)
 		elif file and file.nickname != trimmed_nickname:

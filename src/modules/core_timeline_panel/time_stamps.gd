@@ -247,7 +247,7 @@ func _draw() -> void:
 	var last_text_x: float = -999.0
 	for frame: int in range(start_frame, visible_end_nr, minor_step):
 		var x: float = frame * Timeline.zoom
-		if !Math.in_rangef(x, Timeline.scroll_x - 100, Timeline.scroll_x + size.x + 100, false):
+		if not Math.in_rangef(x, Timeline.scroll_x - 100, Timeline.scroll_x + size.x + 100, false):
 			continue
 
 		var is_major: int = frame % major_step == 0
@@ -276,7 +276,7 @@ func _draw() -> void:
 	for marker: MarkerData in MarkerLogic.markers:
 		var dragged_marker: MarkerData = MarkerLogic.dragged_marker
 		var is_being_dragged: bool = marker == dragged_marker
-		if !is_being_dragged and !Math.in_range(marker.frame_nr, visible_start_nr, visible_end_nr):
+		if not is_being_dragged and not Math.in_range(marker.frame_nr, visible_start_nr, visible_end_nr):
 			continue # Only visible markers and the one being dragged get drawn
 
 		var marker_text: String = marker.text
@@ -301,7 +301,7 @@ func _draw() -> void:
 		var bubble_text_pos: Vector2 = Vector2(pos_x + MARKER_PADDING, text_y_offset)
 		var bubble_text_color: Color = Color.WHITE if marker_color.get_luminance() < 0.5 else Color.BLACK
 
-		if !is_being_dragged:
+		if not is_being_dragged:
 			marker_rects[marker.frame_nr] = bubble_rect
 			marker_style_box.bg_color = marker_color * Color(1.0, 1.0, 1.0, 0.5)
 

@@ -43,8 +43,6 @@ func _ready() -> void:
 	elif OS.get_name() in ["Linux", "FreeBSD"]:
 		register_linux_file_icons()
 
-	InputManager.on_show_editor_workspace.connect(switch_workspace.bind(0))
-	InputManager.on_show_render_workspace.connect(switch_workspace.bind(1))
 	InputManager.on_switch_workspace.connect(switch_workspace_quick)
 	WorkspaceManager.workspace_added.connect(_on_workspace_added)
 	Settings.on_show_menu_bar_changed.connect(func(value: bool) -> void: menu_bar.visible = value)
@@ -160,9 +158,9 @@ func _ready() -> void:
 		WorkspaceManager.reset_workspaces()
 		_rebuild_workspace_tabs()
 
-	if !open_project_path.is_empty():
+	if not open_project_path.is_empty():
 		await Project.open(open_project_path)
-	elif !open_media_path.is_empty():
+	elif not open_media_path.is_empty():
 		_open_media_path(open_media_path)
 	elif create_new_horizontal:
 		var request: RequestProjectNew = RequestProjectNew.new()
@@ -645,7 +643,7 @@ func _delete_workspace(workspace_name: String) -> void:
 	var path: String = WorkspaceManager.get_workspaces_dir().path_join(file_name)
 	if FileAccess.file_exists(path):
 		var err: Error = DirAccess.remove_absolute(path)
-		if err != OK:
+		if err:
 			_error("Failed to delete workspace file at '%s'!" % path)
 
 	var button_to_delete: Button = workspace_buttons[current_index]
@@ -666,7 +664,7 @@ func _delete_workspace(workspace_name: String) -> void:
 
 
 func switch_workspace(index: int) -> void:
-	if RenderManager.encoder == null or !RenderManager.encoder.is_open():
+	if RenderManager.encoder == null or not RenderManager.encoder.is_open():
 		if index >= 0 and index < workspace_buttons.size():
 			workspaces.current_tab = index
 			workspace_buttons[index].button_pressed = true
@@ -675,7 +673,7 @@ func switch_workspace(index: int) -> void:
 
 
 func switch_workspace_quick() -> void:
-	if RenderManager.encoder == null or !RenderManager.encoder.is_open():
+	if RenderManager.encoder == null or not RenderManager.encoder.is_open():
 		var next_index: int = 0
 		for i: int in workspace_buttons.size():
 			if workspace_buttons[i].button_pressed:

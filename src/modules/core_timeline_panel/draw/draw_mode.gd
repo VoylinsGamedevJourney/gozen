@@ -29,7 +29,7 @@ func _draw_split() -> void:
 	draw_line(Vector2(fade_pos, 0), Vector2(fade_pos, size.y), get_theme_color("split_fade", "Timeline"))
 
 	var target: ClipData = timeline_panel.call("_get_clip_on_mouse", mouse_pos)
-	if !target:
+	if not target:
 		return
 
 	var clips_to_split: Array[ClipData] = []
