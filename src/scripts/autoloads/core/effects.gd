@@ -19,6 +19,9 @@ var audio_effect_instances: Dictionary[String, Effect] = {} ## { effect_id: effe
 var transitions: Dictionary[String, String] = {} ## { effect_name: effect_id }
 var transition_instances: Dictionary[String, Effect] = {} ## { effect_id: effect_class }
 
+var copied_effect: Effect = null
+var copied_effect_is_visual: bool = true
+
 ## Exceptions can be a string or callable.
 ## TODO: We should add a way for modules to add data here on install/launch/...
 var param_exceptions: Dictionary[String, Dictionary] = {
@@ -307,7 +310,109 @@ func _add_effect(clip: ClipData, index: int, effect: Effect, is_visual: bool) ->
 	else:
 		clip.effects.audio.insert(index, effect as Effect)
 
+	Project.unsaved_changes = true
 	effect_added.emit(clip, index, is_visual)
+	effects_updated.emit()
+
+
+#---- Copy/paste/duplicate stuff ----
+
+func copy_effect(effect: Effect, is_visual: bool) -> void:
+	if effect:
+		copied_effect = effect.deep_copy()
+		copied_effect_is_visual = is_visual
+
+
+func paste_effect(clip: ClipData, insert_index: int, is_visual: bool) -> void:
+	if not copied_effect or copied_effect_is_visual != is_visual:
+		return
+	elif not clip or not Clips.has(clip.id):
+		return
+	elif is_visual and not (clip.type & Type.GROUP_VISUAL):
+		return
+	elif not is_visual and not (clip.type & Type.GROUP_AUDIO):
+		return
+
+	var effects_list: Array[Effect] = clip.effects.video if is_visual else clip.effects.audio
+	var target_index: int = clampi(insert_index, 0, effects_list.size())
+	var effect_copy: Effect = copied_effect.deep_copy()
+	effect_copy.set_default_keyframe()
+
+	UndoManager.create_action("Paste effect: %s" % effect_copy.nickname)
+	UndoManager.add_do(_add_effect.bind(clip, target_index, effect_copy, is_visual))
+	UndoManager.add_undo(_remove_effect.bind(clip, target_index, is_visual))
+	UndoManager.commit_action()
+
+
+func paste_effect_settings(clip: ClipData, index: int, is_visual: bool) -> void:
+	var target_effect: Effect = _get_effect(clip, index, is_visual)
+	if not target_effect or not copied_effect:
+		return
+	elif copied_effect_is_visual != is_visual or copied_effect.id != target_effect.id:
+		return
+
+	var old_state: Dictionary = _get_effect_settings_state(target_effect)
+	var new_state: Dictionary = _get_effect_settings_state(copied_effect)
+
+	UndoManager.create_action("Paste effect settings: %s" % target_effect.nickname)
+	UndoManager.add_do(_apply_effect_settings_state.bind(clip, index, is_visual, new_state))
+	UndoManager.add_undo(_apply_effect_settings_state.bind(clip, index, is_visual, old_state))
+	UndoManager.commit_action()
+
+
+func duplicate_effect(clip: ClipData, index: int, is_visual: bool) -> void:
+	var source_effect: Effect = _get_effect(clip, index, is_visual)
+	if source_effect:
+		var target_index: int = index + 1
+		var duplicated_effect: Effect = source_effect.deep_copy()
+		duplicated_effect.set_default_keyframe()
+
+		UndoManager.create_action("Duplicate effect: %s" % source_effect.nickname)
+		UndoManager.add_do(_add_effect.bind(clip, target_index, duplicated_effect, is_visual))
+		UndoManager.add_undo(_remove_effect.bind(clip, target_index, is_visual))
+		UndoManager.commit_action()
+
+
+func _get_effect_settings_state(effect: Effect) -> Dictionary:
+	var linked_params: Dictionary[String, bool] = {}
+	for param: EffectParam in effect.params:
+		if param.is_linkable:
+			linked_params[param.id] = param.is_linked
+	return {
+			"is_enabled": effect.is_enabled,
+			"use_curve_keyframes": effect.use_curve_keyframes,
+			"keyframes": Effect.duplicate_keyframes(effect.keyframes),
+			"keyframe_transitions": Effect.duplicate_keyframes(effect.keyframe_transitions),
+			"keyframe_handles": Effect.duplicate_keyframe_handles(effect.keyframe_handles),
+			"linked_params": linked_params}
+
+
+func _apply_effect_settings_state(clip: ClipData, index: int, is_visual: bool, state: Dictionary) -> void:
+	var effect: Effect = _get_effect(clip, index, is_visual)
+	if not effect:
+		return
+
+	effect.is_enabled = state.get("is_enabled", true) as bool
+	var should_use_curves: bool = state.get("use_curve_keyframes", false) as bool
+	if OS.has_feature("lite") or not effect.has_curve_params():
+		should_use_curves = false
+	effect.use_curve_keyframes = should_use_curves
+	effect.keyframes = Effect.duplicate_keyframes(state.get("keyframes", {}) as Dictionary)
+	effect.keyframe_transitions = Effect.duplicate_keyframes(state.get("keyframe_transitions", {}) as Dictionary)
+	effect.keyframe_handles = Effect.duplicate_keyframe_handles(state.get("keyframe_handles", {}) as Dictionary)
+
+	var linked_params: Dictionary = state.get("linked_params", {}) as Dictionary
+	for param: EffectParam in effect.params:
+		if param.is_linkable and linked_params.has(param.id):
+			param.is_linked = linked_params[param.id] as bool
+
+	effect.set_default_keyframe()
+	if effect.use_curve_keyframes:
+		for param: EffectParam in effect.params:
+			if Effect.is_curve_param(param):
+				effect.check_param_curve_handles(param)
+	effect._cache_dirty = true
+	Project.unsaved_changes = true
 	effects_updated.emit()
 
 
@@ -414,6 +519,7 @@ func _remove_effect(clip: ClipData, effect_index: int, is_visual: bool) -> void:
 	else:
 		clip.effects.audio.remove_at(effect_index)
 
+	Project.unsaved_changes = true
 	effect_removed.emit(clip, effect_index, is_visual)
 	effects_updated.emit()
 

@@ -676,27 +676,39 @@ func _open_effect_options_popup(effect: Effect, is_visual: bool, is_file_effect:
 		popup.set_item_disabled(advanced_index, not can_use_curves)
 
 	if not is_file_effect:
+		var can_paste_effect: bool = Effects.copied_effect != null and Effects.copied_effect_is_visual == is_visual
+		var can_paste_settings: bool = can_paste_effect and Effects.copied_effect.id == effect.id
+
 		popup.add_separator()
 		popup.add_item(tr("Copy effect"), EffectOptionAction.COPY_EFFECT)
-		popup.set_item_disabled(popup.get_item_index(EffectOptionAction.COPY_EFFECT), true)
 		popup.add_item(tr("Paste effect"), EffectOptionAction.PASTE_EFFECT)
-		popup.set_item_disabled(popup.get_item_index(EffectOptionAction.PASTE_EFFECT), true)
+		popup.set_item_disabled(popup.get_item_index(EffectOptionAction.PASTE_EFFECT), not can_paste_effect)
 		popup.add_item(tr("Paste settings"), EffectOptionAction.PASTE_SETTINGS)
-		popup.set_item_disabled(popup.get_item_index(EffectOptionAction.PASTE_SETTINGS), true)
+		popup.set_item_disabled(popup.get_item_index(EffectOptionAction.PASTE_SETTINGS), not can_paste_settings)
 		popup.add_item(tr("Duplicate effect"), EffectOptionAction.DUPLICATE_EFFECT)
-		popup.set_item_disabled(popup.get_item_index(EffectOptionAction.DUPLICATE_EFFECT), true)
 		popup.add_separator()
 		popup.add_icon_item(load(Library.ICON_REFRESH) as Texture2D, tr("Reset effect"), EffectOptionAction.RESET_EFFECT)
 
 	popup.id_pressed.connect(func(option_id: int) -> void:
 			if not active_clip or not Clips.has(active_clip.id):
 				return
-			if option_id == EffectOptionAction.ADVANCED_KEYFRAMING:
-				var effect_index: int = EffectParamUI.get_effect_index(active_clip, effect, is_visual)
-				Effects.toggle_curve_keyframes(active_clip, effect_index, is_visual)
-			elif option_id == EffectOptionAction.RESET_EFFECT:
-				_on_reset_effect(effect, is_visual))
-
+			var effect_index: int = EffectParamUI.get_effect_index(active_clip, effect, is_visual)
+			if effect_index == -1:
+				return
+			match option_id:
+				EffectOptionAction.ADVANCED_KEYFRAMING:
+					Effects.toggle_curve_keyframes(active_clip, effect_index, is_visual)
+				EffectOptionAction.COPY_EFFECT:
+					Effects.copy_effect(effect, is_visual)
+				EffectOptionAction.PASTE_EFFECT:
+					Effects.paste_effect(active_clip, effect_index + 1, is_visual)
+				EffectOptionAction.PASTE_SETTINGS:
+					Effects.paste_effect_settings(active_clip, effect_index, is_visual)
+				EffectOptionAction.DUPLICATE_EFFECT:
+					Effects.duplicate_effect(active_clip, effect_index, is_visual)
+				EffectOptionAction.RESET_EFFECT:
+					_on_reset_effect(effect, is_visual)
+			pass) # Godot complains too much -_-
 	popup.content_scale_factor = Settings.data.display_scale
 	get_tree().root.add_child(popup)
 	popup.reset_size()
@@ -765,12 +777,12 @@ func _update_ui_values_effect(effects: Array, index: int, frame_nr: int) -> void
 		return
 
 	var effect_container: FoldableContainer = container.get_child(child_index) as FoldableContainer
-	if not effect_container:
-		return
-
 	var content_vbox: VBoxContainer = effect_container.get_child(0) as VBoxContainer
 	if not effect.is_enabled:
 		effect_container.folded = true
+
+	var visible_button: TextureButton = effect_container.find_child("VisibleButton", true, false) as TextureButton
+	visible_button.texture_normal = load(Library.ICON_VISIBLE if effect.is_enabled else Library.ICON_INVISIBLE) as Texture2D
 
 	_sync_effect_keyframe_ui(effect, content_vbox, effects == active_clip.effects.video, frame_nr)
 	_param_ui.update_ui_values_for_container(effect, content_vbox, frame_nr)

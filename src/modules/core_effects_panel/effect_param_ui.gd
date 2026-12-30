@@ -227,6 +227,14 @@ func update_ui_values_for_container(effect: Effect, content_vbox: VBoxContainer,
 
 		var reset_button: TextureButton = param_hbox.get_child(0).get_child(1) as TextureButton
 		var param_settings: Control = param_hbox.get_node("PARAM_" + param_id) as Control
+		if param.is_linkable and param_settings.has_node("LinkButton"):
+			var link_button: TextureButton = param_settings.get_node("LinkButton") as TextureButton
+			var spinbox_x: SpinBox = param_settings.get_node("SpinBoxX") as SpinBox
+			var spinbox_y: SpinBox = param_settings.get_node("SpinBoxY") as SpinBox
+			link_button.set_pressed_no_signal(param.is_linked)
+			link_button.modulate = Color(1, 1, 1, 1) if param.is_linked else Color(1, 1, 1, 0.5)
+			spinbox_y.visible = not param.is_linked
+			spinbox_x.prefix = "" if param.is_linked else "X:" # NO_TRANSLATE
 		var value: Variant = effect.get_value(param, frame_nr)
 		set_param_settings_value(param_settings, value)
 		reset_button.visible = not is_same_value(value, param.default_value)
@@ -531,6 +539,7 @@ func _create_vector2_control(param: EffectParam, default_value: Variant, update_
 	if param.is_linkable:
 		var link_button: TextureButton = create_icon_button(
 				Library.ICON_LINK, tr("Link X and Y."), Vector2(14, 14))
+		link_button.name = "LinkButton"
 		link_button.toggle_mode = true
 		link_button.button_pressed = param.is_linked
 		link_button.modulate = Color(1, 1, 1, 1) if link_button.button_pressed else Color(1, 1, 1, 0.5)

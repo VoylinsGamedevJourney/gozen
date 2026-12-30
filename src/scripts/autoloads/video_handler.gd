@@ -8,6 +8,8 @@ const MAX_CONCURRENT_VIDEO_LOADS: int = 4
 
 
 var video_pools: Dictionary[int, Array] = {} ## { file_id: [Video] }
+var active_tasks: Dictionary[int, int] = {} ## { video_instance_id: task_id }
+
 
 var _mutex: Mutex = Mutex.new()
 var _video_load_queue: Array[FileData] = []
