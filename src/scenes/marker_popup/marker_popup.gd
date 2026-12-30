@@ -21,7 +21,7 @@ func _ready() -> void:
 
 	current_frame_nr = EditorCore.frame_nr
 	# Check if marker present, if yes, we edit.
-	var marker: MarkerData = MarkerLogic.get_marker(current_frame_nr)
+	var marker: MarkerData = Markers.get_marker(current_frame_nr)
 	if marker:
 		marker_line_edit.text = marker.text
 		last_type = marker.type
@@ -49,15 +49,15 @@ func _setup_type_option_button() -> void:
 
 func _on_create_marker_pressed() -> void:
 	var text: String = marker_line_edit.text.strip_edges()
-	var marker: MarkerData = MarkerLogic.get_marker(current_frame_nr)
+	var marker: MarkerData = Markers.get_marker(current_frame_nr)
 
 	if marker:
 		if text.is_empty(): # Delete if empty.
-			MarkerLogic.remove(current_frame_nr)
+			Markers.remove(current_frame_nr)
 		else:
-			MarkerLogic.update(current_frame_nr, text, last_type, marker)
+			Markers.update(current_frame_nr, text, last_type, marker)
 	else:
-		MarkerLogic.add(current_frame_nr, text, last_type)
+		Markers.add(current_frame_nr, text, last_type)
 	close_popup()
 
 
@@ -70,5 +70,5 @@ func _on_cancel_button_pressed() -> void:
 
 
 func _on_delete_marker_button_pressed() -> void:
-	MarkerLogic.remove(current_frame_nr)
+	Markers.remove(current_frame_nr)
 	close_popup()

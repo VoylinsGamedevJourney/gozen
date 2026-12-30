@@ -107,7 +107,7 @@ func _input_mouse_button(event: InputEventMouseButton) -> void:
 				_set_keyframe_raw(param_name, drag_start_val)
 			else:
 				_erase_keyframe_raw(param_name)
-			EffectsHandler.update_param(clip, effect_index, true, param_name, final_val, false)
+			Effects.update_param(clip, effect_index, true, param_name, final_val, false)
 		drag_mode = DragMode.NONE
 		drag_corner_index = -1
 		drag_has_moved = false
@@ -160,7 +160,7 @@ func _input_mouse_button_pressed_right(event: InputEventMouseButton) -> void:
 		var project_mouse: Vector2 = _control_to_project(event.position)
 		var new_pivot: Vector2 = project_mouse - current_position
 		var effect_index: int = clip.effects.video.find(effect)
-		EffectsHandler.update_param(clip, effect_index, true, "pivot", Vector2i(new_pivot), false)
+		Effects.update_param(clip, effect_index, true, "pivot", Vector2i(new_pivot), false)
 		current_control.queue_redraw()
 		current_control.accept_event()
 
@@ -175,7 +175,7 @@ func _input_mouse_button_pressed_wheel(event: InputEventMouseButton) -> void:
 	new_scale.y = maxf(0.01, new_scale.y) if new_scale.y >= 0 else minf(-0.01, new_scale.y)
 
 	var effect_index: int = clip.effects.video.find(effect)
-	EffectsHandler.update_param(clip, effect_index, true, "scale", new_scale, false)
+	Effects.update_param(clip, effect_index, true, "scale", new_scale, false)
 	current_control.queue_redraw()
 	current_control.accept_event()
 
@@ -251,14 +251,14 @@ func _set_keyframe_raw(param_id: String, value: Variant) -> void:
 
 	effect.keyframes[param_id][target_frame] = value
 	effect._cache_dirty = true
-	EffectsHandler.effects_updated.emit()
+	Effects.effects_updated.emit()
 
 
 func _erase_keyframe_raw(param_id: String) -> void:
 	if effect.keyframes.has(param_id):
 		(effect.keyframes[param_id] as Dictionary).erase(frame)
 		effect._cache_dirty = true
-		EffectsHandler.effects_updated.emit()
+		Effects.effects_updated.emit()
 
 
 func draw(control: Control) -> void:

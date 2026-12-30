@@ -280,7 +280,7 @@ func _apply_text_preset_from_path(path: String) -> void:
 		return
 	var new_effect: Effect = base_text_effect.deep_copy()
 	new_effect.deserialize(preset_data as Dictionary)
-	EffectsHandler._apply_param_exceptions(new_effect)
+	Effects._apply_param_exceptions(new_effect)
 	new_effect.set_default_keyframe()
 
 	var preserved_text_keyframes: Dictionary = (active_file.text_effect.keyframes.get("text_data", {}) as Dictionary).duplicate(true)
@@ -322,8 +322,8 @@ func _set_text_effect_keyframes(file: FileData, new_keyframes: Dictionary) -> vo
 	file.text_effect.keyframes = Effect.duplicate_keyframes(new_keyframes)
 	file.text_effect._cache_dirty = true
 	Project.unsaved_changes = true
-	ClipLogic.updated.emit()
-	EffectsHandler.effects_updated.emit()
+	Clips.updated.emit()
+	Effects.effects_updated.emit()
 
 
 func _build_transitions_section_preset_data() -> Variant:
@@ -352,14 +352,14 @@ func _build_transition_side_preset_data(is_left: bool) -> Variant:
 
 func _deserialize_transition_preset(transition_dict: Dictionary) -> Effect:
 	var transition_id: String = str(transition_dict.get("id", "fade"))
-	if not EffectsHandler.transition_instances.has(transition_id):
+	if not Effects.transition_instances.has(transition_id):
 		transition_id = "fade"
-	if not EffectsHandler.transition_instances.has(transition_id):
+	if not Effects.transition_instances.has(transition_id):
 		return null
-	var loaded_transition: Effect = EffectsHandler.transition_instances[transition_id].deep_copy()
+	var loaded_transition: Effect = Effects.transition_instances[transition_id].deep_copy()
 	if not transition_dict.is_empty():
 		loaded_transition.deserialize(transition_dict)
-	EffectsHandler._apply_param_exceptions(loaded_transition)
+	Effects._apply_param_exceptions(loaded_transition)
 	loaded_transition.set_default_keyframe()
 	return loaded_transition
 
@@ -533,15 +533,15 @@ func _set_clip_transitions_state(
 		fade_audio: Vector2i,
 		transition_left: Effect,
 		transition_right: Effect) -> void:
-	if not clip or not ClipLogic.has(clip.id):
+	if not clip or not Clips.has(clip.id):
 		return
 	clip.effects.fade_visual = fade_visual
 	clip.effects.fade_audio = fade_audio
-	ClipLogic._clamp_fades(clip)
+	Clips._clamp_fades(clip)
 	clip.effects.transition_left = transition_left.deep_copy() if transition_left else null
 	clip.effects.transition_right = transition_right.deep_copy() if transition_right else null
 	Project.unsaved_changes = true
-	EffectsHandler.effects_updated.emit()
+	Effects.effects_updated.emit()
 
 
 func _apply_preset(path: String, is_section: bool, is_visual: bool, effect: Effect) -> void:
@@ -561,14 +561,14 @@ func _apply_preset(path: String, is_section: bool, is_visual: bool, effect: Effe
 		for effect_value: Variant in (data as Array):
 			var effect_id: String = (effect_value as Dictionary).get("id", "")
 			var new_effect: Effect
-			if is_visual and EffectsHandler.visual_effect_instances.has(effect_id):
-				new_effect = EffectsHandler.visual_effect_instances[effect_id].deep_copy()
-			elif not is_visual and EffectsHandler.audio_effect_instances.has(effect_id):
-				new_effect = EffectsHandler.audio_effect_instances[effect_id].deep_copy()
+			if is_visual and Effects.visual_effect_instances.has(effect_id):
+				new_effect = Effects.visual_effect_instances[effect_id].deep_copy()
+			elif not is_visual and Effects.audio_effect_instances.has(effect_id):
+				new_effect = Effects.audio_effect_instances[effect_id].deep_copy()
 			else:
 				continue
 			new_effect.deserialize(effect_value as Dictionary)
-			EffectsHandler._apply_param_exceptions(new_effect)
+			Effects._apply_param_exceptions(new_effect)
 			new_effect.set_default_keyframe()
 			new_effects.append(new_effect)
 
@@ -582,14 +582,14 @@ func _apply_preset(path: String, is_section: bool, is_visual: bool, effect: Effe
 	elif typeof(data) == TYPE_DICTIONARY:
 		var effect_id: String = (data as Dictionary).get("id", "")
 		var new_effect: Effect
-		if is_visual and EffectsHandler.visual_effect_instances.has(effect_id):
-			new_effect = EffectsHandler.visual_effect_instances[effect_id].deep_copy()
-		elif not is_visual and EffectsHandler.audio_effect_instances.has(effect_id):
-			new_effect = EffectsHandler.audio_effect_instances[effect_id].deep_copy()
+		if is_visual and Effects.visual_effect_instances.has(effect_id):
+			new_effect = Effects.visual_effect_instances[effect_id].deep_copy()
+		elif not is_visual and Effects.audio_effect_instances.has(effect_id):
+			new_effect = Effects.audio_effect_instances[effect_id].deep_copy()
 		else:
 			return
 		new_effect.deserialize(data as Dictionary)
-		EffectsHandler._apply_param_exceptions(new_effect)
+		Effects._apply_param_exceptions(new_effect)
 		new_effect.set_default_keyframe()
 
 		var index: int = active_clip.effects.video.find(effect) if is_visual else active_clip.effects.audio.find(effect)
@@ -640,7 +640,7 @@ func _set_section_effects(clip: ClipData, effects: Array, is_visual: bool) -> vo
 	Project.unsaved_changes = true
 	if active_clip and active_clip.id == clip.id:
 		_reload_effects_call.call()
-	EffectsHandler.effects_updated.emit()
+	Effects.effects_updated.emit()
 
 
 func _replace_effect(clip: ClipData, index: int, new_effect: Effect, is_visual: bool) -> void:
@@ -653,7 +653,7 @@ func _replace_effect(clip: ClipData, index: int, new_effect: Effect, is_visual: 
 	Project.unsaved_changes = true
 	if active_clip and active_clip.id == clip.id:
 		_reload_effects_call.call()
-	EffectsHandler.effects_updated.emit()
+	Effects.effects_updated.emit()
 
 
 func _copy_effect_array(array: Array) -> Array:

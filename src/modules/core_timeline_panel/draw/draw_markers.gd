@@ -8,13 +8,13 @@ func _draw() -> void:
 	var scroll_start: float = Timeline.scroll_x
 	var scroll_end: float = scroll_start + scroll_container.size.x
 
-	var dragged_marker: MarkerData = MarkerLogic.dragged_marker
+	var dragged_marker: MarkerData = Markers.dragged_marker
 	for marker: MarkerData in Project.data.markers:
 		var frame_nr: int = marker.frame_nr
 		var color: Color = Settings.get_marker_color(marker.type)
 		var pos_x: float = frame_nr * zoom
 		if dragged_marker and frame_nr == dragged_marker.frame_nr:
-			pos_x = MarkerLogic.dragged_marker_offset
+			pos_x = Markers.dragged_marker_offset
 		if pos_x < scroll_start - 10 or pos_x > scroll_end + 10:
 			continue
 

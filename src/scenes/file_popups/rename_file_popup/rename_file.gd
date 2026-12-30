@@ -28,7 +28,7 @@ func _on_rename_file_line_edit_text_submitted(new_nickname: String) -> void:
 		if confirm_callback.is_valid():
 			confirm_callback.call(trimmed_nickname)
 		elif file and file.nickname != trimmed_nickname:
-			FileLogic.set_nickname(file, trimmed_nickname)
+			Files.set_nickname(file, trimmed_nickname)
 	close_popup()
 
 

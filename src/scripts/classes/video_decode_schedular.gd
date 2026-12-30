@@ -18,7 +18,7 @@ func get_instance_for_clip(clip_data: ClipData) -> int:
 
 	var used_indices: Array[int] = []
 	for other_clip_id: int in _clip_instances:
-		var other_clip: ClipData = ClipLogic.get_data(other_clip_id)
+		var other_clip: ClipData = Clips.get_data(other_clip_id)
 		if not other_clip or other_clip.file != clip_data.file:
 			continue
 
@@ -45,12 +45,12 @@ func get_instance_for_clip(clip_data: ClipData) -> int:
 func cleanup_unused_instances(current_frame_nr: int, lookahead_seconds: float) -> void:
 	var needed_clip_ids: Array[int] = []
 	var lookahead_frames: int = int(Project.data.framerate * lookahead_seconds)
-	for track_index: int in TrackLogic.tracks.size():
-		var current_clip: ClipData = TrackLogic.get_clip_at_overlap(track_index, current_frame_nr)
+	for track_index: int in Tracks.tracks.size():
+		var current_clip: ClipData = Tracks.get_clip_at_overlap(track_index, current_frame_nr)
 		if current_clip:
 			needed_clip_ids.append(current_clip.id)
 
-		var upcoming_clips: Array[ClipData] = TrackLogic.get_clips_in_range(
+		var upcoming_clips: Array[ClipData] = Tracks.get_clips_in_range(
 				track_index, current_frame_nr, current_frame_nr + lookahead_frames)
 		for upcoming_clip: ClipData in upcoming_clips:
 			if upcoming_clip.id not in needed_clip_ids:
@@ -62,9 +62,9 @@ func cleanup_unused_instances(current_frame_nr: int, lookahead_seconds: float) -
 
 func prefetch_upcoming_clips(current_frame_nr: int, lookahead_seconds: float, loaded_clips: Array[ClipData], clips_index: Array[int]) -> void:
 	var lookahead_frames: int = int(Project.data.framerate * lookahead_seconds)
-	for track_index: int in TrackLogic.tracks.size():
-		var current_clip: ClipData = TrackLogic.get_clip_at_overlap(track_index, current_frame_nr)
-		var upcoming_clips: Array[ClipData] = TrackLogic.get_clips_in_range(
+	for track_index: int in Tracks.tracks.size():
+		var current_clip: ClipData = Tracks.get_clip_at_overlap(track_index, current_frame_nr)
+		var upcoming_clips: Array[ClipData] = Tracks.get_clips_in_range(
 				track_index, current_frame_nr + 1, current_frame_nr + lookahead_frames)
 
 		for upcoming_clip: ClipData in upcoming_clips:
@@ -81,8 +81,8 @@ func _check_upcoming_clips(upcoming_clip: ClipData, current_clip: ClipData, load
 		if playing_clip and playing_clip.file == upcoming_clip.file and clips_index[loaded_track_index] == index:
 			return
 
-	var file_data: FileData = FileLogic.get_data(upcoming_clip.file)
-	var video_reader: Video = FileLogic.get_video_reader(file_data, index) if file_data else null
+	var file_data: FileData = Files.get_data(upcoming_clip.file)
+	var video_reader: Video = Files.get_video_reader(file_data, index) if file_data else null
 	if not video_reader:
 		return
 
@@ -157,15 +157,15 @@ func collect_video_decode_requests(loaded_clips: Array[ClipData], clips_instance
 	var decode_requests: Array[Dictionary] = []
 	var seen_targets: Dictionary = {} ## { video_id: target_frame_nr }
 	for track_index: int in loaded_clips.size():
-		if not TrackLogic.tracks[track_index].is_visible:
+		if not Tracks.tracks[track_index].is_visible:
 			continue
 		var clip_data: ClipData = loaded_clips[track_index]
 		if not clip_data or clip_data.type != Type.VIDEO or not clip_data.effects.is_showing:
 			continue
-		var file_data: FileData = FileLogic.get_data(clip_data.file)
+		var file_data: FileData = Files.get_data(clip_data.file)
 		if not file_data:
 			continue
-		var video_reader: Video = FileLogic.get_video_reader(file_data, clips_instance_index[track_index])
+		var video_reader: Video = Files.get_video_reader(file_data, clips_instance_index[track_index])
 		if not video_reader:
 			continue
 
@@ -236,8 +236,8 @@ func load_video_frame(clip_data: ClipData, relative_frame: int, instance_index: 
 	if not clip_data or clip_data.type != Type.VIDEO:
 		return
 
-	var file_data: FileData = FileLogic.get_data(clip_data.file)
-	var video_reader: Video = FileLogic.get_video_reader(file_data, instance_index)
+	var file_data: FileData = Files.get_data(clip_data.file)
+	var video_reader: Video = Files.get_video_reader(file_data, instance_index)
 	if not video_reader:
 		return
 

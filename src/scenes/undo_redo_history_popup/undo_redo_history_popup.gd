@@ -69,16 +69,16 @@ func _on_history_action_pressed(index: int, action: String = "") -> void:
 	UndoManager.jump_to_action(index)
 	_refresh_history()
 	if action == "":
-		NotificationManager.info(tr("All changes reset."))
+		Notifications.info(tr("All changes reset."))
 	else:
-		NotificationManager.info(tr("Switched to history event: %s") % action)
+		Notifications.info(tr("Switched to history event: %s") % action)
 
 
 func _on_clear_history_pressed() -> void:
 	if UndoManager.get_history_count() > 0:
 		UndoManager.clear_history()
 		_refresh_history()
-		NotificationManager.info(tr("Undo/redo history cleared."))
+		Notifications.info(tr("Undo/redo history cleared."))
 
 
 func _on_close_button_pressed() -> void:

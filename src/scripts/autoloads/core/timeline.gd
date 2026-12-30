@@ -40,8 +40,8 @@ var mouse_frame: int = 0
 
 
 func _ready() -> void:
-	InputManager.switch_timeline_mode_select.connect(set_state.bind(State.SELECT))
-	InputManager.switch_timeline_mode_split.connect(set_state.bind(State.SPLIT))
+	InputHandler.switch_timeline_mode_select.connect(set_state.bind(State.SELECT))
+	InputHandler.switch_timeline_mode_split.connect(set_state.bind(State.SPLIT))
 
 
 #--- Setters ---
@@ -75,9 +75,9 @@ func set_scroll_y(value: float) -> void:
 func find_snap_offset(edges: Array[int], threshold: int, ignores: Array[int] = []) -> int:
 	if snap_enabled:
 		var snap_points: Array[int] = [EditorCore.frame_nr]
-		for marker: MarkerData in MarkerLogic.markers:
+		for marker: MarkerData in Markers.markers:
 			snap_points.append(marker.frame_nr)
-		for track_data: TrackLogic.TrackClips in TrackLogic.track_clips:
+		for track_data: Tracks.TrackClips in Tracks.track_clips:
 			for clip: ClipData in track_data.clips:
 				if clip.id not in ignores:
 					snap_points.append(clip.start)
@@ -100,10 +100,10 @@ func find_fade_snap_offset(target_frame: int, threshold: int, current_clip: Clip
 		return 0
 
 	var snap_points: Array[int] = [EditorCore.frame_nr]
-	for marker: MarkerData in MarkerLogic.markers:
+	for marker: MarkerData in Markers.markers:
 		snap_points.append(marker.frame_nr)
 
-	for track_data: TrackLogic.TrackClips in TrackLogic.track_clips:
+	for track_data: Tracks.TrackClips in Tracks.track_clips:
 		for clip: ClipData in track_data.clips:
 			if ignore_self_fades and clip == current_clip:
 				continue
@@ -177,17 +177,17 @@ func can_drop_new_clips(track: int, frame: int, safe_zone: int, split_audio: boo
 		target_end += abs(target_frame)
 		target_frame = 0
 
-	if track < TrackLogic.tracks.size() and TrackLogic.tracks[draggable.track_offset].is_locked:
+	if track < Tracks.tracks.size() and Tracks.tracks[draggable.track_offset].is_locked:
 		draggable.frame_offset = target_frame
 		return false
 
-	var clip_at_pos: ClipData = TrackLogic.get_clip_at_overlap(draggable.track_offset, target_frame) if track < TrackLogic.tracks.size() else null
-	var clip_at_end: ClipData = TrackLogic.get_clip_at_overlap(draggable.track_offset, target_end) if track < TrackLogic.tracks.size() else null
+	var clip_at_pos: ClipData = Tracks.get_clip_at_overlap(draggable.track_offset, target_frame) if track < Tracks.tracks.size() else null
+	var clip_at_end: ClipData = Tracks.get_clip_at_overlap(draggable.track_offset, target_end) if track < Tracks.tracks.size() else null
 	var free_region: Vector2i
 
 	var found_offset: bool = false
 	if not clip_at_pos:
-		free_region = TrackLogic.get_free_region(draggable.track_offset, target_frame) if track < TrackLogic.tracks.size() else Vector2i(0, Utils.INT_32_MAX)
+		free_region = Tracks.get_free_region(draggable.track_offset, target_frame) if track < Tracks.tracks.size() else Vector2i(0, Utils.INT_32_MAX)
 
 		if free_region.y > target_end:
 			draggable.frame_offset = target_frame
@@ -198,7 +198,7 @@ func can_drop_new_clips(track: int, frame: int, safe_zone: int, split_audio: boo
 				draggable.frame_offset = target_frame - distance_necessary
 				found_offset = true
 	elif not clip_at_end:
-		free_region = TrackLogic.get_free_region(draggable.track_offset, target_end) if track < TrackLogic.tracks.size() else Vector2i(0, Utils.INT_32_MAX)
+		free_region = Tracks.get_free_region(draggable.track_offset, target_end) if track < Tracks.tracks.size() else Vector2i(0, Utils.INT_32_MAX)
 		if free_region.y - free_region.x >= draggable.duration:
 			var distance_necessary: int = target_frame - free_region.x
 			if distance_necessary <= safe_zone and target_end - free_region.y <= distance_necessary:
@@ -211,12 +211,12 @@ func can_drop_new_clips(track: int, frame: int, safe_zone: int, split_audio: boo
 
 	if split_audio or split_extra_audio:
 		for check_track: int in range(track + 1, max_track_needed + 1):
-			if check_track < TrackLogic.tracks.size():
-				if TrackLogic.tracks[check_track].is_locked:
+			if check_track < Tracks.tracks.size():
+				if Tracks.tracks[check_track].is_locked:
 					return false
-				var track_free_region: Vector2i = TrackLogic.get_free_region(check_track, draggable.frame_offset)
-				var clip_at_start: ClipData = TrackLogic.get_clip_at_overlap(check_track, draggable.frame_offset)
-				var clip_at_track_end: ClipData = TrackLogic.get_clip_at_overlap(check_track, draggable.frame_offset + draggable.duration - 1)
+				var track_free_region: Vector2i = Tracks.get_free_region(check_track, draggable.frame_offset)
+				var clip_at_start: ClipData = Tracks.get_clip_at_overlap(check_track, draggable.frame_offset)
+				var clip_at_track_end: ClipData = Tracks.get_clip_at_overlap(check_track, draggable.frame_offset + draggable.duration - 1)
 				if clip_at_start or clip_at_track_end:
 					return false
 				if track_free_region.y < draggable.frame_offset + draggable.duration:
@@ -225,7 +225,7 @@ func can_drop_new_clips(track: int, frame: int, safe_zone: int, split_audio: boo
 
 
 func can_move_clips(track: int, frame: int, safe_zone: int) -> bool:
-	var anchor_clip: ClipData = ClipLogic.get_data(draggable.ids[0])
+	var anchor_clip: ClipData = Clips.get_data(draggable.ids[0])
 	var target_start: int = frame - draggable.mouse_offset
 	var track_difference: int = track - anchor_clip.track
 	var frame_difference: int = target_start - anchor_clip.start
@@ -235,7 +235,7 @@ func can_move_clips(track: int, frame: int, safe_zone: int) -> bool:
 	var edges: Array[int] = []
 	var minimum_clip_start: int = Utils.INT_32_MAX
 	for clip_id: int in draggable.ids:
-		var clip: ClipData = ClipLogic.get_data(clip_id)
+		var clip: ClipData = Clips.get_data(clip_id)
 		edges.append(clip.start + frame_difference)
 		edges.append(clip.end + frame_difference)
 		minimum_clip_start = mini(minimum_clip_start, clip.start)
@@ -245,15 +245,15 @@ func can_move_clips(track: int, frame: int, safe_zone: int) -> bool:
 
 	var candidates: Array[int] = [frame_difference]
 	for clip_id: int in draggable.ids:
-		var clip: ClipData = ClipLogic.get_data(clip_id)
+		var clip: ClipData = Clips.get_data(clip_id)
 		var new_track: int = clip.track + track_difference
-		if new_track < 0 or new_track >= TrackLogic.tracks.size() or TrackLogic.tracks[new_track].is_locked:
+		if new_track < 0 or new_track >= Tracks.tracks.size() or Tracks.tracks[new_track].is_locked:
 			draggable.track_offset = track_difference
 			draggable.frame_offset = fallback_frame_difference
 			return false
 
 		candidates.append(0 - clip.start)
-		for other: ClipData in TrackLogic.track_clips[new_track].clips:
+		for other: ClipData in Tracks.track_clips[new_track].clips:
 			if other.id in ignore_ids:
 				continue
 			candidates.append(other.start - clip.end)
@@ -267,14 +267,14 @@ func can_move_clips(track: int, frame: int, safe_zone: int) -> bool:
 		if distance <= safe_zone and distance < best_distance:
 			var is_valid: bool = true
 			for clip_id: int in draggable.ids:
-				var clip: ClipData = ClipLogic.get_data(clip_id)
+				var clip: ClipData = Clips.get_data(clip_id)
 				var new_track: int = clip.track + track_difference
 				var new_start: int = clip.start + difference
 				var new_end: int = clip.end + difference
 				if new_start < 0:
 					is_valid = false
 					break
-				for other: ClipData in TrackLogic.track_clips[new_track].clips:
+				for other: ClipData in Tracks.track_clips[new_track].clips:
 					if other.id in ignore_ids:
 						continue
 					if new_start < other.end and new_end > other.start:
@@ -314,14 +314,14 @@ func zoom_to_fit() -> void:
 
 func split_clip_at(clip: ClipData, frame_pos: int = EditorCore.frame_nr) -> void:
 	var clips_to_split: Array[ClipData] = []
-	if clip in ClipLogic.active_clips:
-		clips_to_split = ClipLogic.active_clips
+	if clip in Clips.active_clips:
+		clips_to_split = Clips.active_clips
 	else:
-		clips_to_split = ClipLogic.get_clips_to_select(clip)
+		clips_to_split = Clips.get_clips_to_select(clip)
 
 	var requests: Array[RequestClipSplit] = []
 	for clip_data: ClipData in clips_to_split:
-		if TrackLogic.tracks[clip_data.track].is_locked: continue
+		if Tracks.tracks[clip_data.track].is_locked: continue
 		elif clip_data.start < frame_pos and clip_data.end > frame_pos:
 			var request: RequestClipSplit = RequestClipSplit.new()
 			request.clip = clip_data
@@ -329,10 +329,10 @@ func split_clip_at(clip: ClipData, frame_pos: int = EditorCore.frame_nr) -> void
 			requests.append(request)
 
 	if not requests.is_empty():
-		var new_clips: Array[ClipData] = ClipLogic.split(requests)
-		if new_clips.size() > 0 and clip in ClipLogic.active_clips:
-			ClipLogic.active_clips = new_clips
-			ClipLogic.selected.emit(ClipLogic.active_clips[-1])
+		var new_clips: Array[ClipData] = Clips.split(requests)
+		if new_clips.size() > 0 and clip in Clips.active_clips:
+			Clips.active_clips = new_clips
+			Clips.selected.emit(Clips.active_clips[-1])
 	draw_requested.emit()
 
 
@@ -341,7 +341,7 @@ func split_clips_at(frame_pos: int = EditorCore.frame_nr) -> void:
 	# if there are selected clips present, we only split the selected ones
 	var requests: Array[RequestClipSplit] = []
 	var new_clips: Array[ClipData]
-	for clip: ClipData in ClipLogic.active_clips: # Checking if we only want selected clips to be split.
+	for clip: ClipData in Clips.active_clips: # Checking if we only want selected clips to be split.
 		if clip.start < frame_pos and clip.end > frame_pos:
 			var request: RequestClipSplit = RequestClipSplit.new()
 			request.clip = clip
@@ -349,15 +349,15 @@ func split_clips_at(frame_pos: int = EditorCore.frame_nr) -> void:
 			requests.append(request)
 
 	if not requests.is_empty():
-		new_clips = ClipLogic.split(requests)
+		new_clips = Clips.split(requests)
 		if new_clips.size() > 0:
-			ClipLogic.active_clips = new_clips
-			ClipLogic.selected.emit(ClipLogic.active_clips[-1])
+			Clips.active_clips = new_clips
+			Clips.selected.emit(Clips.active_clips[-1])
 		draw_requested.emit()
-	elif ClipLogic.active_clips.is_empty(): # No selected clips present so splitting all possible clips.
-		for track: int in TrackLogic.tracks.size():
-			if not TrackLogic.tracks[track].is_locked:
-				var clip: ClipData = TrackLogic.get_clip_at_overlap(track, frame_pos)
+	elif Clips.active_clips.is_empty(): # No selected clips present so splitting all possible clips.
+		for track: int in Tracks.tracks.size():
+			if not Tracks.tracks[track].is_locked:
+				var clip: ClipData = Tracks.get_clip_at_overlap(track, frame_pos)
 				if clip and clip.start < frame_pos and clip.end > frame_pos:
 					var request: RequestClipSplit = RequestClipSplit.new()
 					request.clip = clip
@@ -365,10 +365,10 @@ func split_clips_at(frame_pos: int = EditorCore.frame_nr) -> void:
 					requests.append(request)
 
 		if not requests.is_empty():
-			new_clips = ClipLogic.split(requests)
+			new_clips = Clips.split(requests)
 			if new_clips.size() > 0:
-				ClipLogic.active_clips = new_clips
-				ClipLogic.selected.emit(ClipLogic.active_clips[-1])
+				Clips.active_clips = new_clips
+				Clips.selected.emit(Clips.active_clips[-1])
 			draw_requested.emit()
 
 
@@ -381,8 +381,8 @@ func ripple_trim_clips_to_end(frame_pos: int = EditorCore.frame_nr) -> void: tri
 func trim_clips_at(frame_pos: int, from_end: bool, ripple: bool = false) -> void:
 	var requests: Array[RequestClipResize] = []
 
-	for clip: ClipData in ClipLogic.active_clips:
-		if not TrackLogic.tracks[clip.track].is_locked and clip.start < frame_pos and clip.end > frame_pos:
+	for clip: ClipData in Clips.active_clips:
+		if not Tracks.tracks[clip.track].is_locked and clip.start < frame_pos and clip.end > frame_pos:
 			var request: RequestClipResize = RequestClipResize.new()
 			var amount: int = frame_pos - clip.end if from_end else frame_pos - clip.start
 			request.clip = clip
@@ -391,9 +391,9 @@ func trim_clips_at(frame_pos: int, from_end: bool, ripple: bool = false) -> void
 			requests.append(request)
 
 	if requests.is_empty():
-		for track: int in TrackLogic.tracks.size():
-			if not TrackLogic.tracks[track].is_locked:
-				var clip: ClipData = TrackLogic.get_clip_at_overlap(track, frame_pos)
+		for track: int in Tracks.tracks.size():
+			if not Tracks.tracks[track].is_locked:
+				var clip: ClipData = Tracks.get_clip_at_overlap(track, frame_pos)
 				if clip and clip.start < frame_pos and clip.end > frame_pos:
 					var request: RequestClipResize = RequestClipResize.new()
 					var amount: int = frame_pos - clip.end if from_end else frame_pos - clip.start
@@ -403,9 +403,9 @@ func trim_clips_at(frame_pos: int, from_end: bool, ripple: bool = false) -> void
 					request.resize_amount = amount
 					requests.append(request)
 	if ripple:
-		ClipLogic.ripple_resize(requests)
+		Clips.ripple_resize(requests)
 	else:
-		ClipLogic.resize(requests)
+		Clips.resize(requests)
 	draw_requested.emit()
 
 

@@ -28,7 +28,7 @@ func get_preview_files() -> Array[FileData]:
 		return library_preview_files
 	var result: Array[FileData] = []
 	for file_id: int in ids:
-		var file: FileData = FileLogic.get_data(file_id)
+		var file: FileData = Files.get_data(file_id)
 		if file:
 			result.append(file)
 	return result

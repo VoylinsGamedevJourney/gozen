@@ -80,8 +80,8 @@ func _align(type: int) -> void:
 	var current_pivot: Vector2 = effect.get_value(pivot_param, frame) if pivot_param else Vector2.ZERO
 
 	var media_size: Vector2 = res
-	var file: FileData = FileLogic.files[clip.file]
-	var raw_data: Variant = FileLogic.data.get(file.id)
+	var file: FileData = Files.files[clip.file]
+	var raw_data: Variant = Files.data.get(file.id)
 	if clip.type == Type.VIDEO and raw_data is Video:
 		media_size = Vector2((raw_data as Video).get_resolution())
 	elif clip.type == Type.IMAGE:
@@ -119,6 +119,6 @@ func _align(type: int) -> void:
 			target_pos.y = res.y - current_pivot.y - (max_bounds.y - current_pivot.y) * current_scale.y
 		HORIZONTAL_ALIGNMENT_FILL:
 			target_pos = Vector2.ZERO
-			EffectsHandler.update_param(clip, clip.effects.video.find(effect), true, "scale", Vector2.ONE, false)
+			Effects.update_param(clip, clip.effects.video.find(effect), true, "scale", Vector2.ONE, false)
 
-	EffectsHandler.update_param(clip, clip.effects.video.find(effect), true, "position", Vector2i(target_pos), false)
+	Effects.update_param(clip, clip.effects.video.find(effect), true, "position", Vector2i(target_pos), false)

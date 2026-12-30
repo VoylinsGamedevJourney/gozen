@@ -13,15 +13,15 @@ func _ready() -> void:
 	markers_text.resize(5) # Default amount of markers.
 
 	Project.project_ready.connect(_on_markers_updated)
-	MarkerLogic.added.connect(_on_markers_updated.unbind(1))
-	MarkerLogic.updated.connect(_on_markers_updated.unbind(1))
-	MarkerLogic.removed.connect(_on_markers_updated.unbind(1))
+	Markers.added.connect(_on_markers_updated.unbind(1))
+	Markers.updated.connect(_on_markers_updated.unbind(1))
+	Markers.removed.connect(_on_markers_updated.unbind(1))
 	_on_markers_updated()
 
 
 func _on_copy_markers_button_pressed() -> void:
 	DisplayServer.clipboard_set(markers_text_edit.text)
-	NotificationManager.info(tr("Markers copied to clipboard"))
+	Notifications.info(tr("Markers copied to clipboard"))
 
 
 func _on_markers_updated() -> void:
@@ -45,7 +45,7 @@ func _on_markers_updated() -> void:
 
 	# Updating the texts.
 	var selected: int = markers_option_button.selected
-	for marker: MarkerData in MarkerLogic.markers:
+	for marker: MarkerData in Markers.markers:
 		var time: String = Format.time_str_from_frame(marker.frame_nr, Project.data.framerate, true)
 		if not has_hours:
 			time = time.trim_prefix("00:")

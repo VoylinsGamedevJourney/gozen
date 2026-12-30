@@ -70,14 +70,14 @@ func _ready() -> void:
 	Project.project_ready.connect(_on_project_ready)
 	Project.resolution_changed.connect(_on_resolution_changed)
 
-	EffectsHandler.effects_updated.connect(_on_clips_updated)
+	Effects.effects_updated.connect(_on_clips_updated)
 
-	ClipLogic.updated.connect(_on_clips_updated)
-	TrackLogic.updated.connect(_rebuild_structure)
-	FileLogic.reloaded.connect(_on_file_reloaded)
-	FileLogic.video_loaded.connect(_on_clips_updated.unbind(1))
-	FileLogic.audio_loaded.connect(_on_clips_updated.unbind(1))
-	FileLogic.ato_changed.connect(_on_clips_updated.unbind(1))
+	Clips.updated.connect(_on_clips_updated)
+	Tracks.updated.connect(_rebuild_structure)
+	Files.reloaded.connect(_on_file_reloaded)
+	Files.video_loaded.connect(_on_clips_updated.unbind(1))
+	Files.audio_loaded.connect(_on_clips_updated.unbind(1))
+	Files.ato_changed.connect(_on_clips_updated.unbind(1))
 
 	tree_exiting.connect(_on_closing_editor)
 
@@ -174,7 +174,7 @@ func _on_resolution_changed() -> void:
 
 func _rebuild_structure() -> void:
 	_video_decode_scheduler.wait_for_tasks(_scrub_video_ids)
-	var track_size: int = TrackLogic.tracks.size()
+	var track_size: int = Tracks.tracks.size()
 	background.size = Project.data.resolution
 	viewport.size = background.size
 
@@ -250,7 +250,7 @@ func _on_clips_updated() -> void:
 func _check_clip(track: int, new_frame_nr: int) -> bool:
 	var clip: ClipData = loaded_clips[track]
 	if not clip: return false
-	elif not ClipLogic.has(clip.id): # Check if clip really still exists or not.
+	elif not Clips.has(clip.id): # Check if clip really still exists or not.
 		loaded_clips[track] = null
 		return false
 	elif clip.track != track: # Track check.
@@ -289,7 +289,7 @@ func set_frame_nr(value: int) -> void:
 	var is_seek: bool = frame_nr != prev_frame + 1
 
 	if is_playing:
-		for track_index: int in TrackLogic.tracks.size():
+		for track_index: int in Tracks.tracks.size():
 			var audio_clip: ClipData = find_audio(frame_nr, track_index)
 			if audio_clip:
 				var instance_index: int = _video_decode_scheduler.get_instance_for_clip(audio_clip)
@@ -374,14 +374,14 @@ func _reset_scrub_state() -> void:
 func _update_loaded_clips() -> bool:
 	_video_decode_scheduler.cleanup_unused_instances(frame_nr, LOOKAHEAD_SECONDS.x)
 
-	for track_index: int in TrackLogic.tracks.size():
+	for track_index: int in Tracks.tracks.size():
 		var clip_data: ClipData = loaded_clips[track_index]
 		if _check_clip(track_index, frame_nr):
 			clips_instance_index[track_index] = _video_decode_scheduler.get_instance_for_clip(clip_data)
 			_visual_renderer.update_track_data(track_index, clip_data, frame_nr)
 			continue
 
-		clip_data = TrackLogic.get_clip_at_overlap(track_index, frame_nr)
+		clip_data = Tracks.get_clip_at_overlap(track_index, frame_nr)
 		if clip_data:
 			loaded_clips[track_index] = clip_data
 			clips_to_update[track_index] = true
@@ -456,7 +456,7 @@ func _end_one_shot_scrub() -> void:
 
 
 func _sync_final_audio_seek() -> void:
-	for track_index: int in TrackLogic.tracks.size():
+	for track_index: int in Tracks.tracks.size():
 		var audio_clip: ClipData = find_audio(frame_nr, track_index)
 		if audio_clip:
 			var instance_index: int = _video_decode_scheduler.get_instance_for_clip(audio_clip)
@@ -469,7 +469,7 @@ func _sync_final_audio_seek() -> void:
 #--- Audio handling ---
 
 func find_audio(frame: int, track: int) -> ClipData:
-	var clip: ClipData = TrackLogic.get_clip_at_overlap(track, frame)
+	var clip: ClipData = Tracks.get_clip_at_overlap(track, frame)
 	if clip and clip.type & Type.GROUP_AUDIO:
 		return clip
 	return null
@@ -486,15 +486,14 @@ func update_views(decode_videos: bool = true) -> void:
 				loaded_clips, clips_instance_index, frame_nr)
 
 	for track_index: int in loaded_clips.size():
-		if TrackLogic.tracks[track_index].is_visible and loaded_clips[track_index]:
+		if Tracks.tracks[track_index].is_visible and loaded_clips[track_index]:
 			var decode_track: bool = false
 			if decode_videos and not shared_video_ids.is_empty():
 				var clip_data: ClipData = loaded_clips[track_index]
 				if clip_data.type == Type.VIDEO:
-					var file_data: FileData = FileLogic.get_data(clip_data.file)
-					var video_reader: Video = FileLogic.get_video_reader(file_data, clips_instance_index[track_index]) if file_data else null
+					var file_data: FileData = Files.get_data(clip_data.file)
+					var video_reader: Video = Files.get_video_reader(file_data, clips_instance_index[track_index]) if file_data else null
 					decode_track = video_reader != null and shared_video_ids.has(video_reader.get_instance_id())
-
 			_visual_renderer.update_track_view(
 					track_index,
 					loaded_clips[track_index],
@@ -506,7 +505,6 @@ func update_views(decode_videos: bool = true) -> void:
 			clips_to_update[track_index] = false
 		else:
 			_visual_renderer.clear_track_texture(track_index)
-
 	data_ready = false
 	viewport.render_target_update_mode = SubViewport.UPDATE_ONCE
 	frame_changed.emit()

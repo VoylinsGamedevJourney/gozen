@@ -61,10 +61,10 @@ func _ready() -> void:
 	Project.project_ready.connect(_update_transform)
 	Project.resolution_changed.connect(_update_transform)
 
-	ClipLogic.selected.connect(_on_clip_selected)
-	ClipLogic.deleted.connect(_on_clip_deleted)
-	EffectsHandler.effect_selected.connect(_on_effect_selected)
-	EffectsHandler.effect_removed.connect(_on_effect_removed)
+	Clips.selected.connect(_on_clip_selected)
+	Clips.deleted.connect(_on_clip_deleted)
+	Effects.effect_selected.connect(_on_effect_selected)
+	Effects.effect_removed.connect(_on_effect_removed)
 	EditorCore.visual_frame_changed.connect(queue_redraw)
 	EditorCore.play_changed.connect(func(_playing: bool) -> void:
 			queue_redraw())
@@ -352,7 +352,7 @@ func _on_popup_id_pressed(id: int) -> void:
 #		var image: Image = texture.get_image()
 #		if image:
 #			DisplayServer.clipboard_set_image(image)
-#			NotificationManager.info("Screenshot copied to clipboard")
+#			Notifications.info("Screenshot copied to clipboard")
 	elif id == PopupType.TOGGLE_PREVIEW_WINDOW:
 		if preview_window:
 			preview_window.queue_free()
@@ -378,7 +378,7 @@ func _on_popup_id_pressed(id: int) -> void:
 
 func _on_save_screenshot_to_project(path: String) -> void:
 	_on_save_screenshot(path)
-	await FileLogic.dropped([path])
+	await Files.dropped([path])
 
 
 func _on_save_screenshot(path: String) -> void:

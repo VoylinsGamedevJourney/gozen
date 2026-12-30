@@ -315,7 +315,7 @@ func install_module(path: String, from_update: bool = false, bypass_security: bo
 	_save_config()
 	modules_updated.emit()
 	if not from_update:
-		NotificationManager.info(tr("Module installed. A restart might be required to apply all extensions."))
+		Notifications.info(tr("Module installed. A restart might be required to apply all extensions."))
 	return true
 
 
@@ -387,7 +387,7 @@ func _load_and_register_module(pack_path: String, expected_dir: String) -> Dicti
 					if not module_panel or not module_panel.scene: continue
 					var panel: Node = module_panel.scene.instantiate()
 					if panel is Control:
-						WorkspaceManager.register_panel(panel.name, panel as Control)
+						Workspaces.register_panel(panel.name, panel as Control)
 		@warning_ignore_restore("unsafe_property_access")
 	return result
 
@@ -434,7 +434,7 @@ func delete_module(filename: String, unsubscribe_workshop: bool = true) -> void:
 		loaded_gozen_modules.remove_at(i)
 		if had_translations:
 			Settings.on_localization_updated.emit()
-		NotificationManager.info(tr("Module '%s' deleted. A restart might be required.") % module_name)
+		Notifications.info(tr("Module '%s' deleted. A restart might be required.") % module_name)
 		break
 
 
@@ -452,19 +452,19 @@ func _delete_custom_theme(module_theme: GoZenModuleTheme) -> void:
 func _delete_effect(module_effect: GoZenModuleEffect) -> void:
 	var effect: Effect = module_effect.effect
 	if not effect.shader_path.is_empty():
-		EffectsHandler.visual_effects.erase(effect.nickname)
-		EffectsHandler.visual_effect_instances.erase(effect.id)
-		EffectsHandler.shader_cache.erase(effect.shader_path)
+		Effects.visual_effects.erase(effect.nickname)
+		Effects.visual_effect_instances.erase(effect.id)
+		Effects.shader_cache.erase(effect.shader_path)
 	elif effect.audio_effect or effect.audio_processor:
-		EffectsHandler.audio_effects.erase(effect.nickname)
-		EffectsHandler.audio_effect_instances.erase(effect.id)
+		Effects.audio_effects.erase(effect.nickname)
+		Effects.audio_effect_instances.erase(effect.id)
 
 
 func _delete_transition(module_transition: GoZenModuleTransition) -> void:
 	var transition: Effect = module_transition.transition
-	EffectsHandler.transitions.erase(transition.nickname)
-	EffectsHandler.transition_instances.erase(transition.id)
-	EffectsHandler.shader_cache.erase(transition.shader_path)
+	Effects.transitions.erase(transition.nickname)
+	Effects.transition_instances.erase(transition.id)
+	Effects.shader_cache.erase(transition.shader_path)
 
 
 func set_module_enabled(filename: String, enabled: bool) -> void:
@@ -472,7 +472,7 @@ func set_module_enabled(filename: String, enabled: bool) -> void:
 		var dict: Dictionary = loaded_modules[filename]
 		dict["enabled"] = enabled
 		_save_config()
-		NotificationManager.info(tr("Module state changed. A restart might be required."))
+		Notifications.info(tr("Module state changed. A restart might be required."))
 
 
 #--- Auto-module updating ---
@@ -537,7 +537,7 @@ func _apply_module_update(filename: String, module_config: Dictionary, source_pa
 		var new_version: String = candidate_module.get_version()
 		if _is_version_higher(new_version, old_version) and install_module(source_path, true, true, filename, preserved_metadata):
 			var display_name: String = candidate_module.name if not candidate_module.name.is_empty() else base_filename
-			NotificationManager.info(tr("Updated module '%s' to v%s.") % [display_name, new_version])
+			Notifications.info(tr("Updated module '%s' to v%s.") % [display_name, new_version])
 			updated = true
 
 	if not updated:
@@ -576,7 +576,7 @@ func register_panels() -> void:
 			if not module_panel or not module_panel.scene: continue
 			var panel: Node = module_panel.scene.instantiate()
 			if panel is Control:
-				WorkspaceManager.register_panel(panel.name, panel as Control)
+				Workspaces.register_panel(panel.name, panel as Control)
 
 
 func register_effects() -> void:
@@ -593,31 +593,31 @@ func _register_effect(module_effect: GoZenModuleEffect) -> void:
 	var effect: Effect = module_effect.effect
 	# A custom PCM processor alone is enough to register an audio effect.
 	if not effect.audio_effect and not effect.audio_processor: # Visual.
-		if not EffectsHandler.visual_effect_instances.has(effect.id):
-			EffectsHandler.visual_effects[effect.nickname] = effect.id
-			EffectsHandler.visual_effect_instances[effect.id] = effect
+		if not Effects.visual_effect_instances.has(effect.id):
+			Effects.visual_effects[effect.nickname] = effect.id
+			Effects.visual_effect_instances[effect.id] = effect
 			if effect.shader_path.is_empty():
-				EffectsHandler.shader_cache[effect.shader_path] = null
+				Effects.shader_cache[effect.shader_path] = null
 			else:
 				var loaded_shader: Resource = load(effect.shader_path)
 				if loaded_shader is RDShaderFile:
-					EffectsHandler.shader_cache[effect.shader_path] = loaded_shader as RDShaderFile
+					Effects.shader_cache[effect.shader_path] = loaded_shader as RDShaderFile
 				else:
 					_error("Failed to load shader '%s' for effect '%s'!" % [effect.shader_path, effect.id])
-	elif not EffectsHandler.audio_effect_instances.has(effect.id): # Audio
-		EffectsHandler.audio_effects[effect.nickname] = effect.id
-		EffectsHandler.audio_effect_instances[effect.id] = effect
+	elif not Effects.audio_effect_instances.has(effect.id): # Audio
+		Effects.audio_effects[effect.nickname] = effect.id
+		Effects.audio_effect_instances[effect.id] = effect
 
 
 func _register_transition(module_transition: GoZenModuleTransition) -> void:
 	var transition: Effect = module_transition.transition
-	if not EffectsHandler.transition_instances.has(transition.id):
-		EffectsHandler.transitions[transition.nickname] = transition.id
-		EffectsHandler.transition_instances[transition.id] = transition
+	if not Effects.transition_instances.has(transition.id):
+		Effects.transitions[transition.nickname] = transition.id
+		Effects.transition_instances[transition.id] = transition
 		if not transition.shader_path.is_empty():
 			var loaded_shader: Resource = load(transition.shader_path)
 			if loaded_shader is RDShaderFile:
-				EffectsHandler.shader_cache[transition.shader_path] = loaded_shader as RDShaderFile
+				Effects.shader_cache[transition.shader_path] = loaded_shader as RDShaderFile
 			else:
 				_error("Failed to load shader '%s' for transition '%s'!" % [transition.shader_path, transition.id])
 

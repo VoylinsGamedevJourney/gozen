@@ -41,7 +41,7 @@ func delete(folder: String) -> void:
 	# Get all files from the folder and subfolders to delete.
 	var files_to_delete: Array[FileData] = []
 	var file_ids_to_delete: Array[int] = []
-	for file: FileData in FileLogic.files.values():
+	for file: FileData in Files.files.values():
 		if file.folder.begins_with(folder):
 			files_to_delete.append(file)
 			file_ids_to_delete.append(file.id)
@@ -50,7 +50,7 @@ func delete(folder: String) -> void:
 
 	# Get all the clips to delete.
 	var clips_to_delete: Array[ClipData] = []
-	for clip: ClipData in ClipLogic.clips.values():
+	for clip: ClipData in Clips.clips.values():
 		if clip.file in file_ids_to_delete:
 			clips_to_delete.append(clip)
 	clips_to_delete.sort()
@@ -60,13 +60,13 @@ func delete(folder: String) -> void:
 
 	# Start by deleting all clips.
 	for clip: ClipData in clips_to_delete:
-		UndoManager.add_do(ClipLogic._delete.bind(clip))
-		UndoManager.add_undo(ClipLogic._restore_clip.bind(clip))
+		UndoManager.add_do(Clips._delete.bind(clip))
+		UndoManager.add_undo(Clips._restore_clip.bind(clip))
 
 	# Remove files from the folder + subfolders.
 	for file: FileData in files_to_delete:
-		UndoManager.add_do(FileLogic._delete.bind(file))
-		UndoManager.add_undo(FileLogic._restore.bind(file))
+		UndoManager.add_do(Files._delete.bind(file))
+		UndoManager.add_undo(Files._restore.bind(file))
 
 	# End by deleting folders.
 	for path: String in folders_to_delete:
@@ -107,7 +107,7 @@ func _rename(old_path: String, new_path: String) -> void:
 	Project.unsaved_changes = true
 	path_changed.emit(old_path, new_path)
 
-	for file: FileData in FileLogic.files.values():
+	for file: FileData in Files.files.values():
 		if file.folder == old_path:
 			file.folder = new_path
 

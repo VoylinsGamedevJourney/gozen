@@ -264,7 +264,7 @@ func get_show_safe_areas_on_startup() -> bool:
 
 func set_audio_waveform_style(style: SettingsData.AudioWaveformStyle) -> void:
 	data.audio_waveform_style = style
-	FileLogic.update_audio_waves()
+	Files.update_audio_waves()
 	on_waveform_update.emit()
 
 
@@ -488,7 +488,7 @@ func set_video_decoder_threads(value: int) -> void:
 			if WorkerThreadPool.wait_for_task_completion(EditorCore.active_tasks[video_id] as int):
 				_error("Something went wrong waiting for task completion!")
 		EditorCore.active_tasks.clear()
-		FileLogic.reload_videos()
+		Files.reload_videos()
 
 
 func get_video_decoder_threads() -> int:
@@ -505,7 +505,7 @@ func set_use_proxies(value: bool) -> void:
 		if WorkerThreadPool.wait_for_task_completion(EditorCore.active_tasks[video_id] as int):
 			_error("Something went wrong waiting for task completion!")
 	EditorCore.active_tasks.clear()
-	FileLogic.reload_videos()
+	Files.reload_videos()
 
 
 func get_use_proxies() -> bool:
@@ -527,7 +527,7 @@ func set_proxies_path(new_path: String) -> void:
 		_error("Invalid new path '%s'!" % new_path)
 		return
 	data.proxies_path = new_path
-	FileLogic.reload_videos()
+	Files.reload_videos()
 
 
 func get_proxies_path() -> String:
@@ -754,7 +754,7 @@ func _apply_all_settings(prev_threads: int, prev_use_proxies: bool, prev_languag
 	on_theme_updated.emit()
 	on_show_menu_bar_changed.emit(data.show_menu_bar)
 	if prev_waveform_style != data.audio_waveform_style and Project.is_loaded:
-		FileLogic.update_audio_waves()
+		Files.update_audio_waves()
 	on_waveform_update.emit()
 
 	apply_panel_tabs_position()
@@ -770,7 +770,7 @@ func _apply_all_settings(prev_threads: int, prev_use_proxies: bool, prev_languag
 			if WorkerThreadPool.wait_for_task_completion(EditorCore.active_tasks[video_id] as int):
 				_error("Something went wrong waiting for task completion!")
 		EditorCore.active_tasks.clear()
-		FileLogic.reload_videos()
+		Files.reload_videos()
 
 	if data.auto_save:
 		Project._auto_save()

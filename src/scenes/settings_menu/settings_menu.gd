@@ -539,7 +539,7 @@ func _build_cache_options() -> Array:
 	return [
 			create_header(tr("Cache Management")), Control.new(),
 			create_label(tr("Waveforms")),
-			create_cache_clear_row(FileLogic.wave_folder, _clear_waveforms),
+			create_cache_clear_row(Files.wave_folder, _clear_waveforms),
 			create_label(tr("File thumbnails")),
 			create_cache_clear_row(Thumbnailer.folder_files, _clear_file_thumbnails),
 			create_label(tr("Project thumbnails")),
@@ -1065,24 +1065,24 @@ func _delete_dir_contents(path: String) -> void:
 
 
 func _clear_waveforms() -> void:
-	_delete_dir_contents(FileLogic.wave_folder)
-	NotificationManager.info(tr("Waveforms cache cleared."))
+	_delete_dir_contents(Files.wave_folder)
+	Notifications.info(tr("Waveforms cache cleared."))
 
 
 func _clear_file_thumbnails() -> void:
 	_delete_dir_contents(Thumbnailer.folder_files)
 	Thumbnailer.clear_file_thumbs(true)
-	NotificationManager.info(tr("File thumbnails cache cleared."))
+	Notifications.info(tr("File thumbnails cache cleared."))
 
 
 func _clear_project_thumbnails() -> void:
 	_delete_dir_contents(Thumbnailer.folder_projects)
-	NotificationManager.info(tr("Project thumbnails cache cleared."))
+	Notifications.info(tr("Project thumbnails cache cleared."))
 
 
 func _clear_proxies() -> void:
 	_delete_dir_contents(Settings.get_proxies_path())
-	NotificationManager.info(tr("Proxies cleared."))
+	Notifications.info(tr("Proxies cleared."))
 
 
 func _on_shortcut_button_pressed(button: Button, action: String, index: int) -> void:
@@ -1263,9 +1263,9 @@ func _open_export_settings_dialog() -> void:
 	dialog.file_selected.connect(func(selected_path: String) -> void:
 			_clear_active_dialog.call_deferred(dialog)
 			if Settings.export_settings(selected_path) == OK:
-				NotificationManager.info(tr("Settings exported successfully!"))
+				Notifications.info(tr("Settings exported successfully!"))
 			else:
-				NotificationManager.error(tr("Failed to export settings!")))
+				Notifications.error(tr("Failed to export settings!")))
 	dialog.canceled.connect(_clear_active_dialog.bind(dialog), CONNECT_DEFERRED)
 	dialog.visibility_changed.connect(func() -> void:
 			if not dialog.visible:
@@ -1292,9 +1292,9 @@ func _open_import_settings_dialog() -> void:
 			if Settings.import_settings(selected_path) == OK:
 				if previous_language == Settings.get_language():
 					_rebuild_ui()
-				NotificationManager.info(tr("Settings imported successfully!"))
+				Notifications.info(tr("Settings imported successfully!"))
 			else:
-				NotificationManager.error(tr("Failed to import settings!")))
+				Notifications.error(tr("Failed to import settings!")))
 	dialog.canceled.connect(_clear_active_dialog.bind(dialog), CONNECT_DEFERRED)
 	dialog.visibility_changed.connect(func() -> void:
 			if not dialog.visible:
@@ -1320,7 +1320,7 @@ func _open_reset_settings_dialog() -> void:
 			Settings.reset_all_settings()
 			if previous_language == Settings.get_language():
 				_rebuild_ui()
-			NotificationManager.info(tr("All settings reset to default!"))
+			Notifications.info(tr("All settings reset to default!"))
 			dialog.queue_free.call_deferred())
 	dialog.canceled.connect(func() -> void:
 			_clear_active_dialog.call_deferred(dialog)

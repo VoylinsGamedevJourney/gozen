@@ -332,15 +332,15 @@ func on_keyframe_all_pressed(effect: Effect, is_visual: bool) -> void:
 			if relative_frame_nr != 0 and param_keyframes.has(relative_frame_nr):
 				var old_value: Variant = param_keyframes[relative_frame_nr]
 				var old_transition: int = (effect.keyframe_transitions.get(param_id, {}) as Dictionary).get(relative_frame_nr, 0)
-				UndoManager.add_do(EffectsHandler._remove_keyframe.bind(
+				UndoManager.add_do(Effects._remove_keyframe.bind(
 						active_clip, index, is_visual, param_id, relative_frame_nr))
-				UndoManager.add_undo(EffectsHandler._set_keyframe.bind(
+				UndoManager.add_undo(Effects._set_keyframe.bind(
 						active_clip, index, is_visual, param_id, relative_frame_nr, old_value, old_transition))
 		elif not param_keyframes.has(relative_frame_nr):
 			var value: Variant = effect.get_value(param, relative_frame_nr)
-			UndoManager.add_do(EffectsHandler._set_keyframe.bind(
+			UndoManager.add_do(Effects._set_keyframe.bind(
 					active_clip, index, is_visual, param_id, relative_frame_nr, value, transition_type))
-			UndoManager.add_undo(EffectsHandler._remove_keyframe.bind(
+			UndoManager.add_undo(Effects._remove_keyframe.bind(
 					active_clip, index, is_visual, param_id, relative_frame_nr))
 	UndoManager.commit_action()
 
@@ -543,7 +543,7 @@ func _create_vector2_control(param: EffectParam, default_value: Variant, update_
 					spinbox_y.set_value_no_signal(spinbox_x.value)
 					spinbox_y.value_changed.emit(spinbox_x.value)
 				else:
-					EffectsHandler.effects_updated.emit())
+					Effects.effects_updated.emit())
 		hbox.add_child(link_button)
 
 	hbox.add_child(spinbox_y)
@@ -613,13 +613,13 @@ func _get_keyframe_icon_path(is_filled: bool, is_smooth: bool, is_all: bool = fa
 
 
 func _effect_param_update_call(value: Variant, effect: Effect, is_visual: bool, param_id: String) -> void:
-	EffectsHandler.effect_selected.emit(effect)
+	Effects.effect_selected.emit(effect)
 	if active_file and active_file.text_effect == effect:
 		var param_obj: EffectParam = get_param_by_id(effect, param_id)
 		var old_value: Variant = (effect.keyframes[param_id] as Dictionary).get(0, param_obj.default_value)
-		FileLogic.update_text_param(active_file, param_id, value, old_value)
+		Files.update_text_param(active_file, param_id, value, old_value)
 	else:
-		EffectsHandler.update_param(
+		Effects.update_param(
 				active_clip, get_effect_index(active_clip, effect, is_visual), is_visual, param_id, value, false)
 
 
@@ -633,16 +633,16 @@ func _keyframe_button_pressed(effect: Effect, is_visual: bool, param_id: String)
 			var value: Variant = effect_keyframes[relative_frame_nr]
 			var current_transition: int = (effect.keyframe_transitions.get(param_id, {}) as Dictionary).get(relative_frame_nr, 0)
 			var transition_type: int = 1 if current_transition == 0 else 0
-			EffectsHandler.update_param(active_clip, index, is_visual, param_id, value, false, transition_type)
+			Effects.update_param(active_clip, index, is_visual, param_id, value, false, transition_type)
 		elif relative_frame_nr != 0:
-			EffectsHandler.remove_keyframe(active_clip, index, is_visual, param_id, relative_frame_nr)
+			Effects.remove_keyframe(active_clip, index, is_visual, param_id, relative_frame_nr)
 	else:
 		var param_obj: EffectParam = get_param_by_id(effect, param_id)
 		var value: Variant = effect.get_value(param_obj, relative_frame_nr) if param_obj else null
 		var transition_type: int = Settings.get_default_keyframe_type()
 		if Input.is_key_pressed(KEY_SHIFT):
 			transition_type = 1 if transition_type == 0 else 0
-		EffectsHandler.update_param(active_clip, index, is_visual, param_id, value, true, transition_type)
+		Effects.update_param(active_clip, index, is_visual, param_id, value, true, transition_type)
 	_update_ui_call.call()
 
 
@@ -722,20 +722,20 @@ func _on_keyframe_added_effect_ui(frame: int, effect: Effect, is_visual: bool, t
 		transition_type = 1 if transition_type == 0 else 0
 
 	var effect_index: int = get_effect_index(active_clip, effect, is_visual)
-	EffectsHandler.add_effect_keyframe_at_frame(
+	Effects.add_effect_keyframe_at_frame(
 			active_clip, effect_index, is_visual, frame, transition_type, target_param_id)
 	_update_ui_call.call()
 
 
 func _on_keyframe_moved_effect_ui(old_frame: int, new_frame: int, preserve_existing: bool, is_copy: bool, effect: Effect, is_visual: bool, target_param_id: String = "") -> void:
 	var effect_index: int = get_effect_index(active_clip, effect, is_visual)
-	EffectsHandler.move_effect_keyframe_at_frame(active_clip, effect_index, is_visual, old_frame, new_frame, preserve_existing, is_copy, target_param_id)
+	Effects.move_effect_keyframe_at_frame(active_clip, effect_index, is_visual, old_frame, new_frame, preserve_existing, is_copy, target_param_id)
 	_update_ui_call.call()
 
 
 func _on_keyframe_deleted_effect_ui(frame: int, effect: Effect, is_visual: bool, target_param_id: String = "") -> void:
 	var effect_index: int = get_effect_index(active_clip, effect, is_visual)
-	EffectsHandler.remove_effect_keyframe_at_frame(active_clip, effect_index, is_visual, frame, target_param_id)
+	Effects.remove_effect_keyframe_at_frame(active_clip, effect_index, is_visual, frame, target_param_id)
 	_update_ui_call.call()
 
 

@@ -16,7 +16,7 @@ func _ready() -> void:
 	add_theme_constant_override("separation", 0)
 
 	Project.project_ready.connect(_rebuild)
-	TrackLogic.updated.connect(_rebuild)
+	Tracks.updated.connect(_rebuild)
 	Settings.on_theme_updated.connect(_rebuild)
 	Settings.on_module_setting_changed.connect(func(mod: String, id: String, _val: Variant) -> void:
 		if mod == "core_timeline_panel" and id == "track_height":
@@ -44,8 +44,8 @@ func _rebuild() -> void:
 		child.queue_free()
 
 	var track_total_size: float = Settings.get_module_setting("core_timeline_panel", "track_height", 34.0) + 1 # For the track line width.
-	for i: int in TrackLogic.tracks.size():
-		var track_data: TrackData = TrackLogic.tracks[i]
+	for i: int in Tracks.tracks.size():
+		var track_data: TrackData = Tracks.tracks[i]
 		var panel: PanelContainer = PanelContainer.new()
 		panel.custom_minimum_size.y = track_total_size
 		panel.custom_maximum_size.y = track_total_size
@@ -83,7 +83,7 @@ func _rebuild() -> void:
 				update_bg_color.call()
 				EditorCore.set_frame_nr(EditorCore.frame_nr)
 				Project.unsaved_changes = true
-				ClipLogic.updated.emit())
+				Clips.updated.emit())
 
 		var button_mute: Button = Button.new()
 		button_mute.theme_type_variation = "MuteButton"
@@ -102,7 +102,7 @@ func _rebuild() -> void:
 				update_bg_color.call()
 				EditorCore.set_frame_nr(EditorCore.frame_nr)
 				Project.unsaved_changes = true
-				ClipLogic.updated.emit())
+				Clips.updated.emit())
 
 		controls_flow.add_child(button_visibility)
 		controls_flow.add_child(button_mute)
@@ -127,7 +127,7 @@ func _rebuild() -> void:
 					update_bg_color.call()
 					EditorCore.set_frame_nr(EditorCore.frame_nr)
 					Project.unsaved_changes = true
-					ClipLogic.updated.emit())
+					Clips.updated.emit())
 
 			controls_flow.add_child(button_lock)
 

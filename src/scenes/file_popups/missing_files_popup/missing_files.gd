@@ -43,7 +43,7 @@ func set_data(missing_files: Array[FileData]) -> void:
 			_active_dialog = file_dialog
 			file_dialog.file_selected.connect(func(path: String) -> void:
 				_clear_active_dialog.call_deferred(file_dialog)
-				FileLogic.relink_file(file, path)
+				Files.relink_file(file, path)
 				if is_instance_valid(hbox):
 					vbox.remove_child(hbox)
 					hbox.queue_free()

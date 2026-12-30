@@ -67,20 +67,20 @@ func _ready() -> void:
 	clip_enable_audio_button.toggled.connect(_on_audio_enable_button_toggled)
 	clip_enable_visuals_button.toggled.connect(_on_visuals_enable_button_toggled)
 
-	ClipLogic.deleted.connect(_on_clip_deleted)
-	ClipLogic.selected.connect(_on_clip_pressed)
-	ClipLogic.updated.connect(_update_ui_values)
+	Clips.deleted.connect(_on_clip_deleted)
+	Clips.selected.connect(_on_clip_pressed)
+	Clips.updated.connect(_update_ui_values)
 
 	EditorCore.visual_frame_changed.connect(_update_ui_values)
 
-	EffectsHandler.effect_added.connect(_on_effect_added)
-	EffectsHandler.effect_removed.connect(_on_effect_removed)
-	EffectsHandler.effect_moved.connect(_on_effect_moved)
-	EffectsHandler.effects_updated.connect(_update_ui_values)
+	Effects.effect_added.connect(_on_effect_added)
+	Effects.effect_removed.connect(_on_effect_removed)
+	Effects.effect_moved.connect(_on_effect_moved)
+	Effects.effects_updated.connect(_update_ui_values)
 
-	FileLogic.video_loaded.connect(_on_file_updated)
-	FileLogic.audio_loaded.connect(_on_file_updated)
-	FileLogic.reloaded.connect(_on_file_updated)
+	Files.video_loaded.connect(_on_file_updated)
+	Files.audio_loaded.connect(_on_file_updated)
+	Files.reloaded.connect(_on_file_updated)
 
 	for section: FoldableContainer in vbox_sections.get_children():
 		section.visible = false
@@ -222,7 +222,7 @@ func _drop_effect(at_pos: Vector2, data: Variant, is_visual: bool, vbox: VBoxCon
 			new_index -= 1
 
 		if old_index != new_index:
-			EffectsHandler.move_effect(active_clip, old_index, new_index, is_visual)
+			Effects.move_effect(active_clip, old_index, new_index, is_visual)
 
 
 func _draw_drop_indicator(vbox: VBoxContainer) -> void:
@@ -264,19 +264,19 @@ func _get_audio_child_offset() -> int:
 
 
 func _on_clip_pressed(clip: ClipData) -> void:
-	if not clip or not ClipLogic.has(clip.id):
+	if not clip or not Clips.has(clip.id):
 		for section: FoldableContainer in vbox_sections.get_children():
 			section.visible = false
 		_set_active_clip(null, null)
 		_load_effects()
 		return
 
-	var temp_clip: ClipData = ClipLogic.get_data(clip.id)
+	var temp_clip: ClipData = Clips.get_data(clip.id)
 	if active_clip and temp_clip.id == active_clip.id:
 		_update_ui_values()
 		return
 
-	_set_active_clip(temp_clip, FileLogic.get_data(temp_clip.file))
+	_set_active_clip(temp_clip, Files.get_data(temp_clip.file))
 
 	section_text.visible = active_clip.type == Type.TEXT
 	section_color.visible = active_clip.type == Type.COLOR
@@ -368,7 +368,7 @@ func _load_effects() -> void:
 	_vbox_transitions = VBoxContainer.new()
 	section_transitions.add_child(_vbox_transitions)
 
-	if not active_clip or not ClipLogic.has(active_clip.id):
+	if not active_clip or not Clips.has(active_clip.id):
 		_update_ui_values()
 		return
 
@@ -433,11 +433,11 @@ func _add_audio_stream_selector(parent_vbox: VBoxContainer) -> void:
 	option_button.item_selected.connect(func(index: int) -> void:
 			UndoManager.create_action(tr("Change audio track"))
 			UndoManager.add_do(
-					ClipLogic._set_audio_stream.bind(
+					Clips._set_audio_stream.bind(
 							active_clip.effects,
 							option_button.get_item_id(index)))
 			UndoManager.add_undo(
-					ClipLogic._set_audio_stream.bind(
+					Clips._set_audio_stream.bind(
 							active_clip.effects,
 							active_clip.effects.audio_stream_index))
 			UndoManager.commit_action())
@@ -534,12 +534,12 @@ func _create_effect_ui(effect: Effect, is_visual: bool, is_file_effect: bool = f
 				if event_mouse.button_index == MOUSE_BUTTON_LEFT:
 					if container_mouse_pos.y < 30: # Title bar.
 						if event_mouse.pressed:
-							EffectsHandler.effect_selected.emit(effect)
+							Effects.effect_selected.emit(effect)
 							container.folded = not container.folded
 						else:
 							container.folded = not container.folded
 					elif event_mouse.is_pressed():
-						EffectsHandler.effect_selected.emit(effect))
+						Effects.effect_selected.emit(effect))
 
 	var keyframes_found: bool = false
 	if effect.custom_ui.is_empty():
@@ -603,21 +603,21 @@ func _reset_text_effect(text_effect: Effect) -> void:
 	text_effect.keyframes.clear()
 	text_effect.set_default_keyframe()
 	Project.unsaved_changes = true
-	ClipLogic.updated.emit()
-	EffectsHandler.effects_updated.emit()
+	Clips.updated.emit()
+	Effects.effects_updated.emit()
 
 
 func _restore_text_effect_keyframes(text_effect: Effect, old_keyframes: Dictionary) -> void:
 	text_effect.keyframes = Effect.duplicate_keyframes(old_keyframes)
 	text_effect._cache_dirty = true
 	Project.unsaved_changes = true
-	ClipLogic.updated.emit()
-	EffectsHandler.effects_updated.emit()
+	Clips.updated.emit()
+	Effects.effects_updated.emit()
 
 
 func _on_reset_color_effect() -> void:
 	if active_clip and active_clip.effects.color_effect:
-		EffectsHandler.reset_effect(active_clip, -2, true)
+		Effects.reset_effect(active_clip, -2, true)
 
 
 func _on_reset_scene_effect() -> void:
@@ -629,11 +629,11 @@ func _on_reset_scene_effect() -> void:
 
 
 func _on_remove_effect(effect: Effect, is_visual: bool) -> void:
-	EffectsHandler.remove_effect(active_clip, EffectParamUI.get_effect_index(active_clip, effect, is_visual), is_visual)
+	Effects.remove_effect(active_clip, EffectParamUI.get_effect_index(active_clip, effect, is_visual), is_visual)
 
 
 func _on_reset_effect(effect: Effect, is_visual: bool) -> void:
-	EffectsHandler.reset_effect(active_clip, EffectParamUI.get_effect_index(active_clip, effect, is_visual), is_visual)
+	Effects.reset_effect(active_clip, EffectParamUI.get_effect_index(active_clip, effect, is_visual), is_visual)
 
 
 func _should_use_curve_editor(effect: Effect) -> bool:
@@ -689,11 +689,11 @@ func _open_effect_options_popup(effect: Effect, is_visual: bool, is_file_effect:
 		popup.add_icon_item(load(Library.ICON_REFRESH) as Texture2D, tr("Reset effect"), EffectOptionAction.RESET_EFFECT)
 
 	popup.id_pressed.connect(func(option_id: int) -> void:
-			if not active_clip or not ClipLogic.has(active_clip.id):
+			if not active_clip or not Clips.has(active_clip.id):
 				return
 			if option_id == EffectOptionAction.ADVANCED_KEYFRAMING:
 				var effect_index: int = EffectParamUI.get_effect_index(active_clip, effect, is_visual)
-				EffectsHandler.toggle_curve_keyframes(active_clip, effect_index, is_visual)
+				Effects.toggle_curve_keyframes(active_clip, effect_index, is_visual)
 			elif option_id == EffectOptionAction.RESET_EFFECT:
 				_on_reset_effect(effect, is_visual))
 
@@ -709,7 +709,7 @@ func _open_effect_options_popup(effect: Effect, is_visual: bool, is_file_effect:
 
 
 func _update_ui_values() -> void:
-	if not active_clip or not ClipLogic.has(active_clip.id):
+	if not active_clip or not Clips.has(active_clip.id):
 		_set_active_clip(null, active_file)
 		return
 
@@ -778,7 +778,7 @@ func _update_ui_values_effect(effects: Array, index: int, frame_nr: int) -> void
 
 func _on_switch_enabled(effect: Effect, is_visual: bool) -> void:
 	var index: int = EffectParamUI.get_effect_index(active_clip, effect, is_visual)
-	EffectsHandler.switch_enabled(active_clip, index, is_visual)
+	Effects.switch_enabled(active_clip, index, is_visual)
 
 	var container: Control = _vbox_audio
 	var child_index: int = index + _get_audio_child_offset()
@@ -820,19 +820,19 @@ func _open_add_effects_popup(type: int, from_add_button: bool) -> void:
 		if from_add_button:
 			pass_clips.append(active_clip)
 		else:
-			pass_clips.assign(ClipLogic.active_clips)
+			pass_clips.assign(Clips.active_clips)
 		popup.call("load_effects", type, pass_clips)
 
 
 func _on_visuals_enable_button_toggled(toggled_on: bool) -> void:
 	if active_clip and active_clip.effects.is_showing != toggled_on:
-		ClipLogic.toggle_clip_visible(active_clip, toggled_on)
+		Clips.toggle_clip_visible(active_clip, toggled_on)
 	section_visuals.folded = not toggled_on
 
 
 func _on_audio_enable_button_toggled(toggled_on: bool) -> void:
 	if active_clip and active_clip.effects.is_muted == toggled_on:
-		ClipLogic.toggle_clip_mute(active_clip, !toggled_on)
+		Clips.toggle_clip_mute(active_clip, !toggled_on)
 	section_audio.folded = not toggled_on
 
 

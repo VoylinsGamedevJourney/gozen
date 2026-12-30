@@ -28,16 +28,16 @@ func add(requests: Array[RequestClipAdd], files_to_insert: Array[FileData] = [])
 	UndoManager.create_action("Add new clip(s)")
 
 	for file: FileData in files_to_insert:
-		UndoManager.add_do(FileLogic._restore.bind(file))
+		UndoManager.add_do(Files._restore.bind(file))
 
-	var current_track_size: int = TrackLogic.tracks.size()
+	var current_track_size: int = Tracks.tracks.size()
 	var existing_keys: Array[int] = clips.keys()
 	active_clips = []
 
 	for request: RequestClipAdd in requests:
 		for i: int in range(current_track_size, request.track + 1):
-			UndoManager.add_do(TrackLogic._add_track.bind(i))
-			UndoManager.add_undo(TrackLogic._remove_track.bind(i))
+			UndoManager.add_do(Tracks._add_track.bind(i))
+			UndoManager.add_undo(Tracks._remove_track.bind(i))
 		current_track_size = maxi(current_track_size, request.track + 1)
 
 	for request: RequestClipAdd in requests:
@@ -69,7 +69,7 @@ func add(requests: Array[RequestClipAdd], files_to_insert: Array[FileData] = [])
 		UndoManager.add_undo(_delete.bind(new_clip))
 		active_clips.append(new_clip)
 	for file_index: int in range(files_to_insert.size() - 1, -1, -1):
-		UndoManager.add_undo(FileLogic._delete.bind(files_to_insert[file_index]))
+		UndoManager.add_undo(Files._delete.bind(files_to_insert[file_index]))
 
 	UndoManager.commit_action()
 	if active_clips.size() > 0:
@@ -91,7 +91,7 @@ func create_clip_with_file(file_data: FileData, track_index: int, start_frame: i
 
 func _restore_clip(snapshot: ClipData) -> void:
 	clips[snapshot.id] = snapshot
-	TrackLogic.add_clip_to_track(snapshot.track, snapshot)
+	Tracks.add_clip_to_track(snapshot.track, snapshot)
 	Project.unsaved_changes = true
 	Project.update_timeline_end.call_deferred()
 
@@ -103,7 +103,7 @@ func delete_selected_clips() -> void: delete(active_clips)
 func delete(clips_to_delete: Array[ClipData]) -> void:
 	var unlocked_clips: Array[ClipData] = []
 	for clip: ClipData in clips_to_delete:
-		if clip and not TrackLogic.tracks[clip.track].is_locked:
+		if clip and not Tracks.tracks[clip.track].is_locked:
 			unlocked_clips.append(clip)
 	if not unlocked_clips.is_empty():
 		UndoManager.create_action("Delete clip_data(s)")
@@ -114,7 +114,7 @@ func delete(clips_to_delete: Array[ClipData]) -> void:
 
 
 func _delete(clip: ClipData) -> void:
-	TrackLogic.remove_clip_from_track(clip.track, clip)
+	Tracks.remove_clip_from_track(clip.track, clip)
 	if not clips.erase(clip.id):
 		_error("Couldn't erase clip '%s' in clips!" % clip.id)
 
@@ -129,7 +129,7 @@ func ripple_delete_selected_clips() -> void: ripple_delete(active_clips)
 func ripple_delete(clips_to_delete: Array[ClipData]) -> void:
 	var unlocked_clips: Array[ClipData] = []
 	for clip: ClipData in clips_to_delete:
-		if not TrackLogic.tracks[clip.track].is_locked:
+		if not Tracks.tracks[clip.track].is_locked:
 			unlocked_clips.append(clip)
 	if unlocked_clips.is_empty(): return
 
@@ -162,7 +162,7 @@ func ripple_delete(clips_to_delete: Array[ClipData]) -> void:
 	for track: int in gaps_by_track: # Move remaining clips left by the sum of preceding gaps.
 		var gaps: Array = gaps_by_track[track]
 		var first_gap_start: int = (gaps[0] as Vector2i).x
-		for move_clip: ClipData in TrackLogic.get_clips_after(track, first_gap_start):
+		for move_clip: ClipData in Tracks.get_clips_after(track, first_gap_start):
 			if move_clip in unlocked_clips: continue
 			var shift: int = 0
 			for gap: Vector2i in gaps:
@@ -189,7 +189,7 @@ func ripple_delete_all_tracks(clips_to_delete: Array[ClipData]) -> void:
 
 	var valid_clips: Array[ClipData] = []
 	for clip: ClipData in clips_to_delete:
-		if not TrackLogic.tracks[clip.track].is_locked:
+		if not Tracks.tracks[clip.track].is_locked:
 			valid_clips.append(clip)
 	if valid_clips.is_empty():
 		return
@@ -202,13 +202,13 @@ func ripple_delete_all_tracks(clips_to_delete: Array[ClipData]) -> void:
 
 	var shift_amount: int = gap_end - gap_start
 	var clips_to_move: Array[ClipData] = []
-	for track_index: int in TrackLogic.tracks.size():
-		if TrackLogic.tracks[track_index].is_locked:
+	for track_index: int in Tracks.tracks.size():
+		if Tracks.tracks[track_index].is_locked:
 			continue
 
 		var left_bound: int = 0
 		var right_bound: int = Utils.INT_32_MAX
-		for clip: ClipData in TrackLogic.track_clips[track_index].clips:
+		for clip: ClipData in Tracks.track_clips[track_index].clips:
 			if clip in valid_clips:
 				continue
 			if clip.start < gap_start:
@@ -230,11 +230,11 @@ func ripple_delete_all_tracks(clips_to_delete: Array[ClipData]) -> void:
 			UndoManager.add_undo(_move.bind(
 					move_clip, move_clip.track, move_clip.start))
 
-		for marker: MarkerData in MarkerLogic.markers:
+		for marker: MarkerData in Markers.markers:
 			if marker.frame_nr >= gap_end:
-				UndoManager.add_do(MarkerLogic._update.bind(
+				UndoManager.add_do(Markers._update.bind(
 						marker.frame_nr - shift_amount, marker.text, marker.type, marker))
-				UndoManager.add_undo(MarkerLogic._update.bind(
+				UndoManager.add_undo(Markers._update.bind(
 						marker.frame_nr, marker.text, marker.type, marker))
 
 	if not EditorCore.is_playing:
@@ -259,10 +259,10 @@ func move(requests: Array[RequestClipMove]) -> void:
 
 
 func _move(clip: ClipData, new_track: int, new_frame: int) -> void:
-	TrackLogic.remove_clip_from_track(clip.track, clip)
+	Tracks.remove_clip_from_track(clip.track, clip)
 	clip.start = new_frame
 	clip.track = new_track
-	TrackLogic.add_clip_to_track(new_track, clip)
+	Tracks.add_clip_to_track(new_track, clip)
 
 	Project.unsaved_changes = true
 	Project.update_timeline_end.call_deferred()
@@ -391,7 +391,7 @@ func ripple_resize(requests: Array[RequestClipResize]) -> void:
 			UndoManager.add_do(_move.bind(clip, clip.track, original_start))
 
 		if ripple_shift_amount != 0:
-			for following_clip: ClipData in TrackLogic.get_clips_after(clip.track, original_end):
+			for following_clip: ClipData in Tracks.get_clips_after(clip.track, original_end):
 				UndoManager.add_do(_move.bind(
 						following_clip, following_clip.track, following_clip.start - ripple_shift_amount))
 				UndoManager.add_undo(_move.bind(
@@ -501,8 +501,8 @@ func paste_copied_clips() -> void:
 			var check_start: int = base_frame + (copied_clip.start - copied_min_start)
 			var check_end: int = check_start + copied_clip.duration
 
-			if check_track < TrackLogic.tracks.size():
-				for other_clip: ClipData in TrackLogic.track_clips[check_track].clips:
+			if check_track < Tracks.tracks.size():
+				for other_clip: ClipData in Tracks.track_clips[check_track].clips:
 					if other_clip.start < check_end and other_clip.end > check_start:
 						valid_placement = false
 						var required_base: int = other_clip.end - (copied_clip.start - copied_min_start)
@@ -559,14 +559,14 @@ func insert_clips(clips_to_insert: Array[ClipData], action_name: String, files_t
 	var new_selected: Array[ClipData] = []
 
 	for file: FileData in files_to_insert:
-		UndoManager.add_do(FileLogic._restore.bind(file))
-		UndoManager.add_undo(FileLogic._delete.bind(file))
+		UndoManager.add_do(Files._restore.bind(file))
+		UndoManager.add_undo(Files._delete.bind(file))
 
-	var current_track_size: int = TrackLogic.tracks.size()
+	var current_track_size: int = Tracks.tracks.size()
 	for clip: ClipData in clips_to_insert:
 		for i: int in range(current_track_size, clip.track + 1):
-			UndoManager.add_do(TrackLogic._add_track.bind(i))
-			UndoManager.add_undo(TrackLogic._remove_track.bind(i))
+			UndoManager.add_do(Tracks._add_track.bind(i))
+			UndoManager.add_undo(Tracks._remove_track.bind(i))
 		current_track_size = maxi(current_track_size, clip.track + 1)
 
 	for clip: ClipData in clips_to_insert:
@@ -592,7 +592,7 @@ func duplicate_clips(clips_to_duplicate: Array[ClipData], duplicate_files: bool 
 	var new_files: Array[FileData] = []
 	var failed_duplicates: int = 0
 	var existing_keys: Array[int] = clips.keys()
-	var existing_file_keys: Array[int] = FileLogic.files.keys()
+	var existing_file_keys: Array[int] = Files.files.keys()
 
 	var existing_group_ids: Array[int] = _get_all_group_ids()
 	var group_id_map: Dictionary = {}
@@ -617,12 +617,12 @@ func duplicate_clips(clips_to_duplicate: Array[ClipData], duplicate_files: bool 
 
 	var duplicate_offset: int = selection_end - selection_start
 	for clip: ClipData in sorted_clips:
-		if TrackLogic.tracks[clip.track].is_locked:
+		if Tracks.tracks[clip.track].is_locked:
 			failed_duplicates += 1
 			continue
 
 		var target_frame: int = clip.start + duplicate_offset
-		var free_region: Vector2i = TrackLogic.get_free_region(clip.track, target_frame)
+		var free_region: Vector2i = Tracks.get_free_region(clip.track, target_frame)
 		var has_space: bool = free_region.x != -1 and (free_region.y - target_frame) >= clip.duration
 		if has_space:
 			for placed_clip: ClipData in new_clips:
@@ -663,7 +663,7 @@ func duplicate_clips(clips_to_duplicate: Array[ClipData], duplicate_files: bool 
 				if duplicated_file_ids.has(clip.file):
 					new_clip.file = duplicated_file_ids[clip.file]
 				else:
-					var original_file: FileData = FileLogic.get_data(clip.file)
+					var original_file: FileData = Files.get_data(clip.file)
 					if original_file:
 						var new_file: FileData = original_file.duplicate(true)
 						if original_file.text_effect:
@@ -692,7 +692,7 @@ func slip_selected_clips(amount: int) -> void:
 func slip(clips_to_slip: Array[ClipData], amount: int) -> void:
 	var requests: Array[Dictionary] = []
 	for clip: ClipData in clips_to_slip:
-		var file: FileData = FileLogic.get_data(clip.file)
+		var file: FileData = Files.get_data(clip.file)
 		if not file or not (file.type & (Type.VIDEO | Type.AUDIO)):
 			continue
 
@@ -1078,7 +1078,7 @@ func auto_cut_silence(target_clip: ClipData, local_ranges: Array[Vector2i], appl
 
 		for track: int in ranges_by_track:
 			var track_range: Vector2i = ranges_by_track[track]
-			for move_clip: ClipData in TrackLogic.get_clips_after(track, track_range.y):
+			for move_clip: ClipData in Tracks.get_clips_after(track, track_range.y):
 				if move_clip in clips_to_delete: continue
 				UndoManager.add_do(_move.bind(
 						move_clip, track, move_clip.start - total_silence))
@@ -1227,26 +1227,26 @@ func _set_clip_mute(effects: ClipEffects, is_muted: bool) -> void:
 func unlink_audio_from_visuals(video_clip: ClipData) -> bool:
 	if not video_clip or video_clip.type != Type.VIDEO:
 		return false
-	if TrackLogic.tracks[video_clip.track].is_locked:
-		NotificationManager.warning(tr("Cannot unlink audio: the current track is locked."))
+	if Tracks.tracks[video_clip.track].is_locked:
+		Notifications.warning(tr("Cannot unlink audio: the current track is locked."))
 		return false
 
-	var source_file: FileData = FileLogic.get_data(video_clip.file)
+	var source_file: FileData = Files.get_data(video_clip.file)
 	var has_audio_streams: bool = not source_file.audio_streams.is_empty()
 	var has_audio_source: bool = has_audio_streams or source_file.ato_active or video_clip.effects.ato_active
 	if not has_audio_source:
-		NotificationManager.warning(tr("This video clip has no audio to unlink."))
+		Notifications.warning(tr("This video clip has no audio to unlink."))
 		# Should NOT happen, if this pops up there's a mistake somewhere.
 		return false
 
 	var target_track: int = video_clip.track + 1
-	if target_track < TrackLogic.tracks.size():
-		if TrackLogic.tracks[target_track].is_locked:
-			NotificationManager.warning(tr("No space available underneath: the track below is locked."))
+	if target_track < Tracks.tracks.size():
+		if Tracks.tracks[target_track].is_locked:
+			Notifications.warning(tr("No space available underneath: the track below is locked."))
 			return false
-		var free_region: Vector2i = TrackLogic.get_free_region(target_track, video_clip.start)
+		var free_region: Vector2i = Tracks.get_free_region(target_track, video_clip.start)
 		if free_region.x == -1 or free_region.y < video_clip.end:
-			NotificationManager.warning(tr("No space available on the track underneath to unlink audio!"))
+			Notifications.warning(tr("No space available on the track underneath to unlink audio!"))
 			return false
 
 	var audio_clip: ClipData = ClipData.new()
@@ -1282,23 +1282,23 @@ func unlink_audio_from_visuals(video_clip: ClipData) -> bool:
 	var previous_ato_active: bool = video_clip.effects.ato_active
 	var previous_ato_file: int = video_clip.effects.ato_file
 	var previous_ato_offset: float = video_clip.effects.ato_offset
-	var current_track_count: int = TrackLogic.tracks.size()
+	var current_track_count: int = Tracks.tracks.size()
 
 	UndoManager.create_action("Unlink audio from visuals")
 	for track_index: int in range(current_track_count, target_track + 1):
-		UndoManager.add_do(TrackLogic._add_track.bind(track_index))
+		UndoManager.add_do(Tracks._add_track.bind(track_index))
 
 	UndoManager.add_do(_set_clip_mute.bind(video_clip.effects, true))
-	UndoManager.add_do(EffectsHandler._set_fade.bind(video_clip, false, Vector2i.ZERO))
+	UndoManager.add_do(Effects._set_fade.bind(video_clip, false, Vector2i.ZERO))
 	UndoManager.add_do(_apply_replace_audio.bind(video_clip, false, -1, 0.0))
 	UndoManager.add_do(_restore_clip.bind(audio_clip))
 
 	UndoManager.add_undo(_delete.bind(audio_clip))
 	UndoManager.add_undo(_apply_replace_audio.bind(video_clip, previous_ato_active, previous_ato_file, previous_ato_offset))
-	UndoManager.add_undo(EffectsHandler._set_fade.bind(video_clip, false, previous_fade_audio))
+	UndoManager.add_undo(Effects._set_fade.bind(video_clip, false, previous_fade_audio))
 	UndoManager.add_undo(_set_clip_mute.bind(video_clip.effects, previous_is_muted))
 	for track_index: int in range(target_track, current_track_count - 1, -1):
-		UndoManager.add_undo(TrackLogic._remove_track.bind(track_index))
+		UndoManager.add_undo(Tracks._remove_track.bind(track_index))
 	UndoManager.commit_action()
 	return true
 
@@ -1323,14 +1323,14 @@ func _set_transitions(clip: ClipData, transition_left: Effect, transition_right:
 	clip.effects.transition_left = transition_left
 	clip.effects.transition_right = transition_right
 	Project.unsaved_changes = true
-	EffectsHandler.effects_updated.emit()
+	Effects.effects_updated.emit()
 
 
 #--- Helpers ---
 
 func _create_default_transition() -> Effect:
-	if EffectsHandler.transition_instances.has("fade"):
-		var default_transition: Effect = EffectsHandler.transition_instances["fade"].deep_copy()
+	if Effects.transition_instances.has("fade"):
+		var default_transition: Effect = Effects.transition_instances["fade"].deep_copy()
 		default_transition.set_default_keyframe()
 		return default_transition
 	return null
@@ -1352,10 +1352,10 @@ func _create_default_effects(file_type: int, file_id: int = -1, file_data: FileD
 			transform_effect.enable_curve_keyframes()
 		effects.video.append(transform_effect)
 		if file_type == Type.SCENE and file_id != -1:
-			var raw_scene_data: Variant = FileLogic.data.get(file_id)
+			var raw_scene_data: Variant = Files.data.get(file_id)
 			var scene_module_data: GoZenModuleScene = raw_scene_data as GoZenModuleScene if raw_scene_data is GoZenModuleScene else null
 			if not scene_module_data and file_data and file_data.path.begins_with("temp://scene#"):
-				scene_module_data = FileLogic.get_module_scene_from_path(file_data.path)
+				scene_module_data = Files.get_module_scene_from_path(file_data.path)
 			var scene_effect: Effect = Effect.new()
 			scene_effect.id = "scene_effect_params"
 			scene_effect.nickname = tr("Scene Parameters")
@@ -1382,15 +1382,15 @@ func _create_default_color_effect(file_id: int = -1, file_data: FileData = null)
 	var color_effect: Effect = (load(Library.EFFECT_COLOR) as Effect).deep_copy()
 	var initial_color: Color = Color.WHITE
 	if file_id != -1:
-		var raw_color: Variant = FileLogic.data.get(file_id)
+		var raw_color: Variant = Files.data.get(file_id)
 		if raw_color is Color:
 			initial_color = raw_color as Color
 		else:
-			var target_file: FileData = file_data if file_data else FileLogic.get_data(file_id)
+			var target_file: FileData = file_data if file_data else Files.get_data(file_id)
 			if target_file and target_file.path.contains("#"):
 				initial_color = Color.from_string(target_file.path.get_slice("#", 1), Color.WHITE)
 	color_effect.change_default_param("color_1", initial_color)
-	EffectsHandler._apply_param_exceptions(color_effect)
+	Effects._apply_param_exceptions(color_effect)
 	color_effect.set_default_keyframe()
 	if not OS.has_feature("lite") and Settings.get_default_advanced_keyframing() and color_effect.has_curve_params():
 		color_effect.enable_curve_keyframes()

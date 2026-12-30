@@ -31,7 +31,7 @@ func _input(event: InputEvent) -> void:
 		Project.open_project()
 		get_viewport().set_input_as_handled()
 	elif event.is_action_pressed("import_files", false, true):
-		FileLogic.open_import_files_dialog()
+		Files.open_import_files_dialog()
 		get_viewport().set_input_as_handled()
 
 	if event.is_action_pressed("breakpoint", true):
@@ -100,10 +100,10 @@ func _strict_input_check(event: InputEvent) -> bool:
 		Project.set_render_region_out(EditorCore.frame_nr)
 		return true
 	elif event.is_action_pressed("slip_clip_left", true, true):
-		ClipLogic.slip_selected_clips(-1)
+		Clips.slip_selected_clips(-1)
 		return true
 	elif event.is_action_pressed("slip_clip_right", true, true):
-		ClipLogic.slip_selected_clips(1)
+		Clips.slip_selected_clips(1)
 		return true
 	elif event.is_action_pressed("go_to_first_frame", true, true):
 		EditorCore.frame_nr = 0
@@ -131,9 +131,9 @@ func switch_workspace() -> void:
 
 func clipboard_paste() -> void:
 	# Check for clip(s).
-	if not ClipLogic.copied_clips.is_empty() and WorkspaceManager.is_panel_mouse_focused("Timeline"):
-		ClipLogic.paste_copied_clips()
-	elif WorkspaceManager.is_panel_mouse_focused("FilePanel") or WorkspaceManager.is_panel_mouse_focused("Timeline"):
+	if not Clips.copied_clips.is_empty() and Workspaces.is_panel_mouse_focused("Timeline"):
+		Clips.paste_copied_clips()
+	elif Workspaces.is_panel_mouse_focused("FilePanel") or Workspaces.is_panel_mouse_focused("Timeline"):
 		await clipboard_try_paste_file()
 
 
@@ -142,9 +142,9 @@ func clipboard_try_paste_file() -> void:
 	if DisplayServer.clipboard_has_image():
 		var image: Image = DisplayServer.clipboard_get_image()
 		if image != null and not image.is_empty():
-			var file: FileData = FileLogic.paste_image(image)
+			var file: FileData = Files.paste_image(image)
 			if Timeline.is_mouse_over and file:
-				var free_region: Vector2i = TrackLogic.get_free_region(Timeline.mouse_track, Timeline.mouse_frame)
+				var free_region: Vector2i = Tracks.get_free_region(Timeline.mouse_track, Timeline.mouse_frame)
 				var available_duration: int = free_region.y - Timeline.mouse_frame
 				if available_duration > 0:
 					var request: RequestClipAdd = RequestClipAdd.new()
@@ -153,7 +153,7 @@ func clipboard_try_paste_file() -> void:
 					request.track = Timeline.mouse_track
 					request.frame = Timeline.mouse_frame
 					request.duration = mini(file.duration, available_duration)
-					ClipLogic.add([request])
+					Clips.add([request])
 			return
 
 	# Check for file paths.
@@ -169,7 +169,7 @@ func clipboard_try_paste_file() -> void:
 			valid_paths.append(clean_path)
 
 	if not valid_paths.is_empty():
-		await FileLogic.dropped(valid_paths)
+		await Files.dropped(valid_paths)
 
 
 #--- Print logic ---

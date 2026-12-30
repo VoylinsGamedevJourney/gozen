@@ -98,7 +98,7 @@ func _input_mouse_button_left(event: InputEventMouseButton, control: Control, fr
 				_set_keyframe_raw(_drag_target_frame, param_id, _drag_start_value)
 			else:
 				_erase_keyframe_raw(_drag_target_frame, param_id)
-			EffectsHandler.update_param(clip, -2, true, param_id, final_value, false)
+			Effects.update_param(clip, -2, true, param_id, final_value, false)
 		_drag_index = -1
 		_drag_has_moved = false
 		control.accept_event()
@@ -142,14 +142,14 @@ func _set_keyframe_raw(frame: int, param_id: String, value: Variant) -> void:
 
 	effect.keyframes[param_id][frame] = value
 	effect._cache_dirty = true
-	EffectsHandler.effects_updated.emit()
+	Effects.effects_updated.emit()
 
 
 func _erase_keyframe_raw(frame: int, param_id: String) -> void:
 	if effect.keyframes.has(param_id):
 		(effect.keyframes[param_id] as Dictionary).erase(frame)
 		effect._cache_dirty = true
-		EffectsHandler.effects_updated.emit()
+		Effects.effects_updated.emit()
 
 #endregion
 

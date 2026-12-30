@@ -86,15 +86,15 @@ func _input_mouse_button(event: InputEventMouseButton, control: Control) -> void
 					else:
 						_erase_keyframe_raw(frame, "y_rotation")
 
-					EffectsHandler.update_param(clip, effect_index, true, "x_rotation", final_x, false)
-					EffectsHandler.update_param(clip, effect_index, true, "y_rotation", final_y, false)
+					Effects.update_param(clip, effect_index, true, "x_rotation", final_x, false)
+					Effects.update_param(clip, effect_index, true, "y_rotation", final_y, false)
 				elif drag_mode == DragMode.Z:
 					var final_val_z: float = effect.get_value(z_param, frame)
 					if drag_had_keyframe.z == 1:
 						_set_keyframe_raw(frame, "z_rotation", drag_start.z)
 					else:
 						_erase_keyframe_raw(frame, "z_rotation")
-					EffectsHandler.update_param(clip, effect_index, true, "z_rotation", final_val_z, false)
+					Effects.update_param(clip, effect_index, true, "z_rotation", final_val_z, false)
 			drag_mode = DragMode.NONE
 			drag_has_moved = false
 			control.accept_event()
@@ -174,14 +174,14 @@ func _set_keyframe_raw(frame: int, param_id: String, value: Variant) -> void:
 
 	effect.keyframes[param_id][target_frame] = value
 	effect._cache_dirty = true
-	EffectsHandler.effects_updated.emit()
+	Effects.effects_updated.emit()
 
 
 func _erase_keyframe_raw(frame: int, param_id: String) -> void:
 	if effect.keyframes.has(param_id):
 		(effect.keyframes[param_id] as Dictionary).erase(frame)
 		effect._cache_dirty = true
-		EffectsHandler.effects_updated.emit()
+		Effects.effects_updated.emit()
 
 
 func _get_param(id: String) -> EffectParam:

@@ -143,7 +143,7 @@ func _on_file_selected(path: String) -> void:
 	if ModuleManager.install_module(path):
 		_populate_tree()
 	elif not PopupManager._open_popups.has(PopupManager.MODULE_SECURITY):
-		NotificationManager.error(tr("Failed to install module. Check logs for details."))
+		Notifications.error(tr("Failed to install module. Check logs for details."))
 
 
 func _clear_active_file_dialog() -> void:

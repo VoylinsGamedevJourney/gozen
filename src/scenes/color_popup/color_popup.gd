@@ -26,7 +26,7 @@ func _on_create_color_pressed() -> void:
 	if _is_clip_mode:
 		confirmed.emit(color_picker.color)
 	else:
-		FileLogic.add_colors([color_picker.color.to_html()])
+		Files.add_colors([color_picker.color.to_html()])
 	close_popup()
 
 

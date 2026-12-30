@@ -52,9 +52,9 @@ func _ready() -> void:
 	Project.framerate_changed.connect(update_stamps)
 	Project.render_region_updated.connect(_on_render_region_updated)
 
-	MarkerLogic.added.connect(update_stamps.unbind(1))
-	MarkerLogic.updated.connect(update_stamps.unbind(1))
-	MarkerLogic.removed.connect(update_stamps.unbind(1))
+	Markers.added.connect(update_stamps.unbind(1))
+	Markers.updated.connect(update_stamps.unbind(1))
+	Markers.removed.connect(update_stamps.unbind(1))
 
 	Timeline.zoom_changed.connect(update_stamps.unbind(1))
 	Timeline.scroll_changed.connect(update_stamps.unbind(1))
@@ -90,8 +90,8 @@ func _gui_input_mouse_button_left(event: InputEventMouseButton) -> void:
 			scrubbing = false
 			queue_redraw()
 		elif _possible_drag != -1:
-			MarkerLogic.dragged_marker = MarkerLogic.get_marker(_possible_drag)
-			MarkerLogic.dragged_marker_offset = MarkerLogic.dragged_marker.frame_nr * Timeline.zoom
+			Markers.dragged_marker = Markers.get_marker(_possible_drag)
+			Markers.dragged_marker_offset = Markers.dragged_marker.frame_nr * Timeline.zoom
 			mouse_default_cursor_shape = Control.CURSOR_DRAG
 			scrubbing = false
 			queue_redraw()
@@ -131,18 +131,18 @@ func _gui_input_mouse_button_left(event: InputEventMouseButton) -> void:
 			accept_event()
 			return
 
-		var marker: MarkerData = MarkerLogic.dragged_marker
+		var marker: MarkerData = Markers.dragged_marker
 		if marker:
 			var is_dragged: bool = get_local_mouse_position().distance_to(_drag_start_pos) > MARKER_DRAG_THRESHOLD
-			var new_frame_nr: int = maxi(0, roundi(MarkerLogic.dragged_marker_offset / Timeline.zoom))
+			var new_frame_nr: int = maxi(0, roundi(Markers.dragged_marker_offset / Timeline.zoom))
 			if is_dragged and new_frame_nr != marker.frame_nr:
-				MarkerLogic.update(new_frame_nr, marker.text, marker.type, marker)
+				Markers.update(new_frame_nr, marker.text, marker.type, marker)
 			else:
 				EditorCore.set_frame(marker.frame_nr)
 				PopupManager.open(PopupManager.MARKER)
 
-			MarkerLogic.dragged_marker = null
-			MarkerLogic.dragged_marker_offset = 0
+			Markers.dragged_marker = null
+			Markers.dragged_marker_offset = 0
 			queue_redraw()
 
 		scrubbing = false
@@ -154,7 +154,7 @@ func _gui_input_mouse_button_right(event: InputEventMouseButton) -> void:
 	if event.pressed:
 		_update_hover_state(event.position)
 		if _possible_drag != -1:
-			MarkerLogic.remove(_possible_drag)
+			Markers.remove(_possible_drag)
 			_possible_drag = -1
 			mouse_default_cursor_shape = Control.CURSOR_ARROW
 			queue_redraw()
@@ -199,7 +199,7 @@ func _gui_input_mouse_motion(event: InputEventMouseMotion) -> void:
 			_region_bar_dragged = false
 			_update_hover_state(event.position)
 			queue_redraw()
-	elif MarkerLogic.dragged_marker:
+	elif Markers.dragged_marker:
 		queue_redraw()
 	elif scrubbing:
 		if event.button_mask & MOUSE_BUTTON_MASK_LEFT:
@@ -225,7 +225,7 @@ func _on_render_region_updated() -> void:
 
 
 func _on_mouse_exited() -> void:
-	if _region_drag_mode == RenderRegion.NONE and not MarkerLogic.dragged_marker and not scrubbing:
+	if _region_drag_mode == RenderRegion.NONE and not Markers.dragged_marker and not scrubbing:
 		if _region_hover != RenderRegion.NONE or _possible_drag != -1:
 			_region_hover = RenderRegion.NONE
 			_possible_drag = -1
@@ -273,8 +273,8 @@ func _draw() -> void:
 	# - Draw markers
 	marker_rects.clear()
 
-	for marker: MarkerData in MarkerLogic.markers:
-		var dragged_marker: MarkerData = MarkerLogic.dragged_marker
+	for marker: MarkerData in Markers.markers:
+		var dragged_marker: MarkerData = Markers.dragged_marker
 		var is_being_dragged: bool = marker == dragged_marker
 		if not is_being_dragged and not Math.in_range(marker.frame_nr, visible_start_nr, visible_end_nr):
 			continue # Only visible markers and the one being dragged get drawn
@@ -289,10 +289,10 @@ func _draw() -> void:
 
 		if is_being_dragged:
 			if get_local_mouse_position().distance_to(_drag_start_pos) > MARKER_DRAG_THRESHOLD:
-				MarkerLogic.dragged_marker_offset = maxf(0.0, _get_frame_on_mouse() * Timeline.zoom + _drag_offset)
-				pos_x = MarkerLogic.dragged_marker_offset
+				Markers.dragged_marker_offset = maxf(0.0, _get_frame_on_mouse() * Timeline.zoom + _drag_offset)
+				pos_x = Markers.dragged_marker_offset
 			else:
-				MarkerLogic.dragged_marker_offset = marker.frame_nr * Timeline.zoom
+				Markers.dragged_marker_offset = marker.frame_nr * Timeline.zoom
 			marker_style_box.bg_color = marker_color * Color(1.0, 1.0, 1.0, 0.2)
 
 		var bubble_pos_x: float = pos_x + (MARKER_LINE_WIDTH / 2.0)

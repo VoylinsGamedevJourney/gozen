@@ -43,7 +43,7 @@ func _ready() -> void:
 
 
 func load_data(file_id: int) -> void:
-	file = FileLogic.get_data(file_id)
+	file = Files.get_data(file_id)
 
 	title_label.text = file.nickname
 	label_path.text = Format.path_remove_middle(file.path, 50)

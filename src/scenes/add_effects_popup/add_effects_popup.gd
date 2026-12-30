@@ -56,10 +56,10 @@ func load_effects(effect_type: int, clips: Array[ClipData]) -> void:
 			break # No need to go over the other clips anymore.
 
 	if effect_type in [0, 1] and has_visual:
-		_add_effects(EffectsHandler.visual_effects, true)
+		_add_effects(Effects.visual_effects, true)
 
 	if effect_type in [0, 2] and has_audio:
-		_add_effects(EffectsHandler.audio_effects, false)
+		_add_effects(Effects.audio_effects, false)
 
 
 func _add_effects(effects_data: Dictionary[String, String], is_visual: bool) -> void:
@@ -107,10 +107,10 @@ func _on_search_box_text_submitted(_effect_text: String) -> void:
 
 
 func _on_effect_clicked(effect_id: String, is_visual: bool) -> void:
-	EffectsHandler.add_effect(
+	Effects.add_effect(
 			current_clips,
-			EffectsHandler.visual_effect_instances[effect_id].deep_copy() if is_visual else\
-			EffectsHandler.audio_effect_instances[effect_id].deep_copy(),
+			Effects.visual_effect_instances[effect_id].deep_copy() if is_visual else\
+			Effects.audio_effect_instances[effect_id].deep_copy(),
  			is_visual)
 	_on_close_button_pressed()
 

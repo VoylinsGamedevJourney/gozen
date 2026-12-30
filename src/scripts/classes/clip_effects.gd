@@ -77,19 +77,19 @@ func deserialize(data: Dictionary, file_id: int = -1) -> void:
 
 	if data.has("transition_left"):
 		var left_id: String = (data["transition_left"] as Dictionary).get("id", "")
-		if EffectsHandler.transition_instances.has(left_id):
-			transition_left = EffectsHandler.transition_instances[left_id].deep_copy()
+		if Effects.transition_instances.has(left_id):
+			transition_left = Effects.transition_instances[left_id].deep_copy()
 			transition_left.deserialize(data["transition_left"] as Dictionary)
-	elif EffectsHandler.transition_instances.has("fade"):
-		transition_left = EffectsHandler.transition_instances["fade"].deep_copy()
+	elif Effects.transition_instances.has("fade"):
+		transition_left = Effects.transition_instances["fade"].deep_copy()
 
 	if data.has("transition_right"):
 		var right_id: String = (data["transition_right"] as Dictionary).get("id", "")
-		if EffectsHandler.transition_instances.has(right_id):
-			transition_right = EffectsHandler.transition_instances[right_id].deep_copy()
+		if Effects.transition_instances.has(right_id):
+			transition_right = Effects.transition_instances[right_id].deep_copy()
 			transition_right.deserialize(data["transition_right"] as Dictionary)
-	elif EffectsHandler.transition_instances.has("fade"):
-		transition_right = EffectsHandler.transition_instances["fade"].deep_copy()
+	elif Effects.transition_instances.has("fade"):
+		transition_right = Effects.transition_instances["fade"].deep_copy()
 
 
 func _deserialize_video(data: Dictionary, file_id: int = -1) -> void:
@@ -106,13 +106,13 @@ func _deserialize_video(data: Dictionary, file_id: int = -1) -> void:
 			effect.id = "scene_effect_params"
 			effect.nickname = tr("Scene Parameters")
 
-			var module_data: GoZenModuleScene = FileLogic.data.get(file_id)
+			var module_data: GoZenModuleScene = Files.data.get(file_id)
 			if module_data:
 				effect.custom_ui = module_data.custom_ui.duplicate(false)
 				for effect_param: EffectParam in module_data.params:
 					effect.params.append(effect_param.duplicate(true))
-		elif EffectsHandler.visual_effect_instances.has(effect_id):
-			effect = EffectsHandler.visual_effect_instances[effect_id].deep_copy()
+		elif Effects.visual_effect_instances.has(effect_id):
+			effect = Effects.visual_effect_instances[effect_id].deep_copy()
 
 		if effect:
 			effect.deserialize(effect_value as Dictionary)
@@ -126,8 +126,8 @@ func _deserialize_audio(data: Dictionary) -> void:
 			continue
 
 		var effect_id: String = (effect_value as Dictionary).get("id", "")
-		if not EffectsHandler.audio_effect_instances.has(effect_id): continue
+		if not Effects.audio_effect_instances.has(effect_id): continue
 
-		var effect: Effect = EffectsHandler.audio_effect_instances[effect_id].deep_copy()
+		var effect: Effect = Effects.audio_effect_instances[effect_id].deep_copy()
 		effect.deserialize(effect_value as Dictionary)
 		audio.append(effect)

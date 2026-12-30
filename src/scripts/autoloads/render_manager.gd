@@ -321,7 +321,7 @@ func start_encoder(start_frame: int = 0, end_frame: int = -1) -> void:
 		Settings.set_use_proxies(false)
 
 		# Wait for tasks like video loading to finish first.
-		while Threader.tasks.size() > 0 or FileLogic._active_video_loads > 0:
+		while Threader.tasks.size() > 0 or Files._active_video_loads > 0:
 			await get_tree().process_frame
 
 		# Necessary waiting time to make certain all clips are ready..
@@ -449,13 +449,13 @@ func start_encoder(start_frame: int = 0, end_frame: int = -1) -> void:
 	if encoding_error != Status.SETUP:
 		update_encoder_status.emit(encoding_error)
 		await RenderingServer.frame_post_draw
-		NotificationManager.error(tr("Render failed!"))
+		Notifications.error(tr("Render failed!"))
 		return stop_encoder()
 
 	encoding_time = Time.get_ticks_msec() - start_time
 	update_encoder_status.emit(Status.FINISHED)
 	await RenderingServer.frame_post_draw
-	NotificationManager.info(tr("Render finished!"))
+	Notifications.info(tr("Render finished!"))
 	stop_encoder()
 
 
@@ -501,7 +501,7 @@ func stop_encoder() -> void:
 func _encoding_loop(use_audio: bool, use_video: bool) -> void:
 	var active_audio_tracks: Array[Dictionary] = []
 	if use_audio:
-		for i: int in TrackLogic.tracks.size():
+		for i: int in Tracks.tracks.size():
 			active_audio_tracks.append({})
 
 	while true:
@@ -554,13 +554,13 @@ func _get_clip_audio_info(clip: ClipData) -> Dictionary:
 
 	if clip.effects.ato_active and clip.effects.ato_file != -1:
 		start_sec -= clip.effects.ato_offset
-		file_path = FileLogic.get_data(clip.effects.ato_file).path
+		file_path = Files.get_data(clip.effects.ato_file).path
 		stream_index = -1
 	else:
-		var target_file: FileData = FileLogic.get_data(clip.file)
+		var target_file: FileData = Files.get_data(clip.file)
 		if target_file.ato_active and target_file.ato_file != -1:
 			start_sec -= target_file.ato_offset
-			file_path = FileLogic.get_data(target_file.ato_file).path
+			file_path = Files.get_data(target_file.ato_file).path
 			stream_index = -1
 		else:
 			file_path = target_file.path
@@ -580,8 +580,8 @@ func _get_audio_for_frame(frame_nr: int, active_audio_tracks: Array[Dictionary])
 	if master_audio.resize(length_bytes):
 		_error("Couldn't resize master_audio")
 
-	for track: int in TrackLogic.tracks.size():
-		if TrackLogic.tracks[track].is_muted: continue
+	for track: int in Tracks.tracks.size():
+		if Tracks.tracks[track].is_muted: continue
 		var active_dict: Dictionary = active_audio_tracks[track]
 		var clip: ClipData
 
@@ -592,7 +592,7 @@ func _get_audio_for_frame(frame_nr: int, active_audio_tracks: Array[Dictionary])
 				active_dict.clear() # Clip ended or muted.
 
 		if active_dict.is_empty():
-			clip = TrackLogic.get_clip_at_overlap(track, frame_nr)
+			clip = Tracks.get_clip_at_overlap(track, frame_nr)
 			if clip and clip.type & Type.GROUP_AUDIO and not clip.effects.is_muted:
 				var info: Dictionary = _get_clip_audio_info(clip)
 				# Prepare the same source PCM as the custom preview path.
@@ -631,7 +631,7 @@ func _get_audio_for_frame(frame_nr: int, active_audio_tracks: Array[Dictionary])
 
 				# Apply per-frame effects.
 				# Use the shared effect chain before mixing this frame into the master audio.
-				var peak_db: float = FileLogic.get_clip_peak_db(clip) if AudioClipProcessor.needs_peak(clip.effects.audio) else 0.0
+				var peak_db: float = Files.get_clip_peak_db(clip) if AudioClipProcessor.needs_peak(clip.effects.audio) else 0.0
 				frame_audio = AudioClipProcessor.process_frame(frame_audio, clip, frame_nr, framerate, active_dict.audio_processors as Dictionary, peak_db)
 				master_audio = Audio.combine_data(master_audio, frame_audio, 0)
 	return master_audio

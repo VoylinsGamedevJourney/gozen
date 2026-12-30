@@ -143,7 +143,7 @@ func input(event: InputEvent, control: Control) -> void:
 					_set_keyframe_raw(frame, "points", drag_start_val)
 				else:
 					_erase_keyframe_raw(frame, "points")
-				EffectsHandler.update_param(clip, effect_index, true, "points", final_val, false)
+				Effects.update_param(clip, effect_index, true, "points", final_val, false)
 			drag_index = -1
 			drag_has_moved = false
 			control.accept_event()
@@ -183,20 +183,20 @@ func _set_keyframe_raw(frame: int, param_id: String, value: Variant) -> void:
 
 	effect.keyframes[param_id][target_frame] = value
 	effect._cache_dirty = true
-	EffectsHandler.effects_updated.emit()
+	Effects.effects_updated.emit()
 
 
 func _erase_keyframe_raw(frame: int, param_id: String) -> void:
 	if effect.keyframes.has(param_id):
 		(effect.keyframes[param_id] as Dictionary).erase(frame)
 		effect._cache_dirty = true
-		EffectsHandler.effects_updated.emit()
+		Effects.effects_updated.emit()
 
 
 func _apply_keyframes(param_id: String, keyframes: Dictionary) -> void:
 	effect.keyframes[param_id] = keyframes.duplicate(true)
 	effect._cache_dirty = true
-	EffectsHandler.effects_updated.emit()
+	Effects.effects_updated.emit()
 
 
 func _get_param(id: String) -> EffectParam:

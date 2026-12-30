@@ -79,7 +79,7 @@ func _set_wave_source(clip: ClipData) -> void:
 		_wave_offset = effects.ato_offset
 		return
 
-	var target_file: FileData = FileLogic.get_data(clip.file)
+	var target_file: FileData = Files.get_data(clip.file)
 	if target_file and target_file.ato_active and target_file.ato_file != -1:
 		_wave_file_id = target_file.ato_file
 		_wave_offset = target_file.ato_offset
@@ -108,7 +108,7 @@ func _handle_draggable() -> void:
 
 	# For preview clips only.
 	for clip_id: int in _draggable.ids:
-		var clip: ClipData = ClipLogic.get_data(clip_id)
+		var clip: ClipData = Clips.get_data(clip_id)
 		var track: int = clip.track
 		_preview_pos.x = (clip.start + _draggable.frame_offset) * Timeline.zoom
 		_preview_pos.y = (track + _draggable.track_offset) * Timeline.track_total_size
@@ -119,10 +119,10 @@ func _handle_draggable() -> void:
 		_draw_preview_box(_clip_rect)
 		_set_wave_source(clip)
 
-		_wave_dict = FileLogic.get_audio_wave(_wave_file_id, clip.effects.audio_stream_index)
+		_wave_dict = Files.get_audio_wave(_wave_file_id, clip.effects.audio_stream_index)
 		if not _wave_dict.is_empty():
 			var begin: int = (clip.begin - int(_wave_offset * Project.data.framerate))
-			_is_muted = TrackLogic.tracks[track].is_muted or clip.effects.is_muted
+			_is_muted = Tracks.tracks[track].is_muted or clip.effects.is_muted
 			_draw_wave(begin, clip.duration, clip.speed, _should_draw_wave_bottom_section(clip.type))
 
 
@@ -176,10 +176,10 @@ func _draw_clip_resize_preview(clip: ClipData, is_speeding: bool) -> void:
 	draw_style_box(_theme_style_preview, _clip_rect)
 
 	_set_wave_source(clip)
-	_wave_dict = FileLogic.get_audio_wave(_wave_file_id, clip.effects.audio_stream_index)
+	_wave_dict = Files.get_audio_wave(_wave_file_id, clip.effects.audio_stream_index)
 	if not _wave_dict.is_empty():
 		var begin: int = (draw_begin - int(_wave_offset * Project.data.framerate))
-		_is_muted = TrackLogic.tracks[clip.track].is_muted or clip.effects.is_muted
+		_is_muted = Tracks.tracks[clip.track].is_muted or clip.effects.is_muted
 		_draw_wave(begin, draw_length, draw_speed, _should_draw_wave_bottom_section(clip.type))
 
 
@@ -193,7 +193,7 @@ func _draw_split_video_preview(file: FileData) -> void:
 
 	if _split_audio == SPLIT_AUDIO.CTRL:
 		var stream_index: int = file.audio_streams[0]
-		_wave_dict = FileLogic.get_audio_wave(file.id, stream_index)
+		_wave_dict = Files.get_audio_wave(file.id, stream_index)
 		if not _wave_dict.is_empty():
 			_clip_rect = Rect2(video_preview_position, _preview_size)
 			_is_muted = false
@@ -210,7 +210,7 @@ func _draw_split_video_preview(file: FileData) -> void:
 		_draw_preview_box(_clip_rect)
 
 		var stream_index: int = file.audio_streams[i]
-		_wave_dict = FileLogic.get_audio_wave(file.id, stream_index)
+		_wave_dict = Files.get_audio_wave(file.id, stream_index)
 		if not _wave_dict.is_empty():
 			_is_muted = false
 			_draw_wave(0, file.duration, 1.0)
@@ -222,7 +222,7 @@ func _draw_clip_preview(file: FileData) -> void:
 	_clip_rect = Rect2(_preview_pos, _preview_size)
 	_draw_preview_box(_clip_rect)
 	if file.type & Type.GROUP_AUDIO:
-		_wave_dict = FileLogic.get_audio_wave(file.id, -1)
+		_wave_dict = Files.get_audio_wave(file.id, -1)
 		if not _wave_dict.is_empty():
 			_is_muted = false
 			_draw_wave(0, file.duration, 1.0, _should_draw_wave_bottom_section(file.type))

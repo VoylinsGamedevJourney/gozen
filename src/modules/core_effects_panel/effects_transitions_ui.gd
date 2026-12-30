@@ -108,7 +108,7 @@ func _create_fade_ui(parent: Control, label_text: String, node_name: String, is_
 	reset_button.pressed.connect(func() -> void:
 			var fade_val: Vector2i = active_clip.effects.fade_visual if is_visual else active_clip.effects.fade_audio
 			var new_fade: Vector2i = Vector2i(0, fade_val.y) if is_left else Vector2i(fade_val.x, 0)
-			EffectsHandler.set_fade(active_clip, is_visual, new_fade)
+			Effects.set_fade(active_clip, is_visual, new_fade)
 			spinbox.set_value_no_signal(0)
 			reset_button.visible = false)
 
@@ -147,18 +147,18 @@ func _create_transition_style_ui(parent: Control, is_left: bool, transition: Eff
 	var default_style_id: String = "fade"
 	var current_style_id: String = transition.id if transition else default_style_id
 
-	for transition_name: String in EffectsHandler.transitions:
+	for transition_name: String in Effects.transitions:
 		option_button.add_item(tr(transition_name))
 		var item_index: int = option_button.item_count - 1
-		option_button.set_item_metadata(item_index, EffectsHandler.transitions[transition_name])
-		if current_style_id == EffectsHandler.transitions[transition_name]:
+		option_button.set_item_metadata(item_index, Effects.transitions[transition_name])
+		if current_style_id == Effects.transitions[transition_name]:
 			option_button.selected = item_index
 
 	option_button.item_selected.connect(_on_transition_style_item_selected.bind(option_button, is_left))
 
 	reset_button.visible = current_style_id != default_style_id
 	reset_button.pressed.connect(func() -> void:
-			EffectsHandler.set_transition(active_clip, is_left, default_style_id))
+			Effects.set_transition(active_clip, is_left, default_style_id))
 
 	hbox.name = "StyleLeft" if is_left else "StyleRight"
 	hbox.set_meta("style", current_style_id)
@@ -182,7 +182,7 @@ func _create_transition_style_ui(parent: Control, is_left: bool, transition: Eff
 	smooth_check.set_pressed_no_signal(is_smooth)
 	smooth_check.size_flags_horizontal = Control.SIZE_SHRINK_END
 	smooth_check.toggled.connect(func(toggled: bool) -> void:
-			EffectsHandler.set_transition_smoothing(active_clip, is_left, toggled))
+			Effects.set_transition_smoothing(active_clip, is_left, toggled))
 
 	smooth_hbox.add_child(smooth_title_hbox)
 	smooth_hbox.add_child(smooth_check)
@@ -193,7 +193,7 @@ func _create_transition_param_ui(transition: Effect, param: EffectParam, is_left
 	var param_hbox: HBoxContainer = HBoxContainer.new()
 	var param_title: Label = Label.new()
 	var update_call: Callable = func(val: Variant) -> void:
-		EffectsHandler.update_transition_param(active_clip, is_left, param.id, val)
+		Effects.update_transition_param(active_clip, is_left, param.id, val)
 
 	var effect_ui: EffectUI = null
 	if transition.custom_ui:
@@ -267,9 +267,9 @@ func _on_fade_value_changed(value: float, is_visual: bool, is_left: bool, spinbo
 		(spinbox.get_parent().get_node("TitleHBox/ResetButton") as Control).visible = (clamped_value != 0)
 
 	var new_fade: Vector2i = Vector2i(clamped_value, current_fade.y) if is_left else Vector2i(current_fade.x, clamped_value)
-	EffectsHandler.set_fade(active_clip, is_visual, new_fade)
+	Effects.set_fade(active_clip, is_visual, new_fade)
 
 
 func _on_transition_style_item_selected(index: int, option_button: OptionButton, is_left: bool) -> void:
 	var transition_id: String = str(option_button.get_item_metadata(index))
-	EffectsHandler.set_transition(active_clip, is_left, transition_id)
+	Effects.set_transition(active_clip, is_left, transition_id)

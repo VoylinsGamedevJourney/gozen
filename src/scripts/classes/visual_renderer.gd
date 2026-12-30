@@ -62,7 +62,7 @@ func rebuild(track_count: int, target_resolution: Vector2i) -> void:
 
 
 func update_track_data(track_index: int, clip_data: ClipData, current_frame_nr: int) -> void:
-	var raw_media_data: Variant = FileLogic.data.get(clip_data.file)
+	var raw_media_data: Variant = Files.data.get(clip_data.file)
 	if raw_media_data != null:
 		var clip_frame: int = current_frame_nr - clip_data.start
 		if clip_data.type == Type.TEXT:
@@ -76,11 +76,11 @@ func update_track_view(track_index: int, clip_data: ClipData, should_reinitializ
 		clear_track_texture(track_index)
 		return
 
-	var file_data: FileData = FileLogic.get_data(clip_data.file)
+	var file_data: FileData = Files.get_data(clip_data.file)
 	if not file_data:
 		return
 
-	var raw_media_data: Variant = FileLogic.data.get(file_data.id)
+	var raw_media_data: Variant = Files.data.get(file_data.id)
 	var clip_frame: int = current_frame_nr - clip_data.start
 	var relative_frame: int = int(clip_frame * clip_data.speed) + clip_data.begin
 
@@ -107,7 +107,7 @@ func update_track_view(track_index: int, clip_data: ClipData, should_reinitializ
 		_view_textures[track_index].texture = _compositors[track_index].display_texture
 		_view_textures[track_index].queue_redraw()
 	elif raw_media_data is Video and clip_data.type == Type.VIDEO:
-		var video_reader: Video = FileLogic.get_video_reader(file_data, instance_index)
+		var video_reader: Video = Files.get_video_reader(file_data, instance_index)
 		if should_reinitialize or Project.data.resolution != _compositors[track_index].resolution:
 			RenderingServer.call_on_render_thread(_compositors[track_index].initialize_video.bind(video_reader))
 

@@ -89,7 +89,7 @@ func setup(target_effect: Effect, target_clip: ClipData, visual: bool, owner_par
 	_setup_spinbox_input(frame_spinbox)
 	_setup_spinbox_input(value_spinbox)
 	EditorCore.visual_frame_changed.connect(_on_visual_frame_changed)
-	EffectsHandler.effects_updated.connect(_on_effects_updated)
+	Effects.effects_updated.connect(_on_effects_updated)
 	Settings.on_module_setting_changed.connect(_on_module_setting_changed)
 
 	graph.set_meta("handles_timeline_zoom", true)
@@ -114,7 +114,7 @@ func update_playhead(relative_frame_nr: int, clip_duration: int) -> void:
 
 
 func _on_visual_frame_changed() -> void:
-	if not clip or not ClipLogic.has(clip.id):
+	if not clip or not Clips.has(clip.id):
 		return
 	var relative_frame_nr: int = clampi(EditorCore.visual_frame_nr - clip.start, 0, maxi(0, clip.duration - 1))
 	update_playhead(relative_frame_nr, clip.duration)
@@ -258,7 +258,7 @@ func _apply_mode_visibility() -> void:
 
 
 func _on_effects_updated() -> void:
-	if not clip or not ClipLogic.has(clip.id) or not effect or drag_mode != HoverType.NONE:
+	if not clip or not Clips.has(clip.id) or not effect or drag_mode != HoverType.NONE:
 		return
 
 	hovered_frame = -1
@@ -441,7 +441,7 @@ static func _swap_param_state(target_effect: Effect, param_id: String, param_key
 	target_effect._cache_dirty = true
 	Project.unsaved_changes = true
 	if emit_update:
-		EffectsHandler.effects_updated.emit()
+		Effects.effects_updated.emit()
 
 
 #--- Mapping Helpers ---
@@ -779,7 +779,7 @@ func _on_graph_mouse_motion(event: InputEventMouseMotion) -> void:
 		effect._cache_dirty = true
 		_update_keyframe_spinboxes()
 		graph.queue_redraw()
-		EffectsHandler.effects_updated.emit()
+		Effects.effects_updated.emit()
 	elif drag_mode in [HoverType.HANDLE_IN, HoverType.HANDLE_OUT]:
 		var sorted_keyframes: Array[int] = _get_sorted_keyframes()
 		var index: int = sorted_keyframes.find(drag_frame)
@@ -812,7 +812,7 @@ func _on_graph_mouse_motion(event: InputEventMouseMotion) -> void:
 		_set_handle_for_frame(frame_nr, handle_data)
 		effect._cache_dirty = true
 		graph.queue_redraw()
-		EffectsHandler.effects_updated.emit()
+		Effects.effects_updated.emit()
 
 #endregion
 

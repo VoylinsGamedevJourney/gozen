@@ -94,7 +94,7 @@ func _migrate_temp_file(data: Dictionary) -> void:
 		var image_data: PackedByteArray = data["image_png"] as PackedByteArray
 		var image: Image = Image.new()
 		if image.load_png_from_buffer(image_data) == OK:
-			path = FileLogic.save_pasted_image(image)
+			path = Files.save_pasted_image(image)
 			if type == Type.EMPTY:
 				type = Type.IMAGE
 			modified_time = FileAccess.get_modified_time(path)

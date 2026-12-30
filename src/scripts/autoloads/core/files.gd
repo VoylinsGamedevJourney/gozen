@@ -19,7 +19,6 @@ signal files_dropped_and_loaded(files: Array[FileData], screen_pos: Vector2)
 signal library_updated
 
 
-const MAX_16_BIT_VALUE: float = 32767.0 ## For the audio 16 bits/2 (stereo).
 const MAX_CONCURRENT_VIDEO_LOADS: int = 4
 
 
@@ -44,16 +43,21 @@ var current_drop_folder: String = "/"
 var wave_folder: String = OS.get_cache_dir().path_join("gozen").path_join("waves")
 
 var _mutex: Mutex = Mutex.new()
+var _wave_handler: AudioWaveHandler
 var _video_load_queue: Array[FileData] = []
 var _active_video_loads: int = 0
 var _pending_scene_security: Dictionary[int, bool] = {}
 var _missing_file_ids: Dictionary[int, bool] = {}
 
 
-
 func has(id: int) -> bool: return files.has(id)
 func get_data(id: int) -> FileData: return files.get(id)
 func get_new_id(ids: Array = files.keys()) -> int: return Utils.get_unique_id(ids)
+
+
+func _init() -> void:
+	_wave_handler = AudioWaveHandler.new(audio_wave, files, data, _mutex, _emit_wave_loading, _on_wave_ready)
+	wave_folder = _wave_handler.wave_folder
 
 
 func _ready() -> void:
@@ -175,10 +179,10 @@ func _create_file(path: String) -> FileData:
 
 func delete(ids: Array[int]) -> void:
 	UndoManager.create_action("Delete file")
-	for clip: ClipData in ClipLogic.clips.values():
+	for clip: ClipData in Clips.clips.values():
 		if clip.file in ids:
-			UndoManager.add_do(ClipLogic._delete.bind(clip))
-			UndoManager.add_undo(ClipLogic._restore_clip.bind(clip))
+			UndoManager.add_do(Clips._delete.bind(clip))
+			UndoManager.add_undo(Clips._restore_clip.bind(clip))
 
 	for file_id: int in ids:
 		if has(file_id):
@@ -194,7 +198,7 @@ func _delete(file: FileData) -> void:
 			other_file.ato_file = -1
 			ato_changed.emit(other_file)
 
-	for clip: ClipData in ClipLogic.clips.values():
+	for clip: ClipData in Clips.clips.values():
 		if clip.effects.ato_active and clip.effects.ato_file == file.id:
 			clip.effects.ato_active = false
 			clip.effects.ato_file = -1
@@ -257,7 +261,7 @@ func _change_nickname(file: FileData, new_name: String) -> void:
 	nickname_changed.emit(file)
 
 
-## Pasting from clipboard (through InputManager).
+## Pasting from clipboard (through InputHandler).
 func paste_image(image: Image) -> FileData:
 	# Pasting images has changed, before (pre 0.20-beta) we would save the
 	# image data directly to the `*.gozen` file which was bad for bigger
@@ -353,7 +357,7 @@ func _move_cached_image(file: FileData, folder: String) -> void:
 func apply_replace_audio(file: FileData, audio_file: FileData, offset: float) -> void:
 	var active: bool = audio_file.id != -1
 	var affected_clips: Array[ClipData] = []
-	for clip: ClipData in ClipLogic.clips.values():
+	for clip: ClipData in Clips.clips.values():
 		if clip.file == file.id:
 			affected_clips.append(clip)
 
@@ -381,9 +385,9 @@ func _commit_ato(file: FileData, active: bool, audio_file_id: int, offset: float
 	if update_clips: # Clips Undo/Redo
 		for clip: ClipData in clips:
 			var effects: ClipEffects = clip.effects
-			UndoManager.add_do(ClipLogic._apply_replace_audio.bind(
+			UndoManager.add_do(Clips._apply_replace_audio.bind(
 					clip, active, audio_file_id, offset))
-			UndoManager.add_undo(ClipLogic._apply_replace_audio.bind(
+			UndoManager.add_undo(Clips._apply_replace_audio.bind(
 					clip, effects.ato_active, effects.ato_file, effects.ato_offset))
 	UndoManager.commit_action()
 
@@ -447,10 +451,10 @@ func dropped(dropped_file_paths: Array[String]) -> void:
 				var current_path: String = "/"
 				for part: String in parts:
 					current_path += part + "/"
-					if not FolderLogic.folders.has(current_path) and not missing_folders.has(current_path):
+					if not Folders.folders.has(current_path) and not missing_folders.has(current_path):
 						missing_folders[current_path] = true
 		else:
-			NotificationManager.info(tr("File with path '%s' has already been added to the project!") % path)
+			Notifications.info(tr("File with path '%s' has already been added to the project!") % path)
 
 	if paths_to_process.is_empty():
 		files_dropping = false
@@ -458,7 +462,7 @@ func dropped(dropped_file_paths: Array[String]) -> void:
 		return
 
 	for folder: String in missing_folders:
-		FolderLogic._add(folder)
+		Folders._add(folder)
 
 	var progress_increment: float = (1.0 / float(paths_to_process.size())) * 50.0
 	progress.set_state_file_loading(paths_to_process.size())
@@ -559,7 +563,7 @@ func open_import_folder_dialog() -> void:
 func load_data(file: FileData, is_already_in_project: bool = true) -> void:
 	if not file.path.begins_with("temp://") and not FileAccess.file_exists(file.path):
 		if not _missing_file_ids.has(file.id):
-			NotificationManager.warning(tr("File missing or moved: ") + file.path.get_file())
+			Notifications.warning(tr("File missing or moved: ") + file.path.get_file())
 		var missing_replacement: Variant = null
 		if (file.type & Type.GROUP_VISUAL) != 0:
 			missing_replacement = _get_missing_texture()
@@ -596,7 +600,7 @@ func load_data(file: FileData, is_already_in_project: bool = true) -> void:
 				file.duration = scene_data.default_duration
 			else:
 				if not _missing_file_ids.has(file.id):
-					NotificationManager.warning(tr("Module scene not found: ") + file.nickname)
+					Notifications.warning(tr("Module scene not found: ") + file.nickname)
 				_missing_file_ids[file.id] = true
 				data[file.id] = _get_missing_texture()
 		else:
@@ -641,8 +645,8 @@ func load_data(file: FileData, is_already_in_project: bool = true) -> void:
 						ModuleManager.trust_scene_pck(file.path, scene_md5)
 						if has(file.id):
 							load_data(file, is_already_in_project)
-							EffectsHandler.sync_project_effects(ClipLogic.clips, files)
-							EffectsHandler.effects_updated.emit()
+							Effects.sync_project_effects(Clips.clips, files)
+							Effects.effects_updated.emit()
 							reloaded.emit(file),
 					func() -> void:
 						_pending_scene_security.erase(file.id)
@@ -706,10 +710,10 @@ func load_data(file: FileData, is_already_in_project: bool = true) -> void:
 	scene_data = module_data.custom_scenes[0]
 	data[file.id] = scene_data
 	file.duration = scene_data.default_duration
-	for clip: ClipData in ClipLogic.clips.values():
+	for clip: ClipData in Clips.clips.values():
 		if clip.file == file.id:
-			EffectsHandler.sync_project_effects(ClipLogic.clips, files)
-			EffectsHandler.effects_updated.emit()
+			Effects.sync_project_effects(Clips.clips, files)
+			Effects.effects_updated.emit()
 			break
 
 
@@ -768,301 +772,26 @@ func _load_video(file: FileData) -> void:
 	if audio_source:
 		file.audio_streams.assign(audio_source.get_streams(1))
 		if audio_source.get_audio() != null:
-			if not _has_waves_for_streams(file):
-				Threader.add_task(_create_wave.bind(file), _on_wave_ready.bind(file))
+			if not _wave_handler.has_waves_for_streams(file):
+				_wave_handler.request_wave_generation(file)
 			else:
 				_on_wave_ready.call_deferred(file)
 		else:
-			_set_audio_wave_stream(file.id, -1, {
-				1: PackedFloat32Array(),
-				4: PackedFloat32Array(),
-				16: PackedFloat32Array()})
+			_wave_handler.set_wave_stream(file.id, -1, {
+					1: PackedFloat32Array(),
+					4: PackedFloat32Array(),
+					16: PackedFloat32Array()})
 			_on_wave_ready.call_deferred(file)
 
 		if close_audio_source:
 			audio_source.close()
 	else:
-		_set_audio_wave_stream(file.id, -1, {
+		_wave_handler.set_wave_stream(file.id, -1, {
 				1: PackedFloat32Array(),
 				4: PackedFloat32Array(),
 				16: PackedFloat32Array()})
 		_on_wave_ready.call_deferred(file)
 	FFmpeg.free_memory()
-
-
-func _load_audio(file: FileData) -> void:
-	_mutex.lock()
-	if audio_pools.has(file.id):
-		audio_pools[file.id] = []
-	_mutex.unlock()
-
-	var stream: AudioStreamFFmpeg = AudioStreamFFmpeg.new()
-	if stream.open(file.path) == OK and stream.get_length() != 0:
-		_mutex.lock()
-		data[file.id] = stream
-		_mutex.unlock()
-		Threader.add_task(_create_wave.bind(file), _on_wave_ready.bind(file))
-	else:
-		_error("Couldn't open audio stream!")
-		_mutex.lock()
-		data[file.id] = AudioStreamWAV.new()
-		_mutex.unlock()
-
-
-func get_audio_wave(file_id: int, stream_index: int = -1) -> Dictionary:
-	_mutex.lock()
-	var wave_streams: Dictionary = audio_wave.get(file_id, {}) as Dictionary
-	var wave_dict: Dictionary = {}
-	if wave_streams.has(stream_index):
-		wave_dict = wave_streams[stream_index] as Dictionary
-	elif stream_index == -1 and not wave_streams.is_empty():
-		wave_dict = wave_streams.get(-1, wave_streams.values()[0]) as Dictionary
-	_mutex.unlock()
-	return wave_dict
-
-
-func clear_audio_wave(file_id: int) -> void:
-	_mutex.lock()
-	audio_wave.erase(file_id)
-	_mutex.unlock()
-
-
-func _has_waves_for_streams(file: FileData) -> bool:
-	_mutex.lock()
-	var wave_streams: Dictionary = audio_wave.get(file.id, {}) as Dictionary
-	var has_waves: bool = not wave_streams.is_empty()
-	if has_waves:
-		for stream_index: int in file.audio_streams:
-			if not wave_streams.has(stream_index) or (wave_streams[stream_index] as Dictionary).is_empty():
-				has_waves = false
-				break
-	_mutex.unlock()
-	return has_waves
-
-
-func _set_audio_wave_stream(file_id: int, stream_index: int, wave_data: Dictionary) -> bool:
-	_mutex.lock()
-	var file_exists: bool = files.has(file_id)
-	if file_exists:
-		if not audio_wave.has(file_id):
-			audio_wave[file_id] = {}
-		audio_wave[file_id][stream_index] = wave_data
-	_mutex.unlock()
-	return file_exists
-
-
-func _create_wave(file: FileData) -> void:
-	var streams_to_process: Array[int] = [-1]
-	if not file.audio_streams.is_empty():
-		streams_to_process.assign(file.audio_streams)
-
-	var num_streams: int = streams_to_process.size()
-	var current_index: int = 0
-
-	for stream_index: int in streams_to_process:
-		_create_wave_for_stream(file, stream_index, current_index, num_streams)
-		current_index += 1
-
-	emit_signal.call_deferred("wave_loading", file, 100)
-	_on_wave_ready.call_deferred(file)
-
-
-func _create_wave_for_stream(file: FileData, stream_index: int, current_index: int = 0, num_streams: int = 1) -> void:
-	if not DirAccess.dir_exists_absolute(wave_folder) and DirAccess.make_dir_recursive_absolute(wave_folder):
-		_error("Couldn't create folder '%s'!" % wave_folder)
-
-	var cache_path: String = wave_folder.path_join(file.path.md5_text() + "_" + str(file.modified_time) + "_" + str(Project.data.framerate) + "_" + str(stream_index) + ".wave")
-	if FileAccess.file_exists(cache_path):
-		var temp_file: FileAccess = FileAccess.open(cache_path, FileAccess.READ)
-		if temp_file and temp_file.get_length() > 0:
-			var loaded_wave: Variant = temp_file.get_var()
-			if typeof(loaded_wave) == TYPE_DICTIONARY:
-				_set_audio_wave_stream(file.id, stream_index, loaded_wave as Dictionary)
-				_on_wave_ready.call_deferred(file)
-				return
-
-	# Calculate actual mix rate based on the audio length.
-	_mutex.lock()
-	var stream_length: float = 0.0
-	var raw_data: Variant = data.get(file.id)
-	_mutex.unlock()
-
-	if raw_data != null:
-		if raw_data is Video:
-			var audio_stream: AudioStream = (raw_data as Video).get_audio()
-			if audio_stream != null:
-				stream_length = audio_stream.get_length()
-		elif raw_data is AudioStream:
-			stream_length = (raw_data as AudioStream).get_length()
-
-	if stream_length <= 0.0: # Simple fallback just in case. :p
-		stream_length = float(file.duration) / Project.data.framerate
-
-	var mix_rate: float = RenderManager.MIX_RATE
-	var frames_per_block: float = mix_rate / Project.data.framerate
-	var total_blocks: int = ceili(stream_length * Project.data.framerate)
-
-	var local_wave_1: PackedFloat32Array = PackedFloat32Array()
-	var local_wave_4: PackedFloat32Array = PackedFloat32Array()
-	var local_wave_16: PackedFloat32Array = PackedFloat32Array()
-	if local_wave_1.resize(total_blocks) or local_wave_4.resize(ceili(total_blocks / 4.0)) or local_wave_16.resize(ceili(total_blocks / 16.0)):
-		_error("Couldn't resize local wave array's!")
-
-	var chunk_duration: float = 10.0 # 10 seconds.
-	var current_time: float = 0.0
-	var block_index: int = 0
-	var bytes_size: float = 4.0 # 16 bit * stereo.
-	var sample_step: int = 15
-
-	if not FileAccess.file_exists(file.path):
-		return
-	var audio_reader: Audio = Audio.new()
-	if audio_reader.open(file.path, stream_index):
-		return
-
-	while current_time < stream_length:
-		var audio_data: PackedByteArray = audio_reader.get_audio_data_chunk(current_time, chunk_duration)
-		if audio_data.is_empty(): break
-
-		var chunk_total_frames: int = int(audio_data.size() / bytes_size)
-		var chunk_blocks: int = ceili(float(chunk_total_frames) / frames_per_block)
-
-		for i: int in chunk_blocks:
-			if block_index >= total_blocks: break
-
-			var max_abs_amplitude: float = 0.0
-			var start_frame: int = floori(i * frames_per_block)
-			var end_frame: int = mini(floori((i + 1) * frames_per_block), chunk_total_frames)
-
-			for frame_index: int in range(start_frame, end_frame, sample_step):
-				var byte_offset: int = int(frame_index * bytes_size)
-				if byte_offset + 3 >= audio_data.size(): break
-
-				var left_sample: int = audio_data.decode_s16(byte_offset)
-				var right_sample: int = audio_data.decode_s16(byte_offset + 2)
-				var frame_max_abs_amplitude: float = max(abs(float(left_sample)), abs(float(right_sample)))
-				if frame_max_abs_amplitude > max_abs_amplitude:
-					max_abs_amplitude = frame_max_abs_amplitude
-
-			var normalized: float = clamp(max_abs_amplitude / MAX_16_BIT_VALUE, 0.0, 1.0)
-			local_wave_1[block_index] = normalized
-
-			var i4: int = int(block_index / 4.0)
-			if i4 < local_wave_4.size() and normalized > local_wave_4[i4]:
-				local_wave_4[i4] = normalized
-
-			var i16: int = int(block_index / 16.0)
-			if i16 < local_wave_16.size() and normalized > local_wave_16[i16]:
-				local_wave_16[i16] = normalized
-			block_index += 1
-
-		var base_progress: float = float(current_index) / float(num_streams)
-		var stream_progress: float = (current_time / stream_length) / float(num_streams)
-		var total_progress: int = int((base_progress + stream_progress) * 100.0)
-
-		var chunk_snapshot: Dictionary = {
-				1: local_wave_1.duplicate(),
-				4: local_wave_4.duplicate(),
-				16: local_wave_16.duplicate()}
-		if not _set_audio_wave_stream(file.id, stream_index, chunk_snapshot):
-			audio_reader.close()
-			return
-
-		_on_wave_ready.call_deferred(file)
-		emit_signal.call_deferred("wave_loading", file, total_progress)
-		current_time += chunk_duration
-
-	var final_wave_data: Dictionary = { 1: local_wave_1, 4: local_wave_4, 16: local_wave_16 }
-	if _set_audio_wave_stream(file.id, stream_index, final_wave_data):
-		var save_file: FileAccess = FileAccess.open(cache_path, FileAccess.WRITE)
-		if not save_file or not save_file.store_var(final_wave_data) or save_file.get_error():
-			_error("Couldn't save wave file for file '%s'!" % file.path)
-	audio_reader.close()
-
-
-func _on_wave_ready(file: FileData) -> void:
-	Settings.on_waveform_update.emit()
-	audio_wave_generated.emit(file)
-
-
-func get_clip_peak_db(clip: ClipData) -> float:
-	var file_id: int = clip.file
-	var time_offset: float = 0.0
-	var audio_stream_index: int = clip.effects.audio_stream_index
-
-	if clip.effects.ato_active and clip.effects.ato_file != -1:
-		file_id = clip.effects.ato_file
-		time_offset = clip.effects.ato_offset
-		audio_stream_index = -1
-	else:
-		var target_file: FileData = files.get(file_id)
-		if target_file and target_file.ato_active and target_file.ato_file != -1:
-			file_id = target_file.ato_file
-			time_offset = target_file.ato_offset
-			audio_stream_index = -1
-
-	var state_hash: int = hash([clip.begin, clip.duration, clip.speed, file_id, time_offset, audio_stream_index])
-	if clip.has_meta("peak_hash") and clip.get_meta("peak_hash") == state_hash:
-		return clip.get_meta("peak_db")
-
-	var wave_dict: Dictionary = get_audio_wave(file_id, audio_stream_index)
-	if wave_dict.is_empty():
-		return 0.0 # Default if wave not ready yet.
-
-	var wave_1: PackedFloat32Array = wave_dict.get(1, PackedFloat32Array())
-	if wave_1.is_empty():
-		return 0.0
-
-	var wave_begin: int = int(clip.begin - int(time_offset * Project.data.framerate))
-	var wave_end: int = wave_begin + int(clip.duration * clip.speed)
-	wave_begin = clampi(wave_begin, 0, wave_1.size() - 1)
-	wave_end = clampi(wave_end, 0, wave_1.size())
-
-	var max_amp: float = 0.0
-	for i: int in range(wave_begin, wave_end):
-		if wave_1[i] > max_amp: max_amp = wave_1[i]
-
-	var peak_db: float = linear_to_db(max_amp) if max_amp > 0.0001 else -60.0
-	clip.set_meta("peak_hash", state_hash)
-	clip.set_meta("peak_db", peak_db)
-	return peak_db
-
-
-func generate_audio_thumb(file: FileData) -> Image:
-	var wave_dict: Dictionary = get_audio_wave(file.id, -1)
-	if wave_dict.is_empty():
-		return null # Up to the file panel to try and fetch later.
-
-	var wave_data: PackedFloat32Array = wave_dict.get(4, PackedFloat32Array())
-	var thumb_size: Vector2i = Vector2i(854, 480)
-	var thumb: Image = Image.create_empty(thumb_size.x, thumb_size.y, false, Image.FORMAT_RGB8)
-
-	var data_size: int = wave_data.size()
-	var data_per_pixel: float = float(data_size) / thumb_size.x
-	var center: int = int(float(thumb_size.y) / 2)
-	var amp: int = int(float(thumb_size.y) / 2 * 0.9)
-
-	thumb.fill(Color.DIM_GRAY) # Background color.
-	for x_pos: int in thumb_size.x: # Data color.
-		var start_index: int = floori(x_pos * data_per_pixel)
-		var end_index: int = min(ceili((x_pos + 1) * data_per_pixel), data_size)
-		var max_amp: float = 0.0
-		if start_index >= end_index:
-			continue # No data/End of data
-		for i: int in range(start_index, end_index):
-			max_amp = max(max_amp, wave_data[i])
-
-		var half_height: int = floori(max_amp * amp)
-		var y_top: int = clamp(center - half_height, 0, thumb_size.y - 1)
-		var y_bottom: int = clamp(center + half_height, 0, thumb_size.y - 1)
-
-		for y_pos: int in range(y_top, y_bottom + 1):
-			thumb.set_pixel(x_pos, y_pos, Color.GHOST_WHITE)
-
-	# Center line.
-	for x_pos: int in thumb_size.x:
-		thumb.set_pixel(x_pos, center, Color.GRAY)
-	return thumb
 
 
 func reload(file: FileData) -> void:
@@ -1071,8 +800,8 @@ func reload(file: FileData) -> void:
 		file.modified_time = FileAccess.get_modified_time(file.path)
 	load_data(file)
 	if file.type == Type.SCENE:
-		EffectsHandler.sync_project_effects(ClipLogic.clips, files)
-		EffectsHandler.effects_updated.emit()
+		Effects.sync_project_effects(Clips.clips, files)
+		Effects.effects_updated.emit()
 	reloaded.emit(file)
 
 
@@ -1128,10 +857,7 @@ func get_audio_stream(file: FileData, instance_index: int, stream_index: int = -
 	if file == null or _missing_file_ids.has(file.id) or (not file.path.begins_with("temp://") and not FileAccess.file_exists(file.path)):
 		return null
 	elif file.type == Type.VIDEO:
-		_mutex.lock()
-		var empty_wave: bool = audio_wave.has(file.id) and audio_wave[file.id].is_empty()
-		_mutex.unlock()
-		if empty_wave:
+		if _wave_handler.is_wave_empty(file.id):
 			return null
 		elif stream_index == -1:
 			var video: Video = get_video_reader(file, instance_index)
@@ -1192,7 +918,7 @@ func get_audio_stream(file: FileData, instance_index: int, stream_index: int = -
 	return new_stream
 
 
-#-- File creators ---
+#--- File creators ---
 
 ## Save the image (from temp_file) and replace the path in the file data to point to the new image file.
 func save_image_to_file(file: FileData, path: String) -> void:
@@ -1278,8 +1004,8 @@ func _check_external_modifications() -> void:
 			if file.type == Type.SCENE:
 				has_modified_scene = true
 		if has_modified_scene:
-			EffectsHandler.sync_project_effects(ClipLogic.clips, files)
-			EffectsHandler.effects_updated.emit()
+			Effects.sync_project_effects(Clips.clips, files)
+			Effects.effects_updated.emit()
 
 		for file: FileData in modified_files:
 			reloaded.emit(file)
@@ -1289,14 +1015,14 @@ func _check_external_modifications() -> void:
 		else:
 			var popup: Control = PopupManager.get_popup(PopupManager.FILES_UPDATED)
 			popup.call("set_data", file_names)
-		ClipLogic.updated.emit()
-		EffectsHandler.effects_updated.emit()
+		Clips.updated.emit()
+		Effects.effects_updated.emit()
 
 
 func _handle_shortened_files(shortened_files: Array[FileData], modified_names: Array[String]) -> void:
 	var affected_clips: Array[ClipData] = []
 	for file: FileData in shortened_files:
-		for clip: ClipData in ClipLogic.clips.values():
+		for clip: ClipData in Clips.clips.values():
 			if clip.file == file.id:
 				var required_duration: int = clip.begin + int(clip.duration * clip.speed)
 				if required_duration > file.duration:
@@ -1324,7 +1050,7 @@ func _handle_shortened_files(shortened_files: Array[FileData], modified_names: A
 					request.from_end = true
 					requests.append(request)
 			if not requests.is_empty():
-				ClipLogic.resize(requests), CONNECT_ONE_SHOT)
+				Clips.resize(requests), CONNECT_ONE_SHOT)
 	popup.call("set_data", shortened_files)
 
 
@@ -1399,10 +1125,10 @@ func _set_text_param(file: FileData, param_id: String, value: Variant) -> void:
 		var new_nickname: String = "Text: " + text_str
 		if file.nickname != new_nickname:
 			file.nickname = new_nickname
-			ClipLogic.updated.emit()
+			Clips.updated.emit()
 			nickname_changed.emit(file)
 	Project.unsaved_changes = true
-	EffectsHandler.effects_updated.emit()
+	Effects.effects_updated.emit()
 
 
 func update_color(file: FileData, new_color: Color) -> void:
@@ -1436,7 +1162,7 @@ func _set_color(file: FileData, new_color: Color) -> void:
 		nickname_changed.emit(file)
 
 	path_updated.emit(file)
-	EffectsHandler.effects_updated.emit()
+	Effects.effects_updated.emit()
 
 
 func toggle_ato(file: FileData) -> void:
@@ -1470,7 +1196,7 @@ func relink_file(file: FileData, new_path: String) -> void:
 
 	if new_duration < file.duration:
 		var affected_clips: Array[ClipData] = []
-		for clip: ClipData in ClipLogic.clips.values():
+		for clip: ClipData in Clips.clips.values():
 			if clip.file == file.id:
 				var required_duration: int = clip.begin + int(clip.duration * clip.speed)
 				if required_duration > new_duration:
@@ -1492,7 +1218,7 @@ func relink_file(file: FileData, new_path: String) -> void:
 							request.from_end = true
 							requests.append(request)
 					if not requests.is_empty():
-						ClipLogic.resize(requests), CONNECT_ONE_SHOT)
+						Clips.resize(requests), CONNECT_ONE_SHOT)
 			popup.call("set_data", [file])
 
 
@@ -1513,12 +1239,12 @@ func _relink_file(file: FileData, new_path: String, new_nickname: String) -> voi
 
 	load_data(file)
 	if file.type == Type.SCENE:
-		EffectsHandler.sync_project_effects(ClipLogic.clips, files)
-		EffectsHandler.effects_updated.emit()
+		Effects.sync_project_effects(Clips.clips, files)
+		Effects.effects_updated.emit()
 	reloaded.emit(file)
 	nickname_changed.emit(file)
 	path_updated.emit(file)
-	ClipLogic.updated.emit()
+	Clips.updated.emit()
 
 
 #--- Updaters ---
@@ -1850,7 +1576,7 @@ func add_folder_to_library(folder_path: String) -> int:
 
 	var root_target: String = "/" + parts[-1] + "/"
 	var folder_created: bool = _ensure_library_folder_chain(root_target)
-	for sub_folder: String in FolderLogic.folders:
+	for sub_folder: String in Folders.folders:
 		if sub_folder.begins_with(folder_path):
 			var relative_sub: String = sub_folder.trim_prefix(folder_path)
 			if _ensure_library_folder_chain(root_target + relative_sub):
@@ -2131,13 +1857,13 @@ func import_library_item_to_project(entry: Dictionary) -> void:
 	if entry_path.is_empty():
 		return
 	if not entry_path.begins_with("temp://") and not FileAccess.file_exists(entry_path):
-		NotificationManager.warning(tr("File missing or moved: ") + entry_path.get_file())
+		Notifications.warning(tr("File missing or moved: ") + entry_path.get_file())
 		return
 
 	if not entry_path.begins_with("temp://") or entry_path.begins_with("temp://scene#"):
 		for existing_file: FileData in files.values():
 			if existing_file.path == entry_path:
-				NotificationManager.info(tr("File '%s' is already in the project.") % existing_file.nickname)
+				Notifications.info(tr("File '%s' is already in the project.") % existing_file.nickname)
 				return
 
 	var new_file: FileData = create_file_from_library(entry, files.keys())
@@ -2188,6 +1914,45 @@ func get_module_scene_from_path(scene_path: String) -> GoZenModuleScene:
 		if parts.size() >= 2 and parts[1].is_valid_int():
 			return ModuleManager.get_module_scene(parts[0], parts[1].to_int())
 	return null
+
+
+#--- Audio stuff ---
+
+func _load_audio(file: FileData) -> void:
+	_mutex.lock()
+	if audio_pools.has(file.id):
+		audio_pools[file.id] = []
+	_mutex.unlock()
+
+	var stream: AudioStreamFFmpeg = AudioStreamFFmpeg.new()
+	if stream.open(file.path) == OK and stream.get_length() != 0:
+		_mutex.lock()
+		data[file.id] = stream
+		_mutex.unlock()
+		_wave_handler.request_wave_generation(file)
+	else:
+		_error("Couldn't open audio stream!")
+		_mutex.lock()
+		data[file.id] = AudioStreamWAV.new()
+		_mutex.unlock()
+
+
+func clear_audio_wave(file_id: int) -> void: _wave_handler.clear_wave(file_id)
+func request_wave_generation(file: FileData) -> void: _wave_handler.request_wave_generation(file)
+
+
+func get_audio_wave(file_id: int, stream_index: int = -1) -> Dictionary: return _wave_handler.get_wave(file_id, stream_index)
+func get_clip_peak_db(clip: ClipData) -> float: return _wave_handler.get_clip_peak_db(clip)
+func generate_audio_thumb(file: FileData) -> Image: return _wave_handler.generate_audio_thumb(file)
+
+
+func _emit_wave_loading(file: FileData, progress: int) -> void:
+	wave_loading.emit(file, progress)
+
+
+func _on_wave_ready(file: FileData) -> void:
+	Settings.on_waveform_update.emit()
+	audio_wave_generated.emit(file)
 
 
 #--- Print logic ---

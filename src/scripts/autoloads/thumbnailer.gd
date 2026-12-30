@@ -27,8 +27,8 @@ var _failed_thumbs: Dictionary[String, bool] = {}
 
 
 func _ready() -> void:
-	FileLogic.audio_wave_generated.connect(_on_audio_wave_generated)
-	FileLogic.reloaded.connect(_on_file_reloaded)
+	Files.audio_wave_generated.connect(_on_audio_wave_generated)
+	Files.reloaded.connect(_on_file_reloaded)
 	Settings.on_theme_updated.connect(func() -> void: thumb_cache.clear())
 
 	# Create the thumb directory if not existing.
@@ -67,7 +67,7 @@ func _process(_delta: float) -> void:
 		_current_preview_job = clip_previews_todo.pop_front() as Array
 		var preview_file: FileData = _current_preview_job[0] as FileData
 		var sheet_index: int = _current_preview_job[1] as int
-		if FileLogic.has(preview_file.id) and FileAccess.file_exists(preview_file.path):
+		if Files.has(preview_file.id) and FileAccess.file_exists(preview_file.path):
 			_preview_generating = true
 			Threader.add_task(
 					_generate_clip_preview_sheet.bind(preview_file.path, sheet_index),
@@ -120,7 +120,7 @@ func get_thumb(file: FileData) -> Texture2D:
 		if thumb_cache.has(file.path):
 			return thumb_cache[file.path]
 
-		var color_value: Variant = FileLogic.data.get(file.id)
+		var color_value: Variant = Files.data.get(file.id)
 		image = Image.create_empty(107, 60, false, Image.FORMAT_RGBA8)
 		if color_value is Color:
 			image.fill(color_value as Color)
@@ -135,7 +135,7 @@ func get_thumb(file: FileData) -> Texture2D:
 		if thumb_cache.has(temp_image_key):
 			return thumb_cache[temp_image_key]
 
-		var temp: Variant = FileLogic.data.get(file.id)
+		var temp: Variant = Files.data.get(file.id)
 		if not temp or temp is not ImageTexture:
 			return null
 
@@ -251,7 +251,7 @@ func _generate_thumb(file: FileData, try: int = 0) -> void:
 	var image: Image
 	match file.type:
 		Type.IMAGE: image = Image.load_from_file(file.path)
-		Type.AUDIO: image = FileLogic.generate_audio_thumb(file)
+		Type.AUDIO: image = Files.generate_audio_thumb(file)
 		Type.VIDEO: image = _get_video_thumb(file)
 		Type.SCENE: image = (load(Library.THUMB_DEFAULT_SCENE) as Texture2D).get_image()
 
@@ -349,7 +349,7 @@ func _generate_clip_preview_sheet(video_path: String, sheet_index: int) -> void:
 func _on_clip_preview_sheet_done(file: FileData, sheet_index: int) -> void:
 	_preview_generating = false
 	_current_preview_job = []
-	if not FileLogic.has(file.id):
+	if not Files.has(file.id):
 		return
 
 	var sheet_path: String = folder_clip_previews.path_join("%s_%d.webp" % [file.path.md5_text(), sheet_index])

@@ -89,20 +89,20 @@ func _ready() -> void:
 
 	EditorCore.visual_frame_changed.connect(draw_playhead.queue_redraw)
 
-	FileLogic.files_dropped_and_loaded.connect(_on_files_dropped_and_loaded)
-	FileLogic.request_drop_folder.connect(_on_request_drop_folder)
+	Files.files_dropped_and_loaded.connect(_on_files_dropped_and_loaded)
+	Files.request_drop_folder.connect(_on_request_drop_folder)
 
-	MarkerLogic.added.connect(draw_markers.queue_redraw.unbind(1))
-	MarkerLogic.removed.connect(draw_markers.queue_redraw.unbind(1))
-	MarkerLogic.updated.connect(draw_markers.queue_redraw.unbind(1))
-	MarkerLogic.moving.connect(draw_markers.queue_redraw)
+	Markers.added.connect(draw_markers.queue_redraw.unbind(1))
+	Markers.removed.connect(draw_markers.queue_redraw.unbind(1))
+	Markers.updated.connect(draw_markers.queue_redraw.unbind(1))
+	Markers.moving.connect(draw_markers.queue_redraw)
 
-	ClipLogic.added.connect(draw_clips.queue_redraw.unbind(1))
-	ClipLogic.deleted.connect(_on_clip_deleted)
-	ClipLogic.updated.connect(draw_clips.queue_redraw)
-	TrackLogic.updated.connect(_on_tracks_updated)
+	Clips.added.connect(draw_clips.queue_redraw.unbind(1))
+	Clips.deleted.connect(_on_clip_deleted)
+	Clips.updated.connect(draw_clips.queue_redraw)
+	Tracks.updated.connect(_on_tracks_updated)
 
-	EffectsHandler.effects_updated.connect(draw_clips.queue_redraw)
+	Effects.effects_updated.connect(draw_clips.queue_redraw)
 
 	get_window().size_changed.connect(_redraw_on_change)
 
@@ -230,7 +230,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			return
 		if Timeline.current_state in [Timeline.State.MOVING, Timeline.State.DROPPING]:
 			return
-		ClipLogic.clear_selection()
+		Clips.clear_selection()
 		if Timeline.current_state == Timeline.State.SCRUBBING:
 			EditorCore.finish_scrub() # The release won't end it anymore after the state change.
 		Timeline.current_state = Timeline.State.SELECT
@@ -247,21 +247,21 @@ func _unhandled_input(event: InputEvent) -> void:
 
 	if scroll_timeline.get_global_rect().has_point(get_global_mouse_position()):
 		if event.is_action_pressed("ui_copy", false, true):
-			ClipLogic.copy_selected_clips()
+			Clips.copy_selected_clips()
 			accept_event()
 		elif event.is_action_pressed("ui_cut", false, true):
-			ClipLogic.cut_selected_clips()
+			Clips.cut_selected_clips()
 			accept_event()
 		elif event.is_action_pressed("ripple_delete_clips_all_tracks", false, true):
-			ClipLogic.ripple_delete_all_tracks(ClipLogic.active_clips)
+			Clips.ripple_delete_all_tracks(Clips.active_clips)
 			accept_event()
 		elif event.is_action_pressed("ripple_delete_clips", false, true):
-			ClipLogic.ripple_delete(ClipLogic.active_clips)
+			Clips.ripple_delete(Clips.active_clips)
 		elif event.is_action_pressed("delete_clips", false, true):
-			ClipLogic.delete(ClipLogic.active_clips)
+			Clips.delete(Clips.active_clips)
 		elif event.is_action_pressed("duplicate_selected_clips", false, false):
 			var duplicate_files: bool = not (event is InputEventKey and (event as InputEventKey).shift_pressed)
-			var failed_dupes: int = ClipLogic.duplicate_clips(ClipLogic.active_clips, duplicate_files)
+			var failed_dupes: int = Clips.duplicate_clips(Clips.active_clips, duplicate_files)
 			if failed_dupes > 0:
 				var popup: Control = PopupManager.get_popup(PopupManager.DUPLICATION_ERROR)
 				popup.call("set_data", failed_dupes)
@@ -284,20 +284,20 @@ func _unhandled_input(event: InputEvent) -> void:
 		elif event.is_action_pressed("remove_empty_space_all_tracks", false, true):
 			var track_index: int = get_track_from_mouse()
 			var frame_nr: int = get_frame_from_mouse()
-			if not TrackLogic.get_clip_at_overlap(track_index, frame_nr):
+			if not Tracks.get_clip_at_overlap(track_index, frame_nr):
 				remove_empty_space_all_tracks_at(track_index, frame_nr)
 				accept_event()
 		elif event.is_action_pressed("remove_empty_space", false, true):
 			var track_index: int = get_track_from_mouse()
 			var frame_nr: int = get_frame_from_mouse()
-			if not TrackLogic.get_clip_at_overlap(track_index, frame_nr):
+			if not Tracks.get_clip_at_overlap(track_index, frame_nr):
 				remove_empty_space_at(track_index, frame_nr)
 				accept_event()
 		elif event.is_action_pressed("group_clips", false, true):
-			ClipLogic.group_clips(ClipLogic.active_clips)
+			Clips.group_clips(Clips.active_clips)
 			accept_event()
 		elif event.is_action_pressed("ungroup_clips", false, true):
-			ClipLogic.ungroup_clips(ClipLogic.active_clips)
+			Clips.ungroup_clips(Clips.active_clips)
 			accept_event()
 
 
@@ -388,8 +388,8 @@ func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 		elif Timeline.resize_target:
 			if Timeline.group_enabled:
 				var main_clip: ClipData = Timeline.resize_target.clip
-				for grouped_clip: ClipData in ClipLogic.get_group_clips(main_clip):
-					if TrackLogic.tracks[grouped_clip.track].is_locked:
+				for grouped_clip: ClipData in Clips.get_group_clips(main_clip):
+					if Tracks.tracks[grouped_clip.track].is_locked:
 						continue
 					var matches_edge: bool = (
 							grouped_clip.end == main_clip.end if Timeline.resize_target.is_end
@@ -415,19 +415,19 @@ func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 						EditorCore.is_playing = false
 					EditorCore.scrub_to_frame(get_frame_from_mouse(event.position))
 				if action == 1: # CLEAR_SELECTION.
-					ClipLogic.active_clips.clear()
-					ClipLogic.selected.emit(null)
-		elif pressed_clip not in ClipLogic.active_clips:
-			var clips_to_select: Array[ClipData] = ClipLogic.get_clips_to_select(pressed_clip)
+					Clips.active_clips.clear()
+					Clips.selected.emit(null)
+		elif pressed_clip not in Clips.active_clips:
+			var clips_to_select: Array[ClipData] = Clips.get_clips_to_select(pressed_clip)
 
 			if not event.shift_pressed:
-				ClipLogic.active_clips = clips_to_select
+				Clips.active_clips = clips_to_select
 			else:
 				for clip: ClipData in clips_to_select:
-					if clip in ClipLogic.active_clips: continue
-					ClipLogic.active_clips.append(clip)
+					if clip in Clips.active_clips: continue
+					Clips.active_clips.append(clip)
 			draw_clips.queue_redraw()
-			ClipLogic.selected.emit(pressed_clip)
+			Clips.selected.emit(pressed_clip)
 	elif event.is_pressed() and event.button_index == MOUSE_BUTTON_RIGHT:
 		var popup: PopupMenu = PopupManager.create_menu()
 		right_click_clip = _get_clip_on_mouse(event.position)
@@ -438,7 +438,7 @@ func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 		if right_click_clip:
 			_add_popup_menu_items_clip(popup)
 			popup.add_separator()
-			if ClipLogic.active_clips.size() > 1:
+			if Clips.active_clips.size() > 1:
 				_add_clips_options_submenu(popup)
 			var track_submenu: PopupMenu = PopupMenu.new()
 			track_submenu.name = "TrackSubMenu"
@@ -448,12 +448,12 @@ func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 			target_menu = track_submenu
 			track_submenu.id_pressed.connect(_on_popup_menu_id_pressed)
 		else:
-			if ClipLogic.active_clips.size() > 1:
+			if Clips.active_clips.size() > 1:
 				_add_clips_options_submenu(popup)
 				popup.add_separator()
-			var free_region: Vector2i = TrackLogic.get_free_region(right_click_track, right_click_frame)
+			var free_region: Vector2i = Tracks.get_free_region(right_click_track, right_click_frame)
 			var can_create_clip: bool = (
-					not TrackLogic.tracks[right_click_track].is_locked
+					not Tracks.tracks[right_click_track].is_locked
 					and free_region.x != -1
 					and (free_region.y - right_click_frame) > 0)
 			popup.add_icon_item(load(Library.ICON_FILE_TEXT) as Icon, tr("Create text clip"), PopupAction.CREATE_TEXT_CLIP)
@@ -466,15 +466,15 @@ func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 			Utils.set_menu_action_shortcut(popup, PopupAction.REMOVE_EMPTY_SPACE, "remove_empty_space")
 			popup.add_item(tr("Remove empty space (all tracks)"), PopupAction.REMOVE_EMPTY_SPACE_ALL_TRACKS)
 			Utils.set_menu_action_shortcut(popup, PopupAction.REMOVE_EMPTY_SPACE_ALL_TRACKS, "remove_empty_space_all_tracks")
-			if _get_global_free_region(right_click_frame) == Vector2i(-1, -1) or TrackLogic.tracks[right_click_track].is_locked:
+			if _get_global_free_region(right_click_frame) == Vector2i(-1, -1) or Tracks.tracks[right_click_track].is_locked:
 				popup.set_item_disabled(popup.get_item_index(PopupAction.REMOVE_EMPTY_SPACE_ALL_TRACKS), true)
 			popup.add_separator(tr("Track options"))
 
-		var track_data: TrackData = TrackLogic.tracks[right_click_track]
+		var track_data: TrackData = Tracks.tracks[right_click_track]
 
 		target_menu.add_icon_item(load(Library.ICON_ADD) as Icon, tr("Add track above"), PopupAction.TRACK_ADD_UP)
 		target_menu.add_icon_item(load(Library.ICON_ADD) as Icon, tr("Add track below"), PopupAction.TRACK_ADD_DOWN)
-		if TrackLogic.tracks.size() != 1:
+		if Tracks.tracks.size() != 1:
 			target_menu.add_icon_item(load(Library.ICON_DELETE) as Icon, tr("Remove track"), PopupAction.TRACK_REMOVE)
 
 		target_menu.add_separator()
@@ -506,7 +506,7 @@ func _on_gui_input_mouse_motion(event: InputEventMouseMotion) -> void:
 
 	var clip_on_mouse: ClipData = _get_clip_on_mouse(event.position)
 	if clip_on_mouse:
-		var nickname: String = FileLogic.get_data(clip_on_mouse.file).nickname
+		var nickname: String = Files.get_data(clip_on_mouse.file).nickname
 		if tooltip_text != nickname:
 			tooltip_text = nickname
 		if Timeline.hovered_clip != clip_on_mouse:
@@ -596,18 +596,18 @@ func _on_ui_cancel() -> void:
 
 
 func _get_clip_on_mouse(mouse_pos: Vector2 = get_local_mouse_position()) -> ClipData:
-	if mouse_pos.y >= TrackLogic.tracks.size() * Timeline.track_total_size:
+	if mouse_pos.y >= Tracks.tracks.size() * Timeline.track_total_size:
 		return null
 	var frame: int = maxi(floori(mouse_pos.x / Timeline.zoom), 0)
-	return TrackLogic.get_clip_at_overlap(get_track_from_mouse(mouse_pos), frame)
+	return Tracks.get_clip_at_overlap(get_track_from_mouse(mouse_pos), frame)
 
 
 func _get_resize_target(mouse_pos: Vector2 = get_local_mouse_position()) -> Timeline.ResizeTarget:
-	if mouse_pos.y >= TrackLogic.tracks.size() * Timeline.track_total_size:
+	if mouse_pos.y >= Tracks.tracks.size() * Timeline.track_total_size:
 		return null
 
 	var track: int = get_track_from_mouse(mouse_pos)
-	if TrackLogic.tracks[track].is_locked:
+	if Tracks.tracks[track].is_locked:
 		return null
 
 	var zoom: float = Timeline.zoom
@@ -616,7 +616,7 @@ func _get_resize_target(mouse_pos: Vector2 = get_local_mouse_position()) -> Time
 	var best_target: Timeline.ResizeTarget = null
 	var best_distance: float = handle_width + 1.0
 
-	for clip: ClipData in TrackLogic.track_clips[track].clips:
+	for clip: ClipData in Tracks.track_clips[track].clips:
 		if (clip.duration * zoom) < 20.0:
 			continue
 
@@ -639,16 +639,16 @@ func _get_resize_target(mouse_pos: Vector2 = get_local_mouse_position()) -> Time
 
 
 func _get_fade_target(mouse_pos: Vector2 = get_local_mouse_position()) -> Timeline.FadeTarget:
-	if mouse_pos.y >= TrackLogic.tracks.size() * Timeline.track_total_size:
+	if mouse_pos.y >= Tracks.tracks.size() * Timeline.track_total_size:
 		return null
 
 	var track: int = get_track_from_mouse(mouse_pos)
-	if TrackLogic.tracks[track].is_locked:
+	if Tracks.tracks[track].is_locked:
 		return null
 
 	var zoom: float = Timeline.zoom
 	var handle_size: float = 3.5 # FADE_HANDLE_SIZE
-	for clip: ClipData in TrackLogic.track_clips[track].clips:
+	for clip: ClipData in Tracks.track_clips[track].clips:
 		if (clip.duration * zoom) < 20.0:
 			continue
 
@@ -717,14 +717,14 @@ func _project_ready() -> void:
 
 
 func _get_drag_data(_p: Vector2) -> Variant:
-	if Timeline.current_state != Timeline.State.SELECT or not pressed_clip or TrackLogic.tracks[pressed_clip.track].is_locked or Input.is_key_pressed(KEY_SHIFT):
+	if Timeline.current_state != Timeline.State.SELECT or not pressed_clip or Tracks.tracks[pressed_clip.track].is_locked or Input.is_key_pressed(KEY_SHIFT):
 		return null
-	if pressed_clip not in ClipLogic.active_clips:
-		ClipLogic.active_clips = ClipLogic.get_clips_to_select(pressed_clip)
+	if pressed_clip not in Clips.active_clips:
+		Clips.active_clips = Clips.get_clips_to_select(pressed_clip)
 		draw_clips.queue_redraw()
 
 	var data: Draggable = Draggable.new()
-	var clips: Array[ClipData] = ClipLogic.active_clips.duplicate()
+	var clips: Array[ClipData] = Clips.active_clips.duplicate()
 	var anchor_index: int = clips.find(pressed_clip)
 	if anchor_index != -1:
 		clips.remove_at(anchor_index)
@@ -784,7 +784,7 @@ func _drop_data(_p: Vector2, data: Variant) -> void:
 		var clip: ClipData = _get_clip_on_mouse()
 		if clip:
 			var new_effect: Effect = drag_data.effect.deep_copy()
-			EffectsHandler.add_effect([clip], new_effect, drag_data.is_visual)
+			Effects.add_effect([clip], new_effect, drag_data.is_visual)
 		return
 	elif data is not Draggable or Timeline.current_state not in [Timeline.State.DROPPING, Timeline.State.MOVING]:
 		return
@@ -793,7 +793,7 @@ func _drop_data(_p: Vector2, data: Variant) -> void:
 		var file_ids: Array[int] = Timeline.draggable.ids
 		var extra_files: Dictionary[int, FileData] = {}
 		if Timeline.draggable.is_library:
-			var resolved: Dictionary = FileLogic.resolve_library_drag(Timeline.draggable)
+			var resolved: Dictionary = Files.resolve_library_drag(Timeline.draggable)
 			file_ids = resolved["file_ids"] as Array[int]
 			files_to_insert = resolved["new_files"] as Array[FileData]
 			for new_file: FileData in files_to_insert:
@@ -806,17 +806,17 @@ func _drop_data(_p: Vector2, data: Variant) -> void:
 			return
 		var requests: Array[RequestClipAdd] = _build_file_drop_requests(
 				file_ids, Timeline.draggable.track_offset, Timeline.draggable.frame_offset, extra_files)
-		ClipLogic.add(requests, files_to_insert)
+		Clips.add(requests, files_to_insert)
 	else: # Moving clips.
 		var move_requests: Array[RequestClipMove] = []
 		for clip_id: int in Timeline.draggable.ids:
-			var clip: ClipData = ClipLogic.get_data(clip_id)
+			var clip: ClipData = Clips.get_data(clip_id)
 			var request: RequestClipMove = RequestClipMove.new()
 			request.clip = clip
 			request.offset_frame = Timeline.draggable.frame_offset
 			request.offset_track = Timeline.draggable.track_offset
 			move_requests.append(request)
-		ClipLogic.move(move_requests)
+		Clips.move(move_requests)
 	Timeline.draggable = null
 	_update_clips = true
 	draw_clips.queue_redraw()
@@ -862,29 +862,29 @@ func _commit_current_resize() -> void:
 			requests.append(request)
 
 		if Timeline.current_state == Timeline.State.SPEEDING:
-			ClipLogic.change_speed(requests)
+			Clips.change_speed(requests)
 		else:
-			ClipLogic.resize(requests)
+			Clips.resize(requests)
 	Timeline.resize_target = null
 	draw_clips.queue_redraw()
 
 
 func _commit_select(shift_pressed: bool) -> void:
 	if pressed_clip and pressed_clip == _get_clip_on_mouse() and not shift_pressed:
-		var group_clips: Array[ClipData] = ClipLogic.get_clips_to_select(pressed_clip)
+		var group_clips: Array[ClipData] = Clips.get_clips_to_select(pressed_clip)
 		var different: bool = false
-		if ClipLogic.active_clips.size() != group_clips.size():
+		if Clips.active_clips.size() != group_clips.size():
 			different = true
 		else:
 			for clip: ClipData in group_clips:
-				if clip in ClipLogic.active_clips: continue
+				if clip in Clips.active_clips: continue
 				different = true
 				break
 
 		if different:
-			ClipLogic.active_clips = group_clips
+			Clips.active_clips = group_clips
 			draw_clips.queue_redraw()
-		ClipLogic.selected.emit(pressed_clip)
+		Clips.selected.emit(pressed_clip)
 
 
 func _commit_current_fade() -> void:
@@ -904,7 +904,7 @@ func _commit_current_fade() -> void:
 		var closest_dist: int = Utils.INT_32_MAX
 		var target_frames: int = 0
 
-		for track_data: TrackLogic.TrackClips in TrackLogic.track_clips:
+		for track_data: Tracks.TrackClips in Tracks.track_clips:
 			for other_clip: ClipData in track_data.clips:
 				if other_clip == clip:
 					continue
@@ -963,11 +963,11 @@ func _commit_current_fade() -> void:
 
 		UndoManager.create_action(tr("Change fade"))
 		if primary_changed:
-			UndoManager.add_do(EffectsHandler._set_fade.bind(clip, is_visual, new_fade))
-			UndoManager.add_undo(EffectsHandler._set_fade.bind(clip, is_visual, old_fade))
+			UndoManager.add_do(Effects._set_fade.bind(clip, is_visual, new_fade))
+			UndoManager.add_undo(Effects._set_fade.bind(clip, is_visual, old_fade))
 		if other_changed:
-			UndoManager.add_do(EffectsHandler._set_fade.bind(clip, not is_visual, new_other_fade))
-			UndoManager.add_undo(EffectsHandler._set_fade.bind(clip, not is_visual, old_other_fade))
+			UndoManager.add_do(Effects._set_fade.bind(clip, not is_visual, new_other_fade))
+			UndoManager.add_undo(Effects._set_fade.bind(clip, not is_visual, old_other_fade))
 		UndoManager.commit_action()
 	Timeline.fade_target = null
 	draw_clips.queue_redraw()
@@ -975,14 +975,14 @@ func _commit_current_fade() -> void:
 
 func _commit_box_selection(is_ctrl_pressed: bool) -> void:
 	var zoom: float = Timeline.zoom
-	var max_track: int = TrackLogic.tracks.size()
+	var max_track: int = Tracks.tracks.size()
 	var track_start: int = clampi(floori(Timeline.box_select_start.y / Timeline.track_total_size), 0, max_track)
 	var track_end: int = clampi(floori(Timeline.box_select_end.y / Timeline.track_total_size), 0, max_track)
 	var frame_start: int = floori(Timeline.box_select_start.x / zoom)
 	var frame_end: int = floori(Timeline.box_select_end.x / zoom)
 	var temp: int
 	if not is_ctrl_pressed:
-		ClipLogic.active_clips.clear()
+		Clips.active_clips.clear()
 
 	if track_start > track_end:
 		temp = track_start
@@ -994,26 +994,26 @@ func _commit_box_selection(is_ctrl_pressed: bool) -> void:
 		frame_end = temp
 
 	for track: int in range(track_start, clamp(track_end + 1, 0, max_track)):
-		for clip: ClipData in TrackLogic.track_clips[track].clips:
+		for clip: ClipData in Tracks.track_clips[track].clips:
 			if clip.start > frame_end:
 				break
 
 			if not (clip.start > frame_start or clip.end > frame_start):
 				continue
 
-			if clip in ClipLogic.active_clips:
+			if clip in Clips.active_clips:
 				continue
 
-			var clips_to_select: Array[ClipData] = ClipLogic.get_clips_to_select(clip)
+			var clips_to_select: Array[ClipData] = Clips.get_clips_to_select(clip)
 			for group_clip: ClipData in clips_to_select:
-				if group_clip in ClipLogic.active_clips:
+				if group_clip in Clips.active_clips:
 					continue
-				ClipLogic.active_clips.append(group_clip)
+				Clips.active_clips.append(group_clip)
 
-	if ClipLogic.active_clips.is_empty():
-		ClipLogic.selected.emit(null)
+	if Clips.active_clips.is_empty():
+		Clips.selected.emit(null)
 	else:
-		ClipLogic.selected.emit(ClipLogic.active_clips[-1])
+		Clips.selected.emit(Clips.active_clips[-1])
 
 	draw_box_selection.queue_redraw()
 	draw_clips.queue_redraw()
@@ -1051,7 +1051,7 @@ func _handle_resize_motion(mouse_pos: Vector2) -> void:
 	var max_delta: int = Utils.INT_32_MAX
 
 	for target_clip: ClipData in target_clips:
-		var target_file: FileData = FileLogic.get_data(target_clip.file)
+		var target_file: FileData = Files.get_data(target_clip.file)
 		var is_fixed_duration: bool = (target_file.type & (Type.AUDIO | Type.VIDEO)) != 0
 		if target_file.path.to_lower().get_extension() == "gif":
 			is_fixed_duration = false
@@ -1070,7 +1070,7 @@ func _handle_resize_motion(mouse_pos: Vector2) -> void:
 				max_delta = mini(max_delta, max_allowed_duration - target_clip.duration)
 
 			# Collision detection.
-			var free_region: Vector2i = TrackLogic.get_free_region(
+			var free_region: Vector2i = Tracks.get_free_region(
 					target_clip.track, target_clip.start, ignore_ids)
 			max_delta = mini(max_delta, free_region.y - target_clip.end)
 		else: # Resizing beginning.
@@ -1081,7 +1081,7 @@ func _handle_resize_motion(mouse_pos: Vector2) -> void:
 				min_delta = maxi(min_delta, min_allowed_delta)
 
 			# Collision detection.
-			var free_region: Vector2i = TrackLogic.get_free_region(
+			var free_region: Vector2i = Tracks.get_free_region(
 					target_clip.track, target_clip.end - 1, ignore_ids)
 			min_delta = maxi(min_delta, free_region.x - target_clip.start)
 
@@ -1172,16 +1172,16 @@ func _handle_fade_motion(mouse_pos: Vector2) -> void:
 			or mouse_pos.distance_to(_last_press_pos) > 3.0:
 		Timeline.fade_target.has_dragged = true
 	draw_clips.queue_redraw()
-	EffectsHandler.effects_updated.emit()
+	Effects.effects_updated.emit()
 	EditorCore.set_frame(EditorCore.frame_nr)
 
 
 func _add_popup_menu_items_clip(popup: PopupMenu) -> void:
 	if not right_click_clip:
 		return
-	if right_click_clip not in ClipLogic.active_clips:
-		ClipLogic.active_clips = [right_click_clip]
-		ClipLogic.selected.emit(right_click_clip)
+	if right_click_clip not in Clips.active_clips:
+		Clips.active_clips = [right_click_clip]
+		Clips.selected.emit(right_click_clip)
 
 	popup.add_theme_constant_override("icon_max_width", 20)
 	popup.add_icon_item(load(Library.ICON_DELETE) as Icon, tr("Delete clip"), PopupAction.CLIP_DELETE)
@@ -1201,16 +1201,16 @@ func _add_popup_menu_items_clip(popup: PopupMenu) -> void:
 
 	var can_group: bool = false
 	var can_ungroup: bool = false
-	if ClipLogic.active_clips.size() > 1:
-		var first_group: int = -1 if ClipLogic.active_clips[0].groups.is_empty() else ClipLogic.active_clips[0].groups[-1]
+	if Clips.active_clips.size() > 1:
+		var first_group: int = -1 if Clips.active_clips[0].groups.is_empty() else Clips.active_clips[0].groups[-1]
 		if first_group == -1:
 			can_group = true
 		else:
-			for selected_clip: ClipData in ClipLogic.active_clips:
+			for selected_clip: ClipData in Clips.active_clips:
 				if selected_clip.groups.is_empty() or selected_clip.groups[-1] != first_group:
 					can_group = true
 					break
-	for selected_clip: ClipData in ClipLogic.active_clips:
+	for selected_clip: ClipData in Clips.active_clips:
 		if not selected_clip.groups.is_empty():
 			can_ungroup = true
 			break
@@ -1241,7 +1241,7 @@ func _add_popup_menu_items_clip(popup: PopupMenu) -> void:
 					tr("Auto-cut silence"), PopupAction.CLIP_AUTO_CUT)
 
 	if right_click_clip.type == Type.VIDEO:
-		var file: FileData = FileLogic.get_data(right_click_clip.file)
+		var file: FileData = Files.get_data(right_click_clip.file)
 		var is_lite: bool = OS.has_feature("lite")
 		var audio_streams_size: int = file.audio_streams.size() if file else 0
 		var has_audio_source: bool = audio_streams_size > 0 or right_click_clip.effects.ato_active or (file != null and file.ato_active)
@@ -1250,7 +1250,7 @@ func _add_popup_menu_items_clip(popup: PopupMenu) -> void:
 
 		if has_audio_source:
 			popup.add_item(tr("Split audio from visuals"), PopupAction.CLIP_UNLINK_AUDIO)
-			if TrackLogic.tracks[right_click_clip.track].is_locked:
+			if Tracks.tracks[right_click_clip.track].is_locked:
 				popup.set_item_disabled(popup.get_item_index(PopupAction.CLIP_UNLINK_AUDIO), true)
 
 		if not is_lite:
@@ -1269,8 +1269,8 @@ func _add_popup_menu_items_clip(popup: PopupMenu) -> void:
 			popup.add_submenu_node_item(tr("Select Audio Track"), audio_submenu)
 			audio_submenu.id_pressed.connect(func(id: int) -> void:
 					UndoManager.create_action(tr("Change audio track"))
-					UndoManager.add_do(ClipLogic._set_audio_stream.bind(right_click_clip.effects, id))
-					UndoManager.add_undo(ClipLogic._set_audio_stream.bind(right_click_clip.effects, right_click_clip.effects.audio_stream_index))
+					UndoManager.add_do(Clips._set_audio_stream.bind(right_click_clip.effects, id))
+					UndoManager.add_undo(Clips._set_audio_stream.bind(right_click_clip.effects, right_click_clip.effects.audio_stream_index))
 					UndoManager.commit_action())
 
 
@@ -1282,22 +1282,22 @@ func _on_popup_menu_id_pressed(id: PopupAction) -> void:
 		PopupAction.CLIP_SPLIT: _on_popup_action_clip_split()
 		PopupAction.CLIP_SPLIT_AT_PLAYHEAD: _on_popup_action_clip_split_at_playhead()
 		PopupAction.CLIP_REPLACE_AUDIO: _on_popup_action_clip_ato()
-		PopupAction.CLIP_UNLINK_AUDIO: ClipLogic.unlink_audio_from_visuals(right_click_clip)
+		PopupAction.CLIP_UNLINK_AUDIO: Clips.unlink_audio_from_visuals(right_click_clip)
 		PopupAction.CLIP_AUTO_CUT: _on_popup_action_clip_auto_cut()
 		PopupAction.CLIP_CHANGE_SPEED: _on_popup_action_clip_change_speed()
 		PopupAction.CLIP_RESET_SPEED: _on_popup_action_clip_reset_speed()
 		PopupAction.CLIP_TOGGLE_VISIBLE:
-			ClipLogic.toggle_clip_visible(right_click_clip, not right_click_clip.effects.is_showing)
+			Clips.toggle_clip_visible(right_click_clip, not right_click_clip.effects.is_showing)
 		PopupAction.CLIP_TOGGLE_MUTE:
-			ClipLogic.toggle_clip_mute(right_click_clip, not right_click_clip.effects.is_muted)
-		PopupAction.CLIP_GROUP: ClipLogic.group_clips(ClipLogic.active_clips)
-		PopupAction.CLIP_UNGROUP: ClipLogic.ungroup_clips(ClipLogic.active_clips)
+			Clips.toggle_clip_mute(right_click_clip, not right_click_clip.effects.is_muted)
+		PopupAction.CLIP_GROUP: Clips.group_clips(Clips.active_clips)
+		PopupAction.CLIP_UNGROUP: Clips.ungroup_clips(Clips.active_clips)
 		PopupAction.CLIPS_MUTE_ALL:
-			ClipLogic.toggle_clips_mute(ClipLogic.active_clips, not _are_all_selected_clips_muted())
+			Clips.toggle_clips_mute(Clips.active_clips, not _are_all_selected_clips_muted())
 		PopupAction.CLIPS_HIDE_ALL:
-			ClipLogic.toggle_clips_visible(ClipLogic.active_clips, _are_all_selected_clips_hidden())
+			Clips.toggle_clips_visible(Clips.active_clips, _are_all_selected_clips_hidden())
 		PopupAction.CLIPS_DELETE_ALL:
-			ClipLogic.delete(ClipLogic.active_clips)
+			Clips.delete(Clips.active_clips)
 		PopupAction.CREATE_TEXT_CLIP: _on_popup_action_create_text_clip()
 		PopupAction.CREATE_COLOR_CLIP: _on_popup_action_create_color_clip()
 		PopupAction.REMOVE_EMPTY_SPACE: _on_popup_action_remove_empty_space()
@@ -1312,15 +1312,15 @@ func _on_popup_menu_id_pressed(id: PopupAction) -> void:
 
 
 func _on_popup_action_clip_delete() -> void:
-	ClipLogic.delete(ClipLogic.active_clips)
+	Clips.delete(Clips.active_clips)
 
 
 func _on_popup_action_clip_ripple_delete() -> void:
-	ClipLogic.ripple_delete(ClipLogic.active_clips)
+	Clips.ripple_delete(Clips.active_clips)
 
 
 func _on_popup_action_clip_ripple_delete_all_tracks() -> void:
-	ClipLogic.ripple_delete_all_tracks(ClipLogic.active_clips)
+	Clips.ripple_delete_all_tracks(Clips.active_clips)
 
 
 func _on_popup_action_clip_split() -> void:
@@ -1385,8 +1385,8 @@ func _on_popup_action_clip_reset_speed() -> void:
 func _apply_clip_speed_change(anchor_clip: ClipData, new_speed: float, override_preserve_pitch: bool = false, preserve_pitch: bool = false) -> void:
 	var target_clips: Array[ClipData] = [anchor_clip]
 	if Timeline.group_enabled:
-		for grouped_clip: ClipData in ClipLogic.get_group_clips(anchor_clip):
-			if TrackLogic.tracks[grouped_clip.track].is_locked:
+		for grouped_clip: ClipData in Clips.get_group_clips(anchor_clip):
+			if Tracks.tracks[grouped_clip.track].is_locked:
 				continue
 			if grouped_clip.start == anchor_clip.start and grouped_clip.end == anchor_clip.end:
 				target_clips.append(grouped_clip)
@@ -1397,7 +1397,7 @@ func _apply_clip_speed_change(anchor_clip: ClipData, new_speed: float, override_
 
 	var new_duration: int = maxi(1, int((anchor_clip.duration * anchor_clip.speed) / new_speed))
 	for target_clip: ClipData in target_clips:
-		var free_region: Vector2i = TrackLogic.get_free_region(
+		var free_region: Vector2i = Tracks.get_free_region(
 				target_clip.track, target_clip.start, ignore_ids)
 		if target_clip.start + new_duration > free_region.y:
 			new_duration = maxi(1, free_region.y - target_clip.start)
@@ -1411,21 +1411,21 @@ func _apply_clip_speed_change(anchor_clip: ClipData, new_speed: float, override_
 		request.override_preserve_pitch = override_preserve_pitch
 		request.preserve_pitch = preserve_pitch
 		requests.append(request)
-	ClipLogic.change_speed(requests)
+	Clips.change_speed(requests)
 
 
-func _on_popup_action_track_add_up() -> void: TrackLogic.add_track(right_click_track)
-func _on_popup_action_track_add_down() -> void:	TrackLogic.add_track(right_click_track + 1)
-func _on_popup_action_track_remove() -> void: TrackLogic.remove_track(right_click_track)
+func _on_popup_action_track_add_up() -> void: Tracks.add_track(right_click_track)
+func _on_popup_action_track_add_down() -> void:	Tracks.add_track(right_click_track + 1)
+func _on_popup_action_track_remove() -> void: Tracks.remove_track(right_click_track)
 
 
 func _on_popup_action_track_toggle(property: String) -> void:
-	var track_data: TrackData = TrackLogic.tracks[right_click_track]
+	var track_data: TrackData = Tracks.tracks[right_click_track]
 	track_data.set(property, !track_data.get(property))
 	if property in ["is_visible", "is_muted"]:
 		EditorCore.set_frame_nr(EditorCore.frame_nr)
 	Project.unsaved_changes = true
-	TrackLogic.updated.emit()
+	Tracks.updated.emit()
 
 
 func _show_hide_mode_bar(value: bool = Settings.get_module_setting("core_timeline_panel", "show_time_mode_bar", true)) -> void:
@@ -1486,7 +1486,7 @@ func _on_state_changed(new_state: Timeline.State) -> void:
 func _update_track_height(new_height: float) -> void:
 	Timeline.track_height = clampf(new_height, TRACK_HEIGHT_LIMIT.x, TRACK_HEIGHT_LIMIT.y)
 	Timeline.track_total_size = Timeline.track_height + 1.0
-	custom_minimum_size.y = Timeline.track_total_size * TrackLogic.tracks.size()
+	custom_minimum_size.y = Timeline.track_total_size * Tracks.tracks.size()
 	draw_all()
 
 
@@ -1503,7 +1503,7 @@ func _on_clip_deleted(clip_id: int) -> void:
 
 
 func _on_tracks_updated() -> void:
-	custom_minimum_size.y = Timeline.track_total_size * TrackLogic.tracks.size()
+	custom_minimum_size.y = Timeline.track_total_size * Tracks.tracks.size()
 	draw_all()
 
 
@@ -1545,7 +1545,7 @@ func get_frame_from_mouse(mouse_pos: Vector2 = get_local_mouse_position()) -> in
 
 
 func get_track_from_mouse(mouse_pos: Vector2 = get_local_mouse_position()) -> int:
-	return clampi(floori(mouse_pos.y / Timeline.track_total_size), 0, TrackLogic.tracks.size() - 1)
+	return clampi(floori(mouse_pos.y / Timeline.track_total_size), 0, Tracks.tracks.size() - 1)
 
 
 func move_playhead(frame_nr: int) -> void:
@@ -1553,14 +1553,14 @@ func move_playhead(frame_nr: int) -> void:
 
 
 func remove_empty_space_at(track: int, frame_nr: int) -> void:
-	if TrackLogic.tracks[track].is_locked:
+	if Tracks.tracks[track].is_locked:
 		return
 
-	var clips_after_cursor: Array[ClipData] = TrackLogic.get_clips_after(track, frame_nr)
+	var clips_after_cursor: Array[ClipData] = Tracks.get_clips_after(track, frame_nr)
 	if clips_after_cursor.is_empty():
 		return
 
-	var free_region: Vector2i = TrackLogic.get_free_region(track, frame_nr)
+	var free_region: Vector2i = Tracks.get_free_region(track, frame_nr)
 	if free_region.x == -1 or free_region.y == Utils.INT_32_MAX:
 		return
 
@@ -1575,12 +1575,12 @@ func remove_empty_space_at(track: int, frame_nr: int) -> void:
 		clips_to_move.append(clip)
 
 		if Timeline.group_enabled:
-			for grouped_clip: ClipData in ClipLogic.get_group_clips(clip):
+			for grouped_clip: ClipData in Clips.get_group_clips(clip):
 				if not grouped_clip in clips_to_move:
 					clips_to_move.append(grouped_clip)
 
 	for clip: ClipData in clips_to_move:
-		if TrackLogic.tracks[clip.track].is_locked or clip.start < frame_nr:
+		if Tracks.tracks[clip.track].is_locked or clip.start < frame_nr:
 			return
 
 		var target_start: int = clip.start - empty_space_size
@@ -1588,7 +1588,7 @@ func remove_empty_space_at(track: int, frame_nr: int) -> void:
 		if target_start < 0:
 			return
 
-		for existing_clip: ClipData in TrackLogic.track_clips[clip.track].clips:
+		for existing_clip: ClipData in Tracks.track_clips[clip.track].clips:
 			if existing_clip in clips_to_move:
 				continue
 			if target_start < existing_clip.end and target_end > existing_clip.start:
@@ -1600,11 +1600,11 @@ func remove_empty_space_at(track: int, frame_nr: int) -> void:
 		move_request.clip = clip
 		move_request.offset_frame = -empty_space_size
 		move_requests.append(move_request)
-	ClipLogic.move(move_requests)
+	Clips.move(move_requests)
 
 
 func remove_empty_space_all_tracks_at(track_index: int, frame_nr: int) -> void:
-	if TrackLogic.tracks[track_index].is_locked:
+	if Tracks.tracks[track_index].is_locked:
 		return
 
 	var global_free_region: Vector2i = _get_global_free_region(frame_nr)
@@ -1616,13 +1616,13 @@ func remove_empty_space_all_tracks_at(track_index: int, frame_nr: int) -> void:
 		return
 
 	var clips_to_move: Array[ClipData] = []
-	for current_track_index: int in TrackLogic.tracks.size():
-		if TrackLogic.tracks[current_track_index].is_locked:
+	for current_track_index: int in Tracks.tracks.size():
+		if Tracks.tracks[current_track_index].is_locked:
 			continue
-		clips_to_move.append_array(TrackLogic.get_clips_after(current_track_index, global_free_region.y))
+		clips_to_move.append_array(Tracks.get_clips_after(current_track_index, global_free_region.y))
 
 	var markers_to_move: Array[MarkerData] = []
-	for marker: MarkerData in MarkerLogic.markers:
+	for marker: MarkerData in Markers.markers:
 		if marker.frame_nr >= global_free_region.y:
 			markers_to_move.append(marker)
 
@@ -1631,13 +1631,13 @@ func remove_empty_space_all_tracks_at(track_index: int, frame_nr: int) -> void:
 
 	UndoManager.create_action(tr("Remove empty space (all tracks)"))
 	for clip: ClipData in clips_to_move:
-		UndoManager.add_do(ClipLogic._move.bind(clip, clip.track, clip.start - empty_space_size))
-		UndoManager.add_undo(ClipLogic._move.bind(clip, clip.track, clip.start))
+		UndoManager.add_do(Clips._move.bind(clip, clip.track, clip.start - empty_space_size))
+		UndoManager.add_undo(Clips._move.bind(clip, clip.track, clip.start))
 
 	for marker: MarkerData in markers_to_move:
-		UndoManager.add_do(MarkerLogic._update.bind(
+		UndoManager.add_do(Markers._update.bind(
 				marker.frame_nr - empty_space_size, marker.text, marker.type, marker))
-		UndoManager.add_undo(MarkerLogic._update.bind(
+		UndoManager.add_undo(Markers._update.bind(
 				marker.frame_nr, marker.text, marker.type, marker))
 	UndoManager.commit_action()
 
@@ -1645,9 +1645,9 @@ func remove_empty_space_all_tracks_at(track_index: int, frame_nr: int) -> void:
 func _get_global_free_region(frame_nr: int) -> Vector2i:
 	var global_region_start: int = 0
 	var global_region_end: int = Utils.INT_32_MAX
-	for current_track_index: int in TrackLogic.tracks.size():
-		if not TrackLogic.tracks[current_track_index].is_locked:
-			var track_free_region: Vector2i = TrackLogic.get_free_region(current_track_index, frame_nr)
+	for current_track_index: int in Tracks.tracks.size():
+		if not Tracks.tracks[current_track_index].is_locked:
+			var track_free_region: Vector2i = Tracks.get_free_region(current_track_index, frame_nr)
 			if track_free_region.x == -1:
 				return Vector2i(-1, -1)
 			global_region_start = maxi(global_region_start, track_free_region.x)
@@ -1661,7 +1661,7 @@ func _get_global_free_region(frame_nr: int) -> Vector2i:
 func _on_request_drop_folder(screen_pos: Vector2) -> void:
 	if is_visible_in_tree() and scroll_timeline.get_global_rect().has_point(screen_pos):
 		var local_mouse: Vector2 = get_global_transform().affine_inverse() * screen_pos
-		_drop_track_idx = clampi(floori(local_mouse.y / Timeline.track_total_size), 0, TrackLogic.tracks.size() - 1)
+		_drop_track_idx = clampi(floori(local_mouse.y / Timeline.track_total_size), 0, Tracks.tracks.size() - 1)
 		_drop_frame_nr = maxi(roundi(local_mouse.x / Timeline.zoom), 0)
 	else:
 		_drop_track_idx = -1
@@ -1679,7 +1679,7 @@ func _on_files_dropped_and_loaded(files: Array[FileData], screen_pos: Vector2) -
 		_drop_frame_nr = -1
 	elif is_visible_in_tree() and scroll_timeline.get_global_rect().has_point(screen_pos):
 		var local_mouse: Vector2 = get_global_transform().affine_inverse() * screen_pos
-		track_idx = clampi(floori(local_mouse.y / Timeline.track_total_size), 0, TrackLogic.tracks.size() - 1)
+		track_idx = clampi(floori(local_mouse.y / Timeline.track_total_size), 0, Tracks.tracks.size() - 1)
 		frame_nr = maxi(roundi(local_mouse.x / Timeline.zoom), 0)
 
 	if track_idx != -1 and frame_nr != -1:
@@ -1698,7 +1698,7 @@ func _on_files_dropped_and_loaded(files: Array[FileData], screen_pos: Vector2) -
 				file_ids.append(file.id)
 			var requests: Array[RequestClipAdd] = _build_file_drop_requests(
 					file_ids, track_idx, Timeline.draggable.frame_offset)
-			ClipLogic.add(requests)
+			Clips.add(requests)
 		Timeline.draggable = null
 		Timeline.current_state = Timeline.State.SELECT
 
@@ -1710,7 +1710,7 @@ func _add_clips_options_submenu(parent_popup: PopupMenu) -> void:
 
 	var has_visual_clip: bool = false
 	var has_audio_clip: bool = false
-	for clip: ClipData in ClipLogic.active_clips:
+	for clip: ClipData in Clips.active_clips:
 		if not clip:
 			continue
 		if clip.type & Type.GROUP_VISUAL:
@@ -1739,7 +1739,7 @@ func _add_clips_options_submenu(parent_popup: PopupMenu) -> void:
 
 func _are_all_selected_clips_muted() -> bool:
 	var has_audio_clip: bool = false
-	for clip: ClipData in ClipLogic.active_clips:
+	for clip: ClipData in Clips.active_clips:
 		if clip and (clip.type & Type.GROUP_AUDIO):
 			has_audio_clip = true
 			if not clip.effects.is_muted:
@@ -1749,7 +1749,7 @@ func _are_all_selected_clips_muted() -> bool:
 
 func _are_all_selected_clips_hidden() -> bool:
 	var has_visual_clip: bool = false
-	for clip: ClipData in ClipLogic.active_clips:
+	for clip: ClipData in Clips.active_clips:
 		if clip and (clip.type & Type.GROUP_VISUAL):
 			has_visual_clip = true
 			if clip.effects.is_showing:
@@ -1773,10 +1773,10 @@ func _build_file_drop_requests(file_ids: Array[int], base_track: int, base_frame
 
 	var requests: Array[RequestClipAdd] = []
 	var total_duration: int = 0
-	var existing_group_ids: Array[int] = ClipLogic._get_all_group_ids()
+	var existing_group_ids: Array[int] = Clips._get_all_group_ids()
 
 	for file_id: int in file_ids:
-		var file: FileData = extra_files.get(file_id, FileLogic.get_data(file_id))
+		var file: FileData = extra_files.get(file_id, Files.get_data(file_id))
 		if not file:
 			continue
 		var target_frame: int = base_frame + total_duration
@@ -1821,22 +1821,22 @@ func _build_file_drop_requests(file_ids: Array[int], base_track: int, base_frame
 
 
 func _create_temp_clip_at(file_path: String, track_index: int, start_frame: int, action_name: String) -> void:
-	if track_index < 0 or track_index >= TrackLogic.tracks.size():
+	if track_index < 0 or track_index >= Tracks.tracks.size():
 		return
-	if TrackLogic.tracks[track_index].is_locked:
+	if Tracks.tracks[track_index].is_locked:
 		return
 
-	var free_region: Vector2i = TrackLogic.get_free_region(track_index, start_frame)
+	var free_region: Vector2i = Tracks.get_free_region(track_index, start_frame)
 	var available_duration: int = free_region.y - start_frame
 	if free_region.x == -1 or available_duration <= 0:
 		return
 
-	var file_data: FileData = FileLogic._create_file(file_path)
+	var file_data: FileData = Files._create_file(file_path)
 	if not file_data:
 		return
 
 	var clip_duration: int = mini(file_data.duration, available_duration)
-	ClipLogic.create_clip_with_file(file_data, track_index, start_frame, clip_duration, action_name)
+	Clips.create_clip_with_file(file_data, track_index, start_frame, clip_duration, action_name)
 
 
 func draw_all() -> void:

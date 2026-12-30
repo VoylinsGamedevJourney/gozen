@@ -11,7 +11,7 @@ const SPLIT_THRESHOLD: float = 0.25
 
 func _ready() -> void:
 	add_to_group("dockable_tabs")
-	tabs_visible = WorkspaceManager.show_tab_titles
+	tabs_visible = Workspaces.show_tab_titles
 	tabs_position = Settings.get_panel_tabs_position() as TabContainer.TabPosition
 	get_tab_bar().set_drag_forwarding(_get_drag_data, Callable(), Callable())
 
@@ -24,14 +24,14 @@ func _ready() -> void:
 
 
 func _notification(what: int) -> void:
-	if what == NOTIFICATION_DRAG_END: WorkspaceManager.stop_drag()
+	if what == NOTIFICATION_DRAG_END: Workspaces.stop_drag()
 
 
 func _update_tabs_visible() -> void:
 	# NOTE: Should get updated as it's not really efficient ... but oh well ...
 	# Worry for future me :D
 	if not is_inside_tree(): return
-	tabs_visible = WorkspaceManager.show_tab_titles or get_tab_count() > 1
+	tabs_visible = Workspaces.show_tab_titles or get_tab_count() > 1
 
 
 func _get_drop_zone(pos: Vector2) -> DropZone:
@@ -65,5 +65,5 @@ func _get_drag_data(at_position: Vector2) -> Variant:
 	preview.add_theme_stylebox_override("normal", load(Library.STYLE_BOX_CLIP_COLOR_FOCUS) as StyleBox)
 	set_drag_preview(preview)
 
-	WorkspaceManager.start_drag()
+	Workspaces.start_drag()
 	return drag_data

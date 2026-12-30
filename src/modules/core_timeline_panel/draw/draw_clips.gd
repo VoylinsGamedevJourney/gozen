@@ -115,7 +115,7 @@ func _draw() -> void:
 	if Timeline.draggable != null and not Timeline.draggable.is_file:
 		if Timeline.current_state in [Timeline.State.MOVING, Timeline.State.DROPPING, Timeline.State.RESIZING]:
 			for clip_id: int in Timeline.draggable.ids:
-				_current_clip = ClipLogic.get_data(clip_id)
+				_current_clip = Clips.get_data(clip_id)
 				visible_clips.erase(_current_clip)
 
 	# - Clip blocks
@@ -125,8 +125,8 @@ func _draw() -> void:
 			_draw_clip()
 
 	# - Draw track state overlays (locked, muted, invisible)
-	for i: int in TrackLogic.tracks.size():
-		var track: TrackData = TrackLogic.tracks[i]
+	for i: int in Tracks.tracks.size():
+		var track: TrackData = Tracks.tracks[i]
 		var y_pos: float = Timeline.track_total_size * i
 		var track_rect: Rect2 = Rect2(Timeline.scroll_x, y_pos, scroll_container.size.x, Timeline.track_total_size)
 
@@ -139,13 +139,13 @@ func _draw() -> void:
 
 func _get_visible(start: int, end: int) -> Array[ClipData]:
 	var data: Array[ClipData] = []
-	for track: int in TrackLogic.tracks.size():
-		data.append_array(TrackLogic.get_clips_in_range(track, start, end))
+	for track: int in Tracks.tracks.size():
+		data.append_array(Tracks.get_clips_in_range(track, start, end))
 	return data
 
 
 func _draw_clip() -> void:
-	var box_type: int = 1 if _current_clip in ClipLogic.active_clips else 0
+	var box_type: int = 1 if _current_clip in Clips.active_clips else 0
 	var box_pos: Vector2 = Vector2(_current_clip.start * Timeline.zoom, Timeline.track_total_size * _current_clip.track)
 	var clip_rect: Rect2 = Rect2(box_pos, Vector2(_current_clip.duration * Timeline.zoom, Timeline.track_height))
 	var text_pos_x: float = box_pos.x
@@ -168,12 +168,12 @@ func _draw_clip() -> void:
 		wave_file_id = _current_clip.effects.ato_file
 		wave_offset_sec = _current_clip.effects.ato_offset
 	else:
-		var target_file: FileData = FileLogic.get_data(_current_clip.file)
+		var target_file: FileData = Files.get_data(_current_clip.file)
 		if target_file and target_file.ato_active and target_file.ato_file != -1:
 			wave_file_id = target_file.ato_file
 			wave_offset_sec = target_file.ato_offset
 
-	var wave_dict: Dictionary = FileLogic.get_audio_wave(wave_file_id, _current_clip.effects.audio_stream_index)
+	var wave_dict: Dictionary = Files.get_audio_wave(wave_file_id, _current_clip.effects.audio_stream_index)
 	var lod: int = 1
 	if Timeline.zoom < 0.2:
 		lod = 16
@@ -183,7 +183,7 @@ func _draw_clip() -> void:
 	_audio_wave = wave_dict.get(lod, PackedFloat32Array()) as PackedFloat32Array
 	_has_visual_preview = _clip_preview_mode != 0 and (_current_clip.type & (Type.VIDEO | Type.IMAGE)) != 0
 
-	var is_muted: bool = TrackLogic.tracks[_current_clip.track].is_muted or _current_clip.effects.is_muted
+	var is_muted: bool = Tracks.tracks[_current_clip.track].is_muted or _current_clip.effects.is_muted
 	var allow_preview_split: bool = false
 	if _preview_overlap_mode == 0: # Auto.
 		allow_preview_split = Timeline.track_height >= SPLIT_PREVIEW_TRACK_HEIGHT
@@ -228,7 +228,7 @@ func _draw_clip() -> void:
 	# - Clip nickname
 	if clip_rect.size.x > 20:
 		var speed: float = _current_clip.speed
-		var text: String = FileLogic.get_data(_current_clip.file).nickname
+		var text: String = Files.get_data(_current_clip.file).nickname
 
 		if not is_equal_approx(speed, 1.0):
 			var speed_text: String = tr("speed: %d%%") % int(speed * 100)
@@ -254,7 +254,7 @@ func _draw_clip_previews(clip_rect: Rect2, visible_rect: Rect2, preview_mode: in
 	if not (_current_clip.type & (Type.VIDEO | Type.IMAGE)):
 		return
 
-	var file: FileData = FileLogic.get_data(_current_clip.file)
+	var file: FileData = Files.get_data(_current_clip.file)
 	if not file:
 		return
 
@@ -380,7 +380,7 @@ func _draw_wave(begin: int, duration: int, rect: Rect2, speed: float, lod: int, 
 		if effect.is_enabled and effect.id in ["volume", "normalize"]:
 			volume_effects.append(effect)
 			if effect.id == "normalize":
-				peak_db = FileLogic.get_clip_peak_db(_current_clip)
+				peak_db = Files.get_clip_peak_db(_current_clip)
 
 	for i: int in range(start_i, end_i, step):
 		var wave_index: int = begin + int(i * speed)

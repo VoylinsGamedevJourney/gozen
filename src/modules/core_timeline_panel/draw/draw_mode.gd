@@ -33,13 +33,13 @@ func _draw_split() -> void:
 		return
 
 	var clips_to_split: Array[ClipData] = []
-	if target in ClipLogic.active_clips:
-		clips_to_split = ClipLogic.active_clips
+	if target in Clips.active_clips:
+		clips_to_split = Clips.active_clips
 	else:
-		clips_to_split = ClipLogic.get_clips_to_select(target)
+		clips_to_split = Clips.get_clips_to_select(target)
 
 	for clip: ClipData in clips_to_split:
-		if TrackLogic.tracks[clip.track].is_locked:
+		if Tracks.tracks[clip.track].is_locked:
 			continue
 
 		if clip.start < frame and clip.end > frame:

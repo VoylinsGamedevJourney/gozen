@@ -612,11 +612,11 @@ func _get_effect_pipeline(shader_path: String, effect: Effect) -> EffectCache:
 		return effects_cache[shader_path]
 
 	var shader_file: RDShaderFile
-	if EffectsHandler.shader_cache.has(shader_path):
-		shader_file = EffectsHandler.shader_cache[shader_path]
+	if Effects.shader_cache.has(shader_path):
+		shader_file = Effects.shader_cache[shader_path]
 	else:
 		shader_file = load(shader_path) as RDShaderFile
-		EffectsHandler.shader_cache[shader_path] = shader_file
+		Effects.shader_cache[shader_path] = shader_file
 
 	var effect_cache: EffectCache = EffectCache.new()
 	if shader_file is not RDShaderFile:

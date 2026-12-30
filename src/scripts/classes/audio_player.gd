@@ -113,29 +113,29 @@ func stop() -> void:
 
 
 func set_audio(audio_clip: ClipData, instance_index: int = 0) -> void:
-	if not audio_clip or TrackLogic.tracks[audio_clip.track].is_muted or audio_clip.effects.is_muted:
+	if not audio_clip or Tracks.tracks[audio_clip.track].is_muted or audio_clip.effects.is_muted:
 		return stop()
 	elif RenderManager.encoder != null and RenderManager.encoder.is_open():
 		return stop()
-	elif not ClipLogic.has(audio_clip.id):
+	elif not Clips.has(audio_clip.id):
 		return stop()
 
 	# Replace audio logic.
-	var target_file: FileData = FileLogic.get_data(audio_clip.file)
+	var target_file: FileData = Files.get_data(audio_clip.file)
 	var time_offset: float = 0.0
 	var stream_index: int = audio_clip.effects.audio_stream_index
 	if audio_clip.effects.ato_active and audio_clip.effects.ato_file != -1:
-		target_file = FileLogic.get_data(audio_clip.effects.ato_file)
+		target_file = Files.get_data(audio_clip.effects.ato_file)
 		time_offset = audio_clip.effects.ato_offset
 		stream_index = -1
 	elif target_file.ato_active:
 		if target_file.ato_file != -1:
 			time_offset = target_file.ato_offset
-			target_file = FileLogic.get_data(target_file.ato_file)
+			target_file = Files.get_data(target_file.ato_file)
 			stream_index = -1
 
 	# Getting file_id data.
-	if not FileLogic.has(target_file.id):
+	if not Files.has(target_file.id):
 		return stop()
 	# Only opt in to PCM playback for clips with an enabled custom processor.
 	if AudioClipProcessor.has_processor(audio_clip.effects.audio):
@@ -143,7 +143,7 @@ func set_audio(audio_clip: ClipData, instance_index: int = 0) -> void:
 		return
 	if _using_pcm: _clear_pcm_preview()
 	_using_pcm = false
-	var stream: AudioStream = FileLogic.get_audio_stream(target_file, instance_index, stream_index)
+	var stream: AudioStream = Files.get_audio_stream(target_file, instance_index, stream_index)
 	if stream == null:
 		return stop() # No valid data found for stream.
 
@@ -224,7 +224,7 @@ func update_effects() -> void:
 
 		if effect.id == "normalize":
 			var target_db: float = effect.get_value(effect.params[0], relative_frame_nr)
-			var peak_db: float = FileLogic.get_clip_peak_db(clip)
+			var peak_db: float = Files.get_clip_peak_db(clip)
 			effect_instance.set("volume_db", target_db - peak_db)
 		elif effect.id == "retro_filter":
 			var bit_depth: float = effect.get_value(effect.params[0], relative_frame_nr)
@@ -385,7 +385,7 @@ func _set_pcm_audio(audio_clip: ClipData, target_file: FileData, time_offset: fl
 	if _pcm_effects_dirty:
 		_pcm_effects_dirty = false
 		_pcm_snapshot = AudioClipPreviewJob.snapshot(clip)
-		_pcm_peak_db = FileLogic.get_clip_peak_db(clip) if AudioClipProcessor.needs_peak(clip.effects.audio) else 0.0
+		_pcm_peak_db = Files.get_clip_peak_db(clip) if AudioClipProcessor.needs_peak(clip.effects.audio) else 0.0
 		_pcm_layout = []
 		for effect: Effect in clip.effects.audio:
 			_pcm_layout.append([effect.get_instance_id(), effect.id, effect.is_enabled,

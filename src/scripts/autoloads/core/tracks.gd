@@ -14,7 +14,7 @@ var track_clips: Array[TrackClips] = []
 func prepare_data() -> void:
 	for _i: int in tracks.size():
 		track_clips.append(TrackClips.new())
-	for clip: ClipData in ClipLogic.clips.values():
+	for clip: ClipData in Clips.clips.values():
 		track_clips[clip.track].clips.append(clip)
 	for clips: TrackClips in track_clips:
 		clips.sort()
@@ -50,11 +50,11 @@ func remove_track(track: int) -> void:
 	var removed_track: TrackData = tracks[track]
 	UndoManager.create_action("Remove track: %s" % track)
 	for clip: ClipData in track_clips[track].clips:
-		UndoManager.add_do(ClipLogic._delete.bind(clip))
+		UndoManager.add_do(Clips._delete.bind(clip))
 	UndoManager.add_do(_remove_track.bind(track))
 	UndoManager.add_undo(_add_track.bind(track, removed_track))
 	for clip: ClipData in track_clips[track].clips:
-		UndoManager.add_undo(ClipLogic._restore_clip.bind(clip))
+		UndoManager.add_undo(Clips._restore_clip.bind(clip))
 	UndoManager.commit_action()
 
 

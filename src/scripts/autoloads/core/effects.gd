@@ -155,7 +155,7 @@ func sync_project_effects(clips: Dictionary, files: Dictionary) -> void:
 	for clip: ClipData in clips.values():
 		if clip.type == Type.COLOR and base_color_effect:
 			var file_color: Color = Color.WHITE
-			var raw_file_color: Variant = FileLogic.data.get(clip.file)
+			var raw_file_color: Variant = Files.data.get(clip.file)
 			if raw_file_color is Color:
 				file_color = raw_file_color as Color
 			elif files.has(clip.file):
@@ -183,7 +183,7 @@ func sync_project_effects(clips: Dictionary, files: Dictionary) -> void:
 		for i: int in clip.effects.video.size():
 			var old_effect: Effect = clip.effects.video[i]
 			if old_effect.id == "scene_effect_params":
-				var module_data: GoZenModuleScene = FileLogic.data.get(clip.file)
+				var module_data: GoZenModuleScene = Files.data.get(clip.file)
 				var new_effect: Effect = Effect.new()
 
 				new_effect.id = "scene_effect_params"
@@ -266,8 +266,8 @@ func sync_project_effects(clips: Dictionary, files: Dictionary) -> void:
 			new_effect.is_enabled = old_effect.is_enabled
 			new_effect.set_default_keyframe()
 			file.text_effect = new_effect
-			if FileLogic.data.has(file.id):
-				FileLogic.data[file.id] = new_effect
+			if Files.data.has(file.id):
+				Files.data[file.id] = new_effect
 
 
 func _apply_param_exceptions(effect: Effect) -> void:
@@ -396,7 +396,8 @@ func _restore_effect_keyframes(clip: ClipData, index: int, is_visual: bool, old_
 #---- Removing effects ----
 
 func remove_effect(clip: ClipData, index: int, is_visual: bool) -> void:
-	if not ClipLogic.has(clip.id) or index < 0: return
+	if not Clips.has(clip.id) or index < 0:
+		return
 
 	var effect: Effect = _get_effect(clip, index, is_visual)
 	if not effect: return

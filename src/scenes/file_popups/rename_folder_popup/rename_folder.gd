@@ -35,7 +35,7 @@ func _on_rename_folder_line_edit_text_submitted(new_nickname: String) -> void:
 		if confirm_callback.is_valid():
 			confirm_callback.call(folder_path, new_path)
 		else:
-			FolderLogic.rename(folder_path, new_path)
+			Folders.rename(folder_path, new_path)
 	close_popup()
 
 

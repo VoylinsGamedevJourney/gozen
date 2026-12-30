@@ -43,13 +43,13 @@ func _ready() -> void:
 	elif OS.get_name() in ["Linux", "FreeBSD"]:
 		register_linux_file_icons()
 
-	InputManager.on_switch_workspace.connect(switch_workspace_quick)
-	WorkspaceManager.workspace_added.connect(_on_workspace_added)
+	InputHandler.on_switch_workspace.connect(switch_workspace_quick)
+	Workspaces.workspace_added.connect(_on_workspace_added)
 	Settings.on_show_menu_bar_changed.connect(func(value: bool) -> void: menu_bar.visible = value)
 	Settings.on_localization_updated.connect(_rebuild_menu_bar)
 
 	# Populate workspaces + buttons.
-	for workspace_name: String in WorkspaceManager.available_workspaces:
+	for workspace_name: String in Workspaces.available_workspaces:
 		_add_workspace_tab(workspace_name)
 
 	# Create menu buttons.
@@ -108,7 +108,7 @@ func _ready() -> void:
 
 		if clean_arg.ends_with(Project.EXTENSION):
 			open_project_path = arg
-		elif FileLogic.check(arg):
+		elif Files.check(arg):
 			open_media_path = arg
 		elif clean_arg in ["--new", "--new_h", "--new-horizontal"]:
 			create_new_horizontal = true
@@ -146,7 +146,7 @@ func _ready() -> void:
 
 	if is_clean_cache:
 		_delete_dir_contents(Thumbnailer.folder_files)
-		_delete_dir_contents(FileLogic.wave_folder)
+		_delete_dir_contents(Files.wave_folder)
 		_delete_dir_contents(Settings.get_proxies_path())
 
 	if is_clean_settings:
@@ -154,8 +154,8 @@ func _ready() -> void:
 		Settings.save()
 
 	if is_reset_layout:
-		_delete_dir_contents(WorkspaceManager.get_workspaces_dir())
-		WorkspaceManager.reset_workspaces()
+		_delete_dir_contents(Workspaces.get_workspaces_dir())
+		Workspaces.reset_workspaces()
 		_rebuild_workspace_tabs()
 
 	if not open_project_path.is_empty():
@@ -178,7 +178,7 @@ func _ready() -> void:
 			PopupManager.open(PopupManager.WELCOME_SCREEN)
 
 	if args.has("--safe-mode"):
-		NotificationManager.warning(tr("Safe mode enabled: User modules and custom scenes are disabled."))
+		Notifications.warning(tr("Safe mode enabled: User modules and custom scenes are disabled."))
 	ModuleManager.process_startup_security_prompts.call_deferred()
 
 	if is_view_mode or is_render_mode:
@@ -186,7 +186,7 @@ func _ready() -> void:
 		workspace_buttons_hbox.visible = false
 
 		workspaces.current_tab = 0
-		WorkspaceManager.workspace_root = workspaces.get_child(0)
+		Workspaces.workspace_root = workspaces.get_child(0)
 
 		var layout: WorkspaceLayout = WorkspaceLayout.new()
 		var view_tab: WorkspaceNode = WorkspaceNode.new()
@@ -197,11 +197,11 @@ func _ready() -> void:
 
 		layout.root = view_tab
 
-		WorkspaceManager.current_workspace_layout = layout
-		WorkspaceManager._clear_workspace()
+		Workspaces.current_workspace_layout = layout
+		Workspaces._clear_workspace()
 
-		var root: Control = WorkspaceManager._build_node(layout.root)
-		WorkspaceManager.workspace_root.add_child(root)
+		var root: Control = Workspaces._build_node(layout.root)
+		Workspaces.workspace_root.add_child(root)
 		root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 		if is_render_mode:
@@ -229,7 +229,7 @@ func _rebuild_workspace_tabs() -> void:
 		workspaces.remove_child(workspace_tab)
 		workspace_tab.queue_free()
 
-	for workspace_name: String in WorkspaceManager.available_workspaces:
+	for workspace_name: String in Workspaces.available_workspaces:
 		_add_workspace_tab(workspace_name)
 
 
@@ -384,9 +384,9 @@ func _on_edit_popup_menu_id_pressed(id: int) -> void:
 		0: UndoManager.undo()
 		1: UndoManager.redo()
 		2: UndoManager.open_history()
-		3: FileLogic.open_import_files_dialog()
-		4: FileLogic.open_import_folder_dialog()
-		5: FileLogic.add(["temp://text"])
+		3: Files.open_import_files_dialog()
+		4: Files.open_import_folder_dialog()
+		5: Files.add(["temp://text"])
 		6: PopupManager.open(PopupManager.COLOR_PICKER)
 
 
@@ -415,15 +415,15 @@ func _on_view_popup_menu_about_to_popup(menu: PopupMenu) -> void:
 		menu.remove_item(start_idx)
 
 	var title_item_idx: int = menu.get_item_index(3)
-	if WorkspaceManager.show_tab_titles:
+	if Workspaces.show_tab_titles:
 		menu.set_item_text(title_item_idx, tr("Hide panel titles"))
 	else:
 		menu.set_item_text(title_item_idx, tr("Show panel titles"))
 
-	var panel_names: Array = WorkspaceManager.active_panels.keys()
+	var panel_names: Array = Workspaces.active_panels.keys()
 	for i: int in panel_names.size():
 		var panel_name: String = panel_names[i]
-		var panel: Control = WorkspaceManager.active_panels[panel_name]
+		var panel: Control = Workspaces.active_panels[panel_name]
 		menu.add_check_item(panel_name, 10 + i) # Higher base ID to prevent conflicts
 		menu.set_item_checked(
 				menu.get_item_index(10 + i),
@@ -432,15 +432,15 @@ func _on_view_popup_menu_about_to_popup(menu: PopupMenu) -> void:
 
 func _on_view_popup_menu_id_pressed(id: int) -> void:
 	if id >= 10:
-		var panel_names: Array = WorkspaceManager.active_panels.keys()
+		var panel_names: Array = Workspaces.active_panels.keys()
 		if id - 10 < panel_names.size():
 			var panel_id: String = panel_names[id - 10]
-			WorkspaceManager.toggle_panel(panel_id)
+			Workspaces.toggle_panel(panel_id)
 
 	match id:
-		0: WorkspaceManager.save_current_workspace()
+		0: Workspaces.save_current_workspace()
 		1: _create_new_workspace()
-		3: WorkspaceManager.toggle_tab_titles()
+		3: Workspaces.toggle_tab_titles()
 
 
 func _create_preferences_popup_menu() -> void:
@@ -513,8 +513,8 @@ func _create_new_workspace() -> void:
 
 func _on_create_new_workspace_confirmed(workspace_name: String) -> void:
 	workspace_name = workspace_name.strip_edges().capitalize()
-	if not workspace_name.is_empty() and not WorkspaceManager.available_workspaces.has(workspace_name):
-		WorkspaceManager.create_workspace(workspace_name)
+	if not workspace_name.is_empty() and not Workspaces.available_workspaces.has(workspace_name):
+		Workspaces.create_workspace(workspace_name)
 
 
 func _rebuild_menu_bar() -> void:
@@ -603,10 +603,10 @@ func _move_workspace(workspace_name: String, direction: int) -> void:
 	var target_idx: int = current_index + direction
 	if target_idx < 0 or target_idx >= workspace_buttons.size(): return
 
-	var name_a: String = WorkspaceManager.available_workspaces[current_index]
-	var name_b: String = WorkspaceManager.available_workspaces[target_idx]
-	WorkspaceManager.available_workspaces[current_index] = name_b
-	WorkspaceManager.available_workspaces[target_idx] = name_a
+	var name_a: String = Workspaces.available_workspaces[current_index]
+	var name_b: String = Workspaces.available_workspaces[target_idx]
+	Workspaces.available_workspaces[current_index] = name_b
+	Workspaces.available_workspaces[target_idx] = name_a
 
 	var button_a: Button = workspace_buttons[current_index]
 	var button_b: Button = workspace_buttons[target_idx]
@@ -640,7 +640,7 @@ func _delete_workspace(workspace_name: String) -> void:
 		return
 
 	var file_name: String = workspace_name.to_lower().replace(" ", "_") + ".tres"
-	var path: String = WorkspaceManager.get_workspaces_dir().path_join(file_name)
+	var path: String = Workspaces.get_workspaces_dir().path_join(file_name)
 	if FileAccess.file_exists(path):
 		var err: Error = DirAccess.remove_absolute(path)
 		if err:
@@ -653,7 +653,7 @@ func _delete_workspace(workspace_name: String) -> void:
 			target_idx = 1
 		switch_workspace(target_idx)
 
-	WorkspaceManager.available_workspaces.erase(workspace_name)
+	Workspaces.available_workspaces.erase(workspace_name)
 
 	var tab: Node = workspaces.get_child(current_index)
 	workspaces.remove_child(tab)
@@ -668,8 +668,8 @@ func switch_workspace(index: int) -> void:
 		if index >= 0 and index < workspace_buttons.size():
 			workspaces.current_tab = index
 			workspace_buttons[index].button_pressed = true
-			WorkspaceManager.workspace_root = workspaces.get_child(index)
-			WorkspaceManager.load_workspace(workspace_buttons[index].text)
+			Workspaces.workspace_root = workspaces.get_child(index)
+			Workspaces.load_workspace(workspace_buttons[index].text)
 
 
 func switch_workspace_quick() -> void:
@@ -705,8 +705,8 @@ func _open_media_path(path: String) -> void:
 	# For audio we use the standard project resolution.
 
 	Project.new_project(request)
-	FileLogic.add([path])
-	for file: FileData in FileLogic.files.values():
+	Files.add([path])
+	for file: FileData in Files.files.values():
 		# NOTE: We might have a functionality in the future to have default
 		# files for every new project. Not scope creep :p
 		if file.path == path:
@@ -715,7 +715,7 @@ func _open_media_path(path: String) -> void:
 			clip_request.track = 0
 			clip_request.frame = 0
 			clip_request.type = file.type
-			ClipLogic.add([clip_request])
+			Clips.add([clip_request])
 			break
 
 

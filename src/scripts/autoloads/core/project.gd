@@ -38,13 +38,13 @@ func _unsaved_changes(value: bool) -> void:
 
 
 func _setup_logic() -> void:
-	FileLogic.files = data.files
-	ClipLogic.clips = data.clips
-	TrackLogic.tracks = data.tracks
-	MarkerLogic.markers = data.markers
-	FolderLogic.folders = data.folders
+	Files.files = data.files
+	Clips.clips = data.clips
+	Tracks.tracks = data.tracks
+	Markers.markers = data.markers
+	Folders.folders = data.folders
 
-	TrackLogic.prepare_data()
+	Tracks.prepare_data()
 
 
 func new_project(request: RequestProjectNew) -> void:
@@ -61,7 +61,7 @@ func new_project(request: RequestProjectNew) -> void:
 
 	loading_overlay.update(50, tr("Setting up playback ..."))
 	for index: int in request.track_amount:
-		TrackLogic._add_track(index)
+		Tracks._add_track(index)
 
 	loading_overlay.update(99, tr("Finalizing ..."))
 	get_window().title = "GoZen - %s" % get_project_name()
@@ -83,7 +83,7 @@ func save(auto_saved: bool = false) -> void:
 	if data.project_path.is_empty():
 		return save_as()
 
-	FileLogic.move_cached_images()
+	Files.move_cached_images()
 	data.playhead = EditorCore.frame_nr
 
 	# Capture project thumbnail.
@@ -108,14 +108,14 @@ func save(auto_saved: bool = false) -> void:
 	if DataManager.save_data(get_project_path(), data):
 		unsaved_changes = was_unsaved
 		if auto_saved:
-			NotificationManager.error(tr("Something went wrong whilst auto-saving project!") + str(FileAccess.get_open_error()))
+			Notifications.error(tr("Something went wrong whilst auto-saving project!") + str(FileAccess.get_open_error()))
 		else:
-			NotificationManager.error(tr("Something went wrong whilst saving project!") + str(FileAccess.get_open_error()))
+			Notifications.error(tr("Something went wrong whilst saving project!") + str(FileAccess.get_open_error()))
 		return
 	elif was_unsaved and auto_saved:
-		NotificationManager.info(tr("Project auto-saved successfully!"))
+		Notifications.info(tr("Project auto-saved successfully!"))
 	elif not auto_saved:
-		NotificationManager.info(tr("Project saved successfully!"))
+		Notifications.info(tr("Project saved successfully!"))
 
 
 func save_as() -> void:
@@ -213,7 +213,7 @@ func _archive_task(zip_path: String, archive_data: Dictionary, file_count: int, 
 
 func _on_archive_finished() -> void:
 	await get_tree().create_timer(1.0).timeout
-	NotificationManager.info(tr("Archiving finished"))
+	Notifications.info(tr("Archiving finished"))
 	PopupManager.close(PopupManager.PROGRESS)
 
 
@@ -248,20 +248,20 @@ func open(new_project_path: String) -> void:
 		if not file.path.begins_with("temp://") and not FileAccess.file_exists(file.path):
 			missing_files.append(file)
 
-	FileLogic._startup_loading()
+	Files._startup_loading()
 	loading_overlay.update_bar(98)
 
 	var all_loaded: bool = false
 	while not all_loaded:
 		all_loaded = true
 		for file: FileData in data.files.values():
-			if file.type & (Type.VIDEO | Type.AUDIO) and not FileLogic.data.has(file.id):
+			if file.type & (Type.VIDEO | Type.AUDIO) and not Files.data.has(file.id):
 				all_loaded = false
 				break
 		if not all_loaded:
 			await get_tree().process_frame
 
-	EffectsHandler.sync_project_effects(data.clips, data.files)
+	Effects.sync_project_effects(data.clips, data.files)
 
 	# 99% = Finalizing.
 	loading_overlay.update(99, tr("Finalizing ..."))
@@ -392,33 +392,33 @@ func _cleanup() -> void:
 	EditorCore.clips_instance_index.clear()
 	EditorCore.clip_instances.clear()
 
-	FileLogic._mutex.lock()
-	FileLogic.video_pools.clear()
-	FileLogic.audio_pools.clear()
-	FileLogic.audio_wave.clear()
-	FileLogic.data.clear()
-	FileLogic.scene_module_paths.clear()
-	FileLogic._pending_scene_security.clear()
-	FileLogic._missing_file_ids.clear()
-	FileLogic._mutex.unlock()
+	Files._mutex.lock()
+	Files.video_pools.clear()
+	Files.audio_pools.clear()
+	Files.audio_wave.clear()
+	Files.data.clear()
+	Files.scene_module_paths.clear()
+	Files._pending_scene_security.clear()
+	Files._missing_file_ids.clear()
+	Files._mutex.unlock()
 
-	for file_id: int in FileLogic.files:
-		FileLogic.deleted.emit(file_id)
-	FileLogic.files.clear()
+	for file_id: int in Files.files:
+		Files.deleted.emit(file_id)
+	Files.files.clear()
 
-	ClipLogic.clips.clear()
-	ClipLogic.clear_selection()
-	ClipLogic.copied_clips.clear()
+	Clips.clips.clear()
+	Clips.clear_selection()
+	Clips.copied_clips.clear()
 
-	TrackLogic.tracks.clear()
-	TrackLogic.track_clips.clear()
+	Tracks.tracks.clear()
+	Tracks.track_clips.clear()
 
-	MarkerLogic.markers.clear()
-	MarkerLogic.dragged_marker = null
+	Markers.markers.clear()
+	Markers.dragged_marker = null
 
-	for folder: String in FolderLogic.folders:
-		FolderLogic.deleted.emit(folder)
-	FolderLogic.folders.clear()
+	for folder: String in Folders.folders:
+		Folders.deleted.emit(folder)
+	Folders.folders.clear()
 
 	Thumbnailer.clear_file_thumbs()
 	Thumbnailer.clear_clip_previews()
@@ -517,17 +517,17 @@ func set_resolution(resolution: Vector2i) -> void:
 		effect._cache_dirty = true
 
 	if is_loaded:
-		for file: FileData in FileLogic.files.values():
+		for file: FileData in Files.files.values():
 			if file.text_effect:
 				_update_effect.call(file.text_effect, ratio)
 
-		for clip: ClipData in ClipLogic.clips.values():
+		for clip: ClipData in Clips.clips.values():
 			if clip.effects.color_effect:
 				_update_effect.call(clip.effects.color_effect, ratio)
 			for effect: Effect in clip.effects.video:
 				_update_effect.call(effect, ratio)
 
-		EffectsHandler.effects_updated.emit()
+		Effects.effects_updated.emit()
 
 	unsaved_changes = true
 	resolution_changed.emit()
@@ -549,16 +549,16 @@ func set_framerate(new_framerate: float, force: bool = false) -> void:
 		data.playhead = EditorCore.frame_nr
 		var ratio: float = new_framerate / old_framerate
 
-		for file: FileData in FileLogic.files.values():
+		for file: FileData in Files.files.values():
 			file.duration = maxi(1, roundi(file.duration * ratio))
 			if file.text_effect:
 				_scale_keyframes(file.text_effect, ratio)
 
 			if file.type & (Type.AUDIO | Type.VIDEO):
-				FileLogic.clear_audio_wave(file.id)
-				Threader.add_task(FileLogic._create_wave.bind(file), FileLogic._on_wave_ready.bind(file))
+				Files.clear_audio_wave(file.id)
+				Files.request_wave_generation(file)
 
-		for clip: ClipData in ClipLogic.clips.values():
+		for clip: ClipData in Clips.clips.values():
 			clip.start = roundi(clip.start * ratio)
 			clip.begin = roundi(clip.begin * ratio)
 			clip.duration = maxi(1, roundi(clip.duration * ratio))
@@ -572,15 +572,15 @@ func set_framerate(new_framerate: float, force: bool = false) -> void:
 			if clip.effects.color_effect:
 				_scale_keyframes(clip.effects.color_effect, ratio)
 
-		for marker: MarkerData in MarkerLogic.markers:
+		for marker: MarkerData in Markers.markers:
 			marker.frame_nr = roundi(marker.frame_nr * ratio)
 
-		MarkerLogic.markers.sort_custom(MarkerLogic._sort)
+		Markers.markers.sort_custom(Markers._sort)
 
 		data.playhead = roundi(data.playhead * ratio)
 		data.render_region = Vector2i(roundi(data.render_region.x * ratio), roundi(data.render_region.y * ratio))
 
-		for track_data: TrackLogic.TrackClips in TrackLogic.track_clips:
+		for track_data: Tracks.TrackClips in Tracks.track_clips:
 			track_data.sort()
 
 		Timeline.zoom = clampf(Timeline.zoom / ratio, 0.01, 200.0)
@@ -590,7 +590,7 @@ func set_framerate(new_framerate: float, force: bool = false) -> void:
 		EditorCore.frame_nr = data.playhead
 		EditorCore.visual_frame_nr = data.playhead
 		render_region_updated.emit()
-		ClipLogic.updated.emit()
+		Clips.updated.emit()
 
 		UndoManager.clear_history()
 
@@ -629,9 +629,9 @@ func get_framerate() -> float:
 
 func update_timeline_end() -> void:
 	var end: int = 0
-	for track: int in TrackLogic.tracks.size():
-		if TrackLogic.track_clips[track].clips.size() != 0:
-			var clip: ClipData = TrackLogic.track_clips[track].clips[-1]
+	for track: int in Tracks.tracks.size():
+		if Tracks.track_clips[track].clips.size() != 0:
+			var clip: ClipData = Tracks.track_clips[track].clips[-1]
 			if clip:
 				end = max(end, clip.end)
 	data.timeline_end = maxi(end - 1, 0)

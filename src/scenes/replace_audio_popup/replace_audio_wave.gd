@@ -64,7 +64,7 @@ func _draw() -> void:
 	if file_id == -1:
 		return
 
-	var wave_dict: Dictionary = FileLogic.get_audio_wave(file_id, -1)
+	var wave_dict: Dictionary = Files.get_audio_wave(file_id, -1)
 	if wave_dict.is_empty():
 		return
 

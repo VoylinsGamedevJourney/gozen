@@ -25,7 +25,7 @@ During the editor's startup (`_enter_tree`), the `ModuleManager` autoload takes 
 1. **Resource Scanning:** It scans `res://modules/` for any directories containing a `module.tres` file and stores them in memory;
 1. **Registration:**
     - Panels are made available to `WorkspaceManager`;
-    - Effects and Transitions are made available to `EffectsHandler`;
+    - Effects and Transitions are made available to `EffectsManager`;
     - Themes are added to `Settings.custom_themes`;
     - Localizations are registered with `TranslationServer` (after `Settings` initializes the active language);
 
