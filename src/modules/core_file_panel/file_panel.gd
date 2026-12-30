@@ -739,14 +739,6 @@ func _apply_search_filter(search_query: String) -> void:
 
 	if not OS.has_feature("lite"):
 		var library_root: TreeItem = library_folder_items.get("/")
-		if is_instance_valid(library_root):
-			var library_child: TreeItem = library_root.get_first_child()
-			while library_child:
-				_filter_library_tree_item(library_child, normalized_query, false)
-				library_child = library_child.get_next()
-
-	if not OS.has_feature("lite"):
-		var library_root: TreeItem = library_folder_items.get("/")
 		var library_child: TreeItem = library_root.get_first_child()
 		while library_child:
 			_filter_library_tree_item(library_child, normalized_query, false)

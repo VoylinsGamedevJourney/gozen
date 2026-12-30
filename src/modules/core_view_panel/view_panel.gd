@@ -166,7 +166,6 @@ func _on_zoom_spinbox_value_changed(zoom_percentage: float) -> void:
 	if zoom_percentage == 100.0:
 		zoom_spinbox.modulate = Color.WHITE
 	else:
-		print(zoom_percentage)
 		zoom_spinbox.modulate = Settings.get_theme_accent_color()
 
 

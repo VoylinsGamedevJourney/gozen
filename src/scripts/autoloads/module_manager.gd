@@ -645,7 +645,7 @@ func register_localizations() -> void:
 #--- Localization handling ---
 
 func load_module_localization(module: GoZenModule) -> bool:
-	if module and module.translations.is_empty():
+	if module and not module.translations.is_empty():
 		var module_key: String = module.resource_path
 		if loaded_localizations.has(module_key):
 			clear_module_localization(module)
