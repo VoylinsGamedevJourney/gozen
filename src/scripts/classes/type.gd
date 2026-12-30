@@ -11,7 +11,7 @@ enum {
 	TEXT  = 1 << 3,
 	COLOR = 1 << 4,
 	SCENE = 1 << 5, ## GoZen Scenes.
-}
+} # 1 << 30 is reserved for clip styles in the timeline drawing logic.
 
 
 const GROUP_AUDIO:  int = AUDIO | VIDEO
