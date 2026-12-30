@@ -78,9 +78,9 @@ func _ready() -> void:
 	Effects.effect_moved.connect(_on_effect_moved)
 	Effects.effects_updated.connect(_update_ui_values)
 
-	Files.video_loaded.connect(_on_file_updated)
-	Files.audio_loaded.connect(_on_file_updated)
 	Files.reloaded.connect(_on_file_updated)
+	AudioHandler.audio_loaded.connect(_on_file_updated)
+	VideoHandler.video_loaded.connect(_on_file_updated)
 
 	for section: FoldableContainer in vbox_sections.get_children():
 		section.visible = false

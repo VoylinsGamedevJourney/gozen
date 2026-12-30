@@ -146,7 +146,7 @@ func _ready() -> void:
 
 	if is_clean_cache:
 		_delete_dir_contents(Thumbnailer.folder_files)
-		_delete_dir_contents(Files.wave_folder)
+		_delete_dir_contents(AudioHandler.wave_folder)
 		_delete_dir_contents(Settings.get_proxies_path())
 
 	if is_clean_settings:

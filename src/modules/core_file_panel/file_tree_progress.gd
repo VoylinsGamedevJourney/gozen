@@ -11,7 +11,7 @@ var wave_progress: Dictionary[int, int] = {}
 
 func _ready() -> void:
 	ProxyHandler.proxy_loading.connect(_on_proxy_loading)
-	Files.wave_loading.connect(_on_wave_loading)
+	AudioHandler.wave_loading.connect(_on_wave_loading)
 
 
 func _draw() -> void:

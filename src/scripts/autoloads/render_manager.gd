@@ -321,7 +321,7 @@ func start_encoder(start_frame: int = 0, end_frame: int = -1) -> void:
 		Settings.set_use_proxies(false)
 
 		# Wait for tasks like video loading to finish first.
-		while Threader.tasks.size() > 0 or Files._active_video_loads > 0:
+		while Threader.tasks.size() > 0 or VideoHandler._active_video_loads > 0:
 			await get_tree().process_frame
 
 		# Necessary waiting time to make certain all clips are ready..
@@ -631,7 +631,7 @@ func _get_audio_for_frame(frame_nr: int, active_audio_tracks: Array[Dictionary])
 
 				# Apply per-frame effects.
 				# Use the shared effect chain before mixing this frame into the master audio.
-				var peak_db: float = Files.get_clip_peak_db(clip) if AudioClipProcessor.needs_peak(clip.effects.audio) else 0.0
+				var peak_db: float = AudioHandler.get_clip_peak_db(clip) if AudioClipProcessor.needs_peak(clip.effects.audio) else 0.0
 				frame_audio = AudioClipProcessor.process_frame(frame_audio, clip, frame_nr, framerate, active_dict.audio_processors as Dictionary, peak_db)
 				master_audio = Audio.combine_data(master_audio, frame_audio, 0)
 	return master_audio

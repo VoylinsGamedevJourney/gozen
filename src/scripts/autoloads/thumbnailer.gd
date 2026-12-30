@@ -27,7 +27,7 @@ var _failed_thumbs: Dictionary[String, bool] = {}
 
 
 func _ready() -> void:
-	Files.audio_wave_generated.connect(_on_audio_wave_generated)
+	AudioHandler.audio_wave_generated.connect(_on_audio_wave_generated)
 	Files.reloaded.connect(_on_file_reloaded)
 	Settings.on_theme_updated.connect(func() -> void: thumb_cache.clear())
 
@@ -251,7 +251,7 @@ func _generate_thumb(file: FileData, try: int = 0) -> void:
 	var image: Image
 	match file.type:
 		Type.IMAGE: image = Image.load_from_file(file.path)
-		Type.AUDIO: image = Files.generate_audio_thumb(file)
+		Type.AUDIO: image = AudioHandler.generate_audio_thumb(file)
 		Type.VIDEO: image = _get_video_thumb(file)
 		Type.SCENE: image = (load(Library.THUMB_DEFAULT_SCENE) as Texture2D).get_image()
 

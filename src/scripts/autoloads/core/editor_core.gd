@@ -75,9 +75,9 @@ func _ready() -> void:
 	Clips.updated.connect(_on_clips_updated)
 	Tracks.updated.connect(_rebuild_structure)
 	Files.reloaded.connect(_on_file_reloaded)
-	Files.video_loaded.connect(_on_clips_updated.unbind(1))
-	Files.audio_loaded.connect(_on_clips_updated.unbind(1))
-	Files.ato_changed.connect(_on_clips_updated.unbind(1))
+	VideoHandler.video_loaded.connect(_on_clips_updated.unbind(1))
+	AudioHandler.audio_loaded.connect(_on_clips_updated.unbind(1))
+	AudioHandler.ato_changed.connect(_on_clips_updated.unbind(1))
 
 	tree_exiting.connect(_on_closing_editor)
 
@@ -492,7 +492,7 @@ func update_views(decode_videos: bool = true) -> void:
 				var clip_data: ClipData = loaded_clips[track_index]
 				if clip_data.type == Type.VIDEO:
 					var file_data: FileData = Files.get_data(clip_data.file)
-					var video_reader: Video = Files.get_video_reader(file_data, clips_instance_index[track_index]) if file_data else null
+					var video_reader: Video = VideoHandler.get_video_reader(file_data, clips_instance_index[track_index]) if file_data else null
 					decode_track = video_reader != null and shared_video_ids.has(video_reader.get_instance_id())
 			_visual_renderer.update_track_view(
 					track_index,

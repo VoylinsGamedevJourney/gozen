@@ -107,7 +107,7 @@ func update_track_view(track_index: int, clip_data: ClipData, should_reinitializ
 		_view_textures[track_index].texture = _compositors[track_index].display_texture
 		_view_textures[track_index].queue_redraw()
 	elif raw_media_data is Video and clip_data.type == Type.VIDEO:
-		var video_reader: Video = Files.get_video_reader(file_data, instance_index)
+		var video_reader: Video = VideoHandler.get_video_reader(file_data, instance_index)
 		if should_reinitialize or Project.data.resolution != _compositors[track_index].resolution:
 			RenderingServer.call_on_render_thread(_compositors[track_index].initialize_video.bind(video_reader))
 

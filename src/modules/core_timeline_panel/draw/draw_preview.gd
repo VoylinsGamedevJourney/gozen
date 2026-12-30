@@ -119,7 +119,7 @@ func _handle_draggable() -> void:
 		_draw_preview_box(_clip_rect)
 		_set_wave_source(clip)
 
-		_wave_dict = Files.get_audio_wave(_wave_file_id, clip.effects.audio_stream_index)
+		_wave_dict = AudioHandler.get_audio_wave(_wave_file_id, clip.effects.audio_stream_index)
 		if not _wave_dict.is_empty():
 			var begin: int = (clip.begin - int(_wave_offset * Project.data.framerate))
 			_is_muted = Tracks.tracks[track].is_muted or clip.effects.is_muted
@@ -176,7 +176,7 @@ func _draw_clip_resize_preview(clip: ClipData, is_speeding: bool) -> void:
 	draw_style_box(_theme_style_preview, _clip_rect)
 
 	_set_wave_source(clip)
-	_wave_dict = Files.get_audio_wave(_wave_file_id, clip.effects.audio_stream_index)
+	_wave_dict = AudioHandler.get_audio_wave(_wave_file_id, clip.effects.audio_stream_index)
 	if not _wave_dict.is_empty():
 		var begin: int = (draw_begin - int(_wave_offset * Project.data.framerate))
 		_is_muted = Tracks.tracks[clip.track].is_muted or clip.effects.is_muted
@@ -193,7 +193,7 @@ func _draw_split_video_preview(file: FileData) -> void:
 
 	if _split_audio == SPLIT_AUDIO.CTRL:
 		var stream_index: int = file.audio_streams[0]
-		_wave_dict = Files.get_audio_wave(file.id, stream_index)
+		_wave_dict = AudioHandler.get_audio_wave(file.id, stream_index)
 		if not _wave_dict.is_empty():
 			_clip_rect = Rect2(video_preview_position, _preview_size)
 			_is_muted = false
@@ -210,7 +210,7 @@ func _draw_split_video_preview(file: FileData) -> void:
 		_draw_preview_box(_clip_rect)
 
 		var stream_index: int = file.audio_streams[i]
-		_wave_dict = Files.get_audio_wave(file.id, stream_index)
+		_wave_dict = AudioHandler.get_audio_wave(file.id, stream_index)
 		if not _wave_dict.is_empty():
 			_is_muted = false
 			_draw_wave(0, file.duration, 1.0)
@@ -222,7 +222,7 @@ func _draw_clip_preview(file: FileData) -> void:
 	_clip_rect = Rect2(_preview_pos, _preview_size)
 	_draw_preview_box(_clip_rect)
 	if file.type & Type.GROUP_AUDIO:
-		_wave_dict = Files.get_audio_wave(file.id, -1)
+		_wave_dict = AudioHandler.get_audio_wave(file.id, -1)
 		if not _wave_dict.is_empty():
 			_is_muted = false
 			_draw_wave(0, file.duration, 1.0, _should_draw_wave_bottom_section(file.type))

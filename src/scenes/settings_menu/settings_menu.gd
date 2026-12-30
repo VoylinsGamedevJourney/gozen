@@ -539,7 +539,7 @@ func _build_cache_options() -> Array:
 	return [
 			create_header(tr("Cache Management")), Control.new(),
 			create_label(tr("Waveforms")),
-			create_cache_clear_row(Files.wave_folder, _clear_waveforms),
+			create_cache_clear_row(AudioHandler.wave_folder, _clear_waveforms),
 			create_label(tr("File thumbnails")),
 			create_cache_clear_row(Thumbnailer.folder_files, _clear_file_thumbnails),
 			create_label(tr("Project thumbnails")),
@@ -1065,7 +1065,7 @@ func _delete_dir_contents(path: String) -> void:
 
 
 func _clear_waveforms() -> void:
-	_delete_dir_contents(Files.wave_folder)
+	_delete_dir_contents(AudioHandler.wave_folder)
 	Notifications.info(tr("Waveforms cache cleared."))
 
 

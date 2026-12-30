@@ -255,7 +255,7 @@ func open(new_project_path: String) -> void:
 	while not all_loaded:
 		all_loaded = true
 		for file: FileData in data.files.values():
-			if file.type & (Type.VIDEO | Type.AUDIO) and not Files.data.has(file.id):
+			if file.type & (Type.VIDEO | Type.AUDIO) and not Files.has_media_data(file.id):
 				all_loaded = false
 				break
 		if not all_loaded:
@@ -392,19 +392,7 @@ func _cleanup() -> void:
 	EditorCore.clips_instance_index.clear()
 	EditorCore.clip_instances.clear()
 
-	Files._mutex.lock()
-	Files.video_pools.clear()
-	Files.audio_pools.clear()
-	Files.audio_wave.clear()
-	Files.data.clear()
-	Files.scene_module_paths.clear()
-	Files._pending_scene_security.clear()
-	Files._missing_file_ids.clear()
-	Files._mutex.unlock()
-
-	for file_id: int in Files.files:
-		Files.deleted.emit(file_id)
-	Files.files.clear()
+	Files.clear_all()
 
 	Clips.clips.clear()
 	Clips.clear_selection()
@@ -555,8 +543,8 @@ func set_framerate(new_framerate: float, force: bool = false) -> void:
 				_scale_keyframes(file.text_effect, ratio)
 
 			if file.type & (Type.AUDIO | Type.VIDEO):
-				Files.clear_audio_wave(file.id)
-				Files.request_wave_generation(file)
+				AudioHandler.clear_audio_wave(file.id)
+				AudioHandler.request_wave_generation(file)
 
 		for clip: ClipData in Clips.clips.values():
 			clip.start = roundi(clip.start * ratio)

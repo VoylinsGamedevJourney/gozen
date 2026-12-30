@@ -7,19 +7,10 @@ signal deleted(file_id: int)
 signal reloaded(file: FileData)
 signal path_updated(file: FileData)
 signal nickname_changed(file: FileData)
-signal ato_changed(file: FileData)
-signal audio_wave_generated(file: FileData)
-signal wave_loading(file: FileData, progress: int)
-
-signal video_loaded(file: FileData)
-signal audio_loaded(file: FileData)
 
 signal request_drop_folder(screen_pos: Vector2)
 signal files_dropped_and_loaded(files: Array[FileData], screen_pos: Vector2)
 signal library_updated
-
-
-const MAX_CONCURRENT_VIDEO_LOADS: int = 4
 
 
 var files: Dictionary[int, FileData]
@@ -30,22 +21,13 @@ var library_module_scene_folders: Dictionary[String, String] = {}
 
 # Runtime file data.
 var data: Dictionary[int, Variant] = {} ## Can be Video, AudioStreamFFmpeg, Texture2D, Color, or Scene.
-var scene_instances: Dictionary[int, Node] = {} ## { file: Scene instance }
 var scene_module_paths: Dictionary[int, String] = {} ## { file_id: module_tres_path }
-var audio_wave: Dictionary[int, Dictionary] = {} ## { file: { 1: wave_1, 5: wave_4, 16: wave_16 }} - Different detail levels.
-var video_pools: Dictionary[int, Array] = {} ## { file: [Video] }
-var audio_pools: Dictionary[int, Array] = {} ## { file: [AudioStreamFFmpeg] }
 
 var files_dropping: bool = false
 var drop_mouse_pos: Vector2 = Vector2.ZERO
 var current_drop_folder: String = "/"
 
-var wave_folder: String = OS.get_cache_dir().path_join("gozen").path_join("waves")
-
 var _mutex: Mutex = Mutex.new()
-var _wave_handler: AudioWaveHandler
-var _video_load_queue: Array[FileData] = []
-var _active_video_loads: int = 0
 var _pending_scene_security: Dictionary[int, bool] = {}
 var _missing_file_ids: Dictionary[int, bool] = {}
 
@@ -55,15 +37,33 @@ func get_data(id: int) -> FileData: return files.get(id)
 func get_new_id(ids: Array = files.keys()) -> int: return Utils.get_unique_id(ids)
 
 
-func _init() -> void:
-	_wave_handler = AudioWaveHandler.new(audio_wave, files, data, _mutex, _emit_wave_loading, _on_wave_ready)
-	wave_folder = _wave_handler.wave_folder
+func has_media_data(file_id: int) -> bool:
+	_mutex.lock()
+	var exists: bool = data.has(file_id)
+	_mutex.unlock()
+	return exists
+
+
+func get_media_data(file_id: int) -> Variant:
+	_mutex.lock()
+	var media_data: Variant = data.get(file_id)
+	_mutex.unlock()
+	return media_data
+
+
+func set_media_data(file_id: int, media_data: Variant) -> Variant:
+	_mutex.lock()
+	var old_media_data: Variant = data.get(file_id)
+	if files.has(file_id):
+		data[file_id] = media_data
+	else:
+		data.erase(file_id)
+	_mutex.unlock()
+	return old_media_data
 
 
 func _ready() -> void:
 	Project.get_window().files_dropped.connect(dropped)
-	Settings.on_video_cache_size_changed.connect(_update_video_cache_size)
-	Settings.on_video_smart_seek_threshold.connect(_update_video_smart_seek_threshold)
 	Project.resolution_changed.connect(_on_project_resolution_changed)
 	if not OS.has_feature("lite"):
 		_load_library()
@@ -192,35 +192,20 @@ func delete(ids: Array[int]) -> void:
 
 
 func _delete(file: FileData) -> void:
-	for other_file: FileData in files.values():
-		if other_file.ato_active and other_file.ato_file == file.id:
-			other_file.ato_active = false
-			other_file.ato_file = -1
-			ato_changed.emit(other_file)
-
-	for clip: ClipData in Clips.clips.values():
-		if clip.effects.ato_active and clip.effects.ato_file == file.id:
-			clip.effects.ato_active = false
-			clip.effects.ato_file = -1
+	AudioHandler.cleanup_file(file.id)
 
 	_mutex.lock()
 	var old_video: Variant = data.get(file.id)
-	var old_pool: Array = video_pools.get(file.id, [])
-	if not files.erase(file.id) or not data.erase(file.id):
-		_error("File id '%s' isn't present in files/data!" % file.id)
-
-	if video_pools.has(file.id):
-		video_pools.erase(file.id)
+	if not files.erase(file.id):
+		_error("File id '%s' isn't present in files!" % file.id)
+	data.erase(file.id)
 
 	scene_module_paths.erase(file.id)
-	audio_pools.erase(file.id)
-	audio_wave.erase(file.id)
-
 	_pending_scene_security.erase(file.id)
 	_missing_file_ids.erase(file.id)
 	_mutex.unlock()
-	if old_video is Video or not old_pool.is_empty():
-		_close_old_videos.call_deferred(old_video, old_pool)
+
+	VideoHandler.cleanup_file(file.id, old_video)
 
 	Project.unsaved_changes = true
 	FFmpeg.free_memory()
@@ -354,52 +339,6 @@ func _move_cached_image(file: FileData, folder: String) -> void:
 		path_updated.emit(file)
 
 
-func apply_replace_audio(file: FileData, audio_file: FileData, offset: float) -> void:
-	var active: bool = audio_file.id != -1
-	var affected_clips: Array[ClipData] = []
-	for clip: ClipData in Clips.clips.values():
-		if clip.file == file.id:
-			affected_clips.append(clip)
-
-	if affected_clips.is_empty():
-		_commit_ato(file, active, audio_file.id, offset, false,[])
-		return
-
-	var popup: Control = PopupManager.get_popup(PopupManager.APPLY_REPLACE_AUDIO)
-	(popup.get("confirm_clips") as Signal).connect(
-			_commit_ato.bind(file, active, audio_file.id, offset, true, affected_clips), CONNECT_ONE_SHOT)
-	(popup.get("confirm_file") as Signal).connect(
-			_commit_ato.bind(file, active, audio_file.id, offset, false, []), CONNECT_ONE_SHOT)
-	popup.call("set_data", affected_clips.size())
-
-
-func _commit_ato(file: FileData, active: bool, audio_file_id: int, offset: float, update_clips: bool, clips: Array[ClipData]) -> void:
-	var old_active: bool = file.ato_active
-	var old_file: int = file.ato_file
-	var old_offset: float = file.ato_offset
-
-	UndoManager.create_action("Replace file audio")
-	UndoManager.add_do(_apply_replace_audio.bind(file, active, audio_file_id, offset))
-	UndoManager.add_undo(_apply_replace_audio.bind(file, old_active, old_file, old_offset))
-
-	if update_clips: # Clips Undo/Redo
-		for clip: ClipData in clips:
-			var effects: ClipEffects = clip.effects
-			UndoManager.add_do(Clips._apply_replace_audio.bind(
-					clip, active, audio_file_id, offset))
-			UndoManager.add_undo(Clips._apply_replace_audio.bind(
-					clip, effects.ato_active, effects.ato_file, effects.ato_offset))
-	UndoManager.commit_action()
-
-
-func _apply_replace_audio(file: FileData, active: bool, audio_file_id: int, offset: float) -> void:
-	file.ato_active = active
-	file.ato_file = audio_file_id
-	file.ato_offset = offset
-	Project.unsaved_changes = true
-	ato_changed.emit(file)
-
-
 func duplicate_text(file: FileData) -> FileData:
 	var new_file: FileData = file.duplicate(true)
 	if file.text_effect:
@@ -496,8 +435,8 @@ func dropped(dropped_file_paths: Array[String]) -> void:
 		for file: FileData in dropped_files:
 			if _pending_scene_security.has(file.id):
 				continue
-			if data.has(file.id):
-				if data[file.id] != null:
+			if has_media_data(file.id):
+				if get_media_data(file.id) != null:
 					progress.update_file(file.path, 1)
 					progress.increment_bar(progress_increment)
 					final_dropped_files.append(file)
@@ -506,7 +445,7 @@ func dropped(dropped_file_paths: Array[String]) -> void:
 					error_occured = true
 				dropped_files.erase(file)
 				break
-			elif not Threader.check_tasks(file) and not _video_load_queue.has(file):
+			elif not Threader.check_tasks(file) and not VideoHandler.is_loading_video(file):
 				progress.update_file(file.path, -1)
 				error_occured = true
 				dropped_files.erase(file)
@@ -571,14 +510,10 @@ func load_data(file: FileData, is_already_in_project: bool = true) -> void:
 			missing_replacement = AudioStreamWAV.new()
 		_mutex.lock()
 		var old_video: Variant = data.get(file.id)
-		var old_pool: Array = video_pools.get(file.id, [])
 		_missing_file_ids[file.id] = true
 		data[file.id] = missing_replacement
-		if video_pools.has(file.id):
-			video_pools[file.id] = []
 		_mutex.unlock()
-		if old_video is Video or not old_pool.is_empty():
-			_close_old_videos.call_deferred(old_video, old_pool)
+		VideoHandler.cleanup_file(file.id, old_video)
 		return
 	_missing_file_ids.erase(file.id)
 
@@ -619,11 +554,9 @@ func load_data(file: FileData, is_already_in_project: bool = true) -> void:
 			_error("Couldn't load image at path '%s'!" % file.path)
 			data[file.id] = null
 	elif file.type == Type.VIDEO:
-		if not _video_load_queue.has(file):
-			_video_load_queue.append(file)
-		_process_video_load_queue()
+		VideoHandler.queue_video_load(file)
 	elif file.type == Type.AUDIO:
-		Threader.add_task(_load_audio.bind(file), audio_loaded.emit.bind(file))
+		AudioHandler.load_audio(file)
 
 	if file.type != Type.SCENE:
 		return
@@ -717,83 +650,6 @@ func load_data(file: FileData, is_already_in_project: bool = true) -> void:
 			break
 
 
-func _load_video(file: FileData) -> void:
-	var temp_video: Video = Video.new()
-	var path_to_load: String = file.path
-
-	if file.proxy_path.is_empty():
-		var proxy: String = ProxyHandler.find_existing_proxy(file.path)
-		if not proxy.is_empty():
-			file.proxy_path = proxy
-
-	var is_proxy_loaded: bool = false
-	if Settings.get_use_proxies() and not file.proxy_path.is_empty():
-		if FileAccess.file_exists(file.proxy_path) and temp_video.open(file.proxy_path) == OK:
-			is_proxy_loaded = true
-		else:
-			_error("Couldn't open proxy video at path '%s'!" % file.proxy_path)
-
-	var old_video: Variant
-	var old_pool: Array
-	if not is_proxy_loaded and temp_video.open(path_to_load):
-		_mutex.lock()
-		old_video = data.get(file.id)
-		old_pool = video_pools.get(file.id, [])
-		data[file.id] = null
-		video_pools[file.id] = []
-		_mutex.unlock()
-		if old_video is Video or not old_pool.is_empty():
-			_close_old_videos.call_deferred(old_video, old_pool)
-		return _error("Couldn't open video at path '%s'!" % file.path)
-
-	temp_video.set_smart_seek_threshold(Settings.get_video_smart_seek_threshold())
-	temp_video.set_cache_size(Settings.get_video_cache_size())
-
-	_mutex.lock()
-	old_video = data.get(file.id)
-	old_pool = video_pools.get(file.id, [])
-	data[file.id] = temp_video
-	video_pools[file.id] = []
-	_mutex.unlock()
-	# EditorCore could still be seeking on the old instances, so they get closed on the main thread.
-	if old_video is Video or not old_pool.is_empty():
-		_close_old_videos.call_deferred(old_video, old_pool)
-
-	var audio_source: Video = temp_video
-	var close_audio_source: bool = false
-
-	if is_proxy_loaded:
-		audio_source = Video.new()
-		if audio_source.open(file.path) == OK:
-			close_audio_source = true
-		else:
-			audio_source = null
-
-	if audio_source:
-		file.audio_streams.assign(audio_source.get_streams(1))
-		if audio_source.get_audio() != null:
-			if not _wave_handler.has_waves_for_streams(file):
-				_wave_handler.request_wave_generation(file)
-			else:
-				_on_wave_ready.call_deferred(file)
-		else:
-			_wave_handler.set_wave_stream(file.id, -1, {
-					1: PackedFloat32Array(),
-					4: PackedFloat32Array(),
-					16: PackedFloat32Array()})
-			_on_wave_ready.call_deferred(file)
-
-		if close_audio_source:
-			audio_source.close()
-	else:
-		_wave_handler.set_wave_stream(file.id, -1, {
-				1: PackedFloat32Array(),
-				4: PackedFloat32Array(),
-				16: PackedFloat32Array()})
-		_on_wave_ready.call_deferred(file)
-	FFmpeg.free_memory()
-
-
 func reload(file: FileData) -> void:
 	if not files.has(file.id): return
 	if not file.path.begins_with("temp://") and FileAccess.file_exists(file.path):
@@ -805,117 +661,20 @@ func reload(file: FileData) -> void:
 	reloaded.emit(file)
 
 
-func get_video_reader(file: FileData, instance_index: int) -> Video:
-	if file == null or _missing_file_ids.has(file.id) or (not file.path.begins_with("temp://") and not FileAccess.file_exists(file.path)):
-		return null
-	_mutex.lock()
-	if instance_index == 0:
-		var res: Video = data.get(file.id) as Video
-		_mutex.unlock()
-		return res
-
-	if not video_pools.has(file.id):
-		video_pools[file.id] = []
-
-	var pool: Array = video_pools[file.id]
-	var pool_index: int = instance_index - 1
-	if pool_index < pool.size():
-		var video: Video = pool[pool_index]
-		_mutex.unlock()
-		return video
-	_mutex.unlock()
-
-	# No instance found so we create a new one.
-	var new_video: Video = Video.new()
-	if Settings.get_use_proxies() and not file.proxy_path.is_empty() and FileAccess.file_exists(file.proxy_path):
-		if new_video.open(file.proxy_path):
-			_error("Failed to create pool instance for '%s'!" % file.proxy_path)
-			_mutex.lock()
-			var res: Video = data.get(file.id) as Video
-			_mutex.unlock()
-			return res # Return main video as fallback.
-
-	if not new_video.is_open() and new_video.open(file.path):
-			_error("Failed to create pool instance for '%s'!" % file.path)
-			_mutex.lock()
-			var res: Video = data.get(file.id) as Video
-			_mutex.unlock()
-			return res # Return main video as fallback.
-
-	# Lower cache for extra instances might help with ram consumption.
-	new_video.set_cache_size(ceili(Settings.get_video_cache_size() / 2.0))
-	new_video.set_smart_seek_threshold(Settings.get_video_smart_seek_threshold())
+func clear_all() -> void:
+	VideoHandler.clear_all()
+	AudioHandler.clear_all()
 
 	_mutex.lock()
-	if video_pools.has(file.id):
-		video_pools[file.id].append(new_video)
-	_mutex.unlock()
-	return new_video
-
-
-func get_audio_stream(file: FileData, instance_index: int, stream_index: int = -1) -> AudioStreamFFmpeg:
-	if file == null or _missing_file_ids.has(file.id) or (not file.path.begins_with("temp://") and not FileAccess.file_exists(file.path)):
-		return null
-	elif file.type == Type.VIDEO:
-		if _wave_handler.is_wave_empty(file.id):
-			return null
-		elif stream_index == -1:
-			var video: Video = get_video_reader(file, instance_index)
-			var audio: AudioStreamFFmpeg = video.get_audio() if video else null
-			if audio != null:
-				return audio
-			elif file.audio_streams.size() > 0:
-				stream_index = file.audio_streams[0]
-			else:
-				return null
-
-	_mutex.lock()
-	if instance_index == 0 and file.type == Type.AUDIO:
-		var res: AudioStreamFFmpeg = data.get(file.id) as AudioStreamFFmpeg
-		_mutex.unlock()
-		return res
-	elif not audio_pools.has(file.id):
-		audio_pools[file.id] = []
-
-	var pool: Array = audio_pools[file.id]
-
-	var stream_offset: int = 0
-	var total_streams: int = 1
-	if file.audio_streams.size() > 0:
-		total_streams = file.audio_streams.size()
-		var idx: int = file.audio_streams.find(stream_index)
-		if idx != -1:
-			stream_offset = idx
-
-	var pool_index: int
-	if file.type == Type.VIDEO:
-		pool_index = (instance_index * total_streams) + stream_offset
-	else:
-		pool_index = ((instance_index - 1) * total_streams) + stream_offset
-		if pool_index < 0:
-			pool_index = 0
-
-	while pool.size() <= pool_index:
-		pool.append(null) # Padding.
-
-	if pool[pool_index] != null:
-		var res: AudioStreamFFmpeg = pool[pool_index]
-		_mutex.unlock()
-		return res
+	data.clear()
+	scene_module_paths.clear()
+	_pending_scene_security.clear()
+	_missing_file_ids.clear()
 	_mutex.unlock()
 
-	var new_stream: AudioStreamFFmpeg = AudioStreamFFmpeg.new()
-	if new_stream.open(file.path, stream_index):
-		_error("Failed to create audio pool instance for '%s'!" % file.path)
-		return null
-
-	_mutex.lock()
-	if audio_pools.has(file.id):
-		var active_pool: Array = audio_pools[file.id]
-		if active_pool.size() > pool_index:
-			active_pool[pool_index] = new_stream
-	_mutex.unlock()
-	return new_stream
+	for file_id: int in files:
+		deleted.emit(file_id)
+	files.clear()
 
 
 #--- File creators ---
@@ -943,16 +702,6 @@ func save_image_to_file(file: FileData, path: String) -> void:
 	load_data(file)
 	Project.unsaved_changes = true
 	path_updated.emit(file)
-
-
-func save_audio_to_wav(file: FileData, save_path: String) -> void:
-	var audio_stream: AudioStreamWAV = AudioStreamWAV.new()
-	audio_stream.stereo = true
-	audio_stream.format = AudioStreamWAV.FORMAT_16_BITS
-	audio_stream.mix_rate = int(RenderManager.MIX_RATE)
-	audio_stream.data = Audio.get_audio_data(file.path, -1)
-	if audio_stream.save_to_wav(save_path):
-		_error("Error occured when saving to WAV!")
 
 
 #--- Private functions ---
@@ -1076,29 +825,6 @@ func _scale_image_to_fit(image: Image, target_size: Vector2i) -> void:
 
 #--- Getters ---
 
-## Returns all audio file id's.
-func get_all_audio_files() -> Array[FileData]:
-	var audio_files: Array[FileData] = []
-	for file: FileData in files.values():
-		if file.type == Type.AUDIO:
-			audio_files.append(file)
-	return audio_files
-
-
-## Returns all video file id's.
-func get_all_video_files() -> Array[FileData]:
-	var video_files: Array[FileData] = []
-	for file: FileData in files.values():
-		if file.type == Type.VIDEO:
-			video_files.append(file)
-	return video_files
-
-
-func set_proxy_path(file: FileData, path: String) -> void:
-	file.proxy_path = path
-	Project.unsaved_changes = true
-
-
 func update_text_param(file: FileData, param_id: String, new_value: Variant, old_value: Variant) -> void:
 	var action_name: String = "Update text %s_%d" % [param_id, file.id]
 
@@ -1163,21 +889,6 @@ func _set_color(file: FileData, new_color: Color) -> void:
 
 	path_updated.emit(file)
 	Effects.effects_updated.emit()
-
-
-func toggle_ato(file: FileData) -> void:
-	if file.ato_active:
-		UndoManager.create_action("Disable file 'replace audio'")
-	else:
-		UndoManager.create_action("Enable file 'replace audio'")
-	UndoManager.add_do(_toggle_ato.bind(file, !file.ato_active))
-	UndoManager.add_undo(_toggle_ato.bind(file, file.ato_active))
-	UndoManager.commit_action()
-
-
-func _toggle_ato(file: FileData, value: bool) -> void:
-	file.ato_active = value
-	Project.unsaved_changes = true
 
 
 func relink_file(file: FileData, new_path: String) -> void:
@@ -1247,83 +958,8 @@ func _relink_file(file: FileData, new_path: String, new_nickname: String) -> voi
 	Clips.updated.emit()
 
 
-#--- Updaters ---
+#--- Checking logic ---
 
-func update_audio_waves() -> void:
-	for file: FileData in get_all_audio_files():
-		load_data(file)
-
-
-func reload_videos() -> void:
-	for file: FileData in get_all_video_files():
-		if not FileAccess.file_exists(file.path):
-			load_data(file)
-		elif not _video_load_queue.has(file):
-			_video_load_queue.append(file)
-	_process_video_load_queue()
-
-
-func _process_video_load_queue() -> void:
-	while _active_video_loads < MAX_CONCURRENT_VIDEO_LOADS and not _video_load_queue.is_empty():
-		_active_video_loads += 1
-		var file: FileData = _video_load_queue.pop_front()
-		Threader.add_task(_load_video.bind(file), _on_video_loaded_from_queue.bind(file))
-
-
-func _wait_for_video_task(video: Video) -> void:
-	var video_id: int = video.get_instance_id()
-	if EditorCore.active_tasks.has(video_id):
-		if WorkerThreadPool.wait_for_task_completion(EditorCore.active_tasks[video_id] as int):
-			_error("Something went wrong waiting for task completion!")
-		EditorCore.active_tasks.erase(video_id)
-
-
-## The old main video only gets kept alive here until its tasks are done.
-func _close_old_videos(old_video: Variant, old_pool: Array) -> void:
-	for video: Variant in old_pool + [old_video]:
-		if video is Video:
-			_wait_for_video_task(video as Video)
-	for video: Video in old_pool:
-		video.close()
-
-
-func _on_video_loaded_from_queue(file: FileData) -> void:
-	video_loaded.emit(file)
-	_active_video_loads -= 1
-	_process_video_load_queue()
-	if Settings.get_auto_generate_proxies() and not RenderManager.is_encoding:
-		if has(file.id) and data.get(file.id) != null:
-			if file.proxy_path.is_empty() or not FileAccess.file_exists(file.proxy_path):
-				ProxyHandler.request_generation(file)
-
-
-func _get_loaded_videos() -> Array[Video]:
-	var videos: Array[Video] = []
-	for file: FileData in get_all_video_files():
-		_mutex.lock()
-		var temp_video: Variant = data.get(file.id)
-		if temp_video is Video:
-			videos.append(temp_video as Video)
-			if video_pools.has(file.id):
-				for video_instance: Video in video_pools[file.id]:
-					videos.append(video_instance)
-		_mutex.unlock()
-	return videos
-
-
-func _update_video_cache_size(value: int) -> void:
-	for video: Video in _get_loaded_videos():
-		_wait_for_video_task(video)
-		video.set_cache_size(value)
-
-
-func _update_video_smart_seek_threshold(value: int) -> void:
-	for video: Video in _get_loaded_videos():
-		_wait_for_video_task(video)
-		video.set_smart_seek_threshold(value)
-
-
-## Check if a file is (still) valid or not.
 func check(file_path: String) -> bool:
 	if not FileAccess.file_exists(file_path):
 		return false # Probably a temp file.
@@ -1914,45 +1550,6 @@ func get_module_scene_from_path(scene_path: String) -> GoZenModuleScene:
 		if parts.size() >= 2 and parts[1].is_valid_int():
 			return ModuleManager.get_module_scene(parts[0], parts[1].to_int())
 	return null
-
-
-#--- Audio stuff ---
-
-func _load_audio(file: FileData) -> void:
-	_mutex.lock()
-	if audio_pools.has(file.id):
-		audio_pools[file.id] = []
-	_mutex.unlock()
-
-	var stream: AudioStreamFFmpeg = AudioStreamFFmpeg.new()
-	if stream.open(file.path) == OK and stream.get_length() != 0:
-		_mutex.lock()
-		data[file.id] = stream
-		_mutex.unlock()
-		_wave_handler.request_wave_generation(file)
-	else:
-		_error("Couldn't open audio stream!")
-		_mutex.lock()
-		data[file.id] = AudioStreamWAV.new()
-		_mutex.unlock()
-
-
-func clear_audio_wave(file_id: int) -> void: _wave_handler.clear_wave(file_id)
-func request_wave_generation(file: FileData) -> void: _wave_handler.request_wave_generation(file)
-
-
-func get_audio_wave(file_id: int, stream_index: int = -1) -> Dictionary: return _wave_handler.get_wave(file_id, stream_index)
-func get_clip_peak_db(clip: ClipData) -> float: return _wave_handler.get_clip_peak_db(clip)
-func generate_audio_thumb(file: FileData) -> Image: return _wave_handler.generate_audio_thumb(file)
-
-
-func _emit_wave_loading(file: FileData, progress: int) -> void:
-	wave_loading.emit(file, progress)
-
-
-func _on_wave_ready(file: FileData) -> void:
-	Settings.on_waveform_update.emit()
-	audio_wave_generated.emit(file)
 
 
 #--- Print logic ---

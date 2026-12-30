@@ -31,14 +31,14 @@ func request_generation(file: FileData) -> void:
 			active_generations.append(file.id)
 			Threader.add_task( _generate_proxy_task.bind(file, new_path), _on_proxy_finished.bind(file))
 		else:
-			Files.set_proxy_path(file, new_path)
+			VideoHandler.set_proxy_path(file, new_path)
 			if Settings.get_use_proxies():
 				Files.reload(file)
 
 
 func generate_missing_proxies() -> void:
 	if not OS.has_feature("lite") and not RenderManager.is_encoding:
-		for file: FileData in Files.get_all_video_files():
+		for file: FileData in VideoHandler.get_all_video_files():
 			if file.proxy_path.is_empty() or not FileAccess.file_exists(file.proxy_path):
 				request_generation(file)
 
@@ -62,7 +62,7 @@ func delete_proxy(file: FileData) -> void:
 	if not file.proxy_path.is_empty():
 		if DirAccess.remove_absolute(file.proxy_path):
 			_error("Couldn't remove directory at '%s'!" % file.proxy_path)
-		Files.set_proxy_path(file, "")
+		VideoHandler.set_proxy_path(file, "")
 
 
 #--- Helper functions ---
@@ -189,7 +189,7 @@ func _generate_proxy_task(file: FileData, output_path: String) -> void:
 
 	if FileAccess.file_exists(tmp_path):
 		DirAccess.rename_absolute(tmp_path, output_path)
-		Files.set_proxy_path(file, output_path)
+		VideoHandler.set_proxy_path(file, output_path)
 	FFmpeg.free_memory()
 
 

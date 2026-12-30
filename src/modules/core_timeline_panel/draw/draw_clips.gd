@@ -173,7 +173,7 @@ func _draw_clip() -> void:
 			wave_file_id = target_file.ato_file
 			wave_offset_sec = target_file.ato_offset
 
-	var wave_dict: Dictionary = Files.get_audio_wave(wave_file_id, _current_clip.effects.audio_stream_index)
+	var wave_dict: Dictionary = AudioHandler.get_audio_wave(wave_file_id, _current_clip.effects.audio_stream_index)
 	var lod: int = 1
 	if Timeline.zoom < 0.2:
 		lod = 16
@@ -380,7 +380,7 @@ func _draw_wave(begin: int, duration: int, rect: Rect2, speed: float, lod: int, 
 		if effect.is_enabled and effect.id in ["volume", "normalize"]:
 			volume_effects.append(effect)
 			if effect.id == "normalize":
-				peak_db = Files.get_clip_peak_db(_current_clip)
+				peak_db = AudioHandler.get_clip_peak_db(_current_clip)
 
 	for i: int in range(start_i, end_i, step):
 		var wave_index: int = begin + int(i * speed)

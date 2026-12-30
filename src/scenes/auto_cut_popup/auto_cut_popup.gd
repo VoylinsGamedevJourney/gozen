@@ -112,7 +112,7 @@ func load_data(id: int) -> void:
 	if (clip.effects.ato_active and clip.effects.ato_file != -1) or (file.ato_active and file.ato_file != -1):
 		stream_index = -1
 	wave_preview.set("audio_stream_index", stream_index)
-	audio_player.stream = Files.get_audio_stream(target_file, 0, stream_index)
+	audio_player.stream = AudioHandler.get_audio_stream(target_file, 0, stream_index)
 
 	_calculate_silences()
 
@@ -126,7 +126,7 @@ func _calculate_silences() -> void:
 	var silences_sec: Array[Vector2] = []
 
 	var stream_index: int = wave_preview.get("audio_stream_index") as int
-	var wave_dict: Dictionary = Files.get_audio_wave(target_file_id, stream_index)
+	var wave_dict: Dictionary = AudioHandler.get_audio_wave(target_file_id, stream_index)
 	if wave_dict.is_empty():
 		wave_preview.set("silences", silences_sec)
 		return

@@ -85,11 +85,11 @@ func _ready() -> void:
 	Files.moved.connect(_on_moved)
 	Files.path_updated.connect(_on_path_updated)
 	Files.nickname_changed.connect(_on_nickname_changed)
-	Files.video_loaded.connect(_update_file_tooltip)
-	Files.audio_loaded.connect(_update_file_tooltip)
 	Files.reloaded.connect(_on_file_reloaded)
-	Files.ato_changed.connect(_update_file_tooltip)
 	Files.request_drop_folder.connect(_on_request_drop_folder)
+	AudioHandler.audio_loaded.connect(_update_file_tooltip)
+	AudioHandler.ato_changed.connect(_update_file_tooltip)
+	VideoHandler.video_loaded.connect(_update_file_tooltip)
 	Folders.added.connect(_on_folder_added)
 	Folders.deleted.connect(_on_folder_deleted)
 	Folders.path_changed.connect(_on_folder_renamed)
@@ -410,7 +410,7 @@ func _on_popup_action_file_extract_audio() -> void:
 	dialog.current_dir = Project.get_picker_path(OS.SYSTEM_DIR_MUSIC)
 
 	dialog.file_selected.connect(func(path: String) -> void:
-			Files.save_audio_to_wav(file, path))
+			AudioHandler.save_audio_to_wav(file, path))
 	add_child(dialog)
 	dialog.popup_centered()
 

@@ -143,7 +143,7 @@ func set_audio(audio_clip: ClipData, instance_index: int = 0) -> void:
 		return
 	if _using_pcm: _clear_pcm_preview()
 	_using_pcm = false
-	var stream: AudioStream = Files.get_audio_stream(target_file, instance_index, stream_index)
+	var stream: AudioStream = AudioHandler.get_audio_stream(target_file, instance_index, stream_index)
 	if stream == null:
 		return stop() # No valid data found for stream.
 
@@ -224,7 +224,7 @@ func update_effects() -> void:
 
 		if effect.id == "normalize":
 			var target_db: float = effect.get_value(effect.params[0], relative_frame_nr)
-			var peak_db: float = Files.get_clip_peak_db(clip)
+			var peak_db: float = AudioHandler.get_clip_peak_db(clip)
 			effect_instance.set("volume_db", target_db - peak_db)
 		elif effect.id == "retro_filter":
 			var bit_depth: float = effect.get_value(effect.params[0], relative_frame_nr)
@@ -385,7 +385,7 @@ func _set_pcm_audio(audio_clip: ClipData, target_file: FileData, time_offset: fl
 	if _pcm_effects_dirty:
 		_pcm_effects_dirty = false
 		_pcm_snapshot = AudioClipPreviewJob.snapshot(clip)
-		_pcm_peak_db = Files.get_clip_peak_db(clip) if AudioClipProcessor.needs_peak(clip.effects.audio) else 0.0
+		_pcm_peak_db = AudioHandler.get_clip_peak_db(clip) if AudioClipProcessor.needs_peak(clip.effects.audio) else 0.0
 		_pcm_layout = []
 		for effect: Effect in clip.effects.audio:
 			_pcm_layout.append([effect.get_instance_id(), effect.id, effect.is_enabled,

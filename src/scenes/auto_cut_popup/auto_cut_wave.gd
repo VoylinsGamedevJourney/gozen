@@ -62,7 +62,7 @@ func _draw() -> void:
 	if file_id == -1:
 		return
 
-	var wave_dict: Dictionary = FileManager.get_audio_wave(file_id, audio_stream_index)
+	var wave_dict: Dictionary = AudioHandler.get_audio_wave(file_id, audio_stream_index)
 	if wave_dict.is_empty():
 		return
 

@@ -109,7 +109,7 @@ func load_data(id: int, is_file: bool) -> void:
 			target_offset = clip.effects.ato_offset
 
 	var item_id: int = 1 # We start at 1 due to adding "None".
-	var audio_files: Array[FileData] = Files.get_all_audio_files()
+	var audio_files: Array[FileData] = AudioHandler.get_all_audio_files()
 	file_b_list.clear()
 
 	# Add none option. (For deleting ATO)
@@ -131,7 +131,7 @@ func load_data(id: int, is_file: bool) -> void:
 	_on_audio_file_option_button_item_selected(selected_idx)
 
 	video_file_label.text = file_a.nickname
-	file_a_player.stream = Files.get_audio_stream(file_a, 0)
+	file_a_player.stream = AudioHandler.get_audio_stream(file_a, 0)
 
 
 func _on_replace_audio_button_pressed() -> void:
@@ -143,7 +143,7 @@ func _on_replace_audio_button_pressed() -> void:
 	if current_file_id != -1:
 		var file_a: FileData = Files.get_data(current_file_id)
 		if file_a:
-			Files.apply_replace_audio(file_a, file_b, offset_spinbox.value)
+			AudioHandler.apply_replace_audio(file_a, file_b, offset_spinbox.value)
 	elif current_clip_id != -1:
 		var clip: ClipData = Clips.get_data(current_clip_id)
 		if clip:
@@ -174,7 +174,7 @@ func _on_audio_file_option_button_item_selected(index: int) -> void:
 	else:
 		var file_b: FileData = Files.get_data(file_b_id)
 		file_b_wave.set("file_id", file_b_id)
-		file_b_player.stream = Files.get_audio_stream(file_b, 0)
+		file_b_player.stream = AudioHandler.get_audio_stream(file_b, 0)
 
 
 func _start_playback(start_time: float) -> void:
@@ -219,8 +219,8 @@ func _on_auto_align_button_pressed() -> void:
 	if current_file_id == -1 and current_clip_id != -1:
 		file_a_id = Clips.get_data(current_clip_id).file
 
-	var wave_dict_a: Dictionary = Files.get_audio_wave(file_a_id, -1)
-	var wave_dict_b: Dictionary = Files.get_audio_wave(file_b_id, -1)
+	var wave_dict_a: Dictionary = AudioHandler.get_audio_wave(file_a_id, -1)
+	var wave_dict_b: Dictionary = AudioHandler.get_audio_wave(file_b_id, -1)
 	if wave_dict_a.is_empty() or wave_dict_b.is_empty():
 		return
 

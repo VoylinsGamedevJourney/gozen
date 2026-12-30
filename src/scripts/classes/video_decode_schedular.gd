@@ -82,7 +82,7 @@ func _check_upcoming_clips(upcoming_clip: ClipData, current_clip: ClipData, load
 			return
 
 	var file_data: FileData = Files.get_data(upcoming_clip.file)
-	var video_reader: Video = Files.get_video_reader(file_data, index) if file_data else null
+	var video_reader: Video = VideoHandler.get_video_reader(file_data, index) if file_data else null
 	if not video_reader:
 		return
 
@@ -165,7 +165,7 @@ func collect_video_decode_requests(loaded_clips: Array[ClipData], clips_instance
 		var file_data: FileData = Files.get_data(clip_data.file)
 		if not file_data:
 			continue
-		var video_reader: Video = Files.get_video_reader(file_data, clips_instance_index[track_index])
+		var video_reader: Video = VideoHandler.get_video_reader(file_data, clips_instance_index[track_index])
 		if not video_reader:
 			continue
 
@@ -237,7 +237,7 @@ func load_video_frame(clip_data: ClipData, relative_frame: int, instance_index: 
 		return
 
 	var file_data: FileData = Files.get_data(clip_data.file)
-	var video_reader: Video = Files.get_video_reader(file_data, instance_index)
+	var video_reader: Video = VideoHandler.get_video_reader(file_data, instance_index)
 	if not video_reader:
 		return
 
