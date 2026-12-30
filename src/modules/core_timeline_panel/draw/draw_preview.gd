@@ -26,6 +26,38 @@ var _wave_streams: Dictionary = {}
 var _wave_dict: Dictionary = {}
 var _is_muted: bool = false
 
+# Theming colors.
+var _theme_color_speeding: Color = Color.ORANGE
+var _theme_color_resizing: Color = Color.WHEAT
+	# Wave colors.
+var _theme_color_wave: Color = Color.PURPLE
+var _theme_color_wave_muted: Color = Color.LIGHT_PINK
+
+# Theming styles.
+var _theme_style_preview: StyleBox = StyleBox.new()
+var _theme_style_invalid: StyleBox = StyleBox.new()
+
+
+
+func _ready() -> void:
+	_on_theme_changed()
+
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_THEME_CHANGED:
+		_on_theme_changed()
+
+
+func _on_theme_changed() -> void:
+	_theme_color_speeding = get_theme_color("speeding", "Timeline")
+	_theme_color_resizing = get_theme_color("resizing", "Timeline")
+	# Wave colors.
+	_theme_color_wave = get_theme_color("audio_wave", "Timeline")
+	_theme_color_wave_muted = get_theme_color("audio_wave_muted", "Timeline")
+
+	# Styles.
+	_theme_style_preview = get_theme_stylebox("ClipPreview", "Timeline")
+	_theme_style_invalid = get_theme_stylebox("ClipInvalid", "Timeline")
 
 
 func _draw() -> void:
@@ -149,11 +181,11 @@ func _draw_clip_resize_preview(clip: ClipData, is_speeding: bool) -> void:
 	_clip_rect = Rect2(_box_pos, clip_size)
 
 	# Drawing the original clip box and actual resized box.
-	draw_rect(_clip_rect, get_theme_color("speeding", "Timeline") if is_speeding else get_theme_color("resizing", "Timeline"))
+	draw_rect(_clip_rect, _theme_color_speeding if is_speeding else _theme_color_resizing)
 
 	# Clip rect is re-used for the preview.
 	_clip_rect = Rect2(_preview_pos, _preview_size)
-	draw_style_box(get_theme_stylebox("ClipPreview", "Timeline"), _clip_rect)
+	draw_style_box(_theme_style_preview, _clip_rect)
 
 	_set_wave_source(clip)
 	_wave_streams = FileLogic.audio_wave.get(_wave_file_id, {})
@@ -213,9 +245,9 @@ func _draw_clip_preview(file: FileData) -> void:
 
 func _draw_preview_box(target_rect: Rect2) -> void:
 	if Timeline.drop_valid:
-		draw_style_box(get_theme_stylebox("ClipPreview", "Timeline"), target_rect)
+		draw_style_box(_theme_style_preview, target_rect)
 	elif has_theme_stylebox("ClipInvalid", "Timeline"):
-		draw_style_box(get_theme_stylebox("ClipInvalid", "Timeline"), target_rect)
+		draw_style_box(_theme_style_invalid, target_rect)
 	else:
 		print("DrawPreview: The current theme does not have a ClipInvalid stylebox! (Drawing no invalid preview)")
 
@@ -284,9 +316,5 @@ func _draw_wave(begin: int, total_duration: int, speed: float, use_bottom_sectio
 			block_w = (base_x + _clip_rect.size.x) - block_x
 
 		if block_w > 0:
-			var color: Color
-			if _is_muted:
-				color = get_theme_color("audio_wave_muted", "Timeline")
-			else:
-				color = get_theme_color("audio_wave", "Timeline")
+			var color: Color = _theme_color_wave_muted if _is_muted else _theme_color_wave
 			draw_rect(Rect2(block_x, block_pos_y, block_w, block_height), color)
