@@ -1,4 +1,4 @@
-extends PanelContainer
+extends PopupBase
 
 
 @export var rename_line_edit: LineEdit
@@ -19,20 +19,6 @@ func set_data(folder_name: String, path: String, callback: Callable = Callable()
 	rename_line_edit.select_all()
 
 
-func _input(event: InputEvent) -> void:
-	# Needed as focus could be in line edit.
-	if event.is_action_pressed("ui_cancel"):
-		_on_cancel_button_pressed()
-		get_viewport().set_input_as_handled()
-
-
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
-		if mouse_event.pressed and mouse_event.button_index == MouseButton.MOUSE_BUTTON_LEFT:
-			_on_cancel_button_pressed()
-
-
 func _on_save_button_pressed() -> void:
 	_on_rename_folder_line_edit_text_submitted(rename_line_edit.text)
 
@@ -50,8 +36,8 @@ func _on_rename_folder_line_edit_text_submitted(new_nickname: String) -> void:
 			confirm_callback.call(folder_path, new_path)
 		else:
 			FolderLogic.rename(folder_path, new_path)
-	_on_cancel_button_pressed()
+	close_popup()
 
 
 func _on_cancel_button_pressed() -> void:
-	PopupManager.close(PopupManager.FOLDER_RENAME)
+	close_popup()

@@ -1,4 +1,4 @@
-extends PanelContainer
+extends PopupBase
 # TODO: In 4.8 we can use the native fuzzy search feature.
 
 @export var search_line_edit: LineEdit
@@ -22,27 +22,21 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		_on_close_button_pressed()
-	elif event.is_action_pressed("ui_up"):
+	if event.is_action_pressed("ui_up"):
 		if shown_buttons.size() > 0:
 			selected_button = maxi(0, selected_button - 1)
 			_update_selected_button()
 			scroll.ensure_control_visible(shown_buttons[selected_button])
 			get_viewport().set_input_as_handled()
+		return
 	elif event.is_action_pressed("ui_down"):
 		if shown_buttons.size() > 0:
 			selected_button = mini(shown_buttons.size() - 1, selected_button + 1)
 			_update_selected_button()
 			scroll.ensure_control_visible(shown_buttons[selected_button])
 			get_viewport().set_input_as_handled()
-
-
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
-		if mouse_event.pressed and mouse_event.button_index == MouseButton.MOUSE_BUTTON_LEFT:
-			_on_close_button_pressed()
+		return
+	super(event)
 
 
 func load_effects(effect_type: int, clips: Array[ClipData]) -> void:
@@ -122,7 +116,7 @@ func _on_effect_clicked(effect_id: String, is_visual: bool) -> void:
 
 
 func _on_close_button_pressed() -> void:
-	PopupManager.close(PopupManager.ADD_EFFECTS)
+	close_popup()
 
 
 func _update_selected_button() -> void:
@@ -144,10 +138,3 @@ class ButtonScore:
 
 	static func sort_scores(a: ButtonScore, b: ButtonScore) -> bool:
 		return a.score > b.score
-
-
-
-#--- Print logic ---
-
-func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
-func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

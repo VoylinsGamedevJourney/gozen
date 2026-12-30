@@ -1,4 +1,5 @@
-extends Control
+extends PopupBase
+
 
 const MAX_DURATION_DEFAULT: float = 300.0
 
@@ -24,6 +25,7 @@ var _scrub_time: float = -1.0
 
 
 func _ready() -> void:
+	close_on_outside_click = false
 	for wave: ATOWave in [file_a_wave, file_b_wave]:
 		if wave.zoom_requested.connect(_on_wave_zoom_requested):
 			_error("Couldn't connect 'zoom_requested' on '%s'!" % wave)
@@ -37,14 +39,14 @@ func _on_wave_zoom_requested(new_duration: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		_on_cancel_button_pressed()
-	elif event.is_action_pressed("timeline_play_pause"):
+	if event.is_action_pressed("timeline_play_pause"):
 		if not file_a_player.playing:
 			_start_playback(file_a_wave.get("playback_position") as float)
 		else:
 			_stop_playback()
 		get_viewport().set_input_as_handled()
+		return
+	super(event)
 
 
 func _process(_delta: float) -> void:
@@ -175,11 +177,6 @@ func _on_audio_file_option_button_item_selected(index: int) -> void:
 		file_b_player.stream = FileLogic.get_audio_stream(file_b, 0)
 
 
-func _on_cancel_button_pressed() -> void:
-	_stop_playback()
-	PopupManager.close(PopupManager.REPLACE_AUDIO)
-
-
 func _start_playback(start_time: float) -> void:
 	audio_play_button.texture_normal = load(Library.ICON_PAUSE)
 	var played_anything: bool = false
@@ -222,11 +219,8 @@ func _on_auto_align_button_pressed() -> void:
 	if current_file_id == -1 and current_clip_id != -1:
 		file_a_id = ClipLogic.get_data(current_clip_id).file
 
-	var wave_streams_a: Dictionary = FileLogic.audio_wave.get(file_a_id, {})
-	var wave_streams_b: Dictionary = FileLogic.audio_wave.get(file_b_id, {})
-	var wave_dict_a: Dictionary = wave_streams_a.get(-1, wave_streams_a.values()[0] if wave_streams_a.size() > 0 else {})
-	var wave_dict_b: Dictionary = wave_streams_b.get(-1, wave_streams_b.values()[0] if wave_streams_b.size() > 0 else {})
-
+	var wave_dict_a: Dictionary = FileLogic.get_audio_wave(file_a_id, -1)
+	var wave_dict_b: Dictionary = FileLogic.get_audio_wave(file_b_id, -1)
 	if wave_dict_a.is_empty() or wave_dict_b.is_empty():
 		return
 
@@ -285,7 +279,10 @@ func _on_auto_align_button_pressed() -> void:
 	offset_spinbox.value = calculated_offset
 
 
-#--- Print logic ---
+func _on_cancel_button_pressed() -> void:
+	close_popup()
 
-func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
-func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])
+
+func close_popup() -> void:
+	_stop_playback()
+	super()

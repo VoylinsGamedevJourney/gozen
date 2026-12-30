@@ -1,4 +1,4 @@
-extends Control
+extends PopupBase
 
 
 static var last_type: int = 0 ## We want to save the last used type.
@@ -14,6 +14,7 @@ var current_frame_nr: int = 0
 
 
 func _ready() -> void:
+	close_on_outside_click = false
 	marker_line_edit.text_submitted.connect(_on_create_marker_pressed.unbind(1))
 	_setup_type_option_button()
 	accept_event()
@@ -34,13 +35,6 @@ func _ready() -> void:
 			Format.time_str_from_frame(current_frame_nr, Project.data.framerate, false),
 			current_frame_nr]
 	delete_button.visible = not(not marker) # To keep it simple XD
-
-
-func _input(event: InputEvent) -> void:
-	# Needed as focus could be in line edit.
-	if event.is_action_pressed("ui_cancel"):
-		_on_cancel_button_pressed()
-		get_viewport().set_input_as_handled()
 
 
 func _setup_type_option_button() -> void:
@@ -64,7 +58,7 @@ func _on_create_marker_pressed() -> void:
 			MarkerLogic.update(current_frame_nr, text, last_type, marker)
 	else:
 		MarkerLogic.add(current_frame_nr, text, last_type)
-	PopupManager.close(PopupManager.MARKER)
+	close_popup()
 
 
 func _on_type_selected(marker_index: int) -> void:
@@ -72,9 +66,9 @@ func _on_type_selected(marker_index: int) -> void:
 
 
 func _on_cancel_button_pressed() -> void:
-	PopupManager.close(PopupManager.MARKER)
+	close_popup()
 
 
 func _on_delete_marker_button_pressed() -> void:
 	MarkerLogic.remove(current_frame_nr)
-	PopupManager.close(PopupManager.MARKER)
+	close_popup()

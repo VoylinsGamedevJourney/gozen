@@ -1,4 +1,4 @@
-extends Control
+extends PopupBase
 
 
 @export var button_save_on_exit: Button
@@ -13,19 +13,10 @@ func set_data(function: Callable) -> void:
 	button_save_on_exit.grab_focus()
 
 
-#--- Input handling ---
-
-func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel", false, true):
-		_on_cancel_button_pressed()
-		get_viewport().set_input_as_handled()
-
-
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
-		if mouse_event.pressed and mouse_event.button_index == MouseButton.MOUSE_BUTTON_LEFT:
-			_on_cancel_button_pressed()
+func close_popup() -> void:
+	if Settings.get_auto_save() and Project.auto_save_timer != null:
+		Project.auto_save_timer.paused = false
+	super()
 
 
 #--- Button handling ---
@@ -54,15 +45,11 @@ func _on_dont_save_button_pressed() -> void:
 
 
 func _on_cancel_button_pressed() -> void:
-	if Settings.get_auto_save() and Project.auto_save_timer != null:
-		Project.auto_save_timer.paused = false
-	PopupManager.close(PopupManager.SAVE_ON_EXIT)
+	close_popup()
 
 
 func _execute_callback_and_close() -> void:
-	if Settings.get_auto_save() and Project.auto_save_timer != null:
-		Project.auto_save_timer.paused = false
 	var pending_callback: Callable = callback
-	PopupManager.close(PopupManager.SAVE_ON_EXIT)
+	close_popup()
 	if pending_callback.is_valid():
 		pending_callback.call()

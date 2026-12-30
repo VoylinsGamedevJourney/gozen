@@ -1,4 +1,4 @@
-extends Control
+extends PopupBase
 
 signal confirmed(selected_color: Color)
 
@@ -20,20 +20,6 @@ func set_clip_mode() -> void:
 		create_button.text = tr("Create new color clip")
 
 
-func _input(event: InputEvent) -> void:
-	# Needed as focus could be in line edit.
-	if event.is_action_pressed("ui_cancel"):
-		_on_cancel_button_pressed()
-		get_viewport().set_input_as_handled()
-
-
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
-		if mouse_event.pressed and mouse_event.button_index == MouseButton.MOUSE_BUTTON_LEFT:
-			_on_cancel_button_pressed()
-
-
 #--- Buttons ---
 
 func _on_create_color_pressed() -> void:
@@ -41,8 +27,8 @@ func _on_create_color_pressed() -> void:
 		confirmed.emit(color_picker.color)
 	else:
 		FileLogic.add_colors([color_picker.color.to_html()])
-	PopupManager.close(PopupManager.COLOR_PICKER)
+	close_popup()
 
 
 func _on_cancel_button_pressed() -> void:
-	PopupManager.close(PopupManager.COLOR_PICKER)
+	close_popup()

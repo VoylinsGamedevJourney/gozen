@@ -153,11 +153,14 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func open(popup: int) -> void:
 	if popup not in _open_popups:
-		_open_popups[popup] = (load(_popup_uids[popup]) as PackedScene).instantiate()
+		var popup_instance: Control = (load(_popup_uids[popup]) as PackedScene).instantiate() as Control
+		if popup_instance is PopupBase:
+			(popup_instance as PopupBase).popup_id = popup
+		_open_popups[popup] = popup_instance
 		match popup:
-			EDITOR_SETTINGS: _open_editor_settings(_open_popups[popup] as SettingsPanel)
-			PROJECT_SETTINGS: _open_project_settings(_open_popups[popup] as SettingsPanel)
-		control.add_child(_open_popups[popup])
+			EDITOR_SETTINGS: _open_editor_settings(popup_instance as SettingsPanel)
+			PROJECT_SETTINGS: _open_project_settings(popup_instance as SettingsPanel)
+		control.add_child(popup_instance)
 		_check_background()
 
 

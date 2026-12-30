@@ -1,4 +1,4 @@
-extends Control
+extends PopupBase
 
 
 const DEFAULT_THRESHOLD_DB: float = -25.0
@@ -30,11 +30,11 @@ var local_ranges: Array[Vector2i] = []
 
 var _scrub_time: float = -1.0
 var _is_loading_preset: bool = false
-var _active_dialog: ConfirmationDialog = null
 
 
 
 func _ready() -> void:
+	close_on_outside_click = false
 	wave_preview.zoom_requested.connect(_on_wave_zoom_requested)
 	_load_presets()
 	preset_option_button.select(0)
@@ -50,16 +50,16 @@ func _on_wave_zoom_requested(new_duration: float) -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _active_dialog == null:
-		if event.is_action_pressed("ui_cancel"):
-			_on_cancel_pressed()
-			get_viewport().set_input_as_handled()
-		elif event.is_action_pressed("timeline_play_pause"):
-			if not audio_player.playing:
-				_start_playback(wave_preview.get("playback_position") as float)
-			else:
-				_stop_playback()
-			get_viewport().set_input_as_handled()
+	if not _can_handle_popup_input():
+		return
+	if event.is_action_pressed("timeline_play_pause"):
+		if not audio_player.playing:
+			_start_playback(wave_preview.get("playback_position") as float)
+		else:
+			_stop_playback()
+		get_viewport().set_input_as_handled()
+		return
+	super(event)
 
 
 func _process(_delta: float) -> void:
@@ -125,14 +125,8 @@ func _calculate_silences() -> void:
 	local_ranges.clear()
 	var silences_sec: Array[Vector2] = []
 
-	var wave_streams: Dictionary = FileLogic.audio_wave.get(target_file_id, {})
 	var stream_index: int = wave_preview.get("audio_stream_index") as int
-	var wave_dict: Dictionary = {}
-	if wave_streams.has(stream_index):
-		wave_dict = wave_streams[stream_index]
-	elif stream_index == -1:
-		wave_dict = wave_streams.get(-1, wave_streams.values()[0] if wave_streams.size() > 0 else {})
-
+	var wave_dict: Dictionary = FileLogic.get_audio_wave(target_file_id, stream_index)
 	if wave_dict.is_empty():
 		wave_preview.set("silences", silences_sec)
 		return
@@ -424,17 +418,6 @@ func _on_preset_delete_button_pressed() -> void:
 	_apply_preset_at_index(0)
 
 
-func _clear_active_dialog(dialog: ConfirmationDialog) -> void:
-	if _active_dialog == dialog:
-		_active_dialog = null
-
-
-func _on_cancel_pressed() -> void:
-	if _active_dialog == null:
-		_stop_playback()
-		PopupManager.close(PopupManager.AUTO_CUT)
-
-
 func _on_confirm_pressed() -> void:
 	_stop_playback()
 	var clip: ClipData = ClipLogic.get_data(current_clip_id)
@@ -442,7 +425,11 @@ func _on_confirm_pressed() -> void:
 	PopupManager.close_all()
 
 
-#--- Print logic ---
+func _on_cancel_pressed() -> void:
+	close_popup()
 
-func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
-func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])
+
+func close_popup() -> void:
+	if _can_handle_popup_input():
+		_stop_playback()
+		super()

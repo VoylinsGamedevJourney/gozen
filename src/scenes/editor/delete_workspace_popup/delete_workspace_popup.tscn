@@ -6,7 +6,7 @@
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_o1nh8"]
 shader = ExtResource("1_6fj53")
 
-[node name="DeleteWorkspace" type="PanelContainer" unique_id=830041705]
+[node name="DeleteWorkspace" type="PanelContainer" unique_id=830041705 node_paths=PackedStringArray("message_label")]
 material = SubResource("ShaderMaterial_o1nh8")
 anchors_preset = 15
 anchor_right = 1.0
@@ -15,6 +15,7 @@ grow_horizontal = 2
 grow_vertical = 2
 theme_type_variation = &"overlay_background"
 script = ExtResource("1_8a11q")
+message_label = NodePath("Panel/Margin/Panel/Margin/VBox/Label")
 
 [node name="Panel" type="PanelContainer" parent="." unique_id=1213813620]
 custom_minimum_size = Vector2(900, 0)

@@ -59,15 +59,12 @@ func _gui_input(event: InputEvent) -> void:
 
 
 func _draw() -> void:
-	if file_id == -1 or not FileLogic.audio_wave.has(file_id):
+	if file_id == -1:
 		return
 
-	var wave_streams: Dictionary = FileLogic.audio_wave[file_id]
-	var wave_dict: Dictionary = {}
-	if wave_streams.has(audio_stream_index):
-		wave_dict = wave_streams[audio_stream_index]
-	elif audio_stream_index == -1:
-		wave_dict = wave_streams.get(-1, wave_streams.values()[0] if wave_streams.size() > 0 else {})
+	var wave_dict: Dictionary = FileLogic.get_audio_wave(file_id, audio_stream_index)
+	if wave_dict.is_empty():
+		return
 
 	var wave_data: PackedFloat32Array = wave_dict.get(1, PackedFloat32Array())
 	if wave_data.is_empty():

@@ -1374,7 +1374,7 @@ func _on_popup_action_clip_change_speed() -> void:
 	else:
 		init_preserve_pitch = right_click_clip.preserve_pitch
 	(popup.get("confirmed") as Signal).connect(func(new_speed: float, preserve_pitch: bool) -> void:
-			_apply_clip_speed_change(right_click_clip, new_speed, true, preserve_pitch))
+			_apply_clip_speed_change(right_click_clip, new_speed, true, preserve_pitch), CONNECT_ONE_SHOT)
 	popup.call("set_data", right_click_clip.speed, init_preserve_pitch)
 
 

@@ -553,8 +553,9 @@ func set_framerate(new_framerate: float, force: bool = false) -> void:
 			file.duration = maxi(1, roundi(file.duration * ratio))
 			if file.text_effect:
 				_scale_keyframes(file.text_effect, ratio)
+
 			if file.type & (Type.AUDIO | Type.VIDEO):
-				FileLogic.audio_wave.erase(file.id)
+				FileLogic.clear_audio_wave(file.id)
 				Threader.add_task(FileLogic._create_wave.bind(file), FileLogic._on_wave_ready.bind(file))
 
 		for clip: ClipData in ClipLogic.clips.values():

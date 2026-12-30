@@ -1,4 +1,4 @@
-extends Control
+extends PopupBase
 
 
 signal confirmed(new_frame: float)
@@ -26,18 +26,6 @@ func set_data(frame: int = EditorCore.frame_nr, max_frame_nr: int = Project.data
 	line_edit.select_all()
 
 
-func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel", false, true):
-		_on_close_button_pressed()
-
-
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
-		if mouse_event.pressed and mouse_event.button_index == MouseButton.MOUSE_BUTTON_LEFT:
-			_on_close_button_pressed()
-
-
 func _on_enter_pressed() -> void:
 	_on_apply_button_pressed.call_deferred()
 
@@ -53,11 +41,7 @@ func _on_apply_button_pressed() -> void:
 	confirmed.emit(float(target_frame))
 	EditorCore.set_frame(target_frame)
 	Timeline.focus_on_playhead()
-	_on_close_button_pressed()
-
-
-func _on_close_button_pressed() -> void:
-	PopupManager.close(PopupManager.JUMP_TO_TIME)
+	close_popup()
 
 
 func _parse_time_to_frame(time_text: String) -> int:
@@ -87,3 +71,7 @@ func _parse_time_to_frame(time_text: String) -> int:
 
 	var target_frame: int = roundi(total_seconds * Project.data.framerate)
 	return clampi(target_frame, 0, max_frame)
+
+
+func _on_close_button_pressed() -> void:
+	close_popup()

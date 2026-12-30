@@ -507,7 +507,7 @@ func _on_info_popup_menu_id_pressed(id: int) -> void:
 
 func _create_new_workspace() -> void:
 	var popup: Control = PopupManager.get_popup(PopupManager.NEW_WORKSPACE)
-	(popup.get("confirmed") as Signal).connect(_on_create_new_workspace_confirmed)
+	(popup.get("confirmed") as Signal).connect(_on_create_new_workspace_confirmed, CONNECT_ONE_SHOT)
 	popup.call("set_data")
 
 

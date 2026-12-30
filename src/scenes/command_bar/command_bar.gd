@@ -1,5 +1,5 @@
 class_name CommandBar
-extends Control
+extends PopupBase
 
 
 const MAX_COMMANDS: int = 6
@@ -48,21 +48,12 @@ func _ready() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		PopupManager.close(PopupManager.COMMAND_BAR)
-
-		get_viewport().set_input_as_handled()
-	elif not shown_buttons.is_empty() and (event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down")):
+	if not shown_buttons.is_empty() and (event.is_action_pressed("ui_up") or event.is_action_pressed("ui_down")):
 		var selection_offset: int = -1 if event.is_action_pressed("ui_up") else 1
 		_select_button(selected_button_index + selection_offset)
 		get_viewport().set_input_as_handled()
-
-
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
-		if mouse_event.pressed and mouse_event.button_index == MouseButton.MOUSE_BUTTON_LEFT:
-			PopupManager.close(PopupManager.COMMAND_BAR)
+		return
+	super(event)
 
 
 func _on_command_line_edit_text_changed(command_text: String) -> void:
@@ -73,12 +64,12 @@ func _on_command_line_edit_text_submitted(_command_text: String) -> void:
 	if not shown_buttons.is_empty():
 		shown_buttons[selected_button_index].pressed.emit()
 	else:
-		PopupManager.close(PopupManager.COMMAND_BAR)
+		close_popup()
 
 
 func _on_button_pressed(command_index: int) -> void:
 	CommandManager.calls[command_index].call()
-	PopupManager.close(PopupManager.COMMAND_BAR)
+	close_popup()
 
 
 func _update_visible_commands(query_text: String) -> void:
@@ -109,9 +100,3 @@ func _select_button(button_index: int) -> void:
 		return
 	selected_button_index = clampi(button_index, 0, shown_buttons.size() - 1)
 	shown_buttons[selected_button_index].button_pressed = true
-
-
-#--- Print logic ---
-
-func _debug(...args: Array) -> void: print_rich(Format.DEBUG % [self, " ".join(args)])
-func _error(...args: Array) -> void: push_error(Format.ERROR % [self, " ".join(args)])

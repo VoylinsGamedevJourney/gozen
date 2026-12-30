@@ -173,13 +173,7 @@ func _draw_clip() -> void:
 			wave_file_id = target_file.ato_file
 			wave_offset_sec = target_file.ato_offset
 
-	var wave_streams: Dictionary = FileLogic.audio_wave.get(wave_file_id, {})
-	var wave_dict: Dictionary = {}
-	if wave_streams.has(_current_clip.effects.audio_stream_index):
-		wave_dict = wave_streams[_current_clip.effects.audio_stream_index]
-	elif _current_clip.effects.audio_stream_index == -1:
-		wave_dict = wave_streams.get(-1, wave_streams.values()[0] if wave_streams.size() > 0 else {})
-
+	var wave_dict: Dictionary = FileLogic.get_audio_wave(wave_file_id, _current_clip.effects.audio_stream_index)
 	var lod: int = 1
 	if Timeline.zoom < 0.2:
 		lod = 16

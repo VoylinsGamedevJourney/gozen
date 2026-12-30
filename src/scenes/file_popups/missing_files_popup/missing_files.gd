@@ -1,12 +1,9 @@
-extends Control
+extends PopupBase
 # Non re-linked files should be made tagged as "missing" but not deleted just
 # in case, people can relink files manually.
 
 
 @export var vbox: VBoxContainer
-
-var _active_dialog: FileDialog = null
-
 
 
 
@@ -45,17 +42,17 @@ func set_data(missing_files: Array[FileData]) -> void:
 
 			_active_dialog = file_dialog
 			file_dialog.file_selected.connect(func(path: String) -> void:
-				_clear_active_file_dialog.call_deferred(file_dialog)
+				_clear_active_dialog.call_deferred(file_dialog)
 				FileLogic.relink_file(file, path)
 				if is_instance_valid(hbox):
 					vbox.remove_child(hbox)
 					hbox.queue_free()
 				if vbox.get_child_count() == 0:
-					_on_close_button_pressed())
-			file_dialog.canceled.connect(_clear_active_file_dialog.bind(file_dialog), CONNECT_DEFERRED)
+					close_popup())
+			file_dialog.canceled.connect(_clear_active_dialog.bind(file_dialog), CONNECT_DEFERRED)
 			file_dialog.visibility_changed.connect(func() -> void:
 				if not file_dialog.visible:
-					_clear_active_file_dialog.call_deferred(file_dialog))
+					_clear_active_dialog.call_deferred(file_dialog))
 
 			add_child(file_dialog)
 			file_dialog.popup_centered())
@@ -63,33 +60,11 @@ func set_data(missing_files: Array[FileData]) -> void:
 		vbox.add_child(hbox)
 
 
-func _clear_active_file_dialog(dialog: FileDialog) -> void:
-	if _active_dialog == dialog:
-		_active_dialog = null
-
-
-func _input(event: InputEvent) -> void:
-	if _active_dialog != null:
-		return
-	if event.is_action_pressed("ui_cancel", false, true):
-		_on_close_button_pressed()
-		get_viewport().set_input_as_handled()
-
-
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey or event is InputEventMouseButton:
 		get_viewport().set_input_as_handled()
 
 
-func _gui_input(event: InputEvent) -> void:
-	if _active_dialog != null:
-		return
-	if event is InputEventMouseButton:
-		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
-		if mouse_event.pressed and mouse_event.button_index == MouseButton.MOUSE_BUTTON_LEFT:
-			_on_close_button_pressed()
-
-
 func _on_close_button_pressed() -> void:
-	if _active_dialog == null:
-		PopupManager.close(PopupManager.FILES_MISSING)
+	if _can_handle_popup_input():
+		close_popup()

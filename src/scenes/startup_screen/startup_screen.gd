@@ -514,7 +514,7 @@ func _on_save_profile_preset_button_pressed() -> void:
 	profile.advanced_settings_enabled = advanced_options_button.button_pressed
 	profile.background_color = background_color_picker.color
 	popup.call("set_data", profile)
-	(popup.get("confirmed") as Signal).connect(_on_save_profile_confirmed)
+	(popup.get("confirmed") as Signal).connect(_on_save_profile_confirmed, CONNECT_ONE_SHOT)
 
 
 func _on_save_profile_confirmed(preset_name: String) -> void:

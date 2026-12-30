@@ -363,9 +363,9 @@ func apply_replace_audio(file: FileData, audio_file: FileData, offset: float) ->
 
 	var popup: Control = PopupManager.get_popup(PopupManager.APPLY_REPLACE_AUDIO)
 	(popup.get("confirm_clips") as Signal).connect(
-			_commit_ato.bind(file, active, audio_file.id, offset, true, affected_clips))
+			_commit_ato.bind(file, active, audio_file.id, offset, true, affected_clips), CONNECT_ONE_SHOT)
 	(popup.get("confirm_file") as Signal).connect(
-			_commit_ato.bind(file, active, audio_file.id, offset, false, []))
+			_commit_ato.bind(file, active, audio_file.id, offset, false, []), CONNECT_ONE_SHOT)
 	popup.call("set_data", affected_clips.size())
 
 
@@ -768,31 +768,24 @@ func _load_video(file: FileData) -> void:
 	if audio_source:
 		file.audio_streams.assign(audio_source.get_streams(1))
 		if audio_source.get_audio() != null:
-			var wave_streams: Dictionary = audio_wave.get(file.id, {})
-			var has_waves: bool = true
-			if wave_streams.is_empty():
-				has_waves = false
-			else:
-				for stream_index: int in file.audio_streams:
-					if not wave_streams.has(stream_index) or (wave_streams[stream_index] as Dictionary).is_empty():
-						has_waves = false
-						break
-			if not has_waves:
+			if not _has_waves_for_streams(file):
 				Threader.add_task(_create_wave.bind(file), _on_wave_ready.bind(file))
 			else:
 				_on_wave_ready.call_deferred(file)
 		else:
-			_mutex.lock()
-			audio_wave[file.id] = { -1: { 1: PackedFloat32Array(), 4: PackedFloat32Array(), 16: PackedFloat32Array() } }
-			_mutex.unlock()
+			_set_audio_wave_stream(file.id, -1, {
+				1: PackedFloat32Array(),
+				4: PackedFloat32Array(),
+				16: PackedFloat32Array()})
 			_on_wave_ready.call_deferred(file)
 
 		if close_audio_source:
 			audio_source.close()
 	else:
-		_mutex.lock()
-		audio_wave[file.id] = { -1: { 1: PackedFloat32Array(), 4: PackedFloat32Array(), 16: PackedFloat32Array() } }
-		_mutex.unlock()
+		_set_audio_wave_stream(file.id, -1, {
+				1: PackedFloat32Array(),
+				4: PackedFloat32Array(),
+				16: PackedFloat32Array()})
 		_on_wave_ready.call_deferred(file)
 	FFmpeg.free_memory()
 
@@ -816,10 +809,49 @@ func _load_audio(file: FileData) -> void:
 		_mutex.unlock()
 
 
-func _create_wave(file: FileData) -> void:
-	if not audio_wave.has(file.id):
-		audio_wave[file.id] = {}
+func get_audio_wave(file_id: int, stream_index: int = -1) -> Dictionary:
+	_mutex.lock()
+	var wave_streams: Dictionary = audio_wave.get(file_id, {}) as Dictionary
+	var wave_dict: Dictionary = {}
+	if wave_streams.has(stream_index):
+		wave_dict = wave_streams[stream_index] as Dictionary
+	elif stream_index == -1 and not wave_streams.is_empty():
+		wave_dict = wave_streams.get(-1, wave_streams.values()[0]) as Dictionary
+	_mutex.unlock()
+	return wave_dict
 
+
+func clear_audio_wave(file_id: int) -> void:
+	_mutex.lock()
+	audio_wave.erase(file_id)
+	_mutex.unlock()
+
+
+func _has_waves_for_streams(file: FileData) -> bool:
+	_mutex.lock()
+	var wave_streams: Dictionary = audio_wave.get(file.id, {}) as Dictionary
+	var has_waves: bool = not wave_streams.is_empty()
+	if has_waves:
+		for stream_index: int in file.audio_streams:
+			if not wave_streams.has(stream_index) or (wave_streams[stream_index] as Dictionary).is_empty():
+				has_waves = false
+				break
+	_mutex.unlock()
+	return has_waves
+
+
+func _set_audio_wave_stream(file_id: int, stream_index: int, wave_data: Dictionary) -> bool:
+	_mutex.lock()
+	var file_exists: bool = files.has(file_id)
+	if file_exists:
+		if not audio_wave.has(file_id):
+			audio_wave[file_id] = {}
+		audio_wave[file_id][stream_index] = wave_data
+	_mutex.unlock()
+	return file_exists
+
+
+func _create_wave(file: FileData) -> void:
 	var streams_to_process: Array[int] = [-1]
 	if not file.audio_streams.is_empty():
 		streams_to_process.assign(file.audio_streams)
@@ -842,13 +874,11 @@ func _create_wave_for_stream(file: FileData, stream_index: int, current_index: i
 	var cache_path: String = wave_folder.path_join(file.path.md5_text() + "_" + str(file.modified_time) + "_" + str(Project.data.framerate) + "_" + str(stream_index) + ".wave")
 	if FileAccess.file_exists(cache_path):
 		var temp_file: FileAccess = FileAccess.open(cache_path, FileAccess.READ)
-		if temp_file.get_length() > 0:
+		if temp_file and temp_file.get_length() > 0:
 			var loaded_wave: Variant = temp_file.get_var()
 			if typeof(loaded_wave) == TYPE_DICTIONARY:
-				audio_wave[file.id][stream_index] = loaded_wave
-				_mutex.lock()
+				_set_audio_wave_stream(file.id, stream_index, loaded_wave as Dictionary)
 				_on_wave_ready.call_deferred(file)
-				_mutex.unlock()
 				return
 
 	# Calculate actual mix rate based on the audio length.
@@ -877,7 +907,6 @@ func _create_wave_for_stream(file: FileData, stream_index: int, current_index: i
 	var local_wave_16: PackedFloat32Array = PackedFloat32Array()
 	if local_wave_1.resize(total_blocks) or local_wave_4.resize(ceili(total_blocks / 4.0)) or local_wave_16.resize(ceili(total_blocks / 16.0)):
 		_error("Couldn't resize local wave array's!")
-	audio_wave[file.id][stream_index] = { 1: local_wave_1, 4: local_wave_4, 16: local_wave_16 }
 
 	var chunk_duration: float = 10.0 # 10 seconds.
 	var current_time: float = 0.0
@@ -931,15 +960,23 @@ func _create_wave_for_stream(file: FileData, stream_index: int, current_index: i
 		var stream_progress: float = (current_time / stream_length) / float(num_streams)
 		var total_progress: int = int((base_progress + stream_progress) * 100.0)
 
-		_mutex.lock()
-		_on_wave_ready.call_deferred(file) # Wave isn't ready, but yeah. :p This should probably be replaced at some point to use the wave_loading signal
+		var chunk_snapshot: Dictionary = {
+				1: local_wave_1.duplicate(),
+				4: local_wave_4.duplicate(),
+				16: local_wave_16.duplicate()}
+		if not _set_audio_wave_stream(file.id, stream_index, chunk_snapshot):
+			audio_reader.close()
+			return
+
+		_on_wave_ready.call_deferred(file)
 		emit_signal.call_deferred("wave_loading", file, total_progress)
-		_mutex.unlock()
 		current_time += chunk_duration
 
-	var save_file: FileAccess = FileAccess.open(cache_path, FileAccess.WRITE)
-	if not save_file or not save_file.store_var(audio_wave[file.id][stream_index]) or save_file.get_error():
-		_error("Couldn't save wave file for file '%s'!" % file.path)
+	var final_wave_data: Dictionary = { 1: local_wave_1, 4: local_wave_4, 16: local_wave_16 }
+	if _set_audio_wave_stream(file.id, stream_index, final_wave_data):
+		var save_file: FileAccess = FileAccess.open(cache_path, FileAccess.WRITE)
+		if not save_file or not save_file.store_var(final_wave_data) or save_file.get_error():
+			_error("Couldn't save wave file for file '%s'!" % file.path)
 	audio_reader.close()
 
 
@@ -968,13 +1005,7 @@ func get_clip_peak_db(clip: ClipData) -> float:
 	if clip.has_meta("peak_hash") and clip.get_meta("peak_hash") == state_hash:
 		return clip.get_meta("peak_db")
 
-	var wave_streams: Dictionary = audio_wave.get(file_id, {})
-	var wave_dict: Dictionary = {}
-	if wave_streams.has(audio_stream_index):
-		wave_dict = wave_streams[audio_stream_index]
-	elif audio_stream_index == -1:
-		wave_dict = wave_streams.get(-1, wave_streams.values()[0] if wave_streams.size() > 0 else {})
-
+	var wave_dict: Dictionary = get_audio_wave(file_id, audio_stream_index)
 	if wave_dict.is_empty():
 		return 0.0 # Default if wave not ready yet.
 
@@ -992,15 +1023,13 @@ func get_clip_peak_db(clip: ClipData) -> float:
 		if wave_1[i] > max_amp: max_amp = wave_1[i]
 
 	var peak_db: float = linear_to_db(max_amp) if max_amp > 0.0001 else -60.0
-
 	clip.set_meta("peak_hash", state_hash)
 	clip.set_meta("peak_db", peak_db)
 	return peak_db
 
 
 func generate_audio_thumb(file: FileData) -> Image:
-	var wave_streams: Dictionary = audio_wave.get(file.id, {})
-	var wave_dict: Dictionary = wave_streams.get(-1, wave_streams.values()[0] if wave_streams.size() > 0 else {})
+	var wave_dict: Dictionary = get_audio_wave(file.id, -1)
 	if wave_dict.is_empty():
 		return null # Up to the file panel to try and fetch later.
 
@@ -1295,7 +1324,7 @@ func _handle_shortened_files(shortened_files: Array[FileData], modified_names: A
 					request.from_end = true
 					requests.append(request)
 			if not requests.is_empty():
-				ClipLogic.resize(requests))
+				ClipLogic.resize(requests), CONNECT_ONE_SHOT)
 	popup.call("set_data", shortened_files)
 
 
@@ -1463,7 +1492,7 @@ func relink_file(file: FileData, new_path: String) -> void:
 							request.from_end = true
 							requests.append(request)
 					if not requests.is_empty():
-						ClipLogic.resize(requests))
+						ClipLogic.resize(requests), CONNECT_ONE_SHOT)
 			popup.call("set_data", [file])
 
 

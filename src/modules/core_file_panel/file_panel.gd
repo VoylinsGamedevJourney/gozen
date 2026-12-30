@@ -851,7 +851,7 @@ func _show_create_folder_dialog() -> void:
 	(popup.get("confirmed") as Signal).connect(func(folder_name: String) -> void:
 			folder_name = folder_name.strip_edges()
 			if folder_name not in ["", "/"]:
-				_create_folder_at_selected(folder_name))
+				_create_folder_at_selected(folder_name), CONNECT_ONE_SHOT)
 	popup.call("set_data")
 
 

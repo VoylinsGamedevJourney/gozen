@@ -1,4 +1,4 @@
-extends Control
+extends PopupBase
 
 
 @export var scroll_container: ScrollContainer
@@ -9,18 +9,6 @@ extends Control
 ## This is basically our _ready() for the popup.
 func set_data() -> void:
 	_refresh_history()
-
-
-func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel", false, true):
-		_on_close_button_pressed()
-
-
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
-		if mouse_event.pressed and mouse_event.button_index == MouseButton.MOUSE_BUTTON_LEFT:
-			_on_close_button_pressed()
 
 
 func _refresh_history() -> void:
@@ -94,4 +82,4 @@ func _on_clear_history_pressed() -> void:
 
 
 func _on_close_button_pressed() -> void:
-	PopupManager.close(PopupManager.UNDO_REDO_HISTORY)
+	close_popup()

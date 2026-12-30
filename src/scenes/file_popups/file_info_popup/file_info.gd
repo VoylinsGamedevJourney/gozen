@@ -1,4 +1,4 @@
-extends PanelContainer
+extends PopupBase
 
 
 @export var title_label: Label
@@ -36,6 +36,10 @@ var file: FileData
 var resolution: Vector2i
 var framerate: float
 
+
+
+func _ready() -> void:
+	close_on_outside_click = false
 
 
 func load_data(file_id: int) -> void:
@@ -148,10 +152,5 @@ func _on_match_project_button_pressed() -> void:
 			_on_close_button_pressed()
 
 
-func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel"):
-		_on_close_button_pressed()
-
-
 func _on_close_button_pressed() -> void:
-	PopupManager.close(PopupManager.FILE_INFO)
+	close_popup()

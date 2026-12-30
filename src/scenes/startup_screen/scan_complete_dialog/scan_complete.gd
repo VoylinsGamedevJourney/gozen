@@ -1,4 +1,4 @@
-extends Control
+extends PopupBase
 
 
 @export var label_count: Label
@@ -15,17 +15,5 @@ func set_data(added_count: int) -> void:
 		label_count.visible = false
 
 
-func _input(event: InputEvent) -> void:
-	if event.is_action_pressed("ui_cancel", false, true):
-		_on_close_button_pressed()
-
-
-func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
-		var mouse_event: InputEventMouseButton = event as InputEventMouseButton
-		if mouse_event.pressed and mouse_event.button_index == MouseButton.MOUSE_BUTTON_LEFT:
-			_on_close_button_pressed()
-
-
 func _on_close_button_pressed() -> void:
-	PopupManager.close(PopupManager.SCAN_COMPLETE)
+	close_popup()
