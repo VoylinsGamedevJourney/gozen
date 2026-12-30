@@ -76,7 +76,6 @@ var _edge_scroll_speed: float = 0.0
 
 
 
-
 func _ready() -> void:
 	Project.project_ready.connect(_project_ready)
 	Project.framerate_changed.connect(draw_all)
@@ -399,7 +398,7 @@ func _on_gui_input_mouse_button(event: InputEventMouseButton) -> void:
 						Timeline.resize_target.linked_clips.append(grouped_clip)
 			Timeline.current_state = Timeline.State.SPEEDING if event.is_command_or_control_pressed() else Timeline.State.RESIZING
 			draw_clips.queue_redraw()
-		elif _last_mouse_button == MOUSE_BUTTON_LEFT and event.double_click and not pressed_clip:
+		elif _last_mouse_button == MOUSE_BUTTON_LEFT and event.double_click and not pressed_clip and Settings.get_module_setting("core_timeline_panel", "double_click_remove_empty_space"):
 			var mod: int = Settings.get_module_setting("core_timeline_panel", "delete_empty_modifier", KEY_NONE)
 			if mod == KEY_NONE or (mod == KEY_CTRL and event.ctrl_pressed) or (mod == KEY_SHIFT and event.shift_pressed):
 				remove_empty_space_at(get_track_from_mouse(event.position), get_frame_from_mouse(event.position))

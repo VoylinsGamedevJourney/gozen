@@ -1,20 +1,20 @@
-[gd_resource type="Resource" script_class="GoZenModule" format=3 uid="uid://cyn522acouqas"]
+[gd_resource type="Resource" script_class="GoZenModule" format=3 uid="uid://dk0itu4ptia35"]
 
-[ext_resource type="Script" uid="uid://bxqfbvdauxheh" path="res://scripts/classes/modules/gozen_module_effect.gd" id="1_powtx"]
-[ext_resource type="Script" uid="uid://dgyc50ducwiqn" path="res://scripts/classes/modules/gozen_module_panel.gd" id="2_ppwg1"]
-[ext_resource type="Script" uid="uid://c5dmnury61k0a" path="res://scripts/classes/modules/gozen_module_scene.gd" id="3_af1nq"]
-[ext_resource type="Script" uid="uid://bc60ffhh1gpmq" path="res://scripts/classes/modules/gozen_module_theme.gd" id="4_ra4nv"]
-[ext_resource type="Script" uid="uid://iwug055y5eyg" path="res://scripts/classes/modules/gozen_module_transition.gd" id="5_sie2t"]
-[ext_resource type="Script" uid="uid://bupjtpen4yap5" path="res://scripts/classes/modules/gozen_module.gd" id="6_tayen"]
-[ext_resource type="Script" uid="uid://dhlfblonhwake" path="res://scripts/classes/modules/gozen_module_setting.gd" id="7_62oee"]
-[ext_resource type="PackedScene" uid="uid://clx31ubx70lv0" path="res://modules/core_timeline_panel/timeline.tscn" id="8_scene"]
+[ext_resource type="Script" uid="uid://bxqfbvdauxheh" path="res://scripts/classes/modules/gozen_module_effect.gd" id="1_nb3lm"]
+[ext_resource type="Script" uid="uid://dgyc50ducwiqn" path="res://scripts/classes/modules/gozen_module_panel.gd" id="2_p5ddr"]
+[ext_resource type="PackedScene" uid="uid://clx31ubx70lv0" path="res://modules/core_timeline_panel/timeline.tscn" id="3_ajift"]
+[ext_resource type="Script" uid="uid://c5dmnury61k0a" path="res://scripts/classes/modules/gozen_module_scene.gd" id="4_1my4p"]
+[ext_resource type="Script" uid="uid://bc60ffhh1gpmq" path="res://scripts/classes/modules/gozen_module_theme.gd" id="5_btxo5"]
+[ext_resource type="Script" uid="uid://iwug055y5eyg" path="res://scripts/classes/modules/gozen_module_transition.gd" id="6_ucr7e"]
+[ext_resource type="Script" uid="uid://bupjtpen4yap5" path="res://scripts/classes/modules/gozen_module.gd" id="7_n3byj"]
+[ext_resource type="Script" uid="uid://dhlfblonhwake" path="res://scripts/classes/modules/gozen_module_setting.gd" id="8_e6qg4"]
 
 [sub_resource type="Resource" id="Resource_timeline_panel"]
-script = ExtResource("2_ppwg1")
-scene = ExtResource("8_scene")
+script = ExtResource("2_p5ddr")
+scene = ExtResource("3_ajift")
 
 [sub_resource type="Resource" id="Resource_uy8hc"]
-script = ExtResource("7_62oee")
+script = ExtResource("8_e6qg4")
 id = "tracks_amount"
 name = "Default track amount"
 default_value = 6
@@ -23,7 +23,7 @@ max_value = 32.0
 metadata/_custom_type_script = "uid://dhlfblonhwake"
 
 [sub_resource type="Resource" id="Resource_rs666"]
-script = ExtResource("7_62oee")
+script = ExtResource("8_e6qg4")
 id = "track_height"
 name = "Track height"
 default_value = 34.0
@@ -33,14 +33,14 @@ allow_greater = true
 metadata/_custom_type_script = "uid://dhlfblonhwake"
 
 [sub_resource type="Resource" id="Resource_powtx"]
-script = ExtResource("7_62oee")
+script = ExtResource("8_e6qg4")
 id = "pause_after_drag"
 name = "Pause after dragging"
 default_value = false
 metadata/_custom_type_script = "uid://dhlfblonhwake"
 
 [sub_resource type="Resource" id="Resource_ppwg1"]
-script = ExtResource("7_62oee")
+script = ExtResource("8_e6qg4")
 id = "show_time_mode_bar"
 name = "Show mode bar"
 description = "The mode bar is the bar on the left of the timeline with buttons for changing the current timeline mode."
@@ -48,7 +48,7 @@ default_value = true
 metadata/_custom_type_script = "uid://dhlfblonhwake"
 
 [sub_resource type="Resource" id="Resource_empty_click"]
-script = ExtResource("7_62oee")
+script = ExtResource("8_e6qg4")
 id = "empty_space_click_action"
 name = "Empty space click action"
 description = "What happens when you click on empty space in the timeline."
@@ -59,21 +59,8 @@ options = {
 }
 metadata/_custom_type_script = "uid://dhlfblonhwake"
 
-[sub_resource type="Resource" id="Resource_del_empty"]
-script = ExtResource("7_62oee")
-id = "delete_empty_modifier"
-name = "Delete empty space modifier"
-description = "Modifier key to double-click and delete empty space."
-default_value = 0
-options = {
-"Ctrl": 4194326,
-"None": 0,
-"Shift": 4194325
-}
-metadata/_custom_type_script = "uid://dhlfblonhwake"
-
 [sub_resource type="Resource" id="Resource_y3kag"]
-script = ExtResource("7_62oee")
+script = ExtResource("8_e6qg4")
 id = "video_drag_default_split"
 name = "Default video drag behavior"
 description = "When dragging in a video, should audio and visuals be combined, or split."
@@ -85,7 +72,7 @@ options = {
 metadata/_custom_type_script = "uid://dhlfblonhwake"
 
 [sub_resource type="Resource" id="Resource_5dya5"]
-script = ExtResource("7_62oee")
+script = ExtResource("8_e6qg4")
 id = "scroll_horizontal_by_default"
 name = "Scroll horizontally by default"
 description = "When enabled, the vertical mouse wheel scrolls the timeline horizontally and holding Shift scrolls vertically. Disable this if you prefer vertical scrolling by default."
@@ -93,7 +80,7 @@ default_value = true
 metadata/_custom_type_script = "uid://dhlfblonhwake"
 
 [sub_resource type="Resource" id="Resource_kkqjr"]
-script = ExtResource("7_62oee")
+script = ExtResource("8_e6qg4")
 id = "default_preserve_pitch"
 name = "Default preserve pitch"
 description = "When changing a clip's speed, choose whether audio pitch should be preserved by default."
@@ -101,7 +88,7 @@ default_value = false
 metadata/_custom_type_script = "uid://dhlfblonhwake"
 
 [sub_resource type="Resource" id="Resource_4cly3"]
-script = ExtResource("7_62oee")
+script = ExtResource("8_e6qg4")
 id = "clip_previews"
 name = "Clip previews"
 description = "Setting for previews of videos and images on clips inside of the timeline."
@@ -114,7 +101,7 @@ options = {
 metadata/_custom_type_script = "uid://dhlfblonhwake"
 
 [sub_resource type="Resource" id="Resource_l75h1"]
-script = ExtResource("7_62oee")
+script = ExtResource("8_e6qg4")
 id = "allow_preview_overlapping"
 name = "Allow preview overlapping"
 description = "Choose whether audio waveforms overlap clip previews, split below them, or switch automatically based on track height."
@@ -126,12 +113,33 @@ options = {
 }
 metadata/_custom_type_script = "uid://dhlfblonhwake"
 
+[sub_resource type="Resource" id="Resource_del_empty"]
+script = ExtResource("8_e6qg4")
+id = "delete_empty_modifier"
+name = "Delete empty space modifier"
+description = "Modifier key to double-click and delete empty space."
+default_value = 0
+options = {
+"Ctrl": 4194326,
+"None": 0,
+"Shift": 4194325
+}
+metadata/_custom_type_script = "uid://dhlfblonhwake"
+
+[sub_resource type="Resource" id="Resource_8g46x"]
+script = ExtResource("8_e6qg4")
+id = "double_click_remove_empty_space"
+name = "Double-click to remove empty space"
+description = "When enabled, double-clicking on empty timeline space removes the gap."
+default_value = false
+metadata/_custom_type_script = "uid://dhlfblonhwake"
+
 [resource]
-script = ExtResource("6_tayen")
+script = ExtResource("7_n3byj")
 name = "Core Timeline Panel"
 description = "The default timeline panel for GoZen."
 author = "Voylin"
 version = "1.0"
-settings = Array[ExtResource("7_62oee")]([SubResource("Resource_uy8hc"), SubResource("Resource_rs666"), SubResource("Resource_powtx"), SubResource("Resource_ppwg1"), SubResource("Resource_empty_click"), SubResource("Resource_del_empty"), SubResource("Resource_y3kag"), SubResource("Resource_5dya5"), SubResource("Resource_kkqjr"), SubResource("Resource_4cly3"), SubResource("Resource_l75h1")])
-custom_panels = Array[ExtResource("2_ppwg1")]([SubResource("Resource_timeline_panel")])
+settings = Array[ExtResource("8_e6qg4")]([SubResource("Resource_uy8hc"), SubResource("Resource_rs666"), SubResource("Resource_powtx"), SubResource("Resource_ppwg1"), SubResource("Resource_empty_click"), SubResource("Resource_y3kag"), SubResource("Resource_5dya5"), SubResource("Resource_kkqjr"), SubResource("Resource_4cly3"), SubResource("Resource_l75h1"), SubResource("Resource_del_empty"), SubResource("Resource_8g46x")])
+custom_panels = Array[ExtResource("2_p5ddr")]([SubResource("Resource_timeline_panel")])
 metadata/_custom_type_script = "uid://bupjtpen4yap5"
