@@ -54,6 +54,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
+        with:
+          submodules: recursive
 
       # Setting up environment.
       - name: Setup Windows dependencies
@@ -123,6 +125,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
+        with:
+          submodules: recursive
 
       - name: Setup Windows dependencies
         uses: msys2/setup-msys2@v2
@@ -194,6 +198,9 @@ jobs:
         shell: msys2 {0}
     steps:
       - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
@@ -272,6 +279,9 @@ jobs:
         shell: msys2 {0}
     steps:
       - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64
@@ -350,6 +360,9 @@ jobs:
         shell: msys2 {0}
     steps:
       - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
       - uses: msys2/setup-msys2@v2
         with:
           msystem: UCRT64

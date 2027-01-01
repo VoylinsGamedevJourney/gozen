@@ -2,3 +2,7 @@
 	path = core/gozen_ffmpeg
 	url = https://codeberg.org/gozen/gozen_core
 	ignore = dirty
+[submodule "src/translations"]
+	path = src/translations
+	url = https://codeberg.org/gozen/gozen_localization.git
+	branch = main

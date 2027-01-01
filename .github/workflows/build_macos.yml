@@ -56,6 +56,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
+        with:
+          submodules: recursive
 
       - name: Setup MacOS dependencies
         run: brew install scons pkg-config
@@ -120,6 +122,8 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v5
+        with:
+          submodules: recursive
 
       - name: Setup MacOS dependencies
         run: brew install scons pkg-config
@@ -176,6 +180,9 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
       - uses: ./.github/actions/setup-godot
         with:
           godot-version: ${{ inputs.godot_version }}
@@ -239,6 +246,9 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
       - uses: ./.github/actions/setup-godot
         with:
           godot-version: ${{ inputs.godot_version }}
@@ -302,6 +312,9 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
       - uses: ./.github/actions/setup-godot
         with:
           godot-version: ${{ inputs.godot_version }}
@@ -365,6 +378,9 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
       - uses: ./.github/actions/setup-godot
         with:
           godot-version: ${{ inputs.godot_version }}
@@ -428,6 +444,9 @@ jobs:
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v5
+        with:
+          submodules: recursive
+
       - uses: ./.github/actions/setup-godot
         with:
           godot-version: ${{ inputs.godot_version }}

@@ -91,7 +91,7 @@ Improving documentation (README, code comments, Godot docs, Wiki) is a valuable 
 Since GoZen is a visual editor, feedback on the user interface and experience is very helpful, especially given the "minimalist" goal. Open issues to provide feedback or suggestions.
 
 ## Translations
-If you would like to help translate GoZen, please refer to [the translation README](./src/translations/README.md) for instructions on how to contribute localizations.
+If you would like to help translate GoZen, please refer to [the translation README](https://codeberg.org/gozen/gozen_localization/src/branch/main/README.md) inside of the [translation repo](https://codeberg.org/gozen/gozen_localization) for instructions on how to contribute localizations.
 
 ## Financial contributions
 If you want to support GoZen financially, you can do so via Ko-fi. This helps support my overall work, including GoZen development, videos, and other projects.
