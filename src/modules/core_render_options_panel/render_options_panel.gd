@@ -247,15 +247,20 @@ func _delete_custom_profile(index: int) -> void:
 	_on_render_settings_changed()
 
 
+func _get_profile_tooltip(profile_name: String, is_custom: bool) -> String:
+	if is_custom:
+		return tr("Profile: %s\n\nShift click to delete.") % profile_name
+	return tr("Profile: %s") % profile_name
+
+
 func add_profile(profile: RenderProfile, save_path: String = "") -> void:
-	var tooltip: String = tr("Profile: %s") % profile.profile_name
+	var tooltip: String = _get_profile_tooltip(profile.profile_name, not save_path.is_empty())
 	if not save_path.is_empty() and option_button_render_profiles.item_count == custom_profile_id_start:
 		option_button_render_profiles.add_separator(tr("Custom render profiles"))
 	option_button_render_profiles.add_item(profile.profile_name)
 
 	var item_index: int = option_button_render_profiles.item_count - 1
 	if not save_path.is_empty(): # Custom profile.
-		tooltip += "\n\n" + tr("Shift click to delete.")
 		option_button_render_profiles.set_item_metadata(item_index, save_path)
 	else:
 		option_button_render_profiles.set_item_metadata(item_index, profile.resource_path)
@@ -579,7 +584,7 @@ func _save_custom_profile(profile_name: String, icon_path: String) -> void:
 
 	if existing_index != -1:
 		option_button_render_profiles.set_item_text(existing_index, new_profile.profile_name)
-		option_button_render_profiles.set_item_tooltip(existing_index, "Profile: %s\n\nShift click to delete." % new_profile.profile_name)
+		option_button_render_profiles.set_item_tooltip(existing_index, _get_profile_tooltip(new_profile.profile_name, true))
 		option_button_render_profiles.set_item_icon(existing_index, new_profile.icon)
 		option_button_render_profiles.select(existing_index)
 	else:
@@ -633,10 +638,9 @@ func _on_localization_updated() -> void:
 			option_button_render_profiles.set_item_text(item_index, tr("Custom render profiles"))
 			continue
 		var profile_name: String = option_button_render_profiles.get_item_text(item_index)
-		var tooltip: String = tr("Profile: %s") % profile_name
 		var item_path: String = str(option_button_render_profiles.get_item_metadata(item_index))
-		if item_index > custom_profile_id_start and not item_path.is_empty():
-			tooltip += "\n\n" + tr("Shift click to delete.")
+		var is_custom: bool = item_index > custom_profile_id_start and not item_path.is_empty()
+		var tooltip: String = _get_profile_tooltip(profile_name, is_custom)
 		option_button_render_profiles.set_item_tooltip(item_index, tooltip)
 
 

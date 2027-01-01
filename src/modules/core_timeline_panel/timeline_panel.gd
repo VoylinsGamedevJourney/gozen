@@ -506,7 +506,7 @@ func _on_gui_input_mouse_motion(event: InputEventMouseMotion) -> void:
 
 	var clip_on_mouse: ClipData = _get_clip_on_mouse(event.position)
 	if clip_on_mouse:
-		var nickname: String = Files.get_data(clip_on_mouse.file).nickname
+		var nickname: String = Files.get_data(clip_on_mouse.file).get_display_nickname()
 		if tooltip_text != nickname:
 			tooltip_text = nickname
 		if Timeline.hovered_clip != clip_on_mouse:

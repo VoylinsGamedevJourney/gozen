@@ -375,24 +375,23 @@ func _update_tooltip() -> void:
 		return # Out of bounds.
 
 	var frame_nr: int = maxi(0, floori(mouse_x / Timeline.zoom))
-	var time_str: String = Format.time_str_from_frame(frame_nr, Project.data.framerate, false)
-	var full_tooltip: String = "%s\n%s" % [time_str, tr("(Frame: %d)") % frame_nr]
-
+	var message: String
 	if _region_drag_mode == RenderRegion.IN or _region_hover == RenderRegion.IN:
-		var in_frame: int = Project.data.render_region.x
-		var in_time: String = Format.time_str_from_frame(in_frame, Project.data.framerate, false)
-		full_tooltip = "%s: %s %s\n%s" % [
-				tr("Render region start"), in_time, tr("(Frame: %d)") % in_frame, tr("Drag to adjust")]
+		frame_nr = Project.data.render_region.x
+		message = tr("Render region start: {time} (Frame: {frame})\nDrag to adjust")
 	elif _region_drag_mode == RenderRegion.OUT or _region_hover == RenderRegion.OUT:
-		var out_frame: int = Project.data.render_region.y
-		var out_time: String = Format.time_str_from_frame(out_frame, Project.data.framerate, false)
-		full_tooltip = "%s: %s %s\n%s" % [
-				tr("Render region end"), out_time, tr("(Frame: %d)") % out_frame, tr("Drag to adjust")]
+		frame_nr = Project.data.render_region.y
+		message = tr("Render region end: {time} (Frame: {frame})\nDrag to adjust")
 	elif _region_drag_mode == RenderRegion.BAR or _region_hover == RenderRegion.BAR:
-		var status: String = tr("Active") if Project.data.use_render_region else tr("In-active")
-		var action: String = tr("Click to deactivate, drag to move") if Project.data.use_render_region else tr("Click to activate, drag to move")
-		full_tooltip = "%s\n%s\n%s (%s) - %s" % [
-				time_str, tr("(Frame: %d)") % frame_nr, tr("Render region"), status, action]
+		if Project.data.use_render_region:
+			message = tr("{time}\n(Frame: {frame})\nRender region (Active) - Click to deactivate, drag to move")
+		else:
+			message = tr("{time}\n(Frame: {frame})\nRender region (Inactive) - Click to activate, drag to move")
+	else:
+		message = tr("{time}\n(Frame: {frame})")
+
+	var time_str: String = Format.time_str_from_frame(frame_nr, Project.data.framerate, false)
+	var full_tooltip: String = message.format({ "time": time_str, "frame": frame_nr })
 
 	if tooltip_text != full_tooltip:
 		tooltip_text = full_tooltip
@@ -468,7 +467,7 @@ func update_stamps() -> void:
 func _commit_region_drag() -> void:
 	var final_region: Vector2i = Project.data.render_region
 	if final_region != _region_drag_start:
-		UndoManager.create_action("Set render region")
+		UndoManager.create_action(tr("Set render region"))
 		UndoManager.add_do(Project._set_render_region.bind(final_region))
 		UndoManager.add_undo(Project._set_render_region.bind(_region_drag_start))
 		UndoManager.commit_action()

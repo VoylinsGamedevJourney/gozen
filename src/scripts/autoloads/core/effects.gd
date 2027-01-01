@@ -80,7 +80,7 @@ func set_transition(clip: ClipData, is_left: bool, transition_id: String) -> voi
 	var old_transition: Effect = clip.effects.transition_left if is_left else clip.effects.transition_right
 	new_transition.set_default_keyframe()
 
-	UndoManager.create_action("Set transition")
+	UndoManager.create_action(tr("Set transition"))
 	UndoManager.add_do(_set_transition.bind(clip, is_left, new_transition))
 	UndoManager.add_undo(_set_transition.bind(clip, is_left, old_transition))
 	UndoManager.commit_action()
@@ -100,7 +100,7 @@ func set_transition_smoothing(clip: ClipData, is_left: bool, smooth: bool) -> vo
 		var old_value: int = (transition.keyframe_transitions.get("fade", {}) as Dictionary).get(0, 0)
 		var new_value: int = 1 if smooth else 0
 
-		UndoManager.create_action("Toggle transition smoothing")
+		UndoManager.create_action(tr("Toggle transition smoothing"))
 		UndoManager.add_do(_set_transition_smoothing.bind(transition, new_value))
 		UndoManager.add_undo(_set_transition_smoothing.bind(transition, old_value))
 		UndoManager.commit_action()
@@ -119,7 +119,7 @@ func update_transition_param(clip: ClipData, is_left: bool, param_id: String, va
 	var old_value: Variant = transition.keyframes[param_id][0]
 	var new_value: Variant = value as int if typeof(old_value) == TYPE_INT else value
 
-	UndoManager.create_action("Update transition param")
+	UndoManager.create_action(tr("Update transition param"))
 	UndoManager.add_do(_set_transition_param.bind(transition, param_id, new_value))
 	UndoManager.add_undo(_set_transition_param.bind(transition, param_id, old_value))
 	UndoManager.commit_action()
@@ -134,7 +134,7 @@ func _set_transition_param(transition: Effect, param_id: String, value: Variant)
 func set_fade(clip: ClipData, is_visual: bool, fade: Vector2i) -> void:
 	var old_fade: Vector2i = clip.effects.fade_visual if is_visual else clip.effects.fade_audio
 
-	UndoManager.create_action("Set Fade")
+	UndoManager.create_action(tr("Set Fade"))
 	UndoManager.add_do(_set_fade.bind(clip, is_visual, fade))
 	UndoManager.add_undo(_set_fade.bind(clip, is_visual, old_fade))
 	UndoManager.commit_action()
@@ -287,7 +287,7 @@ func _apply_param_exceptions(effect: Effect) -> void:
 #---- Adding effects ----
 
 func add_effect(clips: Array[ClipData], effect: Effect, is_visual: bool) -> void:
-	UndoManager.create_action("Add effect: %s" % effect.nickname)
+	UndoManager.create_action(tr("Add effect: %s") % tr(effect.nickname))
 	for clip: ClipData in clips:
 		if is_visual and not (clip.type & Type.GROUP_VISUAL): continue
 		if not is_visual and not (clip.type & Type.GROUP_AUDIO): continue
@@ -466,7 +466,7 @@ func reset_effect(clip: ClipData, index: int, is_visual: bool) -> void:
 	var old_transitions: Dictionary = Effect.duplicate_keyframes(effect.keyframe_transitions)
 	var old_handles: Dictionary = Effect.duplicate_keyframe_handles(effect.keyframe_handles)
 
-	UndoManager.create_action("Reset effect: %s" % effect.nickname)
+	UndoManager.create_action(tr("Reset effect: %s") % tr(effect.nickname))
 	UndoManager.add_do(_reset_effect.bind(clip, index, is_visual))
 	UndoManager.add_undo(_restore_effect_keyframes.bind(clip, index, is_visual, old_keyframes, old_transitions, old_handles))
 	UndoManager.commit_action()
@@ -507,7 +507,7 @@ func remove_effect(clip: ClipData, index: int, is_visual: bool) -> void:
 	var effect: Effect = _get_effect(clip, index, is_visual)
 	if not effect: return
 
-	UndoManager.create_action("Remove effect: %s" % effect.nickname)
+	UndoManager.create_action(tr("Remove effect: %s") % tr(effect.nickname))
 	UndoManager.add_do(_remove_effect.bind(clip, index, is_visual))
 	UndoManager.add_undo(_add_effect.bind(clip, index, effect, is_visual))
 	UndoManager.commit_action()
@@ -532,7 +532,7 @@ func move_effect(clip: ClipData, effect_index: int, new_index: int, is_visual: b
 	var effect: Effect = _get_effect(clip, effect_index, is_visual)
 	if not effect: return
 
-	UndoManager.create_action("Move effect: %s" % effect.nickname)
+	UndoManager.create_action(tr("Move effect: %s") % tr(effect.nickname))
 	UndoManager.add_do(_move_effect.bind(clip, effect_index, new_index, is_visual))
 	UndoManager.add_undo(_move_effect.bind(clip, new_index, effect_index, is_visual))
 	UndoManager.commit_action()
@@ -621,7 +621,7 @@ func remove_keyframe(clip: ClipData, index: int, is_visual: bool, param_id: Stri
 		var old_value: Variant = effect_keyframes[frame_nr]
 		var old_transition: int = (effect.keyframe_transitions.get(param_id, {}) as Dictionary).get(frame_nr, 0)
 
-		UndoManager.create_action("Remove keyframe: %s" % effect.nickname)
+		UndoManager.create_action(tr("Remove keyframe: %s") % tr(effect.nickname))
 		UndoManager.add_do(_remove_keyframe.bind(
 				clip, index, is_visual, param_id, frame_nr))
 		UndoManager.add_undo(_set_keyframe.bind(
@@ -682,7 +682,7 @@ func add_effect_keyframe_at_frame(clip: ClipData, effect_index: int, is_visual: 
 	if not has_keyframeable or not has_missing_keyframe:
 		return
 
-	UndoManager.create_action("Add Effect Keyframe(s)")
+	UndoManager.create_action(tr("Add Effect Keyframe(s)"))
 	for param: EffectParam in effect.params:
 		if param.keyframeable and (target_param_id.is_empty() or param.id == target_param_id):
 			var param_id: String = param.id
@@ -712,7 +712,7 @@ func move_effect_keyframe_at_frame(clip: ClipData, effect_index: int, is_visual:
 	if not effect:
 		return
 
-	UndoManager.create_action("Move/Copy Effect Keyframe(s)")
+	UndoManager.create_action(tr("Move/Copy Effect Keyframe(s)"))
 	for param: EffectParam in effect.params:
 		var param_id: String = param.id
 		if not target_param_id.is_empty() and param_id != target_param_id:
@@ -766,7 +766,7 @@ func remove_effect_keyframe_at_frame(clip: ClipData, effect_index: int, is_visua
 	if not effect:
 		return
 
-	UndoManager.create_action("Remove Effect Keyframe(s)")
+	UndoManager.create_action(tr("Remove Effect Keyframe(s)"))
 	for param: EffectParam in effect.params:
 		var param_id: String = param.id
 		if not target_param_id.is_empty() and param_id != target_param_id:
@@ -790,7 +790,7 @@ func switch_enabled(clip: ClipData, index: int, is_visual: bool) -> void:
 	var effect: Effect = _get_effect(clip, index, is_visual)
 	if not effect: return
 
-	UndoManager.create_action("Toggle effect: %s" % effect.nickname)
+	UndoManager.create_action(tr("Toggle effect: %s") % tr(effect.nickname))
 	UndoManager.add_do(_switch_enabled.bind(clip, index, is_visual, !effect.is_enabled))
 	UndoManager.add_undo(_switch_enabled.bind(clip, index, is_visual, effect.is_enabled))
 	UndoManager.commit_action()

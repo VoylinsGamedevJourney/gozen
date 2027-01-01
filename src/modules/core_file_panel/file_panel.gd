@@ -530,7 +530,7 @@ func _add_file_to_tree(file: FileData) -> void:
 	if file_items.has(file.id): return
 
 	# Create item for the file panel tree.
-	var file_nickname: String = file.nickname
+	var file_nickname: String = file.get_display_nickname()
 	if not folder_items.keys().has(file.folder):
 		_add_folder_to_tree(file.folder)
 
@@ -653,7 +653,7 @@ func _on_nickname_changed(file: FileData) -> void:
 	if not file_items.has(file.id):
 		return
 
-	var file_nickname: String = file.nickname
+	var file_nickname: String = file.get_display_nickname()
 	if Settings.get_use_proxies():
 		if not file.proxy_path.is_empty() and FileAccess.file_exists(file.proxy_path):
 			file_nickname += " [P]"
@@ -804,7 +804,7 @@ func _filter_tree_item(tree_item: TreeItem, normalized_query: String, force_show
 		var is_match: bool = (
 				normalized_query.is_empty()
 				or force_show
-				or (file_data != null and file_data.nickname.to_lower().contains(normalized_query)))
+				or (file_data != null and file_data.get_display_nickname().to_lower().contains(normalized_query)))
 		tree_item.visible = is_match
 		return is_match
 
@@ -997,7 +997,7 @@ func _update_file_tooltip(file: FileData) -> void:
 	if not file or not file_items.has(file.id):
 		return
 
-	var lines: PackedStringArray = [file.nickname]
+	var lines: PackedStringArray = [file.get_display_nickname()]
 	var type_name: String = tr("Unknown")
 	match file.type:
 		Type.VIDEO: type_name = tr("Video")
@@ -1010,13 +1010,14 @@ func _update_file_tooltip(file: FileData) -> void:
 	var is_temp: bool = file.path.begins_with("temp://")
 	var is_missing: bool = not is_temp and not FileAccess.file_exists(file.path)
 	if is_missing:
-		lines.append("%s: %s (%s)" % [tr("Type"), type_name, tr("Missing")])
+		lines.append(tr("Type: %s (Missing)") % type_name)
 	else:
 		lines.append("%s: %s" % [tr("Type"), type_name])
 
 	if file.duration > 0:
 		var duration_str: String = Format.time_str_from_frame(file.duration, Project.data.framerate, false)
-		lines.append("%s: %s (%d %s)" % [tr("Duration"), duration_str, file.duration, tr("frames")])
+		lines.append(tr("Duration: {time} ({frames} frames)").format({
+				"time": duration_str, "frames": file.duration }))
 
 	var raw_data: Variant = Files.data.get(file.id)
 	if file.type == Type.VIDEO and raw_data is Video:
@@ -1033,8 +1034,8 @@ func _update_file_tooltip(file: FileData) -> void:
 			var framerate: float = info["framerate"] as float
 			var codec: String = info["codec"] as String
 			if resolution != Vector2i.ZERO:
-				lines.append("%s: %dx%d (%s)" % [
-						tr("Resolution"), resolution.x, resolution.y, tr("%.2f framerate") % framerate])
+				lines.append(tr("Resolution: {width}x{height} ({fps} framerate)").format({
+						"width": resolution.x, "height": resolution.y, "fps": "%.2f" % framerate }))
 
 			var details: PackedStringArray = []
 			if not codec.is_empty():
@@ -1061,7 +1062,7 @@ func _update_file_tooltip(file: FileData) -> void:
 					Color.from_string(file.path.get_slice("#", 1), Color.WHITE).to_html().to_upper()])
 
 	if file.type == Type.VIDEO and not file.proxy_path.is_empty() and FileAccess.file_exists(file.proxy_path):
-		lines.append("%s: %s" % [tr("Proxy"), tr("Active") if Settings.get_use_proxies() else tr("Generated")])
+		lines.append(tr("Proxy: Active") if Settings.get_use_proxies() else tr("Proxy: Generated"))
 
 	if file.ato_active and file.ato_file != -1 and Files.has(file.ato_file):
 		lines.append("%s: %s" % [tr("Replaced audio"), Files.get_data(file.ato_file).nickname])
@@ -1220,7 +1221,7 @@ func _add_library_item_to_tree(entry: Dictionary) -> void:
 
 	var preview_file: FileData = Files.create_preview_file_for_library_item(entry, false)
 	var item: TreeItem = library_tree.create_item(library_folder_items[folder_path])
-	item.set_text(0, preview_file.nickname)
+	item.set_text(0, preview_file.get_display_nickname())
 	item.set_metadata(0, item_id)
 	item.set_icon(0, Thumbnailer.get_thumb(preview_file))
 	item.set_icon_max_width(0, 70)
@@ -1269,7 +1270,7 @@ func _sort_library_folder(folder_path: String) -> void:
 
 
 func _update_library_item_tooltip(tree_item: TreeItem, entry: Dictionary) -> void:
-	var nickname: String = str(entry.get("nickname", ""))
+	var nickname: String = tree_item.get_text(0)
 	var file_type: int = entry.get("type", Type.EMPTY) as int
 	var file_path: String = str(entry.get("path", ""))
 	var duration: int = entry.get("duration", 0) as int
@@ -1286,7 +1287,7 @@ func _update_library_item_tooltip(tree_item: TreeItem, entry: Dictionary) -> voi
 	var is_temp: bool = file_path.begins_with("temp://")
 	var is_missing: bool = not is_temp and not FileAccess.file_exists(file_path)
 	if is_missing:
-		lines.append("%s: %s (%s)" % [tr("Type"), type_name, tr("Missing")])
+		lines.append(tr("Type: %s (Missing)") % type_name)
 	else:
 		lines.append("%s: %s" % [tr("Type"), type_name])
 
@@ -1295,7 +1296,8 @@ func _update_library_item_tooltip(tree_item: TreeItem, entry: Dictionary) -> voi
 
 	if duration > 0 and Project.is_loaded:
 		var duration_str: String = Format.time_str_from_frame(duration, Project.data.framerate, false)
-		lines.append("%s: %s (%d %s)" % [tr("Duration"), duration_str, duration, tr("frames")])
+		lines.append(tr("Duration: {time} ({frames} frames)").format({
+				"time": duration_str, "frames": duration }))
 
 	if file_type == Type.COLOR:
 		lines.append("%s: #%s" % [tr("Color"), Color.from_string(file_path.get_slice("#", 1), Color.WHITE).to_html().to_upper()])
@@ -1402,10 +1404,11 @@ func _on_popup_action_library_rename() -> void:
 	var selected_item: TreeItem = library_tree.get_selected()
 	var item_id: String = str(selected_item.get_metadata(0))
 	if Files.library_items.has(item_id):
-		var current_name: String = str(Files.library_items[item_id].get("nickname", ""))
+		var current_name: String = selected_item.get_text(0)
 		var popup: Control = PopupManager.get_popup(PopupManager.FILE_RENAME)
 		popup.call("set_data", null, current_name, func(new_name: String) -> void:
-				Files.rename_library_item(item_id, new_name))
+				if new_name != current_name:
+					Files.rename_library_item(item_id, new_name))
 
 
 func _on_popup_action_library_remove() -> void:

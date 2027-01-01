@@ -22,6 +22,16 @@ extends Resource
 
 
 
+func get_display_nickname() -> String:
+	if type == Type.TEXT and nickname == "Text: Empty text":
+		return tr("Text: Empty text")
+	if type == Type.COLOR:
+		var color_hex: String = path.get_slice("#", 1)
+		if nickname == "Color #" + color_hex:
+			return tr("Color") + " #" + color_hex
+	return nickname
+
+
 #--- Data handlers ---
 
 func serialize() -> Dictionary:

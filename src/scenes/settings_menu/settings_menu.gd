@@ -998,6 +998,7 @@ func create_shortcut_buttons(action: String) -> HBoxContainer:
 	hbox.size_flags_horizontal = SIZE_EXPAND_FILL
 	for i: int in 2:
 		var button: Button = Button.new()
+		button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_DISABLED
 		button.size_flags_horizontal = SIZE_EXPAND_FILL
 		button.custom_minimum_size.y = 26.0
 		button.clip_text = true

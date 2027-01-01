@@ -542,6 +542,7 @@ func _add_workspace_tab(workspace_name: String) -> void:
 	workspaces.add_child(tab)
 
 	var button: Button = Button.new()
+	button.auto_translate_mode = Node.AUTO_TRANSLATE_MODE_ALWAYS if workspace_name in ["Edit", "Render"] else Node.AUTO_TRANSLATE_MODE_DISABLED
 	button.text = workspace_name
 	button.theme_type_variation = "workspace_button"
 	button.toggle_mode = true

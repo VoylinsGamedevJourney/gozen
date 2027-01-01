@@ -239,7 +239,7 @@ func _build_recent_projects_ui() -> void:
 		date_label.add_theme_font_size_override("font_size", 12)
 		vbox.add_child(date_label)
 
-		var tooltip: String = "%s\n%s\n%s" % [data.title, data.path, tr("Modified: %s") % mod_date_str]
+		var tooltip: String = tr("%s\n%s\nModified: %s") % [data.title, data.path, mod_date_str]
 		project_button.tooltip_text = tooltip
 		recent_projects_flow.add_child(project_button)
 	# Set the focus on the first project so it can be opened with enter.
@@ -294,13 +294,12 @@ func _on_delete_recent_project(button: Button, path: String) -> void:
 
 
 func _set_version_label() -> void:
-	var version_string: String = tr("Version") + ": "
-	version_string += ProjectSettings.get_setting("application/config/version")
+	var version_string: String = ProjectSettings.get_setting("application/config/version")
 
 	if OS.is_debug_build():
 		version_string += "-debug"
 
-	version_label.text = version_string
+	version_label.text = tr("Version: %s") % version_string
 
 
 func _set_new_project_defaults() -> void:

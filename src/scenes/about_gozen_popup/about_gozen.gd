@@ -28,7 +28,8 @@ func _ready() -> void:
 	label_source_code.text = BASE.replace("URL", URL.REPO)
 	label_discord.text = BASE.replace("URL", URL.DISCORD)
 	label_youtube.text = BASE.replace("URL", URL.YOUTUBE)
-	label_license.text = "[center]" + tr("License") + ": [url=%s]GPLv3" % ProjectSettings.get_setting("urls/license")
+	var license_link: String = "[url=%s]GPLv3[/url]" % ProjectSettings.get_setting("urls/license")
+	label_license.text = "[center]" + (tr("License: %s") % license_link)
 
 
 func _on_links_label_meta_clicked(url: Variant) -> void:

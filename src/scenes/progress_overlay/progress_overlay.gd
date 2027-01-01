@@ -102,7 +102,7 @@ func update_file(path: String, status: int) -> void:
 
 	if status == -1: # Problem.
 		(file_labels[path] as Label).add_theme_color_override("font_color", get_theme_color("error_color", "ProgressOverlay"))
-		file_labels[path].tooltip_text = path + "\n" + tr("This file could not be loaded.")
+		file_labels[path].tooltip_text = tr("%s\nThis file could not be loaded.") % path
 	elif status == 1: # Loaded.
 		(file_labels[path] as Label).add_theme_color_override("font_color", get_theme_color("loaded_color", "ProgressOverlay"))
 

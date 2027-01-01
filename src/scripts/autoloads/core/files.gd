@@ -104,7 +104,7 @@ func add(paths: Array[String]) -> void:
 	for file: FileData in files.values():
 		existing_file_paths.append(file.path)
 
-	UndoManager.create_action("Add file(s)")
+	UndoManager.create_action(tr("Add file(s)"))
 	for path: String in paths:
 		if path in existing_file_paths and not path.begins_with("temp://"):
 			continue # Duplication check.
@@ -158,7 +158,7 @@ func _create_file(path: String) -> FileData:
 		elif path.begins_with("temp://image"):
 			file.type = Type.IMAGE
 			file.duration = Settings.get_image_duration()
-			file.nickname = "Image %04d-%02d-%02d %02d:%02d:%02d" % [
+			file.nickname = tr("Image %04d-%02d-%02d %02d:%02d:%02d") % [
 					time_dict.year, time_dict.month, time_dict.day,
 					time_dict.hour, time_dict.minute, time_dict.second]
 		elif path.begins_with("temp://color"):
@@ -179,7 +179,7 @@ func _create_file(path: String) -> FileData:
 
 
 func delete(ids: Array[int]) -> void:
-	UndoManager.create_action("Delete file")
+	UndoManager.create_action(tr("Delete file"))
 	for clip: ClipData in Clips.clips.values():
 		if clip.file in ids:
 			UndoManager.add_do(Clips._delete.bind(clip))
@@ -221,7 +221,7 @@ func _restore(snapshot: FileData) -> void:
 
 
 func move(files_to_move: Array[FileData], target: String) -> void:
-	UndoManager.create_action("Move file(s)")
+	UndoManager.create_action(tr("Move file(s)"))
 	for file: FileData in files_to_move:
 		UndoManager.add_do(_move.bind(file, target))
 		UndoManager.add_undo(_move.bind(file, file.folder))
@@ -235,7 +235,7 @@ func _move(file: FileData, target: String) -> void:
 
 
 func change_nickname(file: FileData, new_name: String) -> void:
-	UndoManager.create_action("Change file nickname")
+	UndoManager.create_action(tr("Change file nickname"))
 	UndoManager.add_do(_change_nickname.bind(file, new_name))
 	UndoManager.add_undo(_change_nickname.bind(file, file.nickname))
 	UndoManager.commit_action()
@@ -255,7 +255,7 @@ func paste_image(image: Image) -> FileData:
 	var path: String = save_pasted_image(image)
 
 	# Add file to project.
-	UndoManager.create_action("Paste Image")
+	UndoManager.create_action(tr("Paste Image"))
 	var file: FileData = FileData.new()
 	file.id = get_new_id()
 	file.path = path
@@ -347,7 +347,7 @@ func duplicate_text(file: FileData) -> FileData:
 	new_file.id = get_new_id()
 	new_file.nickname = tr("%s (copy)") % file.nickname
 
-	UndoManager.create_action("Duplicate Text File")
+	UndoManager.create_action(tr("Duplicate Text File"))
 	UndoManager.add_do(_restore.bind(new_file))
 	UndoManager.add_undo(_delete.bind(new_file))
 	UndoManager.commit_action()
@@ -428,7 +428,7 @@ func dropped(dropped_file_paths: Array[String]) -> void:
 
 		files_processed += 1
 		if files_processed % 5 == 0:
-			progress.update_hint(tr("Processing file: ") + path.get_file())
+			progress.update_hint(tr("Processing file: %s") % path.get_file())
 			await get_tree().process_frame
 
 	progress.update(10, tr("Files loading ..."))
@@ -464,7 +464,7 @@ func dropped(dropped_file_paths: Array[String]) -> void:
 
 
 func set_nickname(file: FileData, new_nickname: String) -> void:
-	UndoManager.create_action("Renaming file")
+	UndoManager.create_action(tr("Renaming file"))
 	UndoManager.add_do(_set_nickname.bind(file, new_nickname))
 	UndoManager.add_undo(_set_nickname.bind(file, file.nickname))
 	UndoManager.commit_action()
@@ -506,7 +506,7 @@ func open_import_folder_dialog() -> void:
 func load_data(file: FileData, is_already_in_project: bool = true) -> void:
 	if not file.path.begins_with("temp://") and not FileAccess.file_exists(file.path):
 		if not _missing_file_ids.has(file.id):
-			Notifications.warning(tr("File missing or moved: ") + file.path.get_file())
+			Notifications.warning(tr("File missing or moved: %s") % file.path.get_file())
 		var missing_replacement: Variant = null
 		if (file.type & Type.GROUP_VISUAL) != 0:
 			missing_replacement = _get_missing_texture()
@@ -539,7 +539,7 @@ func load_data(file: FileData, is_already_in_project: bool = true) -> void:
 				file.duration = scene_data.default_duration
 			else:
 				if not _missing_file_ids.has(file.id):
-					Notifications.warning(tr("Module scene not found: ") + file.nickname)
+					Notifications.warning(tr("Module scene not found: %s") % file.nickname)
 				_missing_file_ids[file.id] = true
 				data[file.id] = _get_missing_texture()
 		else:
@@ -898,7 +898,7 @@ func _set_color(file: FileData, new_color: Color) -> void:
 func relink_file(file: FileData, new_path: String) -> void:
 	var previous_path: String = file.path
 	var previous_nickname: String = file.nickname
-	UndoManager.create_action("Relink file")
+	UndoManager.create_action(tr("Relink file"))
 	UndoManager.add_do(_relink_file.bind(file, new_path, new_path.get_file()))
 	UndoManager.add_undo(_relink_file.bind(file, previous_path, previous_nickname))
 	UndoManager.commit_action()
@@ -1016,7 +1016,7 @@ func _find_subfolder_files_async(dropped_paths: Array[String], progress: Progres
 						"virtual": virtual_path + subdir_name + "/" })
 			folders_processed += 1
 			if folders_processed % 10 == 0:
-				progress.update_hint(tr("Scanning folder: ") + virtual_path)
+				progress.update_hint(tr("Scanning folder: %s") % virtual_path)
 				await get_tree().process_frame
 		folders = new_folders
 	return result
@@ -1497,7 +1497,7 @@ func import_library_item_to_project(entry: Dictionary) -> void:
 	if entry_path.is_empty():
 		return
 	if not entry_path.begins_with("temp://") and not FileAccess.file_exists(entry_path):
-		Notifications.warning(tr("File missing or moved: ") + entry_path.get_file())
+		Notifications.warning(tr("File missing or moved: %s") % entry_path.get_file())
 		return
 
 	if not entry_path.begins_with("temp://") or entry_path.begins_with("temp://scene#"):

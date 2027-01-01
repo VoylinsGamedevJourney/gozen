@@ -279,9 +279,9 @@ func apply_replace_audio(file_data: FileData, audio_file: FileData, offset: floa
 
 func toggle_ato(file_data: FileData) -> void:
 	if file_data.ato_active:
-		UndoManager.create_action("Disable file 'replace audio'")
+		UndoManager.create_action(tr("Disable file 'replace audio'"))
 	else:
-		UndoManager.create_action("Enable file 'replace audio'")
+		UndoManager.create_action(tr("Enable file 'replace audio'"))
 	UndoManager.add_do(_toggle_ato.bind(file_data, not file_data.ato_active))
 	UndoManager.add_undo(_toggle_ato.bind(file_data, file_data.ato_active))
 	UndoManager.commit_action()
@@ -466,7 +466,7 @@ func _commit_ato(file_data: FileData, active: bool, audio_file_id: int, offset: 
 	var old_file: int = file_data.ato_file
 	var old_offset: float = file_data.ato_offset
 
-	UndoManager.create_action("Replace file audio")
+	UndoManager.create_action(tr("Replace file audio"))
 	UndoManager.add_do(_apply_replace_audio.bind(file_data, active, audio_file_id, offset))
 	UndoManager.add_undo(_apply_replace_audio.bind(file_data, old_active, old_file, old_offset))
 

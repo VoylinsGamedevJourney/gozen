@@ -24,7 +24,7 @@ func prepare_data() -> void:
 
 func add_track_to_end() -> void: add_track(tracks.size())
 func add_track(track: int) -> void:
-	UndoManager.create_action("Add track: %s" % track)
+	UndoManager.create_action(tr("Add track: %s") % track)
 	UndoManager.add_do(_add_track.bind(track))
 	UndoManager.add_undo(_remove_track.bind(track))
 	UndoManager.commit_action()
@@ -48,7 +48,7 @@ func _add_track(track: int, track_data: TrackData = null) -> void:
 
 func remove_track(track: int) -> void:
 	var removed_track: TrackData = tracks[track]
-	UndoManager.create_action("Remove track: %s" % track)
+	UndoManager.create_action(tr("Remove track: %s") % track)
 	for clip: ClipData in track_clips[track].clips:
 		UndoManager.add_do(Clips._delete.bind(clip))
 	UndoManager.add_do(_remove_track.bind(track))

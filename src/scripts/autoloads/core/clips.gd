@@ -25,7 +25,7 @@ func get_new_id(ids: Array = clips.keys()) -> int: return Utils.get_unique_id(id
 func add(requests: Array[RequestClipAdd], files_to_insert: Array[FileData] = []) -> void:
 	if requests.is_empty(): return
 
-	UndoManager.create_action("Add new clip(s)")
+	UndoManager.create_action(tr("Add new clip(s)"))
 
 	for file: FileData in files_to_insert:
 		UndoManager.add_do(Files._restore.bind(file))
@@ -106,7 +106,7 @@ func delete(clips_to_delete: Array[ClipData]) -> void:
 		if clip and not Tracks.tracks[clip.track].is_locked:
 			unlocked_clips.append(clip)
 	if not unlocked_clips.is_empty():
-		UndoManager.create_action("Delete clip_data(s)")
+		UndoManager.create_action(tr("Delete clip_data(s)"))
 		for clip: ClipData in unlocked_clips:
 			UndoManager.add_do(_delete.bind(clip))
 			UndoManager.add_undo(_restore_clip.bind(clip))
@@ -154,7 +154,7 @@ func ripple_delete(clips_to_delete: Array[ClipData]) -> void:
 				merged_gaps[-1].y = maxi(merged_gaps[-1].y, clip.end)
 		gaps_by_track[track] = merged_gaps
 
-	UndoManager.create_action("Ripple delete clip_data(s)")
+	UndoManager.create_action(tr("Ripple delete clip_data(s)"))
 	for clip: ClipData in unlocked_clips: # First delete the clips.
 		UndoManager.add_do(_delete.bind(clip))
 		UndoManager.add_undo(_restore_clip.bind(clip))
@@ -218,7 +218,7 @@ func ripple_delete_all_tracks(clips_to_delete: Array[ClipData]) -> void:
 				clips_to_move.append(clip)
 		shift_amount = mini(shift_amount, right_bound - left_bound)
 
-	UndoManager.create_action("Ripple delete clip_data(s) (all tracks)")
+	UndoManager.create_action(tr("Ripple delete clip_data(s) (all tracks)"))
 	for clip: ClipData in valid_clips:
 		UndoManager.add_do(_delete.bind(clip))
 		UndoManager.add_undo(_restore_clip.bind(clip))
@@ -248,7 +248,7 @@ func ripple_delete_all_tracks(clips_to_delete: Array[ClipData]) -> void:
 func move(requests: Array[RequestClipMove]) -> void:
 	if requests.is_empty(): return
 
-	UndoManager.create_action("Move clip_data(s)")
+	UndoManager.create_action(tr("Move clip_data(s)"))
 	for request: RequestClipMove in requests:
 		var clip: ClipData = request.clip
 		var new_track: int = clip.track + request.offset_track
@@ -275,7 +275,7 @@ func split(requests: Array[RequestClipSplit]) -> Array[ClipData]:
 	var new_clips: Array[ClipData] = []
 	var existing_group_ids: Array[int] = _get_all_group_ids()
 	var group_id_map: Dictionary = {}
-	UndoManager.create_action("Split clip_data(s)")
+	UndoManager.create_action(tr("Split clip_data(s)"))
 
 	for request: RequestClipSplit in requests:
 		var clip: ClipData = request.clip
@@ -349,7 +349,7 @@ func resize(requests: Array[RequestClipResize]) -> void:
 	if requests.is_empty():
 		return
 
-	UndoManager.create_action("Resize clip_data(s)")
+	UndoManager.create_action(tr("Resize clip_data(s)"))
 	for request: RequestClipResize in requests:
 		var clip: ClipData = request.clip
 		var old_v_fade: Vector2i = clip.effects.fade_visual
@@ -365,7 +365,7 @@ func ripple_resize(requests: Array[RequestClipResize]) -> void:
 	if requests.is_empty():
 		return
 
-	UndoManager.create_action("Ripple trim clip_data(s)")
+	UndoManager.create_action(tr("Ripple trim clip_data(s)"))
 	var leftmost_frame: int = Utils.INT_32_MAX
 	var has_start_trim: bool = false
 	for request: RequestClipResize in requests:
@@ -708,7 +708,7 @@ func slip(clips_to_slip: Array[ClipData], amount: int) -> void:
 	if requests.is_empty():
 		return
 
-	UndoManager.create_action("Slip clip(s)")
+	UndoManager.create_action(tr("Slip clip(s)"))
 	for req: Dictionary in requests:
 		UndoManager.add_do(_slip.bind(req.clip, req.new_begin))
 		UndoManager.add_undo(_slip.bind(req.clip, req.old_begin))
@@ -948,7 +948,7 @@ func apply_replace_audio(clip: ClipData, audio_file: int, offset: float) -> void
 	var effects: ClipEffects = clip.effects
 	var active: bool = audio_file != -1
 
-	UndoManager.create_action("Set clip replace audio")
+	UndoManager.create_action(tr("Set clip replace audio"))
 	UndoManager.add_do(_apply_replace_audio.bind(
 			clip, active, audio_file, offset))
 	UndoManager.add_undo(_apply_replace_audio.bind(
@@ -1090,7 +1090,7 @@ func auto_cut_silence(target_clip: ClipData, local_ranges: Array[Vector2i], appl
 
 
 func change_speed(requests: Array[RequestClipResize]) -> void:
-	UndoManager.create_action("Change speed clip(s)")
+	UndoManager.create_action(tr("Change speed clip(s)"))
 
 	var default_preserve_pitch: bool = Settings.get_module_setting(
 			"core_timeline_panel", "default_preserve_pitch", false) as bool
@@ -1154,9 +1154,9 @@ func switch_ato_active(clip: ClipData) -> void:
 
 func set_ato_active(clip: ClipData, value: bool) -> void:
 	if value:
-		UndoManager.create_action("Enable clip 'replace audio'")
+		UndoManager.create_action(tr("Enable clip 'replace audio'"))
 	else:
-		UndoManager.create_action("Disable clip 'replace audio'")
+		UndoManager.create_action(tr("Disable clip 'replace audio'"))
 	UndoManager.add_do(_set_ato_active.bind(clip.effects, value))
 	UndoManager.add_undo(_set_ato_active.bind(clip.effects, !value))
 	UndoManager.commit_action()
@@ -1169,7 +1169,7 @@ func _set_ato_active(effects: ClipEffects, value: bool) -> void:
 
 
 func toggle_clip_visible(clip: ClipData, is_visible: bool) -> void:
-	UndoManager.create_action("Show clip" if is_visible else "Hide clip")
+	UndoManager.create_action(tr("Show clip") if is_visible else "Hide clip")
 	UndoManager.add_do(_set_clip_visible.bind(clip.effects, is_visible))
 	UndoManager.add_undo(_set_clip_visible.bind(clip.effects, !is_visible))
 	UndoManager.commit_action()
@@ -1183,7 +1183,7 @@ func toggle_clips_visible(clips_to_toggle: Array[ClipData], is_visible: bool) ->
 	if target_clips.is_empty():
 		return
 
-	UndoManager.create_action("Show clips" if is_visible else "Hide clips")
+	UndoManager.create_action(tr("Show clips") if is_visible else tr("Hide clips"))
 	for clip: ClipData in target_clips:
 		UndoManager.add_do(_set_clip_visible.bind(clip.effects, is_visible))
 		UndoManager.add_undo(_set_clip_visible.bind(clip.effects, clip.effects.is_showing))
@@ -1197,7 +1197,7 @@ func _set_clip_visible(effects: ClipEffects, is_visible: bool) -> void:
 
 
 func toggle_clip_mute(clip: ClipData, is_muted: bool) -> void:
-	UndoManager.create_action("Mute clip" if is_muted else "Unmute clip")
+	UndoManager.create_action("Mute clip" if is_muted else tr("Unmute clip"))
 	UndoManager.add_do(_set_clip_mute.bind(clip.effects, is_muted))
 	UndoManager.add_undo(_set_clip_mute.bind(clip.effects, !is_muted))
 	UndoManager.commit_action()
@@ -1211,7 +1211,7 @@ func toggle_clips_mute(clips_to_toggle: Array[ClipData], is_muted: bool) -> void
 	if target_clips.is_empty():
 		return
 
-	UndoManager.create_action("Mute clips" if is_muted else "Unmute clips")
+	UndoManager.create_action(tr("Mute clips") if is_muted else tr("Unmute clips"))
 	for clip: ClipData in target_clips:
 		UndoManager.add_do(_set_clip_mute.bind(clip.effects, is_muted))
 		UndoManager.add_undo(_set_clip_mute.bind(clip.effects, clip.effects.is_muted))
@@ -1284,7 +1284,7 @@ func unlink_audio_from_visuals(video_clip: ClipData) -> bool:
 	var previous_ato_offset: float = video_clip.effects.ato_offset
 	var current_track_count: int = Tracks.tracks.size()
 
-	UndoManager.create_action("Unlink audio from visuals")
+	UndoManager.create_action(tr("Unlink audio from visuals"))
 	for track_index: int in range(current_track_count, target_track + 1):
 		UndoManager.add_do(Tracks._add_track.bind(track_index))
 

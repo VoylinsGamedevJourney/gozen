@@ -373,7 +373,6 @@ msgid "The amount of threads you want to use for exporting your video."
 msgstr ""
 
 #: modules/core_render_options_panel/render_options_panel.tscn
-#: modules/core_timeline_panel/time_stamps.gd:395
 msgid "Render region"
 msgstr ""
 
@@ -405,19 +404,20 @@ msgstr ""
 msgid "Profile '%s' not found, using default."
 msgstr ""
 
-#: modules/core_render_options_panel/render_options_panel.gd:251
-#: modules/core_render_options_panel/render_options_panel.gd:636
+#: modules/core_render_options_panel/render_options_panel.gd:253
 msgid "Profile: %s"
 msgstr ""
 
-#: modules/core_render_options_panel/render_options_panel.gd:253
-#: modules/core_render_options_panel/render_options_panel.gd:633
+#: modules/core_render_options_panel/render_options_panel.gd:259
+#: modules/core_render_options_panel/render_options_panel.gd:638
 msgid "Custom render profiles"
 msgstr ""
 
-#: modules/core_render_options_panel/render_options_panel.gd:258
-#: modules/core_render_options_panel/render_options_panel.gd:639
-msgid "Shift click to delete."
+#: modules/core_render_options_panel/render_options_panel.gd:252
+msgid ""
+"Profile: %s\n"
+"\n"
+"Shift click to delete."
 msgstr ""
 
 #: modules/core_render_options_panel/render_options_panel.gd:321
@@ -725,42 +725,40 @@ msgstr ""
 msgid "Scene"
 msgstr ""
 
-#: modules/core_file_panel/file_panel.gd:1021
-#: modules/core_file_panel/file_panel.gd:1023
-#: modules/core_file_panel/file_panel.gd:1297
-#: modules/core_file_panel/file_panel.gd:1299
+#: modules/core_file_panel/file_panel.gd:1015
+#: modules/core_file_panel/file_panel.gd:1292
 #: scenes/file_popups/file_info_popup/file_info.tscn
 #: scenes/marker_popup/marker_popup.tscn
 msgid "Type"
 msgstr ""
 
-#: modules/core_file_panel/file_panel.gd:1021
-#: modules/core_file_panel/file_panel.gd:1297
-msgid "Missing"
+#: modules/core_file_panel/file_panel.gd:1013
+#: modules/core_file_panel/file_panel.gd:1290
+msgid "Type: %s (Missing)"
 msgstr ""
 
-#: modules/core_file_panel/file_panel.gd:1027
-#: modules/core_file_panel/file_panel.gd:1306
+#: modules/core_file_panel/file_panel.gd:1019
+#: modules/core_file_panel/file_panel.gd:1299
+msgid "Duration: {time} ({frames} frames)"
+msgstr ""
+
 #: scenes/file_popups/file_info_popup/file_info.tscn
 msgid "Duration"
 msgstr ""
 
-#: modules/core_file_panel/file_panel.gd:1027
-#: modules/core_file_panel/file_panel.gd:1306
 #: scenes/settings_menu/settings_menu.gd:449
 #: scenes/settings_menu/settings_menu.gd:457
 #: scenes/auto_cut_popup/auto_cut_popup.gd:44
 msgid "frames"
 msgstr ""
 
-#: modules/core_file_panel/file_panel.gd:1045
 #: scenes/file_popups/file_info_popup/file_info.tscn
 #: scenes/startup_screen/startup_screen.tscn
 msgid "Resolution"
 msgstr ""
 
-#: modules/core_file_panel/file_panel.gd:1045
-msgid "%.2f framerate"
+#: modules/core_file_panel/file_panel.gd:1037
+msgid "Resolution: {width}x{height} ({fps} framerate)"
 msgstr ""
 
 #: modules/core_file_panel/file_panel.gd:1049
@@ -778,17 +776,15 @@ msgstr ""
 msgid "Bitrate"
 msgstr ""
 
-#: modules/core_file_panel/file_panel.gd:1072
-msgid "Proxy"
+#: modules/core_file_panel/file_panel.gd:1065
+msgid "Proxy: Active"
 msgstr ""
 
-#: modules/core_file_panel/file_panel.gd:1072
-#: modules/core_timeline_panel/time_stamps.gd:392
+#: modules/core_file_panel/file_panel.gd:1065
+msgid "Proxy: Generated"
+msgstr ""
+
 msgid "Active"
-msgstr ""
-
-#: modules/core_file_panel/file_panel.gd:1072
-msgid "Generated"
 msgstr ""
 
 #: modules/core_file_panel/file_panel.gd:1075
@@ -998,36 +994,36 @@ msgstr ""
 msgid "Clips options"
 msgstr ""
 
-#: modules/core_timeline_panel/time_stamps.gd:379
-#: modules/core_timeline_panel/time_stamps.gd:385
-#: modules/core_timeline_panel/time_stamps.gd:390
-#: modules/core_timeline_panel/time_stamps.gd:395
-msgid "(Frame: %d)"
+#: modules/core_timeline_panel/time_stamps.gd:391
+msgid ""
+"{time}\n"
+"(Frame: {frame})"
 msgstr ""
 
-#: modules/core_timeline_panel/time_stamps.gd:385
-msgid "Render region start"
+#: modules/core_timeline_panel/time_stamps.gd:381
+msgid ""
+"Render region start: {time} (Frame: {frame})\n"
+"Drag to adjust"
 msgstr ""
 
-#: modules/core_timeline_panel/time_stamps.gd:385
-#: modules/core_timeline_panel/time_stamps.gd:390
-msgid "Drag to adjust"
+#: modules/core_timeline_panel/time_stamps.gd:384
+msgid ""
+"Render region end: {time} (Frame: {frame})\n"
+"Drag to adjust"
 msgstr ""
 
-#: modules/core_timeline_panel/time_stamps.gd:390
-msgid "Render region end"
+#: modules/core_timeline_panel/time_stamps.gd:387
+msgid ""
+"{time}\n"
+"(Frame: {frame})\n"
+"Render region (Active) - Click to deactivate, drag to move"
 msgstr ""
 
-#: modules/core_timeline_panel/time_stamps.gd:392
-msgid "In-active"
-msgstr ""
-
-#: modules/core_timeline_panel/time_stamps.gd:393
-msgid "Click to deactivate, drag to move"
-msgstr ""
-
-#: modules/core_timeline_panel/time_stamps.gd:393
-msgid "Click to activate, drag to move"
+#: modules/core_timeline_panel/time_stamps.gd:389
+msgid ""
+"{time}\n"
+"(Frame: {frame})\n"
+"Render region (Inactive) - Click to activate, drag to move"
 msgstr ""
 
 #: modules/core_timeline_panel/timeline.tscn
@@ -1440,8 +1436,11 @@ msgid "Overwrite file"
 msgstr ""
 
 #: scenes/file_popups/missing_files_popup/missing_files.tscn
-#: scenes/file_popups/updated_files_popup/updated_files.tscn
 msgid "Missing files"
+msgstr ""
+
+#: scenes/file_popups/updated_files_popup/updated_files.tscn
+msgid "Updated files"
 msgstr ""
 
 #: scenes/file_popups/missing_files_popup/missing_files.tscn
@@ -2287,7 +2286,9 @@ msgid "Estimated time - %s"
 msgstr ""
 
 #: scenes/progress_overlay/progress_overlay.gd:105
-msgid "This file could not be loaded."
+msgid ""
+"%s\n"
+"This file could not be loaded."
 msgstr ""
 
 #: scenes/progress_overlay/progress_overlay.tscn
@@ -2301,7 +2302,6 @@ msgid "Initializing ..."
 msgstr ""
 
 #: scenes/about_gozen_popup/about_gozen.tscn
-#: scenes/startup_screen/startup_screen.gd:297
 msgid "Version"
 msgstr ""
 
@@ -2313,8 +2313,8 @@ msgstr ""
 msgid "YouTube"
 msgstr ""
 
-#: scenes/about_gozen_popup/about_gozen.gd:31
-msgid "License"
+#: scenes/about_gozen_popup/about_gozen.gd:32
+msgid "License: %s"
 msgstr ""
 
 #: scenes/settings_menu/settings_menu.gd:98
@@ -2851,7 +2851,14 @@ msgid "Image by"
 msgstr ""
 
 #: scenes/startup_screen/startup_screen.gd:242
-msgid "Modified: %s"
+msgid ""
+"%s\n"
+"%s\n"
+"Modified: %s"
+msgstr ""
+
+#: scenes/startup_screen/startup_screen.gd:302
+msgid "Version: %s"
 msgstr ""
 
 #: scenes/startup_screen/startup_screen.gd:259
@@ -2994,12 +3001,12 @@ msgstr ""
 msgid "Finalizing ..."
 msgstr ""
 
-#: scripts/autoloads/project.gd:111
-msgid "Something went wrong whilst auto-saving project!"
+#: scripts/autoloads/core/project.gd:111
+msgid "Something went wrong whilst auto-saving project! %s"
 msgstr ""
 
-#: scripts/autoloads/project.gd:113
-msgid "Something went wrong whilst saving project!"
+#: scripts/autoloads/core/project.gd:113
+msgid "Something went wrong whilst saving project! %s"
 msgstr ""
 
 #: scripts/autoloads/project.gd:116
@@ -3110,14 +3117,6 @@ msgstr ""
 
 #: scripts/autoloads/command_manager.gd:18
 msgid "Open module manager"
-msgstr ""
-
-#: scripts/autoloads/command_manager.gd:20
-msgid "Switch to Edit workspace"
-msgstr ""
-
-#: scripts/autoloads/command_manager.gd:21
-msgid "Switch to Render workspace"
 msgstr ""
 
 #: scripts/autoloads/command_manager.gd:22
@@ -3303,25 +3302,24 @@ msgstr ""
 msgid "File with path '%s' has already been added to the project!"
 msgstr ""
 
-#: scripts/logic/file_logic.gd:484
-msgid "Processing file: "
+#: scripts/autoloads/core/files.gd:427
+msgid "Processing file: %s"
 msgstr ""
 
 #: scripts/logic/file_logic.gd:487
 msgid "Files loading ..."
 msgstr ""
 
-#: scripts/logic/file_logic.gd:562
-#: scripts/logic/file_logic.gd:2105
-msgid "File missing or moved: "
+#: scripts/autoloads/core/files.gd:505 scripts/autoloads/core/files.gd:1496
+msgid "File missing or moved: %s"
 msgstr ""
 
-#: scripts/logic/file_logic.gd:599
-msgid "Module scene not found: "
+#: scripts/autoloads/core/files.gd:538
+msgid "Module scene not found: %s"
 msgstr ""
 
-#: scripts/logic/file_logic.gd:1624
-msgid "Scanning folder: "
+#: scripts/autoloads/core/files.gd:1015
+msgid "Scanning folder: %s"
 msgstr ""
 
 #: scripts/logic/file_logic.gd:2111
@@ -3663,26 +3661,6 @@ msgid "Show color files"
 msgstr ""
 
 #: modules/transform_advanced/transform_advanced.tres
-msgid "Transform (advanced)"
-msgstr ""
-
-#: modules/transform_advanced/transform_advanced.tres
-msgid "Advanced transform with better keyframing."
-msgstr ""
-
-#: modules/transform_advanced/transform_advanced.tres
-msgid "Rotation X"
-msgstr ""
-
-#: modules/transform_advanced/transform_advanced.tres
-msgid "Rotation Y"
-msgstr ""
-
-#: modules/transform_advanced/transform_advanced.tres
-msgid "Rotation Z"
-msgstr ""
-
-#: modules/transform_advanced/transform_advanced.tres
 #: modules/extra_effects/visual/rotate.tres
 msgid "FOV"
 msgstr ""
@@ -3899,6 +3877,14 @@ msgstr ""
 
 #: modules/core_timeline_panel/module.tres
 msgid "Modifier key to double-click and delete empty space."
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+msgid "Double-click to remove empty space"
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres
+msgid "When enabled, double-clicking on empty timeline space removes the gap."
 msgstr ""
 
 #: modules/core_timeline_panel/module.tres
@@ -4163,4 +4149,406 @@ msgstr ""
 
 #: project.godot
 msgid "Speed down playback"
+msgstr ""
+
+#: modules/core_effects/module.tres:160
+msgid "Default effects and transitions for GoZen."
+msgstr ""
+
+#: modules/core_effects_panel/module.tres:26
+msgid "The default effects panel for GoZen."
+msgstr ""
+
+#: modules/core_file_panel/module.tres:19
+msgid "The default file panel for GoZen."
+msgstr ""
+
+#: modules/core_markers_panel/module.tres:35
+msgid "The default markers panel for GoZen."
+msgstr ""
+
+#: modules/core_render_options_panel/module.tres:19
+msgid "The default render options panel for GoZen."
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres:106
+msgid "The default timeline panel for GoZen."
+msgstr ""
+
+#: modules/core_view_panel/module.tres:19
+msgid "The default view panel for GoZen."
+msgstr ""
+
+#: modules/extra_effects/module.tres:96
+msgid "Extra effects (full version addition)."
+msgstr ""
+
+#: modules/godot_themes/module.tres:16
+msgid "Godot 3 & 4 themes for GoZen."
+msgstr ""
+
+#: modules/core_render_options_panel/save_render_profile_popup/save_render_profile_popup.tscn:81
+msgid "Custom render profile"
+msgstr ""
+
+#: scripts/logic/file_logic.gd:140
+msgid "Text: Empty text"
+msgstr ""
+
+#: scripts/logic/file_logic.gd:146
+msgid "Image %04d-%02d-%02d %02d:%02d:%02d"
+msgstr ""
+
+#: modules/core_effects/module.tres:159
+msgid "Core Effects"
+msgstr ""
+
+#: modules/core_effects_panel/module.tres:25
+msgid "Core Effects Panel"
+msgstr ""
+
+#: modules/core_file_panel/module.tres:18
+msgid "Core File Panel"
+msgstr ""
+
+#: modules/core_markers_panel/module.tres:34
+msgid "Core Markers Panel"
+msgstr ""
+
+#: modules/core_render_options_panel/module.tres:18
+msgid "Core Render Options Panel"
+msgstr ""
+
+#: modules/core_timeline_panel/module.tres:105
+msgid "Core Timeline Panel"
+msgstr ""
+
+#: modules/core_view_panel/module.tres:18
+msgid "Core View Panel"
+msgstr ""
+
+#: modules/extra_effects/module.tres:95
+msgid "Extra Effects"
+msgstr ""
+
+#: modules/extra_theme_dark/module.tres:14
+msgid "Dark theme"
+msgstr ""
+
+#: modules/extra_theme_light/module.tres:14
+msgid "Light theme"
+msgstr ""
+
+#: modules/godot_themes/module.tres:15
+msgid "Godot themes"
+msgstr ""
+
+#: scripts/autoloads/workspace_manager.gd:38
+msgid "Render"
+msgstr ""
+
+#: modules/core_effects/visual/mask_overlay.gd:102
+msgid "Add Mask Point"
+msgstr ""
+
+#: modules/core_effects/visual/mask_overlay.gd:130
+msgid "Remove Mask Point"
+msgstr ""
+
+#: modules/core_timeline_panel/time_stamps.gd:466
+#: scripts/autoloads/project.gd:652
+msgid "Set render region"
+msgstr ""
+
+#: modules/core_effects_panel/keyframe_curve_editor.gd:632
+msgid "Add Keyframe"
+msgstr ""
+
+#: modules/core_effects_panel/keyframe_curve_editor.gd:683
+msgid "Edit Keyframe Curve"
+msgstr ""
+
+#: modules/core_effects_panel/keyframe_curve_editor.gd:710
+msgid "Delete Keyframe"
+msgstr ""
+
+#: scripts/autoloads/effects_handler.gd:60
+msgid "Set transition"
+msgstr ""
+
+#: scripts/autoloads/effects_handler.gd:80
+msgid "Toggle transition smoothing"
+msgstr ""
+
+#: scripts/autoloads/effects_handler.gd:99
+msgid "Update transition param"
+msgstr ""
+
+#: scripts/autoloads/effects_handler.gd:114
+msgid "Set Fade"
+msgstr ""
+
+#: scripts/autoloads/effects_handler.gd:223
+msgid "Add effect: %s"
+msgstr ""
+
+#: scripts/autoloads/effects_handler.gd:257
+msgid "Reset effect: %s"
+msgstr ""
+
+#: scripts/autoloads/effects_handler.gd:293
+msgid "Remove effect: %s"
+msgstr ""
+
+#: scripts/autoloads/effects_handler.gd:317
+msgid "Move effect: %s"
+msgstr ""
+
+#: scripts/autoloads/effects_handler.gd:406
+msgid "Remove keyframe: %s"
+msgstr ""
+
+#: scripts/autoloads/effects_handler.gd:462
+msgid "Add Effect Keyframe(s)"
+msgstr ""
+
+#: scripts/autoloads/effects_handler.gd:491
+msgid "Move/Copy Effect Keyframe(s)"
+msgstr ""
+
+#: scripts/autoloads/effects_handler.gd:546
+msgid "Remove Effect Keyframe(s)"
+msgstr ""
+
+#: scripts/autoloads/effects_handler.gd:568
+msgid "Toggle effect: %s"
+msgstr ""
+
+#: scripts/autoloads/project.gd:612
+msgid "Toggle render region"
+msgstr ""
+
+#: scripts/autoloads/project.gd:637
+msgid "Clear render region"
+msgstr ""
+
+#: scripts/logic/clip_logic.gd:28
+msgid "Add new clip(s)"
+msgstr ""
+
+#: scripts/logic/clip_logic.gd:91
+msgid "Delete clip_data(s)"
+msgstr ""
+
+#: scripts/logic/clip_logic.gd:139
+msgid "Ripple delete clip_data(s)"
+msgstr ""
+
+#: scripts/logic/clip_logic.gd:203
+msgid "Ripple delete clip_data(s) (all tracks)"
+msgstr ""
+
+#: scripts/logic/clip_logic.gd:233
+msgid "Move clip_data(s)"
+msgstr ""
+
+#: scripts/logic/clip_logic.gd:260
+msgid "Split clip_data(s)"
+msgstr ""
+
+#: scripts/logic/clip_logic.gd:331
+msgid "Resize clip_data(s)"
+msgstr ""
+
+#: scripts/logic/clip_logic.gd:347
+msgid "Ripple trim clip_data(s)"
+msgstr ""
+
+#: scripts/logic/clip_logic.gd:684
+msgid "Slip clip(s)"
+msgstr ""
+
+#: scripts/logic/clip_logic.gd:865
+msgid "Set clip replace audio"
+msgstr ""
+
+#: scripts/logic/clip_logic.gd:1007
+msgid "Change speed clip(s)"
+msgstr ""
+
+#: scripts/logic/clip_logic.gd:1071
+msgid "Enable clip 'replace audio'"
+msgstr ""
+
+#: scripts/logic/clip_logic.gd:1073
+msgid "Disable clip 'replace audio'"
+msgstr ""
+
+#: scripts/logic/clip_logic.gd:1086
+msgid "Show clip"
+msgstr ""
+
+#: scripts/logic/clip_logic.gd:1100
+msgid "Show clips"
+msgstr ""
+
+#: scripts/logic/clip_logic.gd:1100
+msgid "Hide clips"
+msgstr ""
+
+#: scripts/logic/clip_logic.gd:1114
+msgid "Unmute clip"
+msgstr ""
+
+#: scripts/logic/clip_logic.gd:1128
+msgid "Mute clips"
+msgstr ""
+
+#: scripts/logic/clip_logic.gd:1128
+msgid "Unmute clips"
+msgstr ""
+
+#: scripts/logic/clip_logic.gd:1199
+msgid "Unlink audio from visuals"
+msgstr ""
+
+#: scripts/logic/file_logic.gd:92
+msgid "Add file(s)"
+msgstr ""
+
+#: scripts/logic/file_logic.gd:207
+msgid "Move file(s)"
+msgstr ""
+
+#: scripts/logic/file_logic.gd:221
+msgid "Change file nickname"
+msgstr ""
+
+#: scripts/logic/file_logic.gd:241
+msgid "Paste Image"
+msgstr ""
+
+#: scripts/logic/file_logic.gd:350
+msgid "Replace file audio"
+msgstr ""
+
+#: scripts/logic/file_logic.gd:379
+msgid "Duplicate Text File"
+msgstr ""
+
+#: scripts/logic/file_logic.gd:492
+msgid "Renaming file"
+msgstr ""
+
+#: scripts/logic/file_logic.gd:1315
+msgid "Disable file 'replace audio'"
+msgstr ""
+
+#: scripts/logic/file_logic.gd:1317
+msgid "Enable file 'replace audio'"
+msgstr ""
+
+#: scripts/logic/file_logic.gd:1331
+msgid "Relink file"
+msgstr ""
+
+#: scripts/logic/marker_logic.gd:27
+msgid "Add marker"
+msgstr ""
+
+#: scripts/logic/marker_logic.gd:69
+msgid "Remove marker"
+msgstr ""
+
+#: scripts/logic/track_logic.gd:27
+msgid "Add track: %s"
+msgstr ""
+
+#: scripts/logic/track_logic.gd:51
+msgid "Remove track: %s"
+msgstr ""
+
+#: scripts/utils/pck_checker.gd:48
+msgid "Could not open PCK file: %s"
+msgstr ""
+
+#: scripts/utils/pck_checker.gd:52
+msgid "Invalid PCK file header: %s"
+msgstr ""
+
+#: scripts/utils/pck_checker.gd:64
+msgid "PCK directory is encrypted and cannot be inspected."
+msgstr ""
+
+#: scripts/utils/pck_checker.gd:68
+msgid "Sparse bundle PCK cannot be inspected."
+msgstr ""
+
+#: scripts/utils/pck_checker.gd:72
+msgid "PCK is made with an older version of Godot."
+msgstr ""
+
+#: scripts/utils/pck_checker.gd:77
+msgid "Invalid PCK directory offset: %s"
+msgstr ""
+
+#: scripts/utils/pck_checker.gd:88
+msgid "Corrupted PCK directory entry in: %s"
+msgstr ""
+
+#: scripts/utils/pck_checker.gd:128
+msgid "Encrypted file cannot be inspected: %s"
+msgstr ""
+
+#: scripts/utils/pck_checker.gd:131
+msgid "Blocked file extension detected: %s"
+msgstr ""
+
+#: scripts/utils/pck_checker.gd:156
+msgid "Blocked class '%s' found in '%s' (line %d)."
+msgstr ""
+
+#: scripts/utils/pck_checker.gd:163
+msgid "Dangerous class '%s' found in '%s' (line %d)."
+msgstr ""
+
+#: scenes/modules_popup/modules_popup.gd:83
+msgid "%s - v%s [Workshop]"
+msgstr ""
+
+#: modules/core_effects_panel/effects_panel.gd:483
+#: modules/core_effects_panel/effects_panel.gd:502
+msgid "Effect options"
+msgstr ""
+
+#: modules/core_effects_panel/effects_panel.gd:673
+msgid "Advanced keyframing"
+msgstr ""
+
+#: modules/core_effects_panel/effects_panel.gd:683
+msgid "Copy effect"
+msgstr ""
+
+#: modules/core_effects_panel/effects_panel.gd:684
+msgid "Paste effect"
+msgstr ""
+
+#: modules/core_effects_panel/effects_panel.gd:686
+msgid "Paste settings"
+msgstr ""
+
+#: modules/core_effects_panel/effects_panel.gd:688
+msgid "Duplicate effect"
+msgstr ""
+
+#: modules/core_effects_panel/keyframe_curve_editor.gd:1017
+msgid "Move Keyframe"
+msgstr ""
+
+#: scenes/settings_menu/settings_menu.gd:440
+msgid "Enable advanced keyframes by default"
+msgstr ""
+
+#: scenes/settings_menu/settings_menu.gd:445
+msgid "Use the curve keyframe editor by default for newly added clips and effects."
 msgstr ""

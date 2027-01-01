@@ -108,9 +108,9 @@ func save(auto_saved: bool = false) -> void:
 	if DataManager.save_data(get_project_path(), data):
 		unsaved_changes = was_unsaved
 		if auto_saved:
-			Notifications.error(tr("Something went wrong whilst auto-saving project!") + str(FileAccess.get_open_error()))
+			Notifications.error(tr("Something went wrong whilst auto-saving project! %s") % FileAccess.get_open_error())
 		else:
-			Notifications.error(tr("Something went wrong whilst saving project!") + str(FileAccess.get_open_error()))
+			Notifications.error(tr("Something went wrong whilst saving project! %s") % FileAccess.get_open_error())
 		return
 	elif was_unsaved and auto_saved:
 		Notifications.info(tr("Project auto-saved successfully!"))
@@ -636,7 +636,7 @@ func set_background_color(color: Color) -> void:
 func set_render_toggle(value: bool) -> void:
 	if data.use_render_region != value:
 		var previous_value: bool = data.use_render_region
-		UndoManager.create_action("Toggle render region")
+		UndoManager.create_action(tr("Toggle render region"))
 		UndoManager.add_do(_set_render_toggle.bind(value))
 		UndoManager.add_undo(_set_render_toggle.bind(previous_value))
 		UndoManager.commit_action()
@@ -661,7 +661,7 @@ func set_render_region_out(new_out: int = EditorCore.frame_nr) -> void:
 
 		var previous_region: Vector2i = data.render_region
 		var previous_use_region: bool = data.use_render_region
-		UndoManager.create_action("Clear render region")
+		UndoManager.create_action(tr("Clear render region"))
 		UndoManager.add_do(_set_render_state.bind(Vector2i.ZERO, false))
 		UndoManager.add_undo(_set_render_state.bind(previous_region, previous_use_region))
 		UndoManager.commit_action()
@@ -676,7 +676,7 @@ func set_render_region(region: Vector2i) -> void:
 		region.y = region.x + int(data.framerate)
 	if data.render_region != region:
 		var previous_region: Vector2i = data.render_region
-		UndoManager.create_action("Set render region")
+		UndoManager.create_action(tr("Set render region"))
 		UndoManager.add_do(_set_render_region.bind(region))
 		UndoManager.add_undo(_set_render_region.bind(previous_region))
 		UndoManager.commit_action()

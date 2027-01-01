@@ -45,7 +45,7 @@ func _ready() -> void:
 func load_data(file_id: int) -> void:
 	file = Files.get_data(file_id)
 
-	title_label.text = file.nickname
+	title_label.text = file.get_display_nickname()
 	label_path.text = Format.path_remove_middle(file.path, 50)
 	label_path.tooltip_text = file.path
 

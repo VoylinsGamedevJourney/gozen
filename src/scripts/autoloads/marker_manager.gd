@@ -24,7 +24,7 @@ func add(frame_nr: int, text: String, type: int) -> void:
 	if marker_index != -1:
 		return update(frame_nr, text, type, markers[marker_index])
 
-	UndoManager.create_action("Add marker")
+	UndoManager.create_action(tr("Add marker"))
 	UndoManager.add_do(_add.bind(frame_nr, text, type))
 	UndoManager.add_undo(_remove.bind(frame_nr))
 	UndoManager.commit_action()
@@ -66,7 +66,7 @@ func _update(frame_nr: int, text: String, type: int, marker: MarkerData) -> void
 func remove(frame_nr: int) -> void:
 	var marker: MarkerData = get_marker(frame_nr)
 
-	UndoManager.create_action("Remove marker")
+	UndoManager.create_action(tr("Remove marker"))
 	UndoManager.add_do(_remove.bind(frame_nr))
 	UndoManager.add_undo(_add.bind(frame_nr, marker.text, marker.type))
 	UndoManager.commit_action()

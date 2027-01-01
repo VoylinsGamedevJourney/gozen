@@ -80,10 +80,10 @@ func _populate_tree() -> void:
 		var module_version: String = str(data.get("version", "1.0"))
 
 		var is_workshop_module: bool = str(data.get("source", "")) == "workshop"
-		var source_suffix: String = " [Workshop]" if is_workshop_module else ""
+		var title: String = tr("%s - v%s [Workshop]") if is_workshop_module else "%s - v%s"
 		item.set_cell_mode(0, TreeItem.CELL_MODE_CHECK)
 		item.set_checked(0, data.get("enabled", false) as bool)
-		item.set_text(0, "%s - v%s%s" % [tr(module_display_name), module_version, source_suffix])
+		item.set_text(0, title % [tr(module_display_name), module_version])
 		item.set_editable(0, true)
 		item.set_metadata(0, filename)
 		item.set_text(1, tr(str(data.get("description", ""))))

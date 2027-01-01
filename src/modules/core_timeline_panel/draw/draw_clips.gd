@@ -228,7 +228,7 @@ func _draw_clip() -> void:
 	# - Clip nickname
 	if clip_rect.size.x > 20:
 		var speed: float = _current_clip.speed
-		var text: String = Files.get_data(_current_clip.file).nickname
+		var text: String = Files.get_data(_current_clip.file).get_display_nickname()
 
 		if not is_equal_approx(speed, 1.0):
 			var speed_text: String = tr("speed: %d%%") % int(speed * 100)

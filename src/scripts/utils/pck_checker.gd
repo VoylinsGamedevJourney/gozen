@@ -45,11 +45,11 @@ const DANGEROUS_CLASSES: PackedStringArray = [
 static func submit(pck_path: String) -> PackedStringArray:
 	var pck_file: FileAccess = FileAccess.open(pck_path, FileAccess.READ)
 	if pck_file == null:
-		return PackedStringArray(["Could not open PCK file: %s" % pck_path, ""])
+		return PackedStringArray([String(TranslationServer.translate("Could not open PCK file: %s")) % pck_path, ""])
 	var pck_file_length: int = pck_file.get_length()
 	if pck_file_length < 104 or pck_file.get_32() != PCK_MAGIC:
 		pck_file.close()
-		return PackedStringArray(["Invalid PCK file header: %s" % pck_path, ""])
+		return PackedStringArray([String(TranslationServer.translate("Invalid PCK file header: %s")) % pck_path, ""])
 
 	# We need to go past this meta-data first.
 	var format_version: int = pck_file.get_32()
@@ -61,20 +61,20 @@ static func submit(pck_path: String) -> PackedStringArray:
 	var file_base_offset: int = pck_file.get_64()
 	if (pck_flags & PACK_DIR_ENCRYPTED) != 0: # PCK is encrypted.
 		pck_file.close()
-		return PackedStringArray(["PCK directory is encrypted and cannot be inspected.", ""])
+		return PackedStringArray([String(TranslationServer.translate("PCK directory is encrypted and cannot be inspected.")), ""])
 
 	if (pck_flags & PACK_SPARSE_BUNDLE) != 0:
 		pck_file.close()
-		return PackedStringArray(["Sparse bundle PCK cannot be inspected.", ""])
+		return PackedStringArray([String(TranslationServer.translate("Sparse bundle PCK cannot be inspected.")), ""])
 
 	if format_version != 4: # PCK v4 (4.6+ is required).
 		pck_file.close()
-		return PackedStringArray(["PCK is made with an older version of Godot.", ""])
+		return PackedStringArray([String(TranslationServer.translate("PCK is made with an older version of Godot.")), ""])
 
 	var directory_offset: int = pck_file.get_64()
 	if directory_offset < 104 or directory_offset >= pck_file_length:
 		pck_file.close()
-		return PackedStringArray(["Invalid PCK directory offset: %s" % pck_path, ""])
+		return PackedStringArray([String(TranslationServer.translate("Invalid PCK directory offset: %s")) % pck_path, ""])
 
 	pck_file.seek(directory_offset)
 	var file_count: int = pck_file.get_32()
@@ -85,7 +85,7 @@ static func submit(pck_path: String) -> PackedStringArray:
 		var path_length: int = pck_file.get_32()
 		if path_length <= 0 or pck_file.get_position() + path_length > pck_file_length:
 			pck_file.close()
-			return PackedStringArray(["Corrupted PCK directory entry in: %s" % pck_path, ""])
+			return PackedStringArray([String(TranslationServer.translate("Corrupted PCK directory entry in: %s")) % pck_path, ""])
 
 		var path_buffer: PackedByteArray = pck_file.get_buffer(path_length)
 		var null_byte_index: int = path_buffer.find(0)
@@ -125,10 +125,10 @@ static func submit(pck_path: String) -> PackedStringArray:
 	for entry: Dictionary in entries:
 		var entry_path: String = str(entry["path"])
 		if ((entry["flags"] as int) & PACK_FILE_ENCRYPTED) != 0:
-			blocked_extension_issues.append("Encrypted file cannot be inspected: %s" % entry_path)
+			blocked_extension_issues.append(String(TranslationServer.translate("Encrypted file cannot be inspected: %s")) % entry_path)
 			blocked_extension_issues.append(entry_path)
 		elif blocked_extension_regex.search(entry_path) != null:
-			blocked_extension_issues.append("Blocked file extension detected: %s" % entry_path)
+			blocked_extension_issues.append(String(TranslationServer.translate("Blocked file extension detected: %s")) % entry_path)
 			blocked_extension_issues.append(entry_path)
 
 	# Followed by blocked and dangerous classes.
@@ -153,14 +153,14 @@ static func submit(pck_path: String) -> PackedStringArray:
 			var line_text: String = file_lines[line_index]
 			var blocked_match: RegExMatch = blocked_class_regex.search(line_text)
 			if blocked_match != null:
-				blocked_class_issues.append("Blocked class '%s' found in '%s' (line %d)." % [
+				blocked_class_issues.append(String(TranslationServer.translate("Blocked class '%s' found in '%s' (line %d).")) % [
 						blocked_match.get_string(1), entry_path, line_index + 1])
 				blocked_class_issues.append(_build_line_context(file_lines, line_index))
 
 			if not dangerous_classes.is_empty():
 				var dangerous_match: RegExMatch = dangerous_class_regex.search(line_text)
 				if dangerous_match != null:
-					dangerous_class_issues.append("Dangerous class '%s' found in '%s' (line %d)." % [
+					dangerous_class_issues.append(String(TranslationServer.translate("Dangerous class '%s' found in '%s' (line %d).")) % [
 							dangerous_match.get_string(1), entry_path, line_index + 1])
 					dangerous_class_issues.append(_build_line_context(file_lines, line_index))
 	pck_file.close()

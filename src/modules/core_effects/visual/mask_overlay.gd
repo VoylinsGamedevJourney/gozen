@@ -99,7 +99,7 @@ func input(event: InputEvent, control: Control) -> void:
 						keyframe_points.insert(safe_insert_index, normalized_pos)
 						new_keyframes[frame] = keyframe_points
 
-					UndoManager.create_action("Add Mask Point")
+					UndoManager.create_action(tr("Add Mask Point"))
 					UndoManager.add_do(_apply_keyframes.bind("points", new_keyframes))
 					UndoManager.add_undo(_apply_keyframes.bind("points", old_keyframes))
 					UndoManager.commit_action()
@@ -127,7 +127,7 @@ func input(event: InputEvent, control: Control) -> void:
 							pts.remove_at(hovered_index)
 						new_keyframes[0] = pts
 
-					UndoManager.create_action("Remove Mask Point")
+					UndoManager.create_action(tr("Remove Mask Point"))
 					UndoManager.add_do(_apply_keyframes.bind("points", new_keyframes))
 					UndoManager.add_undo(_apply_keyframes.bind("points", old_keyframes))
 					UndoManager.commit_action()
