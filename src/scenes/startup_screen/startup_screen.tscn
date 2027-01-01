@@ -2,7 +2,6 @@
 
 [ext_resource type="Material" uid="uid://c6u824txgwrdc" path="res://shaders/background_shader.tres" id="1_80ee3"]
 [ext_resource type="Script" uid="uid://fhvnu4547w3e" path="res://scenes/startup_screen/startup_screen.gd" id="1_sgta6"]
-[ext_resource type="Texture2D" uid="uid://sh8txndv1wtu" path="res://assets/startup_images/clay_banks.png" id="2_5viva"]
 [ext_resource type="Texture2D" uid="uid://cwv5gaisvmwv7" path="res://icon.svg" id="3_gatud"]
 [ext_resource type="PackedScene" uid="uid://coa8wbuehijoe" path="res://shaders/holiday/holiday.tscn" id="3_wn5y3"]
 [ext_resource type="Script" uid="uid://b7x6xhqysdnun" path="res://shaders/holiday/holiday.gd" id="4_ncffq"]
@@ -84,7 +83,6 @@ layout_mode = 2
 [node name="StartupImage" type="TextureRect" parent="Margin/Control/Panel/VBox" unique_id=1608850633]
 custom_minimum_size = Vector2(0, 280)
 layout_mode = 2
-texture = ExtResource("2_5viva")
 expand_mode = 1
 stretch_mode = 6
 
@@ -540,6 +538,7 @@ text = "Create new project"
 [connection signal="pressed" from="Margin/Control/Panel/VBox/StartupTabContainer/MainMenu/MenuVBox/OpenProjectButton" to="." method="_on_open_project_button_pressed"]
 [connection signal="pressed" from="Margin/Control/Panel/VBox/StartupTabContainer/MainMenu/MenuVBox/ScanProjectsButton" to="." method="_on_scan_projects_button_pressed"]
 [connection signal="pressed" from="Margin/Control/Panel/VBox/StartupTabContainer/MainMenu/MenuVBox/HBoxContainer/CreateProjectButton" to="." method="_on_create_project_button_pressed"]
+[connection signal="pressed" from="Margin/Control/Panel/VBox/StartupTabContainer/MainMenu/MenuVBox/HBoxContainer/CreateProjectButton" to="." method="_set_new_project_defaults" flags=6]
 [connection signal="pressed" from="Margin/Control/Panel/VBox/StartupTabContainer/MainMenu/MenuVBox/HBoxContainer/QuickHorizontalProjectButton" to="." method="_on_create_quick_h_project_button_pressed"]
 [connection signal="pressed" from="Margin/Control/Panel/VBox/StartupTabContainer/MainMenu/MenuVBox/HBoxContainer/QuickVerticalProjectButton" to="." method="_on_create_quick_v_project_button_pressed"]
 [connection signal="pressed" from="Margin/Control/Panel/VBox/StartupTabContainer/MainMenu/MenuVBox/WelcomeButton" to="." method="_on_welcome_button_pressed"]

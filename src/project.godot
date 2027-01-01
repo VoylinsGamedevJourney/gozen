@@ -22,7 +22,6 @@ config/auto_accept_quit=false
 config/features=PackedStringArray("4.8", "Forward Plus")
 boot_splash/image="uid://be26q5shju2ml"
 config/icon="res://icon.svg"
-boot_splash/minimum_display_time=500
 
 [autoload]
 

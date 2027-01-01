@@ -32,34 +32,10 @@ var _pending_scene_security: Dictionary[int, bool] = {}
 var _missing_file_ids: Dictionary[int, bool] = {}
 
 
+
 func has(id: int) -> bool: return files.has(id)
 func get_data(id: int) -> FileData: return files.get(id)
 func get_new_id(ids: Array = files.keys()) -> int: return Utils.get_unique_id(ids)
-
-
-func has_media_data(file_id: int) -> bool:
-	_mutex.lock()
-	var exists: bool = data.has(file_id)
-	_mutex.unlock()
-	return exists
-
-
-func get_media_data(file_id: int) -> Variant:
-	_mutex.lock()
-	var media_data: Variant = data.get(file_id)
-	_mutex.unlock()
-	return media_data
-
-
-func set_media_data(file_id: int, media_data: Variant) -> Variant:
-	_mutex.lock()
-	var old_media_data: Variant = data.get(file_id)
-	if files.has(file_id):
-		data[file_id] = media_data
-	else:
-		data.erase(file_id)
-	_mutex.unlock()
-	return old_media_data
 
 
 func _ready() -> void:
@@ -94,6 +70,31 @@ func _on_project_resolution_changed() -> void:
 		if file.type == Type.IMAGE or _missing_file_ids.has(file.id):
 			load_data(file)
 			reloaded.emit(file)
+
+
+func has_media_data(file_id: int) -> bool:
+	_mutex.lock()
+	var exists: bool = data.has(file_id)
+	_mutex.unlock()
+	return exists
+
+
+func get_media_data(file_id: int) -> Variant:
+	_mutex.lock()
+	var media_data: Variant = data.get(file_id)
+	_mutex.unlock()
+	return media_data
+
+
+func set_media_data(file_id: int, media_data: Variant) -> Variant:
+	_mutex.lock()
+	var old_media_data: Variant = data.get(file_id)
+	if files.has(file_id):
+		data[file_id] = media_data
+	else:
+		data.erase(file_id)
+	_mutex.unlock()
+	return old_media_data
 
 
 #--- Handling ---
@@ -360,6 +361,9 @@ func dropped_single(file: String) -> void:
 
 ## File dropping can't be un-done with the UndoManager system!
 func dropped(dropped_file_paths: Array[String]) -> void:
+	if Settings._in_quick_cut_mode:
+		return
+
 	drop_mouse_pos = get_viewport().get_mouse_position()
 	files_dropping = true
 	current_drop_folder = "/"

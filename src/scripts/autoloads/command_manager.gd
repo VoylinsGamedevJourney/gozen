@@ -10,8 +10,11 @@ var actions: Array[String] = []
 
 
 func _ready() -> void:
-	if OS.has_feature("lite"):
-		return
+	if not OS.has_feature("lite"):
+		_register_default_commands.call_deferred()
+
+
+func _register_default_commands() -> void:
 	set_message_translation(false)
 # Open popups.
 	register(Command.new(tr("Open editor settings"), PopupManager.open.bind(PopupManager.EDITOR_SETTINGS), "open_settings"))

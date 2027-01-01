@@ -61,7 +61,6 @@ func _ready() -> void:
 
 	_set_recent_projects()
 	_set_version_label()
-	_set_new_project_defaults()
 
 	# Set the startup background image.
 	randomize()
@@ -201,9 +200,10 @@ func _build_recent_projects_ui() -> void:
 		var thumb: TextureRect = TextureRect.new()
 		thumb.custom_minimum_size = Vector2(100, 0)
 		thumb.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		thumb.texture = Thumbnailer.get_project_thumb(data.path)
+		thumb.texture = preload(Library.THUMB_DEFAULT_VIDEO)
 		thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		hbox.add_child(thumb)
+		_load_thumb.call_deferred(thumb, data.path)
 
 		var vbox: VBoxContainer = VBoxContainer.new()
 		vbox.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -354,12 +354,8 @@ func _set_new_project_defaults() -> void:
 	delete_profile_preset_button.modulate = get_theme_color("icon_disabled", "StartupScreen")
 
 
-func _on_editor_settings_button_pressed() -> void:
-	PopupManager.open(PopupManager.EDITOR_SETTINGS)
-
-
-func _on_module_manager_button_pressed() -> void:
-	PopupManager.open(PopupManager.MODULE_MANAGER)
+func _load_thumb(thumb: TextureRect, path: String) -> void:
+	thumb.texture = Thumbnailer.get_project_thumb(path)
 
 
 #--- Open links ---
@@ -370,7 +366,16 @@ func _open_site() -> void: URL.open_gozen()
 func _open_manual() -> void: URL.open_manual()
 func _open_tutorials() -> void: URL.open_tutorials()
 
+
 #--- Buttons ---
+
+func _on_editor_settings_button_pressed() -> void:
+	PopupManager.open(PopupManager.EDITOR_SETTINGS)
+
+
+func _on_module_manager_button_pressed() -> void:
+	PopupManager.open(PopupManager.MODULE_MANAGER)
+
 
 func _on_create_project_button_pressed() -> void:
 	tab_container.current_tab = 1

@@ -38,7 +38,7 @@ func _ready() -> void:
 	if not DirAccess.dir_exists_absolute(get_themes_path()) and DirAccess.make_dir_absolute(get_themes_path()):
 		_error("Couldn't create directory at '%s'!" % get_themes_path())
 
-	load_system_fonts()
+	load_system_fonts.call_deferred()
 	load_custom_themes()
 
 	apply_language()

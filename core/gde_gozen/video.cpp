@@ -1174,7 +1174,6 @@ int64_t Video::_get_frame_pts_ticks(const AVFrame* frame) const {
 
 
 void Video::_populate_keyframes() {
-#if LIBAVFORMAT_VERSION_INT >= AV_VERSION_INT(58, 44, 100)
 	int entries_count = avformat_index_get_entries_count(av_stream);
 	if (entries_count == keyframe_index_size) {
 		return; // Nothing new got indexed since the last scan.
@@ -1198,7 +1197,6 @@ void Video::_populate_keyframes() {
 		std::sort(keyframes.begin(), keyframes.end(),
 				  [](const Keyframe& first, const Keyframe& second) { return first.pts < second.pts; });
 	}
-#endif
 }
 
 int Video::_get_discard_margin() const {
